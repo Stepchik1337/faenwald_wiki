@@ -20,3 +20,8 @@ coverage/
 Thumbs.db
 *.pem
 *.key
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.neon

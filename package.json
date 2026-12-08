@@ -16,9 +16,13 @@
     "db:local-start": "tsx scripts/local-postgres.ts start",
     "db:local-stop": "tsx scripts/local-postgres.ts stop",
     "admin:local": "tsx scripts/create-local-admin.ts",
-    "test:postgres": "tsx scripts/test-postgres.ts"
+    "test:postgres": "tsx scripts/test-postgres.ts",
+    "cloudflare:build": "opennextjs-cloudflare build && node scripts/cloudflare-env.mjs",
+    "cloudflare:deploy": "node scripts/cloudflare-env.mjs && opennextjs-cloudflare deploy",
+    "cloudflare:preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
     "bcryptjs": "3.0.3",
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
@@ -33,10 +37,10 @@
     "rehype-katex": "7.0.1",
     "remark-gfm": "4.0.1",
     "remark-math": "6.0.0",
-    "zod": "4.6.7",
-    "@electric-sql/pglite": "0.6.2"
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
@@ -44,12 +48,16 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "prettier": "3.10.2",
+    "rclone.js": "0.6.6",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
   },
   "overrides": {
-    "katex": "$katex"
+    "katex": "$katex",
+    "adm-zip": "0.6.1",
+    "terser": "5.51.4"
   }
 }
