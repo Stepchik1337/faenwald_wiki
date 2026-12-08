@@ -1,0 +1,55 @@
+{
+  "name": "faenwald-wiki",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "db:local-start": "tsx scripts/local-postgres.ts start",
+    "db:local-stop": "tsx scripts/local-postgres.ts stop",
+    "admin:local": "tsx scripts/create-local-admin.ts",
+    "test:postgres": "tsx scripts/test-postgres.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "dotenv": "18.0.10",
+    "drizzle-orm": "0.45.4",
+    "jszip": "3.10.2",
+    "katex": "0.18.10",
+    "next": "16.5.1",
+    "next-auth": "4.24.15",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "rehype-katex": "7.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "zod": "4.6.7",
+    "@electric-sql/pglite": "0.6.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}

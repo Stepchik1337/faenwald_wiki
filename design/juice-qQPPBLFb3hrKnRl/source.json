@@ -1,0 +1,26 @@
+{
+  "source": "https://designs.tryjuice.ai/h/qQPPBLFb3hrKnRl-6NUBXP8WDfzUE2zokNpe54tWBCM/design.html",
+  "importedOn": "2026-12-08",
+  "file": "design.original.html",
+  "liveEntry": "design.html",
+  "liveUrl": "http://localhost:3000/",
+  "sha256": "8E577EC30328DED2E901EDD2E19DB600575D52B555407D84F497C139A6058A0C",
+  "purpose": "User-provided visual reference, adapted into the functional Next.js homepage. Original HTML preserved as design.original.html; design.html now opens the working local wiki.",
+  "externalResources": {
+    "fonts": ["Arimo", "Cormorant Garamond", "Instrument Serif"],
+    "fontProvider": "https://fonts.googleapis.com",
+    "imageReferences": [
+      "https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/0.jpg",
+      "https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/1.jpg",
+      "https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/2.jpg",
+      "https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/3.jpg",
+      "https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/4.jpg"
+    ],
+    "handling": "Original remote references retained; font and image binaries were not downloaded."
+  },
+  "implementationNotes": [
+    "Use the layout, typography, spacing and color tokens as the next visual reference.",
+    "Reference article names and counts are design examples, not approved world canon.",
+    "Placeholder navigation and social links must be mapped to real functions before integration."
+  ]
+}

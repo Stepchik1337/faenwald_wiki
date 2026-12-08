@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAENWALD WIKI — Цифровая энциклопедия мира Фенвальда</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cormorant+Garamond:wght@400&family=Instrument+Serif:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #151619;
+      --bg-surface: #202125;
+      --bg-surface-hover: #242529;
+      --bg-plate-hero: #242529;
+      --bg-plate-article: #26272b;
+      --ink-primary: #e1ddd4;
+      --ink-white: #ffffff;
+      --ink-muted: #666666;
+      --ink-en: #595a5e;
+      --ink-switch: #3f4045;
+      --brand-scarlet: #a72b35;
+      --space-bronze: #ac966d;
+      --space-olive: #7f9c3f;
+      --rule-color: #424347;
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-editorial: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+
+    /* ==================== HEADER ==================== */
+    .site-header {
+      height: 65px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      animation: navFadeIn 400ms ease-out 300ms forwards;
+    }
+
+    @keyframes navFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand-mark-header {
+      width: 40px;
+      height: 34px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .nav-link-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-primary);
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-link-btn::after,
+    .footer-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+      width: 100%;
+      height: 1px;
+      background-color: var(--brand-scarlet);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 200ms ease-out;
+    }
+
+    .nav-link-btn:hover::after,
+    .footer-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .search-box {
+      width: 210px;
+      height: 32px;
+      background-color: var(--bg-surface);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      transition: border-color 150ms ease-out;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--brand-scarlet);
+    }
+
+    .search-icon {
+      width: 13px;
+      height: 13px;
+      color: var(--brand-scarlet);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--brand-scarlet);
+    }
+
+    .search-input::placeholder {
+      color: var(--brand-scarlet);
+      opacity: 1;
+    }
+
+    .theme-switch {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--ink-switch);
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 2px;
+      transition: color 150ms ease-out;
+    }
+
+    .theme-switch:hover {
+      color: var(--ink-primary);
+    }
+
+    .lang-group {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      height: 32px;
+    }
+
+    .lang-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      height: 32px;
+    }
+
+    .lang-item.active {
+      color: var(--ink-white);
+    }
+
+    .lang-item.inactive {
+      color: var(--ink-en);
+    }
+
+    .lang-glyph {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ==================== HERO ==================== */
+    .hero {
+      height: 990px;
+      position: relative;
+    }
+
+    .hero-title {
+      padding-top: 65px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 98px;
+      line-height: 98px;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+    }
+
+    .line-mask {
+      display: block;
+      overflow: hidden;
+    }
+
+    .line-inner {
+      display: block;
+      transform: translateY(105%);
+    }
+
+    .hero-title .line-faenwald .line-inner {
+      color: var(--brand-scarlet);
+      animation: revealUp 800ms cubic-bezier(0.16, 1, 0.3, 1) 0ms forwards;
+    }
+
+    .hero-title .line-wiki .line-inner {
+      color: var(--ink-primary);
+      animation: revealUp 800ms cubic-bezier(0.16, 1, 0.3, 1) 150ms forwards;
+    }
+
+    @keyframes revealUp {
+      from { transform: translateY(105%); }
+      to { transform: translateY(0); }
+    }
+
+    .hero-plate-wrap {
+      position: absolute;
+      top: 605px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58%;
+      max-width: 798px;
+      height: 300px;
+      background-color: var(--bg-plate-hero);
+      overflow: hidden;
+      clip-path: inset(0 0 100% 0);
+      animation: plateUncoverDown 900ms cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards;
+    }
+
+    @keyframes plateUncoverDown {
+      from { clip-path: inset(0 0 100% 0); }
+      to { clip-path: inset(0 0 0 0); }
+    }
+
+    .hero-plate-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.03);
+      animation: heroImgSettle 900ms cubic-bezier(0.16, 1, 0.3, 1) 500ms forwards;
+    }
+
+    @keyframes heroImgSettle {
+      from { transform: scale(1.03); }
+      to { transform: scale(1); }
+    }
+
+    .hero-plate-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(21, 22, 25, 0.48);
+    }
+
+    .hero-rule-top,
+    .hero-rule-bottom {
+      position: absolute;
+      left: 7px;
+      right: 7px;
+      height: 1px;
+      background-color: var(--rule-color);
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: drawRuleX 700ms ease-out 600ms forwards;
+      z-index: 2;
+    }
+
+    .hero-rule-top {
+      top: 7px;
+    }
+
+    .hero-rule-bottom {
+      bottom: 7px;
+    }
+
+    @keyframes drawRuleX {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .hero-plate-content {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      padding: 100px 12%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      opacity: 0;
+      animation: fadeSimple 500ms ease-out 900ms forwards;
+    }
+
+    @keyframes fadeSimple {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .hero-intro {
+      font-family: var(--font-editorial);
+      font-weight: 400;
+      font-size: 27px;
+      line-height: 32px;
+      letter-spacing: 0.2px;
+      color: var(--ink-primary);
+    }
+
+    .hero-cta {
+      margin-top: 26px;
+      width: 214px;
+      height: 44px;
+      background-color: var(--bg-surface);
+      color: var(--brand-scarlet);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 180ms ease-out;
+    }
+
+    .hero-cta:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .arrow-shift {
+      display: inline-block;
+      transition: transform 180ms ease-out;
+    }
+
+    .hero-cta:hover .arrow-shift,
+    .space-link:hover .arrow-shift {
+      transform: translateX(4px);
+    }
+
+    /* ==================== ENCYCLOPEDIA SPACES ==================== */
+    .spaces-section {
+      margin-top: 230px;
+    }
+
+    .spaces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 70px;
+    }
+
+    .space-col {
+      min-height: 550px;
+    }
+
+    .space-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 56px;
+      line-height: 62px;
+      letter-spacing: -1.3px;
+    }
+
+    .space-title.scarlet { color: var(--brand-scarlet); }
+    .space-title.bronze { color: var(--space-bronze); }
+    .space-title.olive { color: var(--space-olive); }
+
+    .space-title .line-inner {
+      transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .space-col.is-visible .space-title .line-inner {
+      transform: translateY(0);
+    }
+
+    .space-col:nth-child(1) .space-title .line-inner { transition-delay: 0ms; }
+    .space-col:nth-child(2) .space-title .line-inner { transition-delay: 120ms; }
+    .space-col:nth-child(3) .space-title .line-inner { transition-delay: 240ms; }
+
+    .space-link {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .space-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1px;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 600ms ease-out 200ms;
+    }
+
+    .space-col.is-visible .space-link::after {
+      transform: scaleX(1);
+    }
+
+    .space-link.scarlet::after { background-color: var(--brand-scarlet); }
+    .space-link.bronze::after { background-color: var(--space-bronze); }
+    .space-link.olive::after { background-color: var(--space-olive); }
+
+    /* ==================== EXPLORATION INDEX ==================== */
+    .index-section {
+      margin-top: 220px;
+    }
+
+    .section-rule {
+      width: 100%;
+      height: 1px;
+      background-color: var(--rule-color);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 900ms linear;
+    }
+
+    .is-visible .section-rule,
+    .section-rule.is-visible {
+      transform: scaleX(1);
+    }
+
+    .index-body {
+      padding-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 48px;
+    }
+
+    .index-lead-col,
+    .index-cat-col {
+      opacity: 0;
+      transition: opacity 500ms ease-out;
+    }
+
+    .index-section.is-visible .index-lead-col {
+      opacity: 1;
+      transition-delay: 300ms;
+    }
+
+    .index-section.is-visible .index-cat-col-1 {
+      opacity: 1;
+      transition-delay: 400ms;
+    }
+
+    .index-section.is-visible .index-cat-col-2 {
+      opacity: 1;
+      transition-delay: 500ms;
+    }
+
+    .index-heading {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      font-weight: 400;
+    }
+
+    .index-desc {
+      margin-top: 24px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+    }
+
+    .index-cta {
+      margin-top: 24px;
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--brand-scarlet);
+      padding-bottom: 3px;
+      transition: color 180ms ease-out;
+    }
+
+    .index-cta:hover {
+      color: var(--brand-scarlet);
+    }
+
+    .index-right-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+
+    .index-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .index-list a {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      transition: color 180ms ease-out;
+    }
+
+    .index-list a:hover {
+      color: var(--brand-scarlet);
+    }
+
+    /* ==================== FEATURED ARTICLES ==================== */
+    .featured-section {
+      margin-top: 210px;
+    }
+
+    .featured-header {
+      padding-top: 28px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      font-weight: 400;
+    }
+
+    .featured-row {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 59.5% 40.5%;
+      align-items: start;
+    }
+
+    .featured-plate-wrap {
+      width: 100%;
+      aspect-ratio: 820 / 462;
+      background-color: var(--bg-plate-article);
+      overflow: hidden;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .featured-section.is-visible .featured-plate-wrap {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .featured-plate-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .featured-index {
+      padding-left: 40px;
+      display: grid;
+      grid-template-columns: 44% 56%;
+      column-gap: 40px;
+      row-gap: 64px;
+    }
+
+    .featured-entry {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 500ms ease-out, transform 500ms ease-out;
+    }
+
+    .featured-section.is-visible .featured-entry:nth-child(1) {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 200ms;
+    }
+
+    .featured-section.is-visible .featured-entry:nth-child(2) {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 320ms;
+    }
+
+    .featured-section.is-visible .featured-entry:nth-child(3) {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 440ms;
+      grid-column: 1 / 2;
+    }
+
+    .featured-entry-title {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 44px;
+      line-height: 48px;
+      letter-spacing: -1.1px;
+      color: var(--ink-primary);
+      transition: color 200ms ease-out;
+    }
+
+    .featured-entry:hover .featured-entry-title {
+      color: var(--brand-scarlet);
+    }
+
+    .featured-meta {
+      margin-top: 24px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-muted);
+    }
+
+    .featured-thumb-row {
+      margin-top: 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .featured-thumb-wrap {
+      width: 204px;
+      height: 114px;
+      background-color: var(--bg-plate-article);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .featured-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 250ms ease-out;
+    }
+
+    .featured-entry:hover .featured-thumb-img {
+      transform: scale(1.02);
+    }
+
+    .featured-read-link {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--brand-scarlet);
+      padding-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    /* ==================== RECENTLY PUBLISHED ==================== */
+    .recent-section {
+      margin-top: 196px;
+    }
+
+    .recent-heading {
+      padding-top: 48px;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--ink-primary);
+      font-weight: 400;
+    }
+
+    .recent-grid {
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 48px;
+    }
+
+    .recent-col {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .recent-entry {
+      position: relative;
+      padding-top: 18px;
+    }
+
+    .recent-entry-rule {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background-color: var(--rule-color);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 500ms ease-out;
+    }
+
+    .recent-section.is-visible .recent-col:nth-child(1) .recent-entry-rule {
+      transform: scaleX(1);
+      transition-delay: 0ms;
+    }
+    .recent-section.is-visible .recent-col:nth-child(2) .recent-entry-rule {
+      transform: scaleX(1);
+      transition-delay: 80ms;
+    }
+    .recent-section.is-visible .recent-col:nth-child(3) .recent-entry-rule {
+      transform: scaleX(1);
+      transition-delay: 160ms;
+    }
+    .recent-section.is-visible .recent-col:nth-child(4) .recent-entry-rule {
+      transform: scaleX(1);
+      transition-delay: 240ms;
+    }
+
+    .recent-title {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 21px;
+      color: var(--ink-primary);
+      transition: color 200ms ease-out;
+    }
+
+    .recent-title:hover {
+      color: var(--brand-scarlet);
+    }
+
+    .recent-meta {
+      margin-top: 7px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-muted);
+    }
+
+    /* ==================== KNOWLEDGE BASE EXPORT ==================== */
+    .export-section {
+      margin-top: 210px;
+    }
+
+    .export-body {
+      padding-top: 48px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .export-tile {
+      width: 105px;
+      height: 105px;
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--brand-scarlet);
+      transition: background-color 180ms ease-out;
+    }
+
+    .export-tile:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .export-arrow-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .export-text-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .export-statement {
+      font-family: var(--font-editorial);
+      font-weight: 400;
+      font-size: 27px;
+      line-height: 33px;
+      letter-spacing: 0.15px;
+      color: var(--ink-primary);
+    }
+
+    .export-links {
+      margin-top: 50px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .export-format-link {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-primary);
+      border-bottom: 1px solid var(--brand-scarlet);
+      padding-bottom: 3px;
+    }
+
+    /* ==================== FOOTER ==================== */
+    .footer-title-block {
+      height: 550px;
+      padding-top: 128px;
+    }
+
+    .footer-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 130px;
+      line-height: 130px;
+      letter-spacing: -2px;
+      text-transform: uppercase;
+      color: var(--ink-white);
+    }
+
+    .footer-title .line-inner {
+      transition: transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .footer-title-block.is-visible .footer-title .line-1 .line-inner {
+      transform: translateY(0);
+      transition-delay: 0ms;
+    }
+
+    .footer-title-block.is-visible .footer-title .line-2 .line-inner {
+      transform: translateY(0);
+      transition-delay: 200ms;
+    }
+
+    .footer-bar {
+      min-height: 65px;
+      border-top: 1px solid var(--rule-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .footer-groups {
+      display: flex;
+      align-items: center;
+      gap: 64px;
+    }
+
+    .footer-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-link {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--ink-primary);
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .brand-mark-footer {
+      width: 60px;
+      height: 50px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1100px) {
+      .spaces-grid {
+        gap: 36px;
+      }
+      .featured-index {
+        padding-left: 24px;
+        column-gap: 24px;
+      }
+      .featured-thumb-wrap {
+        width: 150px;
+        height: 84px;
+      }
+      .recent-grid {
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .container {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .search-box {
+        width: 130px;
+      }
+
+      .hero {
+        height: 760px;
+      }
+
+      .hero-title {
+        font-size: 66px;
+        line-height: 66px;
+        letter-spacing: -1.5px;
+      }
+
+      .hero-plate-wrap {
+        top: 430px;
+        width: calc(100% - 36px);
+        height: 250px;
+      }
+
+      .hero-plate-content {
+        padding: 40px 20px;
+      }
+
+      .hero-intro {
+        font-size: 20px;
+        line-height: 25px;
+      }
+
+      .spaces-section {
+        margin-top: 100px;
+      }
+
+      .spaces-grid {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .space-col {
+        min-height: auto;
+      }
+
+      .space-title {
+        font-size: 42px;
+        line-height: 46px;
+      }
+
+      .index-section {
+        margin-top: 100px;
+      }
+
+      .index-body {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .featured-section {
+        margin-top: 100px;
+      }
+
+      .featured-row {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .featured-index {
+        padding-left: 0;
+        grid-template-columns: 1fr;
+        row-gap: 40px;
+      }
+
+      .featured-entry-title {
+        font-size: 34px;
+        line-height: 38px;
+      }
+
+      .featured-thumb-wrap {
+        width: 204px;
+        height: 114px;
+      }
+
+      .recent-section {
+        margin-top: 100px;
+      }
+
+      .recent-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .export-section {
+        margin-top: 100px;
+      }
+
+      .export-statement {
+        font-size: 22px;
+        line-height: 28px;
+      }
+
+      .footer-title-block {
+        height: auto;
+        padding-top: 100px;
+        padding-bottom: 64px;
+      }
+
+      .footer-title {
+        font-size: 65px;
+        line-height: 65px;
+      }
+
+      .footer-bar {
+        flex-wrap: wrap;
+        gap: 20px;
+        padding: 20px 0;
+      }
+
+      .footer-groups {
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+    }
+
+    /* ==================== REDUCED MOTION ==================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 150ms !important;
+        transition-delay: 0ms !important;
+      }
+      .site-header,
+      .hero-plate-content,
+      .index-lead-col,
+      .index-cat-col,
+      .featured-entry {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .line-inner {
+        transform: none !important;
+      }
+      .hero-plate-wrap,
+      .featured-plate-wrap {
+        clip-path: none !important;
+      }
+      .hero-plate-img {
+        transform: none !important;
+      }
+      .hero-rule-top,
+      .hero-rule-bottom,
+      .section-rule,
+      .recent-entry-rule,
+      .space-link::after {
+        transform: scaleX(1) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header container">
+    <div class="header-left">
+      <a href="#top" aria-label="FAENWALD WIKI">
+        <svg class="brand-mark-header" viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M2 2H19V8H9V14H17V20H9V32H2V2Z" fill="#a72b35"/>
+          <path d="M21 2H38V8H28V14H36V20H28V32H21V2Z" fill="#a72b35"/>
+        </svg>
+      </a>
+      <a href="#exploration-index" class="nav-link-btn">MENU</a>
+    </div>
+
+    <div class="header-right">
+      <form class="search-box" role="search" onsubmit="return false;">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+        </svg>
+        <input type="search" class="search-input" placeholder="Поиск по энциклопедии…" aria-label="Поиск по энциклопедии">
+      </form>
+
+      <button type="button" class="theme-switch" aria-label="Переключить тему">ⅡⅠ</button>
+
+      <div class="lang-group">
+        <span class="lang-item active">
+          <svg class="lang-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>
+          </svg>
+          RU
+        </span>
+        <span class="lang-item inactive">
+          <svg class="lang-glyph" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3L14.2 9.8L21 12L14.2 14.2L12 21L9.8 14.2L3 12L9.8 9.8L12 3Z"/>
+          </svg>
+          EN
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <h1 class="hero-title">
+        <span class="line-mask line-faenwald"><span class="line-inner">FAENWALD</span></span>
+        <span class="line-mask line-wiki"><span class="line-inner">WIKI</span></span>
+      </h1>
+
+      <div class="hero-plate-wrap">
+        <img
+          src="https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/0.jpg"
+          data-img="0"
+          data-ref-image="1"
+          alt="Архивный коллаж старинных карт, гравюры крепостных ворот и географических шкал"
+          class="hero-plate-img"
+        >
+        <div class="hero-plate-scrim"></div>
+        <div class="hero-rule-top"></div>
+        <div class="hero-rule-bottom"></div>
+        <div class="hero-plate-content">
+          <p class="hero-intro">Цифровая энциклопедия мира Фенвальда</p>
+          <a href="#exploration-index" class="hero-cta">
+            <span>Исследовать энциклопедию</span>
+            <span class="arrow-shift">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENCYCLOPEDIA SPACES -->
+    <section class="spaces-section container">
+      <div class="spaces-grid">
+        <div class="space-col reveal-on-scroll">
+          <h2 class="space-title scarlet">
+            <span class="line-mask"><span class="line-inner">Мир</span></span>
+            <span class="line-mask"><span class="line-inner">Фенвальда</span></span>
+          </h2>
+          <a href="#exploration-index" class="space-link scarlet">
+            <span>Исследовать</span>
+            <span class="arrow-shift">→</span>
+          </a>
+        </div>
+
+        <div class="space-col reveal-on-scroll">
+          <h2 class="space-title bronze">
+            <span class="line-mask"><span class="line-inner">Игровой</span></span>
+            <span class="line-mask"><span class="line-inner">справочник</span></span>
+          </h2>
+          <a href="#exploration-index" class="space-link bronze">
+            <span>Открыть</span>
+            <span class="arrow-shift">→</span>
+          </a>
+        </div>
+
+        <div class="space-col reveal-on-scroll">
+          <h2 class="space-title olive">
+            <span class="line-mask"><span class="line-inner">Архив</span></span>
+          </h2>
+          <a href="#exploration-index" class="space-link olive">
+            <span>Просмотреть</span>
+            <span class="arrow-shift">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORATION INDEX -->
+    <section id="exploration-index" class="index-section container reveal-on-scroll">
+      <div class="section-rule"></div>
+      <div class="index-body">
+        <div class="index-lead-col">
+          <h2 class="index-heading">Исследовать<br>энциклопедию</h2>
+          <p class="index-desc">Энциклопедия мира Фенвальда — это обширный ресурс, содержащий статьи о государствах, персонажах, событиях, организациях, религиях и культуре этого мира. Начните исследование с любого раздела, чтобы погрузиться в историю, географию и социальные структуры Фенвальда.</p>
+          <a href="#featured" class="index-cta">К справочнику →</a>
+        </div>
+
+        <div class="index-right-cols">
+          <div class="index-cat-col index-cat-col-1">
+            <ul class="index-list">
+              <li><a href="#featured">География</a></li>
+              <li><a href="#featured">Государства</a></li>
+              <li><a href="#featured">История</a></li>
+              <li><a href="#featured">Народы</a></li>
+            </ul>
+          </div>
+          <div class="index-cat-col index-cat-col-2">
+            <ul class="index-list">
+              <li><a href="#featured">Религия</a></li>
+              <li><a href="#featured">Личности</a></li>
+              <li><a href="#featured">Организации</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED ARTICLES -->
+    <section id="featured" class="featured-section container reveal-on-scroll">
+      <div class="section-rule"></div>
+      <h2 class="featured-header">Featured articles</h2>
+
+      <div class="featured-row">
+        <div class="featured-plate-wrap">
+          <img
+            src="https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/1.jpg"
+            data-img="1"
+            data-ref-image="1"
+            alt="Старинный картографический коллаж с горным хребтом, глобусом и гравюрой укреплённого города"
+            class="featured-plate-img"
+          >
+        </div>
+
+        <div class="featured-index">
+          <article class="featured-entry">
+            <a href="#top" class="featured-entry-title">Княжество<br>Ласточкиной<br>Бухты</a>
+            <div class="featured-meta">
+              <div>Государства</div>
+              <div>17.03.2026</div>
+            </div>
+            <div class="featured-thumb-row">
+              <div class="featured-thumb-wrap">
+                <img
+                  src="https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/2.jpg"
+                  data-img="2"
+                  alt="Фрагмент старинной карты с терракотовой сушей и тёмной гравюрой укрепления"
+                  class="featured-thumb-img"
+                >
+              </div>
+              <a href="#top" class="featured-read-link">Читать →</a>
+            </div>
+          </article>
+
+          <article class="featured-entry">
+            <a href="#top" class="featured-entry-title">Императорский<br>легион</a>
+            <div class="featured-meta">
+              <div>Организации</div>
+              <div>19.03.2026</div>
+            </div>
+            <div class="featured-thumb-row">
+              <div class="featured-thumb-wrap">
+                <img
+                  src="https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/3.jpg"
+                  data-img="3"
+                  alt="Гравюра в тяжёлой штриховке с изображением латников и знаменосца"
+                  class="featured-thumb-img"
+                >
+              </div>
+              <a href="#top" class="featured-read-link">Читать →</a>
+            </div>
+          </article>
+
+          <article class="featured-entry">
+            <a href="#top" class="featured-entry-title">Корпорация<br>«Свободное<br>братство»</a>
+            <div class="featured-meta">
+              <div>Организации</div>
+              <div>19.03.2026</div>
+            </div>
+            <div class="featured-thumb-row">
+              <div class="featured-thumb-wrap">
+                <img
+                  src="https://tryjuice.ai/api/photos/e68bd307-cc6a-449d-a060-41a52aacdd94/4.jpg"
+                  data-img="4"
+                  alt="Гравюра укреплённого здания под фрагментом старинной карты"
+                  class="featured-thumb-img"
+                >
+              </div>
+              <a href="#top" class="featured-read-link">Читать →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENTLY PUBLISHED -->
+    <section class="recent-section container reveal-on-scroll">
+      <div class="section-rule"></div>
+      <h2 class="recent-heading">Recently published</h2>
+
+      <div class="recent-grid">
+        <div class="recent-col">
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Княжество Ласточкиной Бухты</a>
+            <div class="recent-meta">
+              <div>Государства</div>
+              <div>17.03.2026</div>
+            </div>
+          </article>
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Императорский легион</a>
+            <div class="recent-meta">
+              <div>Организации</div>
+              <div>19.03.2026</div>
+            </div>
+          </article>
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Корпорация «Свободное братство»</a>
+            <div class="recent-meta">
+              <div>Организации</div>
+              <div>19.03.2026</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="recent-col">
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Гильдия вольных строителей</a>
+            <div class="recent-meta">
+              <div>Организации</div>
+              <div>20.03.2026</div>
+            </div>
+          </article>
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Княжество Ривенмур</a>
+            <div class="recent-meta">
+              <div>Государства</div>
+              <div>20.03.2026</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="recent-col">
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Королевство Валерия</a>
+            <div class="recent-meta">
+              <div>Государства</div>
+              <div>21.03.2026</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="recent-col">
+          <article class="recent-entry">
+            <div class="recent-entry-rule"></div>
+            <a href="#top" class="recent-title">Княжество Астерран</a>
+            <div class="recent-meta">
+              <div>Государства</div>
+              <div>22.03.2026</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KNOWLEDGE BASE EXPORT -->
+    <section class="export-section container reveal-on-scroll">
+      <div class="section-rule"></div>
+      <div class="export-body">
+        <a href="#top" class="export-tile" aria-label="Экспорт базы знаний">
+          <svg class="export-arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="13 6 19 12 13 18"/>
+          </svg>
+        </a>
+        <div class="export-text-col">
+          <p class="export-statement">База знаний мира Фенвальда доступна<br>для экспорта в форматах .xlsx, .json, .csv</p>
+          <div class="export-links">
+            <a href="#top" class="export-format-link">.XLSX</a>
+            <a href="#top" class="export-format-link">.JSON</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER TITLE -->
+  <div class="footer-title-block container reveal-on-scroll">
+    <div class="footer-title">
+      <span class="line-mask line-1"><span class="line-inner">FAENWALD</span></span>
+      <span class="line-mask line-2"><span class="line-inner">WIKI</span></span>
+    </div>
+  </div>
+
+  <!-- FOOTER BAR -->
+  <footer class="container">
+    <div class="footer-bar">
+      <div class="footer-groups">
+        <div class="footer-group">
+          <a href="#top" class="footer-link">О проекте</a>
+          <a href="#top" class="footer-link">Связаться с авторами</a>
+          <a href="#top" class="footer-link">Политика конфиденциальности</a>
+        </div>
+        <div class="footer-group">
+          <a href="#top" class="footer-link">Discord</a>
+          <a href="#top" class="footer-link">Telegram</a>
+          <a href="#top" class="footer-link">GitHub</a>
+        </div>
+      </div>
+
+      <a href="#top" aria-label="FAENWALD WIKI">
+        <svg class="brand-mark-footer" viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M2 2H19V8H9V14H17V20H9V32H2V2Z" fill="#a72b35"/>
+          <path d="M21 2H38V8H28V14H36V20H28V32H21V2Z" fill="#a72b35"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      try {
+        var targets = document.querySelectorAll('.reveal-on-scroll');
+        if (!('IntersectionObserver' in window)) {
+          targets.forEach(function (el) {
+            el.classList.add('is-visible');
+          });
+          return;
+        }
+
+        var observer = new IntersectionObserver(
+          function (entries, obs) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        targets.forEach(function (el) {
+          observer.observe(el);
+        });
+      } catch (e) {
+        var fallback = document.querySelectorAll('.reveal-on-scroll');
+        fallback.forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

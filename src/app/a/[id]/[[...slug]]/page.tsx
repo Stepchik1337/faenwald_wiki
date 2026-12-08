@@ -1,0 +1,216 @@
+import { actor } from "@/server/auth";
+import { visibleArticles } from "@/server/reading";
+import { label } from "@/domain/i18n";
+import { TableOfContents } from "@/components/TableOfContents";
+import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { categories, tags, articleUrl } from "@/server/articles";
+import { headingId, wikiTokens } from "@/domain/content";
+import { Markdown } from "@/components/Markdown";
+import { ArticleActions } from "@/components/Controls";
+import { ReaderExperience } from "@/components/ReaderExperience";
+import { QuickArticleEditor } from "@/components/QuickArticleEditor";
+export default async function ArticlePage({
+  params,
+}: {
+  params: Promise<{ id: string; slug?: string[] }>;
+}) {
+  const { id, slug } = await params;
+  const [all, cats, ts] = await Promise.all([
+    visibleArticles(),
+    categories(),
+    tags(),
+  ]);
+  const editor = await actor();
+  const a = all.find((a) => a.public_id === id);
+  if (!a) notFound();
+  let requestedSlug: string | undefined;
+  try {
+    requestedSlug = slug
+      ? slug.map((segment) => decodeURIComponent(segment)).join("/")
+      : undefined;
+  } catch {
+    notFound();
+  }
+  if (requestedSlug !== a.content.slug) redirect(articleUrl(a));
+  const c = a.content,
+    category = cats.find((x) => x.id === c.categoryId);
+  const headings = [...c.markdown.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1]);
+  const backlinks = all.filter((b) =>
+    wikiTokens(b.content.markdown).some((t) => t.target === id),
+  );
+  const related = all.filter((b) =>
+    c.relations.some((r) => r.target === b.public_id),
+  );
+  const targets = all.map((b) => ({
+    id: b.public_id,
+    title: b.content.title,
+    description: b.content.description,
+    url: articleUrl(b),
+  }));
+  const parents = [];
+  let current = category;
+  const seen = new Set<string>();
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    parents.unshift(current);
+    current = cats.find((x) => x.id === current!.parent_id);
+  }
+  return (
+    <div className="article-layout">
+      <article className="wiki-article">
+        <ReaderExperience
+          headings={headings}
+          category={
+            category ? { id: category.id, name: category.name } : undefined
+          }
+          words={c.markdown.split(/\s+/).length}
+          canEdit={Boolean(editor)}
+        />
+        <nav className="breadcrumbs">
+          <Link href="/">Главная</Link> /{" "}
+          <Link href={"/catalog?space=" + c.space}>{label(c.space)}</Link>
+          {parents.map((p) => (
+            <span key={p.id}>
+              {" "}
+              / <Link href={"/categories/" + p.id}>{p.name}</Link>
+            </span>
+          ))}
+        </nav>
+        <p className="eyebrow work-only">
+          {a.public_id} · {label(c.type)}
+        </p>
+        <h1>{c.title}</h1>
+        <p className="lead">{c.description}</p>
+        <div className="badges work-only">
+          {[c.canonicity, c.knowledge, c.source].map((s) => (
+            <span className="chip" key={s}>
+              {label(s)}
+            </span>
+          ))}
+        </div>
+        {c.demo && (
+          <p className="notice">
+            Демонстрационный материал. Не является утверждённым каноном.
+          </p>
+        )}
+        <div>
+          {ts
+            .filter((t) => c.tagIds.includes(t.id))
+            .map((t) => (
+              <Link className="chip" key={t.id} href={"/tags/" + t.id}>
+                #{t.name}
+              </Link>
+            ))}
+        </div>
+        <ArticleActions id={id} title={c.title} />
+        {editor && (
+          <div className="article-context-actions">
+            <QuickArticleEditor
+              articleId={a.id}
+              categoryName={category?.name}
+              role={editor.role}
+              targets={targets}
+              tags={ts}
+            />
+            {category && (
+              <QuickArticleEditor
+                categoryId={category.id}
+                categoryName={category.name}
+                space={c.space}
+                role={editor.role}
+                targets={targets}
+                tags={ts}
+                trigger="＋ Статья в этом разделе"
+              />
+            )}
+          </div>
+        )}
+        {c.cover && (
+          <img
+            className="cover"
+            src={c.cover}
+            alt={"Иллюстрация к статье " + c.title}
+          />
+        )}
+        <Markdown source={c.markdown} targets={targets} />
+        {Object.keys(c.metadata).length > 0 && (
+          <section className="infobox">
+            <h2>Информационная карточка</h2>
+            <dl>
+              {Object.entries(c.metadata).map(([k, v]) => (
+                <div key={k}>
+                  <dt>{label(k)}</dt>
+                  <dd>{renderValue(v, targets)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+        {c.aliases.length > 0 && <p>Другие названия: {c.aliases.join(", ")}</p>}
+        <section className={c.relations.length ? undefined : "work-only"}>
+          <h2>Связанные объекты</h2>
+          {c.relations.map((r, i) => (
+            <p key={i}>
+              {label(r.type)}:{" "}
+              <Link href={targets.find((t) => t.id === r.target)?.url || "#"}>
+                {targets.find((t) => t.id === r.target)?.title}
+              </Link>
+              {r.starts && ` · ${r.starts}`}
+              {r.ends && ` — ${r.ends}`}
+            </p>
+          ))}
+        </section>
+        <section className={backlinks.length ? undefined : "work-only"}>
+          <h2>Обратные ссылки</h2>
+          {backlinks.length ? (
+            backlinks.map((b) => (
+              <div key={b.id} className="backlink">
+                <Link href={articleUrl(b)}>{b.content.title}</Link>
+                <small>
+                  {cats.find((c) => c.id === b.content.categoryId)?.name}
+                </small>
+                <p>
+                  {
+                    wikiTokens(b.content.markdown).find((t) => t.target === id)
+                      ?.label
+                  }
+                </p>
+              </div>
+            ))
+          ) : (
+            <p>Пока нет входящих ссылок.</p>
+          )}
+        </section>
+        <p className="muted work-only">
+          Редакция {a.revision} · Опубликовано{" "}
+          {new Date(a.published_at!).toLocaleDateString("ru-RU")}
+        </p>
+      </article>
+      <aside className="toc">
+        <h3>На этой странице</h3>
+        <TableOfContents headings={headings} />
+        <h3>Связанные статьи</h3>
+        {related.map((b) => (
+          <Link key={b.id} href={articleUrl(b)}>
+            {b.content.title}
+          </Link>
+        ))}
+      </aside>
+    </div>
+  );
+}
+function renderValue(
+  v: unknown,
+  targets: { id: string; url: string; title: string }[],
+): React.ReactNode {
+  if (Array.isArray(v))
+    return v.map((x, i) => (
+      <span key={i}>
+        {i > 0 ? ", " : ""}
+        {renderValue(x, targets)}
+      </span>
+    ));
+  const t = targets.find((t) => t.id === v);
+  return t ? <Link href={t.url}>{t.title}</Link> : String(v ?? "—");
+}
