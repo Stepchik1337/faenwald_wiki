@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "admin:ordinary": "tsx scripts/bootstrap-ordinary.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "db:local-start": "tsx scripts/local-postgres.ts start",
     "db:local-stop": "tsx scripts/local-postgres.ts stop",

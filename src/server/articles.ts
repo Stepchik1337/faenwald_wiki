@@ -1,3 +1,4 @@
+import { audit } from "./accounts";
 import { randomUUID } from "node:crypto";
 import { db, rows, sql, transaction, type Executor } from "./db";
 import {
@@ -211,6 +212,7 @@ export async function saveArticle(
     version?: number;
     publish?: boolean;
     comment?: string;
+    administrative?: boolean;
   },
 ) {
   let c = contentSchema.parse(input);
@@ -293,6 +295,19 @@ export async function saveArticle(
     await tx.execute(
       sql`UPDATE articles SET draft_category_id=${c.categoryId} ${options.publish ? sql`,published_category_id=${c.categoryId}` : sql``} WHERE id=${a.id}`,
     );
+    if (options.administrative)
+      await audit(
+        tx,
+        actor.id,
+        options.publish ? "wiki.publish" : "wiki.save",
+        a.id,
+        {
+          fromVersion: options.id ? a.version : null,
+          toVersion: a.version + 1,
+          before: options.id ? a.status : null,
+          after: options.publish ? "Published" : a.status,
+        },
+      );
     return (
       await rows<Article>(tx, sql`SELECT * FROM articles WHERE id=${a.id}`)
     )[0];
@@ -303,6 +318,7 @@ export async function changeStatus(
   status: "Draft" | "Archived",
   version: number,
   actor: Actor,
+  administrative = false,
 ) {
   return transaction(async (tx) => {
     await tx.execute(
@@ -323,6 +339,11 @@ export async function changeStatus(
       sql`UPDATE articles SET status=${status},version=version+1,updated_at=now() WHERE id=${id}`,
     );
     await refreshSearchIndex(tx);
+    if (administrative)
+      await audit(tx, actor.id, "wiki.status", a.id, {
+        from: a.status,
+        to: status,
+      });
     return (
       await rows<Article>(tx, sql`SELECT * FROM articles WHERE id=${id}`)
     )[0];
@@ -333,6 +354,7 @@ export async function restoreRevision(
   number: number,
   version: number,
   actor: Actor,
+  administrative = false,
 ) {
   const [revision] = await rows<{ snapshot: Content }>(
     db,
@@ -364,6 +386,7 @@ export async function restoreRevision(
     version,
     publish: true,
     comment: `Восстановлена редакция ${number}`,
+    administrative,
   });
 }
 export async function readableArticle(id: string, actor?: Actor | null) {

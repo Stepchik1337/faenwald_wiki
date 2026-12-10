@@ -1,9 +1,10 @@
+import { audit } from "./accounts";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { transaction, rows, sql } from "./db";
 import { categories, refreshSearchIndex } from "./articles";
 import { spaces } from "@/domain/content";
-export async function saveCategory(input: unknown) {
+export async function saveCategory(input: unknown, actorId?: string) {
   const c = z
     .object({
       id: z.uuid().optional(),
@@ -27,6 +28,7 @@ export async function saveCategory(input: unknown) {
         throw new Error("Недопустимый родитель");
       current = parent.parent_id;
     }
+    const id = c.id ?? randomUUID();
     if (c.id) {
       const old = all.find((v) => v.id === c.id);
       if (!old) throw new Error("Категория не найдена");
@@ -39,12 +41,18 @@ export async function saveCategory(input: unknown) {
       );
     } else
       await tx.execute(
-        sql`INSERT INTO categories(id,name,space,parent_id) VALUES(${randomUUID()},${c.name},${c.space},${c.parentId})`,
+        sql`INSERT INTO categories(id,name,space,parent_id) VALUES(${id},${c.name},${c.space},${c.parentId})`,
       );
     await refreshSearchIndex(tx);
+    if (actorId)
+      await audit(tx, actorId, "wiki.category.save", id, {
+        name: c.name,
+        parentId: c.parentId,
+        space: c.space,
+      });
   });
 }
-export async function deleteCategory(id: string) {
+export async function deleteCategory(id: string, actorId?: string) {
   z.uuid().parse(id);
   return transaction(async (tx) => {
     await tx.execute(
@@ -55,23 +63,34 @@ export async function deleteCategory(id: string) {
       sql`SELECT id FROM articles WHERE draft->>'categoryId'=${id} OR published->>'categoryId'=${id} UNION ALL SELECT id FROM categories WHERE parent_id=${id}`,
     );
     if (used.length) throw new Error("Категория занята");
-    await tx.execute(sql`DELETE FROM categories WHERE id=${id}`);
+    const deleted = await rows(
+      tx,
+      sql`DELETE FROM categories WHERE id=${id} RETURNING name,space`,
+    );
+    if (actorId && deleted.length)
+      await audit(
+        tx,
+        actorId,
+        "wiki.category.delete",
+        id,
+        deleted[0] as object,
+      );
   });
 }
-export async function saveTag(name: string, id?: string) {
+export async function saveTag(name: string, id?: string, actorId?: string) {
   z.string().trim().min(1).max(100).parse(name);
   if (id) z.uuid().parse(id);
   return transaction(async (tx) => {
     await tx.execute(sql`LOCK TABLE articles,tags IN SHARE ROW EXCLUSIVE MODE`);
+    const key = id ?? randomUUID();
     if (id) await tx.execute(sql`UPDATE tags SET name=${name} WHERE id=${id}`);
     else
-      await tx.execute(
-        sql`INSERT INTO tags(id,name) VALUES(${randomUUID()},${name})`,
-      );
+      await tx.execute(sql`INSERT INTO tags(id,name) VALUES(${key},${name})`);
     await refreshSearchIndex(tx);
+    if (actorId) await audit(tx, actorId, "wiki.tag.save", key, { name });
   });
 }
-export async function mergeTag(from: string, to: string) {
+export async function mergeTag(from: string, to: string, actorId?: string) {
   z.uuid().parse(from);
   z.uuid().parse(to);
   if (from === to) throw new Error("Одинаковые теги");
@@ -105,5 +124,6 @@ export async function mergeTag(from: string, to: string) {
     await tx.execute(sql`DELETE FROM article_tags WHERE tag_id=${from}`);
     await tx.execute(sql`DELETE FROM tags WHERE id=${from}`);
     await refreshSearchIndex(tx);
+    if (actorId) await audit(tx, actorId, "wiki.tag.merge", from, { into: to });
   });
 }

@@ -2,12 +2,19 @@ import "dotenv/config";
 import { writeFile } from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hash } from "bcryptjs";
-import { db, sql } from "../src/server/db";
+import { sql, transaction } from "../src/server/db";
 const email = "admin@faenwald.local",
   password = randomBytes(24).toString("base64url");
-await db.execute(
-  sql`INSERT INTO users(id,email,name,password_hash,role) VALUES(${randomUUID()},${email},'Администратор',${await hash(password, 12)},'Administrator')`,
-);
+const id = randomUUID();
+const digest = await hash(password, 12);
+await transaction(async (tx) => {
+  await tx.execute(
+    sql`INSERT INTO users(id,email,name,password_hash,role) VALUES(${id},${email},'Администратор',${digest},'Administrator')`,
+  );
+  await tx.execute(
+    sql`INSERT INTO game_user_roles VALUES(${id},'PLAYER'),(${id},'ADMIN')`,
+  );
+});
 await writeFile(
   ".local-credentials.txt",
   `Email: ${email}\nPassword: ${password}\n`,
