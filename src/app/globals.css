@@ -143,12 +143,26 @@ header form {
   margin-left: auto;
   font-size: 0.85rem;
 }
-.spaces {
+.platform-nav {
   display: flex;
-  gap: 30px;
-  padding: 12px 30px;
+  flex-wrap: wrap;
+  gap: 4px 30px;
+  padding: 6px 30px;
   border-bottom: 1px solid var(--line);
   font-size: 0.88rem;
+}
+.platform-nav a {
+  padding: 8px 0 6px;
+  border-bottom: 2px solid transparent;
+}
+.platform-nav a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--bronze);
+}
+.platform-nav a:focus-visible,
+.landing-space:focus-visible {
+  outline: 2px solid var(--bronze);
+  outline-offset: 4px;
 }
 .shell {
   display: grid;
@@ -553,11 +567,9 @@ mark {
     font-size: 0.7rem;
     padding: 5px 7px;
   }
-  .spaces {
-    overflow-x: auto;
-    white-space: nowrap;
-    padding: 12px 16px;
-    gap: 20px;
+  .platform-nav {
+    padding-inline: 16px;
+    column-gap: 16px;
   }
   .shell {
     display: block;
@@ -646,7 +658,7 @@ mark {
 :root:not([data-mode="work"]) .work-only {
   display: none !important;
 }
-.spaces a,
+.platform-nav a,
 .sidebar h3,
 .card h2 {
   font-weight: 700;
@@ -1082,7 +1094,7 @@ mark {
 }
 :root[data-mode="reading"]:has(.wiki-article) body > header,
 :root[data-mode="reading"]:has(.wiki-article) header,
-:root[data-mode="reading"]:has(.wiki-article) .spaces,
+:root[data-mode="reading"]:has(.wiki-article) .platform-nav,
 :root[data-mode="reading"]:has(.wiki-article) .sidebar,
 :root[data-mode="reading"]:has(.wiki-article) footer,
 :root[data-mode="reading"]:has(.wiki-article) .toc {
@@ -1614,10 +1626,22 @@ mark {
   color: var(--bronze);
   margin-top: 4px;
 }
+:root:has(.platform-placeholder) .sidebar,
 :root:has(.landing-page) .sidebar,
-:root:has(.landing-page) .spaces,
+:root:has(.landing-page) .platform-nav,
 :root:has(.landing-page) .mode-switch {
   display: none;
+}
+:root:has(.platform-placeholder) .shell {
+  display: block;
+  max-width: 1440px;
+}
+.platform-placeholder {
+  padding-block: clamp(24px, 7vw, 100px);
+  border-bottom: 1px solid var(--line);
+}
+.platform-placeholder h1 {
+  margin-top: 0;
 }
 :root:has(.landing-page) .shell {
   display: block;
@@ -1719,11 +1743,11 @@ mark {
     repeating-linear-gradient(15deg, #ac966d0d 0 1px, transparent 1px 40px),
     var(--surface);
 }
-.decorative-plate > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.plate-art {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
   filter: grayscale(0.45) contrast(1.1);
   opacity: 0.78;
 }
@@ -1787,6 +1811,7 @@ mark {
 }
 .landing-space {
   display: flex;
+  min-height: 205px;
   flex-direction: column;
   align-items: start;
   color: var(--bronze);
@@ -1802,21 +1827,22 @@ mark {
   display: block;
 }
 .landing-space h2 {
-  font: 400 clamp(30px, 3.8vw, 58px)/0.98 var(--landing-serif);
+  font: 400 clamp(30px, 3.8vw, 58px)/1.05 var(--landing-serif);
   margin: 18px 0;
   max-width: 360px;
   color: inherit;
   overflow-wrap: anywhere;
 }
 .landing-space p {
-  font-size: 0.75rem;
   color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
   margin: 0 0 25px;
 }
-.space-tone-0 {
+.space-tone-burgundy {
   color: var(--landing-scarlet);
 }
-.space-tone-2 {
+.space-tone-olive {
   color: var(--landing-olive);
 }
 .landing-space-action {
@@ -1831,7 +1857,7 @@ mark {
 .landing-space-action > span {
   transition: transform 0.18s ease;
 }
-.landing-space:hover .landing-space-action > span {
+.landing-space:is(:hover, :focus-visible) .landing-space-action > span {
   transform: translateX(5px);
 }
 .landing-index {
@@ -2124,6 +2150,7 @@ mark {
   }
   .landing-space {
     display: grid;
+    min-height: 0;
     grid-template-columns: 25px minmax(0, 1fr);
     gap: 10px 14px;
     align-items: center;
