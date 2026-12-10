@@ -1627,11 +1627,13 @@ mark {
   margin-top: 4px;
 }
 :root:has(.platform-placeholder) .sidebar,
+:root:has(.state-economy) .sidebar,
 :root:has(.landing-page) .sidebar,
 :root:has(.landing-page) .platform-nav,
 :root:has(.landing-page) .mode-switch {
   display: none;
 }
+:root:has(.state-economy) .shell,
 :root:has(.platform-placeholder) .shell {
   display: block;
   max-width: 1440px;

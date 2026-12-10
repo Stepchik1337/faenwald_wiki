@@ -1,0 +1,327 @@
+.state-economy {
+  --office-line: #473c34;
+  --office-gold: #d3b781;
+  --office-mint: #a5cecc;
+  --office-positive: #b7c58b;
+  --office-negative: #f0a3ab;
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding-bottom: 36px;
+}
+.economy-heading,
+.economy-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.economy-heading {
+  align-items: end;
+  padding: clamp(20px, 4vw, 52px) 0 18px;
+  border-bottom: 1px solid var(--office-line);
+}
+.economy-heading h1 {
+  margin: 4px 0 8px;
+  font:
+    400 clamp(2.4rem, 5vw, 4.7rem)/1.08 "Cormorant Garamond",
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.economy-heading p {
+  margin: 0;
+  color: var(--muted);
+}
+.economy-heading .economy-kicker {
+  color: var(--office-gold);
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+}
+.economy-heading-actions {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.economy-heading-actions small {
+  font-size: 0.78rem;
+}
+.economy-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.economy-navigation button {
+  text-align: left;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  border-radius: 0;
+  color: var(--muted);
+}
+.economy-navigation button[aria-pressed="true"] {
+  border-color: var(--office-gold);
+  color: var(--text);
+}
+.state-economy :focus-visible {
+  outline: 2px solid var(--office-gold);
+  outline-offset: 3px;
+}
+.state-economy [hidden] {
+  display: none;
+}
+.economy-stack {
+  display: grid;
+  gap: 18px;
+}
+.economy-columns,
+.economy-trees,
+.economy-order-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.economy-trees {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.economy-order-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.economy-card {
+  min-width: 0;
+  padding: clamp(16px, 2.7vw, 30px);
+  border: 1px solid var(--office-line);
+  border-radius: var(--radius);
+  background: linear-gradient(140deg, #242125, #1d2022 78%);
+}
+.economy-card h2,
+.economy-tree h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+}
+.economy-card h3,
+.economy-tree h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.economy-summary {
+  border-top: 2px solid var(--office-gold);
+}
+.economy-balance {
+  display: block;
+  font:
+    400 clamp(2.8rem, 7vw, 5.2rem)/1.2 Georgia,
+    serif;
+  color: var(--office-mint);
+  overflow-wrap: anywhere;
+  margin: 12px 0 16px;
+}
+.economy-metrics,
+.economy-fields {
+  display: grid;
+  gap: 8px 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 10px 0;
+}
+.economy-summary .economy-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.economy-metric {
+  border-top: 1px solid var(--office-line);
+  padding: 8px 0;
+  min-width: 0;
+}
+.economy-metric dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.economy-metric dd {
+  color: var(--office-mint);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.economy-positive,
+.economy-metric dd.economy-positive {
+  color: var(--office-positive);
+}
+.economy-negative,
+.economy-metric dd.economy-negative {
+  color: var(--office-negative);
+}
+.economy-current strong {
+  display: block;
+  color: var(--office-gold);
+  margin-top: 8px;
+}
+.economy-current p,
+.economy-details p {
+  margin: 8px 0 0;
+}
+.economy-details {
+  margin-top: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--office-line);
+  padding-top: 10px;
+}
+.economy-details summary {
+  color: var(--office-gold);
+  cursor: pointer;
+}
+.economy-field {
+  margin: 3px 0;
+  color: var(--office-gold);
+  min-width: 0;
+}
+.economy-field input {
+  border-color: #726044;
+  color: var(--office-gold);
+  font-variant-numeric: tabular-nums;
+}
+.economy-scale {
+  padding: 10px 0;
+  border-top: 1px solid var(--office-line);
+}
+.economy-scale input[type="range"] {
+  appearance: none;
+  padding: 0;
+  height: 8px;
+  cursor: pointer;
+  border: 0;
+  margin: 12px 0 0;
+}
+.economy-scale input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #252123;
+  background: var(--office-gold);
+}
+.economy-scale input[type="range"]::-moz-range-thumb {
+  background: var(--office-gold);
+}
+.economy-track {
+  position: relative;
+  height: 7px;
+  margin-inline: 8px;
+}
+.economy-track span {
+  display: block;
+  position: absolute;
+  width: 2px;
+  height: 6px;
+}
+.economy-cap-marker {
+  background: var(--office-mint);
+}
+.economy-tech-marker {
+  background: var(--office-gold);
+}
+.economy-scale-note,
+.economy-society-note {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.economy-errors {
+  color: var(--office-negative);
+  border-left: 2px solid #a34a59;
+  padding: 6px 10px 6px 24px;
+  list-style: disc;
+  margin: 12px 0;
+}
+.economy-tree {
+  --tree-color: var(--office-gold);
+}
+.economy-tree-productive {
+  --tree-color: var(--office-positive);
+}
+.economy-tree-exploitative {
+  --tree-color: var(--office-negative);
+}
+.economy-tree h2 {
+  color: var(--tree-color);
+  margin: 0 0 14px;
+}
+.economy-tree ol {
+  display: grid;
+  gap: 12px;
+  border-left: 1px solid var(--tree-color);
+  padding-left: 12px;
+  list-style: none;
+}
+.economy-tree li {
+  border: 1px solid var(--office-line);
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.economy-tree li.economy-tier-active {
+  border-color: var(--tree-color);
+}
+.economy-tree li p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.economy-tier,
+.economy-badges {
+  color: var(--tree-color);
+  font-size: 0.75rem;
+}
+.economy-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.economy-tree li a,
+.economy-wiki-link {
+  display: inline-block;
+  margin: 6px 0;
+}
+.economy-order .economy-metrics {
+  grid-template-columns: 1fr;
+}
+.economy-stepper,
+.economy-ledger-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+.economy-ledger-row {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  margin: 12px 0;
+}
+.economy-stepper button,
+.economy-ledger-row button {
+  margin-bottom: 3px;
+}
+.economy-stepper button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (max-width: 1050px) {
+  .economy-order-grid,
+  .economy-summary .economy-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .economy-columns,
+  .economy-trees {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .economy-order-grid,
+  .economy-ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .economy-order .economy-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

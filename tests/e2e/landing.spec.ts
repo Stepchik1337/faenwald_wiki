@@ -100,7 +100,11 @@ test("platform cards, direct routes and shared navigation", async ({
         page.getByRole("heading", { name: section.heading, level: 1 }),
       ).toBeVisible();
       await expect(
-        page.getByText("Раздел находится в разработке."),
+        section.href === "/map"
+          ? page.getByText("Раздел находится в разработке.")
+          : page.getByRole("navigation", {
+              name: "Разделы государственной канцелярии",
+            }),
       ).toBeVisible();
     }
 
