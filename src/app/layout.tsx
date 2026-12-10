@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { categories, articleUrl } from "@/server/articles";
 import { Navigation } from "@/components/Navigation";
+import { PlatformNavigation } from "@/components/PlatformNavigation";
 import { Monogram } from "@/components/Monogram";
 import { ExportDialog, SearchShortcut } from "@/components/Controls";
 import "./globals.css";
@@ -78,11 +79,7 @@ export default async function Layout({
               )}
             </div>
           </header>
-          <nav className="spaces" aria-label="Пространства">
-            <Link href="/catalog?space=Lore">Мир Фенвальда</Link>
-            <Link href="/catalog?space=Rules">Игровой справочник</Link>
-            <Link href="/catalog?space=Archive">Архив</Link>
-          </nav>
+          <PlatformNavigation />
           <div className="shell">
             <aside className="sidebar">
               <Navigation

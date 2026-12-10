@@ -21,15 +21,6 @@ test("Juice landing connects to real wiki routes without language or footer plac
   expect(
     links.every((href) => href?.startsWith("/") && !href.startsWith("/#")),
   ).toBe(true);
-  await page
-    .locator(".landing-space")
-    .filter({ hasText: "Игровой справочник" })
-    .click();
-  await expect(page).toHaveURL(/catalog\?space=Rules/);
-  await expect(
-    page.getByRole("heading", { name: "Статьи энциклопедии", exact: true }),
-  ).toBeVisible();
-  await page.goto("/");
   await page.locator(".landing-category-list a").first().click();
   await expect(page).toHaveURL(/categories\//);
   await expect(page.locator("main h1")).toBeVisible();
@@ -44,6 +35,125 @@ test("Juice landing connects to real wiki routes without language or footer plac
     ),
   ).toBe(true);
 });
+const platformSections = [
+  {
+    title: "Мир Фенвальда",
+    description: "Интерактивная карта государств, фенвальдское полотно войны",
+    action: "Исследовать",
+    href: "/map",
+    heading: "Мир Фенвальда",
+  },
+  {
+    title: "Игровой справочник",
+    description:
+      "Богатая история нашего великого государства и варварских окрестностей",
+    action: "Открыть",
+    href: "/catalog",
+    heading: "Статьи энциклопедии",
+  },
+  {
+    title: "Данные о государстве",
+    description: "Сводки, отчеты. Рай всякого крючкотворца",
+    action: "Просмотреть",
+    href: "/states",
+    heading: "Данные о государстве",
+  },
+] as const;
+
+test("platform cards, direct routes and shared navigation", async ({
+  page,
+}) => {
+  for (const [index, section] of platformSections.entries()) {
+    await page.goto("/");
+    const cards = page.getByRole("region", { name: "Разделы платформы" });
+    await expect(cards.getByRole("link")).toHaveCount(3);
+    const card = cards.getByRole("link").filter({ hasText: section.title });
+    await expect(card).toHaveAttribute("href", section.href);
+    await expect(
+      card.getByRole("heading", { name: section.title }),
+    ).toBeVisible();
+    await expect(
+      card.getByText(section.description, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      card.getByText(section.action, { exact: false }),
+    ).toBeVisible();
+    await expect(
+      card.getByText(`0${index + 1}`, { exact: true }),
+    ).toBeVisible();
+    await card.click();
+    await expect(page).toHaveURL(section.href);
+    await expect(
+      page.getByRole("heading", { name: section.heading, level: 1 }),
+    ).toBeVisible();
+
+    if (section.href === "/catalog") {
+      const space = page.getByRole("combobox", { name: /^Пространство/ });
+      await expect(space).toHaveValue("");
+      for (const value of ["Lore", "Rules", "Archive"]) {
+        await expect(space.locator(`option[value="${value}"]`)).toHaveCount(1);
+      }
+    } else {
+      await page.goto(section.href);
+      await page.reload();
+      await expect(
+        page.getByRole("heading", { name: section.heading, level: 1 }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Раздел находится в разработке."),
+      ).toBeVisible();
+    }
+
+    const nav = page.getByRole("navigation", { name: "Основные разделы" });
+    await expect(nav.getByRole("link")).toHaveCount(3);
+    for (const destination of platformSections) {
+      const link = nav.getByRole("link", {
+        name: destination.title,
+        exact: true,
+      });
+      await expect(link).toHaveAttribute("href", destination.href);
+      if (destination.href === section.href) {
+        await expect(link).toHaveAttribute("aria-current", "page");
+      } else {
+        await expect(link).not.toHaveAttribute("aria-current", "page");
+      }
+    }
+    const first = nav.getByRole("link").first();
+    await first.focus();
+    await page.keyboard.press("Tab");
+    await expect(nav.getByRole("link").nth(1)).toBeFocused();
+    const next = index === 1 ? platformSections[2] : platformSections[1];
+    if (index === 1) await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(next.href);
+    await page
+      .getByRole("link", { name: "FAENWALD WIKI", exact: true })
+      .click();
+    await expect(page).toHaveURL("/");
+  }
+});
+
+test("platform navigation and cards fit a tablet viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  for (const route of ["/", "/map", "/catalog", "/states"]) {
+    await page.goto(route);
+    await expect(page.getByRole("main")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(820);
+  }
+  await page.goto("/a/FW-ART-000002/barony");
+  await expect(
+    page.getByRole("navigation", { name: "Основные разделы" }),
+  ).toBeHidden();
+  await page.getByRole("button", { name: "К обзору" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Основные разделы" }),
+  ).toBeVisible();
+});
+
 test("downloaded design entry opens the functional wiki", async ({ page }) => {
   await page.goto(
     pathToFileURL(resolve("design/juice-qQPPBLFb3hrKnRl/design.html")).href,

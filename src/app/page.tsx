@@ -3,6 +3,7 @@ import { actor } from "@/server/auth";
 import Link from "next/link";
 import { articleUrl, categories } from "@/server/articles";
 import { label } from "@/domain/i18n";
+import { platformSections } from "@/domain/platform";
 import { LocalLibrary } from "@/components/Controls";
 import { DecorativePlate } from "@/components/DecorativePlate";
 import { Monogram } from "@/components/Monogram";
@@ -37,26 +38,18 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      <section className="landing-spaces" aria-label="Разделы энциклопедии">
-        {(["Lore", "Rules", "Archive"] as const).map((space, i) => (
+      <section className="landing-spaces" aria-label="Разделы платформы">
+        {Object.values(platformSections).map((section) => (
           <Link
-            className={"landing-space space-tone-" + i}
-            href={"/catalog?space=" + space}
-            key={space}
+            className={`landing-space space-tone-${section.accent}`}
+            href={section.href}
+            key={section.href}
           >
-            <span className="landing-number">0{i + 1}</span>
-            <h2>{label(space)}</h2>
-            <p>
-              {
-                [
-                  "География, народы и общество",
-                  "Механики, титулы и дипломатия",
-                  "Документы и хроника событий",
-                ][i]
-              }
-            </p>
+            <span className="landing-number">{section.number}</span>
+            <h2>{section.title}</h2>
+            <p>{section.description}</p>
             <span className="landing-space-action">
-              {["Исследовать", "Открыть", "Просмотреть"][i]} <span>→</span>
+              {section.action} <span aria-hidden="true">→</span>
             </span>
           </Link>
         ))}
