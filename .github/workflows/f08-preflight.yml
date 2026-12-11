@@ -7,21 +7,43 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
+    env:
+    TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+    TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+    PRODUCTION_TURSO_DATABASE_URL: ${{ secrets.PRODUCTION_TURSO_DATABASE_URL }}
+    PRODUCTION_TURSO_AUTH_TOKEN: ${{ secrets.PRODUCTION_TURSO_AUTH_TOKEN }}
+    TURSO_PRODUCTION_DATABASE_URL: ${{ secrets.TURSO_PRODUCTION_DATABASE_URL }}
+    TURSO_PRODUCTION_AUTH_TOKEN: ${{ secrets.TURSO_PRODUCTION_AUTH_TOKEN }}
+    PRODUCTION_TURSO_HOST: ${{ vars.PRODUCTION_TURSO_HOST }}
+    CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - name: Check configured integrations
-        env:
-          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
-          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
-          PRODUCTION_TURSO_DATABASE_URL: ${{ secrets.PRODUCTION_TURSO_DATABASE_URL }}
-          PRODUCTION_TURSO_AUTH_TOKEN: ${{ secrets.PRODUCTION_TURSO_AUTH_TOKEN }}
-          TURSO_PRODUCTION_DATABASE_URL: ${{ secrets.TURSO_PRODUCTION_DATABASE_URL }}
-          TURSO_PRODUCTION_AUTH_TOKEN: ${{ secrets.TURSO_PRODUCTION_AUTH_TOKEN }}
-          PRODUCTION_TURSO_HOST: ${{ vars.PRODUCTION_TURSO_HOST }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          for name in TURSO_DATABASE_URL TURSO_AUTH_TOKEN PRODUCTION_TURSO_DATABASE_URL PRODUCTION_TURSO_AUTH_TOKEN TURSO_PRODUCTION_DATABASE_URL TURSO_PRODUCTION_AUTH_TOKEN PRODUCTION_TURSO_HOST CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            if [[ -n "${!name}" ]]; then echo "$name available"; else echo "$name absent"; fi
-          done
-          code=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' 'https://faenwald-wiki.stepadmitriev18.workers.dev/states') || code=unreachable
-          echo "Public states: $code"
+      - name: TURSO_DATABASE_URL available
+        if: env.TURSO_DATABASE_URL != ''
+        run: "true"
+      - name: TURSO_AUTH_TOKEN available
+        if: env.TURSO_AUTH_TOKEN != ''
+        run: "true"
+      - name: PRODUCTION_TURSO_DATABASE_URL available
+        if: env.PRODUCTION_TURSO_DATABASE_URL != ''
+        run: "true"
+      - name: PRODUCTION_TURSO_AUTH_TOKEN available
+        if: env.PRODUCTION_TURSO_AUTH_TOKEN != ''
+        run: "true"
+      - name: TURSO_PRODUCTION_DATABASE_URL available
+        if: env.TURSO_PRODUCTION_DATABASE_URL != ''
+        run: "true"
+      - name: TURSO_PRODUCTION_AUTH_TOKEN available
+        if: env.TURSO_PRODUCTION_AUTH_TOKEN != ''
+        run: "true"
+      - name: PRODUCTION_TURSO_HOST available
+        if: env.PRODUCTION_TURSO_HOST != ''
+        run: "true"
+      - name: CLOUDFLARE_API_TOKEN available
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: "true"
+      - name: CLOUDFLARE_ACCOUNT_ID available
+        if: env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: "true"
+      - name: Public Worker reachable
+        run: curl -fsS --max-time 20 -o /dev/null https://faenwald-wiki.stepadmitriev18.workers.dev/states
