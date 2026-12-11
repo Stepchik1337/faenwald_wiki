@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-schema="009_administration_office.sql"';
+const marker = 'data-schema="010_world_analytics.sql"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -14,7 +14,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const version = response.headers.get("x-faenwald-worker-version");
     if (response.ok && version && (await response.text()).includes(marker)) {
       console.log(
-        "Production /states is serving F-10 with Turso migration 009 applied.",
+        "Production /states is serving F-11 with Turso migration 010 applied.",
       );
       console.log("Active Worker version: " + version);
       process.exitCode = 0;

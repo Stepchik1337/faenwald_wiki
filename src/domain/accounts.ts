@@ -21,6 +21,18 @@ export const roleNames: Record<string, string> = {
 };
 
 export const permissionCatalog = {
+  "analytics.settings": {
+    group: "Мировая статистика",
+    name: "Публичность статистики",
+    description: "Управление публикацией рейтингов государств.",
+  },
+  "analytics.read.restricted": {
+    group: "Мировая статистика",
+    name: "Закрытая статистика",
+    description:
+      "Чтение закрытых рейтингов при наличии глобального доступа к отчётам и экономике.",
+  },
+
   "users.read": {
     group: "Пользователи",
     name: "Просмотр карточек пользователей",
@@ -331,6 +343,7 @@ export const registrationSchema = z
 
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
+    "analytics.settings",
     "turns.manage",
     "reports.review",
     "users.read",

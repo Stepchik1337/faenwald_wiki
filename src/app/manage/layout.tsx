@@ -22,6 +22,8 @@ export default async function ManageLayout({
     links.push({ href: "/manage/roles", title: "Роли и разрешения" });
   if (allows(actor, "turns.manage"))
     links.push({ href: "/manage/turns", title: "Игровое время" });
+  if (allows(actor, "analytics.settings"))
+    links.push({ href: "/manage/analytics", title: "Настройки статистики" });
   if (allows(actor, "audit.read"))
     links.push({ href: "/manage/audit", title: "Журнал действий" });
   return (

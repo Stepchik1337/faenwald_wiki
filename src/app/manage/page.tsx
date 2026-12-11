@@ -51,6 +51,7 @@ export default async function ManagePage({
           <p>Кампания ещё не началась.</p>
         )}
       </header>
+      <Link href="/states/analytics">Мировая статистика</Link>
       <div className="office-ledgers">
         <section>
           <h2>Состояние мира</h2>

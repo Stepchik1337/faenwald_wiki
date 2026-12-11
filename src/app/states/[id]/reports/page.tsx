@@ -32,6 +32,9 @@ export default async function HistoryPage({
   return (
     <section className="game-office report-office">
       <Link href={`/states/${id}?module=reports`}>← {data.state.name}</Link>
+      <Link href={`/states/analytics?history=${id}#history`}>
+        Мировая статистика
+      </Link>
       <header className="report-masthead">
         <p className="report-label">Летопись государства</p>
         <h1>История отчётности</h1>

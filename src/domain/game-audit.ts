@@ -1,4 +1,5 @@
 export const auditEvents = {
+  "analytics.visibility": "Изменение публичности показателя",
   "turn.create": "Создание хода",
   "turn.start": "Начало хода",
   "turn.complete": "Завершение хода",

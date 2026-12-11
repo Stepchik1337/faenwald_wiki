@@ -24,7 +24,10 @@ export default async function States({
   const page = pageNumber(rawPage);
   const states = await listStates(account, mine, (page - 1) * 40);
   return (
-    <section className="game-office" data-schema="009_administration_office.sql">
+    <section
+      className="game-office"
+      data-schema="010_world_analytics.sql"
+    >
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
       <GameTurnBanner />
       <nav className="game-actions" aria-label="Каталог государств">
@@ -45,6 +48,7 @@ export default async function States({
           </Link>
         )}
         <Link href="/states/calculator">Пробный калькулятор</Link>
+        <Link href="/states/analytics">Мировая статистика</Link>
       </nav>
       <GameStateList states={states.slice(0, 40)} />
       <ListPages

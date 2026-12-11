@@ -1,3 +1,4 @@
+import { WorldPosition } from "@/components/analytics/WorldPosition";
 import { readReportSummary } from "@/server/game-reports";
 import "@/components/reports/reports.css";
 import { GameTurnBanner } from "@/components/GameTurnBanner";
@@ -27,11 +28,15 @@ export default async function StatePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ module?: string }>;
+  searchParams: Promise<{ module?: string; turn?: string; metric?: string }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const module = (await searchParams).module ?? "overview";
+  const query = await searchParams;
+  const module = query.module ?? "overview";
+  const analyticsTurn = z.uuid().safeParse(query.turn).success
+    ? query.turn
+    : undefined;
   const section = sections.find(([key]) => key === module);
   if (!section) notFound();
   const account = await currentAccount();
@@ -62,6 +67,18 @@ export default async function StatePage({
         </p>
       </header>
       <GameTurnBanner />
+      <Link
+        href={`/states/analytics?${new URLSearchParams({ history: id, focus: id, ...(analyticsTurn ? { turn: analyticsTurn } : {}), ...(typeof query.metric === "string" ? { metric: query.metric } : {}) })}#history`}
+      >
+        Мировая статистика
+      </Link>
+      {module === "overview" && (
+        <WorldPosition
+          actorId={account?.id ?? null}
+          stateId={id}
+          turn={analyticsTurn}
+        />
+      )}
       {reporting && (
         <section className="report-state-strip" aria-label="Статус отчётности">
           <div>
