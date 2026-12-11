@@ -1,0 +1,25 @@
+name: Assign requested ordinary role
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/grant-ordinary.yml, scripts/grant-requested-ordinary.mjs]
+permissions:
+  contents: read
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify the production database and assign the role
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node scripts/f08-confirm-production.mjs
+          node scripts/grant-requested-ordinary.mjs
