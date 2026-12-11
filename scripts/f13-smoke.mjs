@@ -1,0 +1,59 @@
+import { setTimeout as delay } from "node:timers/promises";
+
+const site = "https://faenwald-wiki.stepadmitriev18.workers.dev";
+const request = (path, options) => fetch(site + path, { signal: AbortSignal.timeout(12000), ...options });
+let catalog;
+let version;
+for (let attempt = 0; attempt < 36; attempt++) {
+  try {
+    const response = await request("/states?release-check=" + Date.now());
+    const html = await response.text();
+    version = response.headers.get("x-faenwald-worker-version");
+    if (response.ok && version && html.includes('data-release="F-13"')) {
+      catalog = html;
+      break;
+    }
+  } catch { /* Wait for the new Worker. */ }
+  await delay(10000);
+}
+if (!catalog) throw new Error("F-13 rollout marker unavailable.");
+console.log("GET /states serves F-13. Active Cloudflare Worker version: " + version);
+if (!(await request("/")).ok) throw new Error("Homepage unavailable");
+console.log("GET / returned success.");
+const state = catalog.match(/href="(\/states\/[a-f0-9-]{36})"/)?.[1];
+if (state) {
+  if (!(await request(state)).ok) throw new Error("State page unavailable.");
+  console.log("Public state page returned success.");
+} else {
+  console.log("No public state in catalog.");
+}
+for (const path of ["/login", "/register", "/states/calculator"]) {
+  if (!(await request(path)).ok) throw new Error(path + " unavailable.");
+  console.log("GET " + path + " returned success.");
+}
+const atlas = await request("/states/analytics");
+if (!atlas.ok || !(await atlas.text()).includes("Мировая статистика")) {
+  throw new Error("World analytics page unavailable.");
+}
+const api = await request("/api/analytics?metric=treasury");
+const data = await api.json();
+if (!api.ok || !api.headers.get("cache-control")?.includes("no-store") ||
+    !Array.isArray(data.visible) || data.visible.length !== 0 ||
+    data.metric !== null || !Array.isArray(data.list) || data.list.length !== 0 ||
+    Object.keys(data.totals ?? {}).length !== 0) {
+  throw new Error("Public analytics policy verification failed.");
+}
+console.log("GET /states/analytics and GET /api/analytics passed anonymous checks.");
+const path = "/manage/analytics";
+const response = await request(path, { redirect: "manual" });
+if (response.status < 300 || response.status >= 400 ||
+    new URL(response.headers.get("location") || "/", site).pathname !== "/login") {
+  throw new Error(path + " did not require a session.");
+}
+const rejected = await request("/api/manage/analytics", {
+  method: "POST",
+  headers: { origin: site, "content-type": "application/json" },
+  body: "{}",
+});
+if (rejected.status !== 403 || !rejected.headers.get("cache-control")?.includes("no-store")) throw new Error("Unauthenticated settings mutation was not rejected.");
+console.log("Analytics administration and settings mutation required a session.");
