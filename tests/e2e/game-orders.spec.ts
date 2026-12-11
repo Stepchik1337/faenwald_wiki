@@ -88,6 +88,15 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   ).toBeVisible();
   const id = page.url().split("/").at(-1)!;
   await page.goto("/manage/orders");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
   await page
     .getByRole("link", { name: "Приказ " + short, exact: true })
     .click();

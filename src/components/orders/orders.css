@@ -1,5 +1,6 @@
 .order-office {
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
 .order-title {
