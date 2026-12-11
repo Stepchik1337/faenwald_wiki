@@ -2,9 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { allows, canManagePlatform } from "@/domain/accounts";
+import {
+  auditEventName,
+  auditEvents,
+  auditModes,
+  type AuditMode,
+} from "@/domain/game-audit";
+import { AuditUserFilter } from "@/components/AuditUserFilter";
 import { stateStatusNames } from "@/domain/game-states";
 import { requirePageAccount } from "@/server/auth";
-import { recentAudit } from "@/server/game-admin";
+import { auditUsers, recentAudit } from "@/server/game-admin";
 import { listStates, readState, stateMembers } from "@/server/game-states";
 import { MembershipForm, StatusForm } from "@/components/GameAdminForms";
 import {
@@ -19,6 +26,7 @@ export default async function Manage({
   searchParams: Promise<{
     user?: string;
     action?: string;
+    mode?: string;
     date?: string;
     states?: string;
     audit?: string;
@@ -32,9 +40,16 @@ export default async function Manage({
     typeof raw === "string" ? raw.trim().toLowerCase().slice(0, 100) : "";
   const day = value(query.date);
   const parsedDay = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : NaN;
+  const action = value(query.action);
+  const mode = value(query.mode);
   const filter = {
-    user: value(query.user),
-    action: value(query.action),
+    user: z.uuid().safeParse(query.user).success
+      ? query.user!.toLowerCase()
+      : undefined,
+    mode: Object.hasOwn(auditModes, mode)
+      ? (mode as AuditMode)
+      : ("all" as const),
+    action: Object.hasOwn(auditEvents, action) ? action : undefined,
     date:
       Number.isFinite(parsedDay) &&
       new Date(parsedDay).toISOString().slice(0, 10) === day
@@ -54,12 +69,13 @@ export default async function Manage({
   };
   const stateControls =
     flags.activate || flags.archive || flags.transfer || flags.members;
-  const [states, log, selected] = await Promise.all([
+  const [states, log, selected, auditChoices] = await Promise.all([
     stateControls ? listStates(user, false, (statePage - 1) * 40) : [],
     flags.audit ? recentAudit(user, (auditPage - 1) * 40, filter) : [],
     stateControls && z.uuid().safeParse(query.state).success
       ? readState(query.state!, user)
       : null,
+    flags.audit ? auditUsers(user, "", filter.user) : [],
   ]);
   const members =
     selected && (flags.members || flags.transfer)
@@ -124,32 +140,94 @@ export default async function Manage({
         <section className="game-panel" id="audit">
           <h2>Журнал действий</h2>
           <form action="/manage#audit" className="game-actions">
+            {typeof query.states === "string" && (
+              <input type="hidden" name="states" value={query.states} />
+            )}
+            {typeof query.state === "string" && (
+              <input type="hidden" name="state" value={query.state} />
+            )}
+            <AuditUserFilter
+              key={filter.user ?? ""}
+              initial={auditChoices}
+              selected={filter.user ?? ""}
+            />
             <label>
-              Пользователь
-              <input name="user" defaultValue={filter.user} />
+              Связь с пользователем
+              <select name="mode" defaultValue={filter.mode}>
+                {Object.entries(auditModes).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Тип события
-              <input name="action" defaultValue={filter.action} />
+              <select name="action" defaultValue={filter.action ?? ""}>
+                <option value="">Все события</option>
+                {Object.entries(auditEvents).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Дата (UTC)
               <input type="date" name="date" defaultValue={filter.date} />
             </label>
             <button type="submit">Найти</button>
+            <Link
+              href={
+                "/manage?" +
+                new URLSearchParams([
+                  ...(typeof query.states === "string"
+                    ? [["states", query.states]]
+                    : []),
+                  ...(typeof query.state === "string"
+                    ? [["state", query.state]]
+                    : []),
+                ]) +
+                "#audit"
+              }
+            >
+              Сбросить фильтры
+            </Link>
           </form>
           {!log.length && <p>Действий пока нет.</p>}
           <ul className="game-role-list">
             {log.slice(0, 40).map((event) => (
               <li key={event.id}>
                 <strong>
-                  {event.action} · {event.actor}
+                  {auditEventName(event.action)} ·{" "}
+                  {flags.users ? (
+                    <Link href={"/manage/users/" + event.actor_id}>
+                      {event.actor ?? "Без игрового логина"}
+                    </Link>
+                  ) : (
+                    (event.actor ?? "Без игрового логина")
+                  )}
                 </strong>
                 <p>
                   {new Date(event.created_at).toLocaleString("ru-RU", {
                     timeZone: "UTC",
                   })}{" "}
-                  UTC · {event.object_id}
+                  UTC ·{" "}
+                  {event.state_name ? (
+                    <Link href={"/states/" + event.object_id}>
+                      {event.state_name}
+                    </Link>
+                  ) : event.target_id ? (
+                    flags.users ? (
+                      <Link href={"/manage/users/" + event.target_id}>
+                        {event.target_login ?? "Без игрового логина"}
+                      </Link>
+                    ) : (
+                      (event.target_login ?? "Без игрового логина")
+                    )
+                  ) : (
+                    event.object_id
+                  )}
                 </p>
                 <details>
                   <summary>Изменения</summary>

@@ -7,6 +7,7 @@ import {
   type Account,
   type Permission,
 } from "@/domain/accounts";
+import type { AuditAction } from "@/domain/game-audit";
 import { db, rows, sql, now, transaction, type Executor } from "./db";
 
 // Constant comparison work for unknown logins. This is a hash of a fixed dummy string.
@@ -135,7 +136,7 @@ export function requirePermission(
 export async function audit(
   tx: Executor,
   actor: string,
-  action: string,
+  action: AuditAction,
   object: string,
   changes: object,
 ) {
