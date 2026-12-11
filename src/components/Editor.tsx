@@ -50,6 +50,8 @@ export function Editor({
   categories,
   tags,
   role,
+  canPublish,
+  canArchive,
   history = [],
   initialMessage = "",
   initialTargets = [],
@@ -62,6 +64,8 @@ export function Editor({
   categories: Category[];
   tags: Tag[];
   role: Role;
+  canPublish: boolean;
+  canArchive: boolean;
   history?: {
     number: number;
     comment: string;
@@ -248,13 +252,15 @@ export function Editor({
           >
             Сохранить черновик
           </button>
-          <button
-            className="primary"
-            disabled={imagePanelOpen}
-            onClick={() => save("publish")}
-          >
-            Опубликовать
-          </button>
+          {canPublish && (
+            <button
+              className="primary"
+              disabled={imagePanelOpen}
+              onClick={() => save("publish")}
+            >
+              Опубликовать
+            </button>
+          )}
         </div>
       </div>
       <p role="status" className="editor-feedback">
@@ -588,12 +594,16 @@ export function Editor({
       <div className="actions secondary-actions">
         {article && (
           <>
-            <button disabled={busy} onClick={() => save("Draft")}>
-              Снять с публикации
-            </button>
-            <button disabled={busy} onClick={() => save("Archived")}>
-              В архив
-            </button>
+            {canPublish && (
+              <button disabled={busy} onClick={() => save("Draft")}>
+                Снять с публикации
+              </button>
+            )}
+            {canArchive && (
+              <button disabled={busy} onClick={() => save("Archived")}>
+                В архив
+              </button>
+            )}
           </>
         )}
       </div>
@@ -613,9 +623,11 @@ export function Editor({
               {JSON.stringify(r.snapshot.metadata, null, 2)}
             </pre>
           </details>
-          <button disabled={busy} onClick={() => save("restore", r.number)}>
-            Восстановить как новую публикацию
-          </button>
+          {canPublish && (
+            <button disabled={busy} onClick={() => save("restore", r.number)}>
+              Восстановить как новую публикацию
+            </button>
+          )}
         </div>
       ))}
     </fieldset>

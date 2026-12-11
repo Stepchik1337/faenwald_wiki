@@ -22,6 +22,7 @@ type Props = {
   space?: Content["space"];
   categoryName?: string;
   role: Role;
+  canPublish: boolean;
   targets: LinkTarget[];
   tags: { id: string; name: string }[];
   trigger?: string;
@@ -47,6 +48,7 @@ function Composer({
   space,
   categoryName,
   role,
+  canPublish,
   targets,
   tags,
   onClose,
@@ -392,15 +394,17 @@ function Composer({
               >
                 {busy ? "Сохраняем…" : "Сохранить черновик"}
               </button>
-              <button
-                disabled={
-                  busy || imagePanelOpen || Boolean(articleId && !record)
-                }
-                className="primary"
-                onClick={() => save(true)}
-              >
-                Опубликовать
-              </button>
+              {canPublish && (
+                <button
+                  disabled={
+                    busy || imagePanelOpen || Boolean(articleId && !record)
+                  }
+                  className="primary"
+                  onClick={() => save(true)}
+                >
+                  Опубликовать
+                </button>
+              )}
             </div>
             <div>
               {record?.status === "Published" && (

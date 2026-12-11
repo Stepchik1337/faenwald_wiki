@@ -1,28 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import {
-  allows,
-  canManagePlatform,
-  permissions,
-  roles,
-  roleNames,
-} from "@/domain/accounts";
+import { allows, canManagePlatform } from "@/domain/accounts";
 import { stateStatusNames } from "@/domain/game-states";
 import { requirePageAccount } from "@/server/auth";
-import {
-  canAssignRole,
-  listAccounts,
-  recentAudit,
-  rolePolicies,
-} from "@/server/game-admin";
+import { recentAudit } from "@/server/game-admin";
 import { listStates, readState, stateMembers } from "@/server/game-states";
-import {
-  MembershipForm,
-  PermissionForm,
-  RoleForm,
-  StatusForm,
-} from "@/components/GameAdminForms";
+import { MembershipForm, StatusForm } from "@/components/GameAdminForms";
 import {
   GameStateList,
   ListPages,
@@ -33,8 +17,9 @@ export default async function Manage({
   searchParams,
 }: {
   searchParams: Promise<{
-    q?: string;
-    users?: string;
+    user?: string;
+    action?: string;
+    date?: string;
     states?: string;
     audit?: string;
     state?: string;
@@ -43,30 +28,35 @@ export default async function Manage({
   const user = await requirePageAccount();
   if (!canManagePlatform(user)) notFound();
   const query = await searchParams;
-  const filter =
-    typeof query.q === "string"
-      ? query.q.trim().toLowerCase().slice(0, 254)
-      : "";
-  const userPage = pageNumber(query.users);
+  const value = (raw?: string) =>
+    typeof raw === "string" ? raw.trim().toLowerCase().slice(0, 100) : "";
+  const day = value(query.date);
+  const parsedDay = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : NaN;
+  const filter = {
+    user: value(query.user),
+    action: value(query.action),
+    date:
+      Number.isFinite(parsedDay) &&
+      new Date(parsedDay).toISOString().slice(0, 10) === day
+        ? day
+        : undefined,
+  };
   const statePage = pageNumber(query.states);
   const auditPage = pageNumber(query.audit);
   const flags = {
-    users: allows(user, "users.manage"),
-    assign: allows(user, "roles.assign"),
+    users: allows(user, "users.read") || allows(user, "users.manage"),
     audit: allows(user, "audit.read"),
     activate: allows(user, "state.activate"),
     archive: allows(user, "state.archive"),
     transfer: allows(user, "state.transfer"),
     members: allows(user, "state.members.manage"),
-    policy: user.roles.includes("SUPERADMIN") && allows(user, "roles.manage"),
+    policy: allows(user, "roles.read") || allows(user, "permissions.read"),
   };
   const stateControls =
     flags.activate || flags.archive || flags.transfer || flags.members;
-  const [accounts, states, log, policies, selected] = await Promise.all([
-    flags.users ? listAccounts(user, filter, (userPage - 1) * 40) : [],
+  const [states, log, selected] = await Promise.all([
     stateControls ? listStates(user, false, (statePage - 1) * 40) : [],
-    flags.audit ? recentAudit(user, (auditPage - 1) * 40) : [],
-    flags.policy ? rolePolicies(user) : [],
+    flags.audit ? recentAudit(user, (auditPage - 1) * 40, filter) : [],
     stateControls && z.uuid().safeParse(query.state).success
       ? readState(query.state!, user)
       : null,
@@ -88,49 +78,11 @@ export default async function Manage({
     <section className="game-office">
       <h1>Управление</h1>
       <nav className="game-actions" aria-label="Инструменты управления">
-        {flags.users && <a href="#users">Пользователи</a>}
+        {flags.users && <Link href="/manage/users">Пользователи</Link>}
         {stateControls && <a href="#states">Государства</a>}
-        {flags.policy && <a href="#permissions">Разрешения</a>}
+        {flags.policy && <Link href="/manage/roles">Роли и разрешения</Link>}
         {flags.audit && <a href="#audit">Журнал действий</a>}
       </nav>
-      {flags.users && (
-        <section className="game-panel" id="users">
-          <h2>Пользователи</h2>
-          <form className="game-form" action="/manage">
-            <label>
-              Поиск по логину
-              <input name="q" defaultValue={filter} maxLength={254} />
-            </label>
-            <button type="submit">Найти</button>
-          </form>
-          {!accounts.length && <p>Пользователи не найдены.</p>}
-          <ul className="game-role-list">
-            {accounts.slice(0, 40).map((account) => (
-              <li key={account.id}>
-                <strong>{account.handle}</strong>
-                <p>
-                  {account.roles.map((role) => roleNames[role]).join(", ") ||
-                    "Роли не назначены"}
-                </p>
-                {flags.assign && (
-                  <RoleForm
-                    userId={account.id}
-                    assigned={account.roles}
-                    choices={roles.filter((role) =>
-                      canAssignRole(user, account, role),
-                    )}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-          <ListPages
-            page={userPage}
-            hasNext={accounts.length > 40}
-            href={(n) => href("users", n)}
-          />
-        </section>
-      )}
       {stateControls && (
         <section className="game-panel" id="states">
           <h2>Государства</h2>
@@ -168,38 +120,24 @@ export default async function Manage({
           )}
         </section>
       )}
-      {flags.policy && (
-        <section className="game-panel" id="permissions">
-          <h2>Разрешения ролей</h2>
-          <ul className="game-role-list">
-            {roles
-              .filter((role) => role !== "SUPERADMIN")
-              .map((role) => {
-                const assigned = policies
-                  .filter((row) => row.role_id === role)
-                  .map((row) => row.permission_id);
-                return (
-                  <li key={role}>
-                    <details>
-                      <summary>{roleNames[role]}</summary>
-                      <p>{assigned.join(" · ") || "Разрешения не назначены"}</p>
-                      <PermissionForm
-                        role={role}
-                        assigned={assigned}
-                        permissions={permissions.filter(
-                          (permission) => permission !== "roles.manage",
-                        )}
-                      />
-                    </details>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      )}
       {flags.audit && (
         <section className="game-panel" id="audit">
           <h2>Журнал действий</h2>
+          <form action="/manage#audit" className="game-actions">
+            <label>
+              Пользователь
+              <input name="user" defaultValue={filter.user} />
+            </label>
+            <label>
+              Тип события
+              <input name="action" defaultValue={filter.action} />
+            </label>
+            <label>
+              Дата (UTC)
+              <input type="date" name="date" defaultValue={filter.date} />
+            </label>
+            <button type="submit">Найти</button>
+          </form>
           {!log.length && <p>Действий пока нет.</p>}
           <ul className="game-role-list">
             {log.slice(0, 40).map((event) => (

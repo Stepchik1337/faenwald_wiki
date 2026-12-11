@@ -2671,3 +2671,7 @@ textarea[readonly] {
   display: grid; gap: 8px; position: absolute; z-index: 20; right: 0; top: calc(100% + 6px);
   width: 165px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
 }
+.rbac-table { overflow-x: auto; }
+.rbac-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.rbac-table th, .rbac-table td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; }
+.rbac-table small { overflow-wrap: anywhere; min-width: 13ch; }

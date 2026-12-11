@@ -25,8 +25,9 @@ export default async function Profile() {
         <div>
           <dt>Роли</dt>
           <dd>
-            {account.roles.map((role) => roleNames[role]).join(", ") ||
-              "Роли не назначены"}
+            {account.roles
+              .map((role) => account.role_labels[role] ?? roleNames[role])
+              .join(", ") || "Роли не назначены"}
           </dd>
         </div>
       </dl>

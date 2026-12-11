@@ -118,7 +118,7 @@ describe("registration and permissions", () => {
         expect.objectContaining({
           action: "role.grant",
           object_id: outsider,
-          changes: { role: "JUDGE" },
+          changes: { role: "JUDGE", before: false, after: true },
         }),
       ]),
     );
@@ -229,5 +229,103 @@ describe("state ownership, economy and moderation", () => {
     expect((await loadAccount(outsider))?.permissions).toContain(
       "economy.edit.all",
     );
+  });
+});
+
+describe("F-03 administration", () => {
+  it("isolates custom roles and verifies delegated rights", async () => {
+    const { manageRole } = await import("@/server/game-admin");
+    const role = await manageRole(admin, "create", undefined, {
+      label: "Викарий",
+      description: "Тест полномочий",
+    });
+    expect(role).toMatch(/^CUSTOM_/);
+    await changeRolePolicy(admin, role!, "state.read.all", true, 0);
+    await changeRole(admin, player, role!, true);
+    expect((await loadAccount(player))?.permissions).toContain(
+      "state.read.all",
+    );
+    await expect(
+      changeRolePolicy(admin, role!, "state.read.all", false, 0),
+    ).rejects.toThrow("Конфликт");
+    await expect(manageRole(admin, "delete", role)).rejects.toThrow("Сначала");
+    await expect(manageRole(admin, "delete", "PLAYER")).rejects.toThrow(
+      "Доступ",
+    );
+    await changeRole(admin, player, role!, false);
+    await manageRole(admin, "delete", role);
+    expect((await loadAccount(player))?.permissions).not.toContain(
+      "state.read.all",
+    );
+  });
+
+  it("unions individual permissions without broadening scoped assignments", async () => {
+    const { changeUserPermission } = await import("@/server/game-admin");
+    await expect(
+      changeUserPermission(player, player, "users.manage", true),
+    ).rejects.toThrow("Доступ");
+    await expect(
+      changeUserPermission(admin, player, "roles.manage", true),
+    ).rejects.toThrow("Доступ");
+    await changeUserPermission(admin, player, "audit.read", true);
+    expect((await loadAccount(player))?.permissions).toEqual(
+      expect.arrayContaining(["audit.read", "state.create"]),
+    );
+    await db.execute(
+      sql`INSERT INTO game_user_permissions VALUES(${player},'economy.read.all','STATE',${stateId})`,
+    );
+    expect((await loadAccount(player))?.permissions).not.toContain(
+      "economy.read.all",
+    );
+    await changeUserPermission(admin, player, "audit.read", false);
+    expect((await loadAccount(player))?.permissions).not.toContain(
+      "audit.read",
+    );
+  });
+
+  it("blocks suspended users, rotates their session epoch, and protects the last ordinary", async () => {
+    const { setSuspended } = await import("@/server/game-admin");
+    await expect(setSuspended(admin, admin, true)).rejects.toThrow("Доступ");
+    await expect(changeRole(admin, admin, "SUPERADMIN", false)).rejects.toThrow(
+      "Доступ",
+    );
+    await setSuspended(admin, player, true);
+    expect(await loadAccount(player)).toMatchObject({
+      suspended: true,
+      session_epoch: 1,
+      permissions: [],
+    });
+    await expect(createState(player, details)).rejects.toThrow("Доступ");
+    expect(
+      await verifyCredentials("ardenowner", secret, "test-address"),
+    ).toBeNull();
+    await setSuspended(admin, player, false);
+    expect(
+      await verifyCredentials("ardenowner", secret, "test-address"),
+    ).toMatchObject({ sessionEpoch: 2 });
+    const log = await recentAudit((await loadAccount(admin))!, 0, {
+      action: "account.",
+      object: player,
+    });
+    expect(log.map((e) => e.action)).toEqual(
+      expect.arrayContaining(["account.suspend", "account.reactivate"]),
+    );
+  });
+
+  it("replays the RBAC seed without duplicating mappings", async () => {
+    const before = await rows(
+      db,
+      sql`SELECT count(*) AS n FROM game_permissions`,
+    );
+    const { rbacMigration } = await import("@/server/migrations/rbac");
+    for (const stmt of rbacMigration.statements.filter((part) => part.startsWith("INSERT")))
+      await db.execute(sql.raw(stmt));
+    expect(
+      await rows(db, sql`SELECT count(*) AS n FROM game_permissions`),
+    ).toEqual(before);
+    expect(await loadAccount(admin)).toMatchObject({
+      handle: "legacy@example.test",
+      roles: ["ADMIN", "PLAYER", "SUPERADMIN"],
+    });
   });
 });

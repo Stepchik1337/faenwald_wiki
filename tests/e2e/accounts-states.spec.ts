@@ -140,3 +140,55 @@ test("a player can register, save a state, log out and reload private data", asy
       .getByText("0", { exact: true }),
   ).toBeVisible();
 });
+
+test("administrator can suspend access and old sessions remain revoked", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.skip(
+    !process.env.LOCAL_E2E,
+    "Requires an isolated database and local administrator",
+  );
+  const { readFile } = await import("node:fs/promises");
+  const local = await readFile(".local-credentials.txt", "utf8");
+  const adminLogin = local.match(/Email: (.+)/)![1];
+  const adminPassword = local.match(/Password: (.+)/)![1];
+  const origin = new URL(baseURL!).origin;
+  const handle = "rbac_" + randomUUID().slice(0, 12);
+  await page.request.post("/api/register", {
+    headers: { origin },
+    data: { login: handle, password, confirmation: password },
+  });
+  await login(page, adminLogin, adminPassword);
+  await expect(page).toHaveURL("/profile");
+  await page.goto("/manage/users?q=" + handle);
+  await page.getByRole("link", { name: handle, exact: true }).click();
+  await expect(page.getByRole("heading", { name: handle })).toBeVisible();
+  const id = new URL(page.url()).pathname.split("/").pop()!;
+  const other = await browser.newContext({ baseURL });
+  try {
+    const player = await other.newPage();
+    await login(player, handle);
+    await expect(player).toHaveURL("/profile");
+    await player.goto("/manage/users");
+    await expect(
+      player.getByRole("heading", { name: "Пользователи", exact: true }),
+    ).toHaveCount(0);
+    const mutate = async (suspended: boolean) =>
+      page.request.patch("/api/game-admin", {
+        headers: { origin },
+        data: { kind: "suspend", userId: id, suspended },
+      });
+    expect((await mutate(true)).ok()).toBe(true);
+    await player.goto("/profile");
+    await expect(player).toHaveURL("/login");
+    expect((await mutate(false)).ok()).toBe(true);
+    await player.goto("/profile");
+    await expect(player).toHaveURL("/login");
+    await login(player, handle);
+    await expect(player).toHaveURL("/profile");
+  } finally {
+    await other.close();
+  }
+});

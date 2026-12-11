@@ -8,16 +8,21 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [a, account] = await Promise.all([requirePageActor(), currentAccount()]);
+  const [a, account] = await Promise.all([
+    requirePageActor(),
+    currentAccount(),
+  ]);
   return (
     <>
       <nav className="admin-nav" aria-label="Навигация редакции">
         <Link className="button" href="/admin">
           Статьи
         </Link>
-        <Link className="button" href="/admin/new">
-          Создать статью
-        </Link>
+        {allows(account, "wiki.article.create") && (
+          <Link className="button" href="/admin/new">
+            Создать статью
+          </Link>
+        )}
         {allows(account, "wiki.taxonomy.manage") && (
           <Link className="button" href="/admin/taxonomy">
             Категории и теги
