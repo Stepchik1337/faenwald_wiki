@@ -44,6 +44,9 @@ if (!api.ok || !api.headers.get("cache-control")?.includes("no-store") ||
   throw new Error("Public analytics policy verification failed.");
 }
 console.log("GET /states/analytics and GET /api/analytics passed anonymous checks.");
+const missingOrder = await request("/states/00000000-0000-4000-8000-000000000001/orders/00000000-0000-4000-8000-000000000002");
+if (missingOrder.status !== 404) throw new Error("Missing order did not return 404.");
+console.log("GET /states/[id]/orders/[orderId] rejected an unknown order.");
 const path = "/manage/orders";
 const response = await request(path, { redirect: "manual" });
 if (response.status < 300 || response.status >= 400 ||
