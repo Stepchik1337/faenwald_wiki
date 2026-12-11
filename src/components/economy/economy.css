@@ -325,3 +325,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.economy-fields-wrap {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+.economy-fields-wrap:disabled input { opacity: 0.75; }
+.game-office .economy-heading { padding-top: 12px; }

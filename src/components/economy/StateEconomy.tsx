@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { gameRequest } from "@/components/GameForms";
+import type { StateEconomyInput } from "@/domain/economy/types";
 import {
   calculateState,
   type EconomyResult,
@@ -216,27 +219,180 @@ function Society({
 export function StateEconomy({
   title,
   links,
+  saved,
 }: {
   title: string;
   links: Record<string, string>;
+  saved?: {
+    id: string;
+    input: StateEconomyInput;
+    version: number;
+    editable: boolean;
+  };
 }) {
+  const router = useRouter();
   const [section, setSection] =
     useState<(typeof sections)[number][0]>("overview");
-  const [input, setInput] = useState(INITIAL_ECONOMY);
+  const [input, setInput] = useState(saved?.input ?? INITIAL_ECONOMY);
+  const [baseline, setBaseline] = useState(saved);
+  const [state, setState] = useState<"loaded" | "busy" | "saved" | "error">(
+    "loaded",
+  );
+  const [error, setError] = useState("");
+  const draft = JSON.stringify(input, (_, value) =>
+    typeof value === "number" && !Number.isFinite(value)
+      ? String(value)
+      : value,
+  );
+  const dirty = Boolean(baseline && draft !== JSON.stringify(baseline.input));
   const result = calculateState(input);
+  const endpoint = baseline ? "/api/states/" + baseline.id + "/economy" : null;
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = () =>
+      window.confirm("Есть несохранённые изменения. Покинуть страницу?");
+    const unload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const click = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const link =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        link.target ||
+        link.hasAttribute("download")
+      )
+        return;
+      const next = new URL(link.href);
+      if (
+        next.pathname === location.pathname &&
+        next.search === location.search &&
+        next.origin === location.origin
+      )
+        return;
+      if (!warn()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", click, true);
+    };
+  }, [dirty]);
+
+  async function persist(reload: boolean) {
+    if (!endpoint || !baseline || state === "busy") return;
+    if (
+      reload &&
+      dirty &&
+      !window.confirm("Загрузить сохранение и отбросить изменения?")
+    )
+      return;
+    setState("busy");
+    setError("");
+    try {
+      if (reload) {
+        const response = await fetch(endpoint, { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error ?? "Не удалось загрузить показатели.");
+        setBaseline({
+          ...baseline,
+          input: data.input,
+          version: data.version,
+          editable: data.editable,
+        });
+        setInput(data.input);
+      } else {
+        const data = await gameRequest(endpoint, "PUT", {
+          input,
+          version: baseline.version,
+        });
+        setBaseline({ ...baseline, input: data.input, version: data.version });
+        setInput(data.input);
+        router.refresh();
+      }
+      setState(reload ? "loaded" : "saved");
+    } catch (failure) {
+      setError(
+        failure instanceof Error ? failure.message : "Ошибка сохранения.",
+      );
+      setState("error");
+    }
+  }
   return (
     <div className="state-economy">
       <div className="economy-heading">
         <div>
           <p className="economy-kicker">ГОСУДАРСТВЕННАЯ КАНЦЕЛЯРИЯ</p>
-          <h1>{title}</h1>
+          {baseline ? <h2>{title}</h2> : <h1>{title}</h1>}
           <p>Расчёт экономики, общественных укладов и казны за один ход.</p>
         </div>
         <div className="economy-heading-actions">
-          <small>Расчёт в этой вкладке браузера</small>
-          <button type="button" onClick={() => setInput(INITIAL_ECONOMY)}>
-            Сбросить параметры
-          </button>
+          {baseline ? (
+            <>
+              <small role="status">
+                {state === "busy"
+                  ? "Обновление данных…"
+                  : state === "error"
+                    ? "Ошибка операции"
+                    : dirty
+                      ? "Есть несохранённые изменения"
+                      : state === "saved"
+                        ? "Изменения сохранены"
+                        : "Данные загружены"}{" "}
+                · версия {baseline.version}
+              </small>
+              {error && (
+                <small className="error" role="alert">
+                  {error}
+                </small>
+              )}
+              <div className="game-actions">
+                {baseline.editable && (
+                  <button
+                    className="primary"
+                    type="button"
+                    disabled={!dirty || !result.totals || state === "busy"}
+                    onClick={() => void persist(false)}
+                  >
+                    Сохранить показатели
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={state === "busy"}
+                  onClick={() => void persist(true)}
+                >
+                  Загрузить сохранение
+                </button>
+              </div>
+              <small>Сохранение показателей не завершает ход.</small>
+            </>
+          ) : (
+            <>
+              <small>Пробный расчёт в этой вкладке браузера</small>
+              <button type="button" onClick={() => setInput(INITIAL_ECONOMY)}>
+                Сбросить параметры
+              </button>
+            </>
+          )}
         </div>
       </div>
       <nav
@@ -267,7 +423,12 @@ export function StateEconomy({
             Экономическая система в вики ↗
           </Link>
         )}
-        <div className="economy-columns">
+        <fieldset
+          className="economy-columns economy-fields-wrap"
+          disabled={Boolean(
+            baseline && (!baseline.editable || state === "busy"),
+          )}
+        >
           <EconomyPanel
             title="Домен"
             input={input.domain}
@@ -298,22 +459,29 @@ export function StateEconomy({
               }))
             }
           />
-        </div>
+        </fieldset>
       </div>
       <div hidden={section !== "society"} id="economy-society">
         <Society result={result} links={links} />
       </div>
       <div hidden={section !== "treasury"} id="economy-treasury">
-        <TreasuryPanel
-          input={input.treasury}
-          result={result}
-          change={(patch) =>
-            setInput((old) => ({
-              ...old,
-              treasury: { ...old.treasury, ...patch },
-            }))
-          }
-        />
+        <fieldset
+          className="economy-fields-wrap"
+          disabled={Boolean(
+            baseline && (!baseline.editable || state === "busy"),
+          )}
+        >
+          <TreasuryPanel
+            input={input.treasury}
+            result={result}
+            change={(patch) =>
+              setInput((old) => ({
+                ...old,
+                treasury: { ...old.treasury, ...patch },
+              }))
+            }
+          />
+        </fieldset>
       </div>
     </div>
   );
