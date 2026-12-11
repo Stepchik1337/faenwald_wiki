@@ -21,6 +21,67 @@ export const roleNames: Record<string, string> = {
 };
 
 export const permissionCatalog = {
+  "orders.read.own": {
+    group: "Игровые приказы",
+    name: "Чтение приказов своего государства",
+    description:
+      "Чтение приказов своего государства в государственной канцелярии.",
+  },
+  "orders.create": {
+    group: "Игровые приказы",
+    name: "Подача приказов",
+    description: "Подача приказов в государственной канцелярии.",
+  },
+  "orders.revise": {
+    group: "Игровые приказы",
+    name: "Доработка приказов",
+    description: "Доработка приказов в государственной канцелярии.",
+  },
+  "orders.withdraw": {
+    group: "Игровые приказы",
+    name: "Отзыв приказов",
+    description: "Отзыв приказов в государственной канцелярии.",
+  },
+  "orders.read.all": {
+    group: "Игровые приказы",
+    name: "Чтение общей очереди",
+    description: "Чтение общей очереди в государственной канцелярии.",
+  },
+  "orders.review": {
+    group: "Игровые приказы",
+    name: "Рассмотрение и возврат приказов",
+    description:
+      "Рассмотрение и возврат приказов в государственной канцелярии.",
+  },
+  "orders.assign": {
+    group: "Игровые приказы",
+    name: "Назначение судьи",
+    description: "Назначение судьи в государственной канцелярии.",
+  },
+  "verdicts.draft": {
+    group: "Игровые приказы",
+    name: "Сохранение черновика вердикта",
+    description: "Сохранение черновика вердикта в государственной канцелярии.",
+  },
+  "verdicts.publish": {
+    group: "Игровые приказы",
+    name: "Публикация вердикта для государства",
+    description:
+      "Публикация вердикта для государства в государственной канцелярии.",
+  },
+  "verdicts.correct": {
+    group: "Игровые приказы",
+    name: "Исправление опубликованного вердикта",
+    description:
+      "Исправление опубликованного вердикта в государственной канцелярии.",
+  },
+  "orders.visibility.manage": {
+    group: "Игровые приказы",
+    name: "Управление публичным доступом к приказу и вердикту",
+    description:
+      "Управление публичным доступом к приказу и вердикту в государственной канцелярии.",
+  },
+
   "analytics.settings": {
     group: "Мировая статистика",
     name: "Публичность статистики",
@@ -344,6 +405,7 @@ export const registrationSchema = z
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
     "analytics.settings",
+    "orders.read.all",
     "turns.manage",
     "reports.review",
     "users.read",

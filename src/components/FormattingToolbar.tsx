@@ -98,25 +98,27 @@ export function FormattingToolbar({
         >
           ↷
         </button>
-        <select
-          disabled={images}
-          aria-label="Вставить ссылку на статью"
-          value=""
-          onChange={(e) => {
-            const target = targets.find((t) => t.id === e.target.value);
-            if (target) {
-              const selected = editor.selectedText();
-              editor.insert(`[[${target.id}|${selected || target.title}]]`);
-            }
-          }}
-        >
-          <option value="">Ссылка на статью…</option>
-          {targets.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.title}
-            </option>
-          ))}
-        </select>
+        {targets.length > 0 && (
+          <select
+            disabled={images}
+            aria-label="Вставить ссылку на статью"
+            value=""
+            onChange={(e) => {
+              const target = targets.find((t) => t.id === e.target.value);
+              if (target) {
+                const selected = editor.selectedText();
+                editor.insert(`[[${target.id}|${selected || target.title}]]`);
+              }
+            }}
+          >
+            <option value="">Ссылка на статью…</option>
+            {targets.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       {images && (
         <ImagePanel

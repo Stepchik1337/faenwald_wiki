@@ -10,6 +10,7 @@ import {
   type MetricId,
   type Visibility,
 } from "@/domain/world-analytics";
+import { containsFolded } from "./folded-search";
 import { audit, loadAccount, requirePermission } from "./accounts";
 import { rows, sql, transaction, type Executor } from "./db";
 
@@ -166,16 +167,6 @@ function ranked(
   `;
 }
 
-function matchName(q: string) {
-  if (!q) return sql`1`;
-  const upper = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
-  return sql`instr((WITH RECURSIVE letters(position,label) AS (
-    SELECT 1,lower(c.name) UNION ALL
-    SELECT position+1,replace(label,substr(${upper},position,1),substr(${upper.toLowerCase()},position,1))
-    FROM letters WHERE position<=${upper.length}
-  ) SELECT label FROM letters WHERE position=${upper.length + 1}),${q.toLowerCase()})>0`;
-}
-
 export async function readWorldAnalytics(actorId: string | null, raw: unknown) {
   const query = analyticsQuery.parse(raw);
   return transaction(async (tx) => {
@@ -310,7 +301,7 @@ export async function readWorldAnalytics(actorId: string | null, raw: unknown) {
       query.order === "low"
         ? sql`c.value ASC NULLS LAST`
         : sql`c.value DESC NULLS LAST`;
-    const filter = matchName(query.q ?? "");
+    const filter = containsFolded(sql`c.name`, query.q ?? "");
     const [meta] = await rows<{
       sample: number;
       position: number | null;

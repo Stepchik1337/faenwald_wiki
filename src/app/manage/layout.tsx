@@ -14,6 +14,8 @@ export default async function ManageLayout({
   const links = [{ href: "/manage", title: "Обзор" }];
   if (canUseRegistry(actor))
     links.push({ href: "/manage/states", title: "Государства" });
+  if (allows(actor, "orders.read.all"))
+    links.push({ href: "/manage/orders", title: "Игровые приказы" });
   if (canReviewReports(actor))
     links.push({ href: "/manage/reports", title: "Отчётность" });
   if (allows(actor, "users.read") || allows(actor, "users.manage"))

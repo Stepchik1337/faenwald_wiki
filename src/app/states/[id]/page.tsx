@@ -130,6 +130,7 @@ export default async function StatePage({
             {label}
           </Link>
         ))}
+        <Link href={`/states/${id}/orders`}>Канцелярия</Link>
       </nav>
       {module === "overview" ? (
         <>

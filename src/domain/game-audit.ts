@@ -1,4 +1,14 @@
 export const auditEvents = {
+  "order.submit": "Подача приказа",
+  "order.revise": "Повторная подача приказа",
+  "order.withdraw": "Отзыв приказа",
+  "order.review": "Начало рассмотрения приказа",
+  "order.assign": "Назначение судьи по приказу",
+  "order.return": "Возврат приказа на доработку",
+  "order.publish": "Публикация вердикта",
+  "order.correct": "Исправление вердикта",
+  "order.visibility": "Изменение публичности приказа",
+
   "analytics.visibility": "Изменение публичности показателя",
   "turn.create": "Создание хода",
   "turn.start": "Начало хода",

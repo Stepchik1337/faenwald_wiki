@@ -1,0 +1,246 @@
+"use client";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { gameRequest } from "@/components/GameForms";
+import { DocumentEditor } from "./DocumentEditor";
+
+export function OfficeActions({
+  state,
+  id,
+  version,
+  status,
+  visibility,
+  draft,
+  latest,
+  candidates,
+  assignee,
+  review,
+  assign,
+  save,
+  publish,
+  correct,
+  changeVisibility,
+  withdraw,
+}: {
+  state: string;
+  id: string;
+  version: number;
+  status: string;
+  visibility: string;
+  draft?: string;
+  latest?: string;
+  candidates?: { id: string; name: string }[];
+  assignee?: string | null;
+  review?: boolean;
+  assign?: boolean;
+  save?: boolean;
+  publish?: boolean;
+  correct?: boolean;
+  changeVisibility?: boolean;
+  withdraw?: boolean;
+}) {
+  const router = useRouter();
+  const [text, setText] = useState(
+    draft || (status === "RESOLVED" ? (latest ?? "") : ""),
+  );
+  const [reason, setReason] = useState("");
+  const [staff, setStaff] = useState(assignee ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  const pending = useRef(false);
+  const expected = useRef(version);
+  async function send(
+    action: string,
+    extra: object = {},
+    confirmation?: string,
+  ) {
+    if (pending.current || (confirmation && !window.confirm(confirmation)))
+      return;
+    pending.current = true;
+    setBusy(true);
+    setMessage("");
+    setFailed(false);
+    try {
+      const result = await gameRequest(
+        `/api/states/${state}/orders/${id}`,
+        "POST",
+        { action, version: expected.current, ...extra },
+      );
+      expected.current = result.version;
+      setMessage(
+        action === "draft" ? "Черновик сохранён." : "Действие выполнено.",
+      );
+      router.refresh();
+    } catch (error) {
+      setFailed(true);
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Сервер не подтвердил действие.",
+      );
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+  const editing =
+    (status === "REVIEW" && (save || publish)) ||
+    (status === "RESOLVED" && correct);
+  return (
+    <section className="order-actions">
+      <fieldset disabled={busy}>
+        {status === "SUBMITTED" && (
+          <div className="game-actions">
+            {withdraw && (
+              <button
+                type="button"
+                onClick={() => void send("withdraw", {}, "Отозвать приказ?")}
+              >
+                Отозвать приказ
+              </button>
+            )}
+            {review && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => void send("review")}
+              >
+                Взять на рассмотрение
+              </button>
+            )}
+          </div>
+        )}
+        {assign && ["REVIEW", "SUBMITTED"].includes(status) && (
+          <div className="order-action-row">
+            <label>
+              Ответственный сотрудник
+              <select value={staff} onChange={(e) => setStaff(e.target.value)}>
+                <option value="">Выберите сотрудника</option>
+                {candidates?.map((person) => (
+                  <option key={person.id} value={person.id}>
+                    {person.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              disabled={!staff}
+              onClick={() => void send("assign", { assignee: staff })}
+            >
+              Назначить
+            </button>
+          </div>
+        )}
+        {editing && (
+          <>
+            <DocumentEditor
+              value={text}
+              change={setText}
+              label={
+                status === "RESOLVED"
+                  ? "Исправление вердикта"
+                  : "Текст вердикта"
+              }
+            />
+            <div className="game-actions">
+              {status === "REVIEW" && save && (
+                <button
+                  type="button"
+                  onClick={() => void send("draft", { body: text })}
+                >
+                  Сохранить черновик вердикта
+                </button>
+              )}
+              {status === "REVIEW" && publish && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={!text.trim()}
+                  onClick={() =>
+                    void send(
+                      "publish",
+                      { body: text, confirmed: true },
+                      "Опубликовать вердикт для пользователей с доступом к приказу?",
+                    )
+                  }
+                >
+                  Опубликовать вердикт
+                </button>
+              )}
+              {status === "RESOLVED" && correct && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={!text.trim()}
+                  onClick={() =>
+                    void send(
+                      "correct",
+                      { body: text, confirmed: true },
+                      "Опубликовать исправление с сохранением прежнего вердикта?",
+                    )
+                  }
+                >
+                  Опубликовать исправление
+                </button>
+              )}
+            </div>
+          </>
+        )}
+        {status === "REVIEW" && review && (
+          <div className="order-return">
+            <label>
+              Причина возврата
+              <textarea
+                rows={3}
+                maxLength={2000}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              disabled={!reason.trim()}
+              onClick={() =>
+                void send("return", { reason }, "Вернуть приказ на доработку?")
+              }
+            >
+              Вернуть на доработку
+            </button>
+          </div>
+        )}
+        {status === "RESOLVED" && changeVisibility && (
+          <button
+            type="button"
+            onClick={() =>
+              void send(
+                "visibility",
+                {
+                  visibility: visibility === "PUBLIC" ? "PRIVATE" : "PUBLIC",
+                  confirmed: true,
+                },
+                visibility === "PUBLIC"
+                  ? "Ограничить доступ к документам?"
+                  : "Открыть текст приказа и действующий вердикт всем посетителям?",
+              )
+            }
+          >
+            {visibility === "PUBLIC"
+              ? "Закрыть публичный доступ"
+              : "Открыть публичный доступ"}
+          </button>
+        )}
+      </fieldset>
+      {busy && <p role="status">Выполняем действие…</p>}
+      {message && (
+        <p
+          role={failed ? "alert" : "status"}
+          className={failed ? "error" : undefined}
+        >
+          {message}
+        </p>
+      )}
+    </section>
+  );
+}
