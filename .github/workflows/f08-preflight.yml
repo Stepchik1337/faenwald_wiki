@@ -2,6 +2,7 @@ name: F-08 production preflight
 on:
   push:
     branches: [ops/f08-preflight]
+    paths: [.github/workflows/f08-preflight.yml, scripts/f08-backup.mjs, scripts/f08-confirm-production.mjs, scripts/f08-verify-migration.ts]
 permissions:
   contents: read
 jobs:

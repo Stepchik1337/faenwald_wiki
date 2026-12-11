@@ -1,0 +1,42 @@
+name: F-08 browser verification
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/f08-browser.yml]
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      TURSO_DATABASE_URL: file:./.local-db.sqlite
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: local-browser-test-fixture
+      LOCAL_E2E: '1'
+      E2E_ORDINARY: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 05faebc2d35a1dbe7687492c5e31444ee7e35b33
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - run: npm run db:migrate && npm run admin:local && npm run db:seed
+      - run: ORDINARY_LOGIN=admin@faenwald.local npm run admin:ordinary
+      - run: npm run build
+      - name: Run desktop and mobile suites
+        run: |
+          echo "::add-mask::$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          export E2E_ADMIN_EMAIL="$(sed -n 's/^Email: //p' .local-credentials.txt)"
+          export E2E_ADMIN_PASSWORD="$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          npm run start > /tmp/f08-server.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3000/states -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e
