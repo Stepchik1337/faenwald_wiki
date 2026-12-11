@@ -45,7 +45,7 @@ export async function exportKnowledge(input: unknown, actor?: Actor | null) {
     }),
     "read",
   );
-  let selected = snapshot.all.filter(
+  const selected = snapshot.all.filter(
     (a) =>
       (!p.spaces.length || p.spaces.includes(a.content.space)) &&
       (!p.category || a.content.categoryId === p.category) &&
