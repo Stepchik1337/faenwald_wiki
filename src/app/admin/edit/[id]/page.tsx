@@ -1,7 +1,8 @@
+import { allows } from "@/domain/accounts";
 import { editorLinkTargets } from "@/server/reading";
 import { categories, tags } from "@/server/articles";
 import { db, rows, sql } from "@/server/db";
-import { requirePageActor } from "@/server/auth";
+import { requirePageActor, currentAccount } from "@/server/auth";
 import { type Article, type Content } from "@/domain/content";
 import { Editor } from "@/components/Editor";
 import { notFound } from "next/navigation";
@@ -12,7 +13,11 @@ export default async function Edit({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ saved?: string }>;
 }) {
-  const actor = await requirePageActor();
+  const [actor, account] = await Promise.all([
+    requirePageActor(),
+    currentAccount(),
+  ]);
+  if (!allows(account, "wiki.article.edit")) notFound();
   const { id } = await params;
   const { saved } = await searchParams;
   if (!/^[a-f\d-]{36}$/.test(id)) notFound();
@@ -53,6 +58,8 @@ export default async function Edit({
         categories={await categories()}
         tags={await tags()}
         role={actor.role}
+        canPublish={allows(account, "wiki.article.publish")}
+        canArchive={allows(account, "wiki.article.archive")}
         history={history}
       />
     </>

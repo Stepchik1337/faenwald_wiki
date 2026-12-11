@@ -1,7 +1,8 @@
+import { allows } from "@/domain/accounts";
 import { visibleArticles } from "@/server/reading";
 import { label } from "@/domain/i18n";
 import { categories, tags, articleUrl } from "@/server/articles";
-import { actor } from "@/server/auth";
+import { actor, currentAccount } from "@/server/auth";
 import { QuickArticleEditor } from "@/components/QuickArticleEditor";
 import { CategoryTools } from "@/components/CategoryTools";
 import { notFound } from "next/navigation";
@@ -16,7 +17,9 @@ export default async function Category({
   const c = cats.find((c) => c.id === id);
   if (!c) notFound();
   const all = await visibleArticles();
-  const editor = await actor();
+  const [editor, account] = await Promise.all([actor(), currentAccount()]);
+  const canCreate = editor && allows(account, "wiki.article.create");
+  const canTaxonomy = editor && allows(account, "wiki.taxonomy.manage");
   const entries = all.filter((a) => a.content.categoryId === id);
   return (
     <>
@@ -27,24 +30,25 @@ export default async function Category({
           ? `Статьи раздела «${c.name}». Откройте любую и продолжайте исследование мира.`
           : "В этом разделе пока нет опубликованных статей."}
       </p>
-      {editor && (
+      {(canCreate || canTaxonomy) && editor && (
         <div className="category-actions" aria-label="Управление разделом">
-          <QuickArticleEditor
-            categoryId={c.id}
-            categoryName={c.name}
-            space={c.space}
-            role={editor.role}
-            targets={all.map((a) => ({
-              id: a.public_id,
-              title: a.content.title,
-              description: a.content.description,
-              url: articleUrl(a),
-            }))}
-            tags={await tags()}
-          />
-          {editor.role === "Administrator" && (
-            <CategoryTools category={c} categories={cats} />
+          {canCreate && (
+            <QuickArticleEditor
+              categoryId={c.id}
+              categoryName={c.name}
+              space={c.space}
+              role={editor.role}
+              canPublish={allows(account, "wiki.article.publish")}
+              targets={all.map((a) => ({
+                id: a.public_id,
+                title: a.content.title,
+                description: a.content.description,
+                url: articleUrl(a),
+              }))}
+              tags={await tags()}
+            />
           )}
+          {canTaxonomy && <CategoryTools category={c} categories={cats} />}
           <Link className="help-link" href="/admin/guide">
             ? Подсказки
           </Link>

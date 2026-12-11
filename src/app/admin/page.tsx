@@ -1,10 +1,15 @@
 import { label } from "@/domain/i18n";
-import { requirePageActor } from "@/server/auth";
+import { allows } from "@/domain/accounts";
+import { requirePageActor, currentAccount } from "@/server/auth";
 import { db, rows, sql } from "@/server/db";
 import { type Article } from "@/domain/content";
 import Link from "next/link";
 export default async function Admin() {
-  const actor = await requirePageActor();
+  const [actor, account] = await Promise.all([
+    requirePageActor(),
+    currentAccount(),
+  ]);
+  const canEdit = allows(account, "wiki.article.edit");
   const articles = await rows<Article>(
     db,
     sql`SELECT * FROM articles ${actor.role === "Administrator" ? sql`` : sql`WHERE access<>'Administrator only' AND draft->>'access'<>'Administrator only'`} ORDER BY updated_at DESC LIMIT 200`,
@@ -29,7 +34,11 @@ export default async function Admin() {
           {articles.map((a) => (
             <tr key={a.id}>
               <td>
-                <Link href={"/admin/edit/" + a.id}>{a.draft.title}</Link>
+                {canEdit ? (
+                  <Link href={"/admin/edit/" + a.id}>{a.draft.title}</Link>
+                ) : (
+                  a.draft.title
+                )}
                 <small>{a.public_id}</small>
               </td>
               <td>
@@ -44,7 +53,11 @@ export default async function Admin() {
       {broken.length ? (
         broken.map((l, i) => (
           <p key={i}>
-            <Link href={"/admin/edit/" + l.source_id}>{l.target_label}</Link>
+            {canEdit ? (
+              <Link href={"/admin/edit/" + l.source_id}>{l.target_label}</Link>
+            ) : (
+              l.target_label
+            )}
           </p>
         ))
       ) : (
