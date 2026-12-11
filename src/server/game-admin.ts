@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -43,12 +44,12 @@ export function canAssignRole(
 
 // Serialize RBAC writes, including bootstrap and changes to other Ordinaries.
 function requireOrdinary(account: Account | null, permission: Permission) {
-  if (!ordinary(account)) throw new Error("Доступ запрещён");
+  if (!ordinary(account)) throw new RequestError(403, "Доступ запрещён");
   requirePermission(account, permission);
 }
 function requireUserRead(account: Account) {
   if (!allows(account, "users.manage") && !allows(account, "users.read"))
-    throw new Error("Доступ запрещён");
+    throw new RequestError(403, "Доступ запрещён");
 }
 
 export async function listAccounts(
@@ -103,9 +104,12 @@ export async function changeRole(
     const actor = await loadAccount(actorId, tx);
     const target = await loadAccount(userId, tx);
     if (!actor || !target || !canAssignRole(actor, target, role, grant))
-      throw new Error("Доступ запрещён: назначение этой роли недоступно.");
+      throw new RequestError(
+        403,
+        "Доступ запрещён: назначение этой роли недоступно.",
+      );
     if (grant && target.suspended && role === "SUPERADMIN")
-      throw new Error("Сначала восстановите доступ к аккаунту.");
+      throw new RequestError(400, "Сначала восстановите доступ к аккаунту.");
     if (!ordinary(actor)) {
       const grants = await rows<{ permission_id: Permission }>(
         tx,
@@ -117,7 +121,10 @@ export async function changeRole(
             protectedPermission(permission_id) || !allows(actor, permission_id),
         )
       )
-        throw new Error("Доступ запрещён: роль содержит неделегируемые права.");
+        throw new RequestError(
+          403,
+          "Доступ запрещён: роль содержит неделегируемые права.",
+        );
     }
     const result = await rows(
       tx,
@@ -143,7 +150,7 @@ export async function setSuspended(
     const actor = await loadAccount(actorId, tx);
     const target = await loadAccount(userId, tx);
     if (!actor || !target || !canManageTarget(actor, target))
-      throw new Error("Доступ запрещён");
+      throw new RequestError(403, "Доступ запрещён");
     requirePermission(actor, suspended ? "users.suspend" : "users.reactivate");
     // A governing Ordinary can suspend only others, so at least that acting account remains active.
     if (target.suspended === suspended) return;
@@ -167,7 +174,7 @@ export async function changeUserPermission(
   grant: boolean,
 ) {
   if (protectedPermission(permission) || actorId === userId)
-    throw new Error("Доступ запрещён");
+    throw new RequestError(403, "Доступ запрещён");
   await transaction(async (tx) => {
     requireOrdinary(
       await loadAccount(actorId, tx),
@@ -219,7 +226,7 @@ export async function listRoles(actor: Account, withRevision = false) {
     !allows(actor, "users.manage") &&
     !allows(actor, "permissions.read")
   )
-    throw new Error("Доступ запрещён");
+    throw new RequestError(403, "Доступ запрещён");
   const roles = await rows<{
     id: string;
     label: string;
@@ -276,7 +283,7 @@ export async function manageRole(
       system: boolean;
     }>(tx, sql`SELECT label,description,system FROM game_roles WHERE id=${id}`);
     if (!existing || existing.system)
-      throw new Error("Доступ запрещён: системная роль защищена.");
+      throw new RequestError(403, "Доступ запрещён: системная роль защищена.");
     const { label, description } = existing;
     if (action === "edit" && data) {
       if (label === data.label && description === data.description) return;
@@ -296,7 +303,7 @@ export async function manageRole(
           )
         ).length
       )
-        throw new Error("Сначала отзовите роль у пользователей.");
+        throw new RequestError(400, "Сначала отзовите роль у пользователей.");
       await tx.execute(sql`DELETE FROM game_roles WHERE id=${id}`);
       await audit(tx, actorId, "role.delete", id!, {
         before: { label, description },
@@ -321,7 +328,10 @@ async function updateRolePermissions(
   removed: Permission[],
 ) {
   if (role === "SUPERADMIN" || [...added, ...removed].some(protectedPermission))
-    throw new Error("Доступ запрещён: полномочия ординария зарезервированы.");
+    throw new RequestError(
+      403,
+      "Доступ запрещён: полномочия ординария зарезервированы.",
+    );
   const granted = added.length
     ? await rows<{ permission_id: Permission }>(
         tx,
@@ -365,7 +375,8 @@ export async function saveRolePolicy(
       !current ||
       revision !== policyRevision(role, current.permissions, current.member_ids)
     )
-      throw new Error(
+      throw new RequestError(
+        409,
         "Конфликт: состав роли или разрешения изменились. Обновите страницу.",
       );
     const before = new Set(current.permissions);
@@ -394,7 +405,8 @@ export async function changeRolePolicy(
       sql`SELECT count(*) AS members FROM game_user_roles WHERE role_id=${role}`,
     );
     if (expectedMembers !== undefined && row.members !== expectedMembers)
-      throw new Error(
+      throw new RequestError(
+        409,
         "Конфликт: число пользователей изменилось. Обновите страницу.",
       );
     await updateRolePermissions(
@@ -452,6 +464,11 @@ export async function recentAudit(
   requirePermission(actor, "audit.read");
   const user = filter.user;
   const actorMatch = sql`a.actor_id=${user}`;
+  const reviewEvent = sql`a.action IN ('report.review','report.review.update')`;
+  const reportEvent = sql`a.action IN ('report.create','report.submit','report.review','report.review.update')`;
+  const canReview = Number(
+    allows(actor, "reports.read.all") && allows(actor, "reports.review"),
+  );
   const directTarget = sql`a.action IN (
     'role.grant','role.revoke','role.bootstrap','account.suspend','account.reactivate',
     'user.permission.grant','user.permission.revoke'
@@ -495,7 +512,7 @@ export async function recentAudit(
       target.id AS target_id,target.login AS target_login,
       CASE WHEN r.id IS NOT NULL THEN r.turn_id END AS report_turn_id,
       CASE WHEN r.id IS NOT NULL THEN rt.number END AS report_turn,
-      CASE WHEN ${Number(allows(actor, "reports.read.all") && allows(actor, "reports.review"))}=1 THEN r.id END AS report_id
+      CASE WHEN ${canReview}=1 THEN r.id END AS report_id
     FROM game_audit_events a LEFT JOIN users u ON u.id=a.actor_id
     LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
@@ -507,7 +524,7 @@ export async function recentAudit(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
     LEFT JOIN game_reports r ON r.id=json_extract(a.changes,'$.reportId')
-      AND a.action IN ('report.create','report.submit','report.review','report.review.update') AND r.state_id=s.id
+      AND ${reportEvent} AND r.state_id=s.id
       AND (${Number(allows(actor, "reports.read.all"))}=1
         OR (${Number(allows(actor, "reports.read.own"))}=1 AND EXISTS(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
@@ -515,6 +532,7 @@ export async function recentAudit(
     LEFT JOIN game_turns rt ON rt.id=r.turn_id
     LEFT JOIN game_turns at ON a.action LIKE 'turn.%' AND at.id=a.object_id
     WHERE ${userMatch}
+      AND (NOT ${reportEvent} OR (r.id IS NOT NULL AND (NOT ${reviewEvent} OR ${canReview}=1)))
       AND ${filter.state ? sql`s.id=${filter.state}` : sql`1`}
       AND ${filter.turn ? sql`coalesce(rt.number,at.number)=${filter.turn}` : sql`1`}
       AND ${filter.source === "system" ? sql`a.actor_id IS NULL` : filter.source === "user" ? sql`a.actor_id IS NOT NULL` : sql`true`}
@@ -535,12 +553,12 @@ export async function bootstrapOrdinary(handle: string) {
         )
       ).length
     )
-      throw new Error("Ординарий уже назначен.");
+      throw new RequestError(400, "Ординарий уже назначен.");
     const [target] = await rows<{ id: string }>(
       tx,
       sql`SELECT id FROM users WHERE NOT suspended AND (login=${handle} OR email=${handle})`,
     );
-    if (!target) throw new Error("Активный аккаунт не найден.");
+    if (!target) throw new RequestError(400, "Активный аккаунт не найден.");
     await tx.execute(
       sql`INSERT INTO game_user_roles VALUES(${target.id},'SUPERADMIN')`,
     );

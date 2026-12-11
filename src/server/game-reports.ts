@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { allows, type Account } from "@/domain/accounts";
@@ -151,7 +152,7 @@ export async function changeReport(
     const actor = await loadAccount(actorId, tx);
     const state = await findState(stateId, actor, tx);
     if (!state || !canReadReports(actor, state))
-      throw new Error("Доступ запрещён");
+      throw new RequestError(403, "Доступ запрещён");
     if (cmd.action === "enroll") {
       requirePermission(actor, "reports.read.all");
       requirePermission(actor, "reports.correct");
@@ -165,14 +166,16 @@ export async function changeReport(
         UNION ALL SELECT 1 FROM game_state_turn_progress WHERE state_id=${stateId} LIMIT 1`,
       );
       if (!turn || started || state.status !== "ACTIVE")
-        throw new Error(
+        throw new RequestError(
+          400,
           "Исходный ход можно выбрать до создания первого отчёта.",
         );
       await tx.execute(sql`INSERT INTO game_report_enrollment(state_id,first_turn_id) VALUES(${stateId},${turn.id})
         ON CONFLICT(state_id) DO UPDATE SET first_turn_id=excluded.first_turn_id`);
       return { enrolled: true };
     }
-    if (!canWriteReport(actor, state)) throw new Error("Доступ запрещён");
+    if (!canWriteReport(actor, state))
+      throw new RequestError(403, "Доступ запрещён");
 
     const [existing] = await rows<GameReport>(
       tx,
@@ -190,17 +193,20 @@ export async function changeReport(
         ) === JSON.stringify(existing.report_input)
       )
         return existing;
-      throw new Error("Конфликт: отчёт уже завершён.");
+      throw new RequestError(409, "Конфликт: отчёт уже завершён.");
     }
     const progress = await cycle(tx, stateId);
     if (cmd.turnId !== progress?.next_id)
-      throw new Error("Конфликт: сначала завершите предыдущий доступный ход.");
+      throw new RequestError(
+        409,
+        "Конфликт: сначала завершите предыдущий доступный ход.",
+      );
     const [economy] = await rows<SavedEconomy>(
       tx,
       sql`SELECT domain,vassals,treasury,version,model_version FROM game_state_economies WHERE state_id=${stateId}`,
     );
     if (!economy || economy.model_version !== modelVersion)
-      throw new Error("Версия экономики требует обновления.");
+      throw new RequestError(400, "Версия экономики требует обновления.");
 
     if (cmd.action === "create") {
       if (existing) return existing;
@@ -231,7 +237,10 @@ export async function changeReport(
       existing.economy_version !== economy.version ||
       existing.model_version !== modelVersion
     )
-      throw new Error("Конфликт версий. Загрузите последнее сохранение.");
+      throw new RequestError(
+        409,
+        "Конфликт версий. Загрузите последнее сохранение.",
+      );
     const input = withReportBaseline(
       reportInput.parse(cmd.input),
       existing.report_baseline,
@@ -250,14 +259,23 @@ export async function changeReport(
     const result = previewReport(input);
     const final = reportOutcome(input, result);
     if (!final)
-      throw new Error(
+      throw new RequestError(
+        400,
         [...result.domain.issues, ...result.vassals.issues, ...result.issues]
           .map((issue) => issue.message)
           .join(" ") || "Отчёт не прошёл проверку.",
       );
-    await tx.execute(sql`UPDATE game_state_economies SET domain=${JSON.stringify(final.domain)},
+    const [savedEconomy] = await rows<{ version: number }>(
+      tx,
+      sql`UPDATE game_state_economies SET domain=${JSON.stringify(final.domain)},
       vassals=${JSON.stringify(final.vassals)},treasury=${JSON.stringify(final.treasury)},
-      version=version+1,updated_at=${now} WHERE state_id=${stateId} AND version=${economy.version}`);
+      version=version+1,updated_at=${now} WHERE state_id=${stateId} AND version=${economy.version} RETURNING version`,
+    );
+    if (!savedEconomy)
+      throw new RequestError(
+        409,
+        "Конфликт версий. Загрузите последнее сохранение.",
+      );
     await tx.execute(
       sql`UPDATE game_states SET updated_at=${now} WHERE id=${stateId}`,
     );

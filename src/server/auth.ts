@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { cache } from "react";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
@@ -74,7 +75,8 @@ export const actor = cache(async (): Promise<Actor | null> => {
 });
 export async function requireAccount() {
   const account = await currentAccount();
-  if (!account) throw new Error("Доступ запрещён. Войдите в аккаунт.");
+  if (!account)
+    throw new RequestError(403, "Доступ запрещён. Войдите в аккаунт.");
   return account;
 }
 export async function requirePageAccount() {
@@ -85,7 +87,7 @@ export async function requirePageAccount() {
 export async function requireActor(admin = false) {
   const a = await actor();
   if (!a || (admin && !allows(await currentAccount(), "wiki.taxonomy.manage")))
-    throw new Error("Доступ запрещён");
+    throw new RequestError(403, "Доступ запрещён");
   return a;
 }
 export async function requirePageActor(admin = false) {
@@ -99,5 +101,5 @@ export async function assertOrigin() {
   const origin = (await headers()).get("origin");
   const expected = process.env.NEXTAUTH_URL;
   if (!origin || !expected || origin !== new URL(expected).origin)
-    throw new Error("Недопустимый источник запроса");
+    throw new RequestError(403, "Недопустимый источник запроса");
 }

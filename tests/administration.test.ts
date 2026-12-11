@@ -234,6 +234,31 @@ it("audits private versioned review marks without changing economics or duplicat
     report_turn: 1,
     state_name: "Верхняя Сарна",
   });
+  await db.execute(sql`INSERT INTO game_user_permissions(user_id,permission_id)
+    VALUES(${clerk},'audit.read'),(${player},'audit.read')`);
+  const clerkLogs = await recentAudit((await loadAccount(clerk))!, 0);
+  expect(clerkLogs.some((event) => event.action === "report.submit")).toBe(
+    true,
+  );
+  expect(
+    clerkLogs.some((event) => event.action.startsWith("report.review")),
+  ).toBe(false);
+  const unrelated = await createState(clerk, {
+    name: "Чужая земля",
+    shortName: "Земля",
+    government: "Княжество",
+    ruler: "Ада",
+    capital: "Земля",
+    description: "",
+  });
+  expect(unrelated).toBeTruthy();
+  await db.execute(sql`DELETE FROM game_user_permissions
+    WHERE user_id=${clerk} AND permission_id='reports.read.all'`);
+  const restricted = await recentAudit((await loadAccount(clerk))!, 0);
+  expect(JSON.stringify(restricted)).not.toContain(submitted);
+  expect(restricted.some((event) => event.action.startsWith("report."))).toBe(
+    false,
+  );
   expect(JSON.stringify(logs)).not.toContain("Служебное примечание");
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
 });

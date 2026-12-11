@@ -85,9 +85,10 @@ test("the state office restores a draft, lays out the ledger and submits one his
     for (const [width, height] of [
       [1920, 1080],
       [1440, 900],
-      [1280, 720],
+      [1024, 768],
       [768, 1024],
       [390, 844],
+      [360, 800],
     ]) {
       await page.setViewportSize({ width, height });
       await expect
@@ -100,6 +101,15 @@ test("the state office restores a draft, lays out the ledger and submits one his
       });
     }
   }
+  const save = page.getByRole("button", { name: "Сохранить черновик" });
+  const reportRoute = `**/api/states/${id}/reports`;
+  await page.route(reportRoute, (route) => route.abort("internetdisconnected"));
+  await save.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Связь с сервером прервалась",
+  );
+  await expect(page.getByLabel("Прирост населения")).toHaveValue("4");
+  await page.unroute(reportRoute);
   await page.getByRole("button", { name: "Сохранить черновик" }).click();
   await expect(page.getByText("Черновик сохранён на сервере.")).toBeVisible();
   await navigation

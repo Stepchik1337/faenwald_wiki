@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { label } from "@/domain/i18n";
 import { createHash } from "node:crypto";
 import JSZip from "jszip";
@@ -32,12 +33,18 @@ export const exportSchema = z.object({
 export async function exportKnowledge(input: unknown, actor?: Actor | null) {
   const p = exportSchema.parse(input);
   if (p.scope === "accessible" && !actor)
-    throw new Error("Для закрытой выгрузки необходим вход");
-  const snapshot = await transaction(async (tx) => ({
-    all: await accessibleArticles(tx, p.scope === "accessible" ? actor : null),
-    categories: await categories(tx),
-    tags: await tags(tx),
-  }), "read");
+    throw new RequestError(403, "Для закрытой выгрузки необходим вход");
+  const snapshot = await transaction(
+    async (tx) => ({
+      all: await accessibleArticles(
+        tx,
+        p.scope === "accessible" ? actor : null,
+      ),
+      categories: await categories(tx),
+      tags: await tags(tx),
+    }),
+    "read",
+  );
   let selected = snapshot.all.filter(
     (a) =>
       (!p.spaces.length || p.spaces.includes(a.content.space)) &&
@@ -66,7 +73,8 @@ export async function exportKnowledge(input: unknown, actor?: Actor | null) {
       0,
     ) > 10_000_000
   )
-    throw new Error(
+    throw new RequestError(
+      400,
       "Выгрузка слишком велика. Выберите пространство или категорию.",
     );
   const version = createHash("sha256")

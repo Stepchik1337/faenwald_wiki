@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { allows, type Account } from "@/domain/accounts";
@@ -157,7 +158,7 @@ export async function editState(actor: string, id: string, raw: unknown) {
     const account = await loadAccount(actor, tx);
     const state = await findState(id, account, tx);
     if (!state || !canEditState(account, state))
-      throw new Error("Доступ запрещён");
+      throw new RequestError(403, "Доступ запрещён");
     const before = {
       name: state.name,
       shortName: state.short_name,
@@ -190,7 +191,7 @@ export async function saveEconomy(
     const account = await loadAccount(actor, tx);
     const state = await findState(id, account, tx);
     if (!state || !canEditEconomy(account, state))
-      throw new Error("Доступ запрещён");
+      throw new RequestError(403, "Доступ запрещён");
     if (
       (
         await rows(
@@ -199,7 +200,10 @@ export async function saveEconomy(
         )
       ).length
     )
-      throw new Error("Экономика изменяется через государственный отчёт.");
+      throw new RequestError(
+        400,
+        "Экономика изменяется через государственный отчёт.",
+      );
     const calculated = calculateState(input);
     if (!calculated.totals)
       throw new Error(
@@ -220,7 +224,10 @@ export async function saveEconomy(
       current.version !== version ||
       current.model_version !== modelVersion
     )
-      throw new Error("Конфликт версий. Загрузите последнее сохранение.");
+      throw new RequestError(
+        409,
+        "Конфликт версий. Загрузите последнее сохранение.",
+      );
     const stored = {
       domain: JSON.stringify(input.domain),
       vassals: JSON.stringify(input.vassals),
@@ -240,7 +247,10 @@ export async function saveEconomy(
       RETURNING version`,
     );
     if (!saved)
-      throw new Error("Конфликт версий. Загрузите последнее сохранение.");
+      throw new RequestError(
+        409,
+        "Конфликт версий. Загрузите последнее сохранение.",
+      );
     await tx.execute(
       sql`UPDATE game_states SET updated_at=${now} WHERE id=${id}`,
     );
@@ -266,10 +276,10 @@ export async function setStateStatus(
       status === "ACTIVE" ? "state.activate" : "state.archive",
     );
     const state = await findState(id, account, tx);
-    if (!state) throw new Error("Доступ запрещён");
+    if (!state) throw new RequestError(403, "Доступ запрещён");
     if (state.status === status) return;
     if (state.status === "ARCHIVED")
-      throw new Error("Архивное государство нельзя активировать.");
+      throw new RequestError(400, "Архивное государство нельзя активировать.");
     await tx.execute(
       sql`UPDATE game_states SET status=${status},updated_at=${now} WHERE id=${id}`,
     );
@@ -286,7 +296,7 @@ export async function stateMembers(actor: Account, id: string) {
     !allows(actor, "state.members.manage") &&
     !allows(actor, "state.transfer")
   )
-    throw new Error("Доступ запрещён");
+    throw new RequestError(403, "Доступ запрещён");
   return rows<{ id: string; handle: string; access: "OWNER" | "MANAGER" }>(
     db,
     sql`
@@ -306,7 +316,7 @@ export async function manageMembership(
       tx,
       sql`SELECT 1 FROM game_states WHERE id=${id}`,
     );
-    if (!state) throw new Error("Доступ запрещён");
+    if (!state) throw new RequestError(403, "Доступ запрещён");
     requirePermission(
       await loadAccount(actor, tx),
       action === "transfer" ? "state.transfer" : "state.members.manage",
@@ -315,15 +325,18 @@ export async function manageMembership(
       tx,
       sql`SELECT id FROM users WHERE login=${handle} OR email=${handle}`,
     );
-    if (!target) throw new Error("Игрок не найден.");
+    if (!target) throw new RequestError(400, "Игрок не найден.");
     const owner = await stateOwner(tx, id);
     if (owner === target.id) {
       if (action === "transfer") return;
-      throw new Error("Для изменения доступа владельца передайте государство.");
+      throw new RequestError(
+        400,
+        "Для изменения доступа владельца передайте государство.",
+      );
     }
     const current = await loadAccount(target.id, tx);
     if (action !== "revoke" && !current?.roles.includes("PLAYER"))
-      throw new Error("У пользователя должна быть роль игрока.");
+      throw new RequestError(400, "У пользователя должна быть роль игрока.");
     if (action === "transfer") {
       await tx.execute(
         sql`DELETE FROM game_state_members WHERE state_id=${id} AND access='OWNER'`,

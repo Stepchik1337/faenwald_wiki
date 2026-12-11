@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { allows, type Account } from "@/domain/accounts";
@@ -337,25 +338,30 @@ export async function readOfficeOverview(actorId: string) {
             )
           )[0]
         : null;
-    const unread = reports
+    const counts = reports
       ? (
-          await rows<{ total: number }>(
+          await rows<{ unread: number; openDrafts: number }>(
             tx,
-            sql`SELECT count(*) AS total FROM game_reports r
-      WHERE r.status='COMPLETED' AND NOT EXISTS (SELECT 1 FROM game_report_reviews n WHERE n.report_id=r.id)`,
+            sql`
+          SELECT (
+            SELECT count(*) FROM game_reports r WHERE r.status='COMPLETED'
+            AND NOT EXISTS (SELECT 1 FROM game_report_reviews n WHERE n.report_id=r.id)
+          ) AS unread, (
+            SELECT count(*) FROM game_reports r JOIN game_states s ON s.id=r.state_id
+            WHERE r.status='DRAFT' AND s.status='ACTIVE'
+          ) AS openDrafts
+        `,
           )
-        )[0].total
+        )[0]
       : null;
-    const openDrafts = reports
-      ? (
-          await rows<{ total: number }>(
-            tx,
-            sql`SELECT count(*) AS total FROM game_reports r
-      JOIN game_states s ON s.id=r.state_id WHERE r.status='DRAFT' AND s.status='ACTIVE'`,
-          )
-        )[0].total
-      : null;
-    return { states, playerCount, reporting, turn, unread, openDrafts };
+    return {
+      states,
+      playerCount,
+      reporting,
+      turn,
+      unread: counts?.unread ?? null,
+      openDrafts: counts?.openDrafts ?? null,
+    };
   }, "read");
 }
 
@@ -385,7 +391,7 @@ export async function recordReportReview(
       SELECT r.state_id,r.turn_id,t.number FROM game_reports r JOIN game_turns t ON t.id=r.turn_id
       WHERE r.id=${reportId} AND r.status='COMPLETED'`,
     );
-    if (!report) throw new Error("Завершённый отчёт не найден.");
+    if (!report) throw new RequestError(400, "Завершённый отчёт не найден.");
     const [previous] = await rows<Note>(
       tx,
       sql`SELECT id,status,comment FROM game_report_reviews WHERE report_id=${reportId}
@@ -394,7 +400,10 @@ export async function recordReportReview(
     if (previous?.status === data.status && previous.comment === data.comment)
       return { id: previous.id };
     if ((previous?.id ?? null) !== data.expected)
-      throw new Error("Конфликт: отметка изменилась. Обновите страницу.");
+      throw new RequestError(
+        409,
+        "Конфликт: отметка изменилась. Обновите страницу.",
+      );
     const id = randomUUID();
     await tx.execute(sql`INSERT INTO game_report_reviews(id,report_id,reviewer_id,status,comment,created_at)
       VALUES(${id},${reportId},${actorId},${data.status},${data.comment},${now})`);

@@ -11,14 +11,6 @@ export async function POST(request: Request) {
     );
     return Response.json({ ok: true }, { status: 201 });
   } catch (error) {
-    if (
-      error instanceof Error &&
-      error.message.startsWith("Слишком много попыток")
-    )
-      return Response.json(
-        { error: error.message },
-        { status: 429, headers: { "Retry-After": "900" } },
-      );
     return apiError(error);
   }
 }

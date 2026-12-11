@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { z } from "zod";
 import { allows, type Account } from "@/domain/accounts";
 import {
@@ -418,13 +419,13 @@ export async function updateMetricVisibility(actorId: string, raw: unknown) {
     );
     const previous = before?.visibility ?? defaultVisibility;
     if ((before?.revision ?? 0) !== change.revision)
-      throw new Error("Конфликт настроек. Обновите страницу.");
+      throw new RequestError(409, "Конфликт настроек. Обновите страницу.");
     if (previous === change.visibility) return { revision: change.revision };
     if (
       (change.visibility === "PUBLIC" || change.visibility === "PLAYER") &&
       !change.confirmed
     )
-      throw new Error("Подтвердите раскрытие показателя.");
+      throw new RequestError(400, "Подтвердите раскрытие показателя.");
     await tx.execute(sql`
       INSERT INTO game_metric_visibility(metric_id,visibility,revision) VALUES(${change.metric},${change.visibility},1)
       ON CONFLICT(metric_id) DO UPDATE SET visibility=excluded.visibility,revision=game_metric_visibility.revision+1

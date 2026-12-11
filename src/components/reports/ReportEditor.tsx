@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gameRequest } from "@/components/GameForms";
 import { EconomyPanel } from "@/components/economy/EconomyPanel";
 import { TreasuryPanel } from "@/components/economy/TreasuryPanel";
@@ -41,9 +41,12 @@ export function ReportAction({
   action?: "create" | "enroll";
 }) {
   const router = useRouter();
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function send() {
+    if (submitting.current) return;
+    submitting.current = true;
     setError("");
     setBusy(true);
     try {
@@ -57,6 +60,7 @@ export function ReportAction({
         failure instanceof Error ? failure.message : "Операция недоступна.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -205,6 +209,7 @@ export function ReportEditor({
   const [input, setInput] = useState(() => normal(initial.report_input));
   const [section, setSection] = useState<Section>("overview");
   const [hydrated, setHydrated] = useState(false);
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState("");
@@ -275,7 +280,8 @@ export function ReportEditor({
   }
 
   async function persist(action: "save" | "submit") {
-    if (busy) return;
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setError("");
     setMessage("");
@@ -315,6 +321,7 @@ export function ReportEditor({
           : "Не удалось связаться с сервером.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

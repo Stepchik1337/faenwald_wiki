@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { audit } from "./accounts";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -18,19 +19,21 @@ export async function saveCategory(input: unknown, actorId?: string) {
     let current = c.parentId;
     const seen = new Set([c.id]);
     while (current) {
-      if (seen.has(current)) throw new Error("Циклическая категория");
+      if (seen.has(current))
+        throw new RequestError(400, "Циклическая категория");
       seen.add(current);
       const parent = all.find((p) => p.id === current);
       if (!parent || parent.space !== c.space)
-        throw new Error("Недопустимый родитель");
+        throw new RequestError(400, "Недопустимый родитель");
       current = parent.parent_id;
     }
     const id = c.id ?? randomUUID();
     if (c.id) {
       const old = all.find((v) => v.id === c.id);
-      if (!old) throw new Error("Категория не найдена");
+      if (!old) throw new RequestError(400, "Категория не найдена");
       if (old.space !== c.space)
-        throw new Error(
+        throw new RequestError(
+          400,
           "Перенос между пространствами запрещён; создайте новую категорию",
         );
       await tx.execute(
@@ -56,7 +59,7 @@ export async function deleteCategory(id: string, actorId?: string) {
       tx,
       sql`SELECT id FROM articles WHERE draft->>'categoryId'=${id} OR published->>'categoryId'=${id} UNION ALL SELECT id FROM categories WHERE parent_id=${id}`,
     );
-    if (used.length) throw new Error("Категория занята");
+    if (used.length) throw new RequestError(400, "Категория занята");
     const deleted = await rows(
       tx,
       sql`DELETE FROM categories WHERE id=${id} RETURNING name,space`,
@@ -86,10 +89,10 @@ export async function saveTag(name: string, id?: string, actorId?: string) {
 export async function mergeTag(from: string, to: string, actorId?: string) {
   z.uuid().parse(from);
   z.uuid().parse(to);
-  if (from === to) throw new Error("Одинаковые теги");
+  if (from === to) throw new RequestError(400, "Одинаковые теги");
   return transaction(async (tx) => {
     if (!(await rows(tx, sql`SELECT id FROM tags WHERE id=${to}`)).length)
-      throw new Error("Тег не найден");
+      throw new RequestError(400, "Тег не найден");
     const records = await rows<{
       id: string;
       draft: Record<string, unknown> & { tagIds: string[] };

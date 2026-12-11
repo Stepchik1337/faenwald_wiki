@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { jsonBatches } from "./json-batches";
 import { indexedTerms } from "./search-terms";
 import { audit } from "./accounts";
@@ -95,10 +96,9 @@ export function sanitizeContent(c: Content, allowed: Set<string>): Content {
   };
 }
 export async function refreshSearchIndex(tx: Executor) {
-  const records = await rows<Article & { search_text: string; search_terms: string }>(
-    tx,
-    sql`SELECT * FROM articles WHERE status='Published'`,
-  );
+  const records = await rows<
+    Article & { search_text: string; search_terms: string }
+  >(tx, sql`SELECT * FROM articles WHERE status='Published'`);
   const allowed = new Set(
     records.filter((a) => a.access === "Public").map((a) => a.public_id),
   );
@@ -136,11 +136,11 @@ async function validateReferences(c: Content, tx: Executor, actor: Actor) {
       sql`SELECT * FROM categories WHERE id=${c.categoryId}`,
     );
     if (!category || category.space !== c.space)
-      throw new Error("Категория не принадлежит пространству");
+      throw new RequestError(400, "Категория не принадлежит пространству");
   }
   const validTags = await tags(tx);
   if (c.tagIds.some((id) => !validTags.some((t) => t.id === id)))
-    throw new Error("Неизвестный тег");
+    throw new RequestError(400, "Неизвестный тег");
   const all = await rows<Article>(
     tx,
     sql`SELECT * FROM articles ${actor.role === "Administrator" ? sql`` : sql`WHERE access<>'Administrator only' AND draft->>'access'<>'Administrator only'`}`,
@@ -148,7 +148,7 @@ async function validateReferences(c: Content, tx: Executor, actor: Actor) {
   const ids = new Set(all.map((a) => a.public_id));
   const check = (v: unknown): void => {
     if (typeof v === "string" && /^FW-[A-Z]+-\d+$/.test(v) && !ids.has(v))
-      throw new Error(`Неизвестный ID ${v}`);
+      throw new RequestError(400, `Неизвестный ID ${v}`);
     if (Array.isArray(v)) v.forEach(check);
     else if (v && typeof v === "object") Object.values(v).forEach(check);
   };
@@ -181,7 +181,8 @@ async function resolveLinks(content: Content, tx: Executor, actor: Actor) {
   for (const token of wikiTokens(content.markdown)) {
     const found = lookup(token.target);
     if (found.length > 1)
-      throw new Error(
+      throw new RequestError(
+        400,
         `Неоднозначная ссылка «${token.target}». Используйте постоянный ID.`,
       );
     const target = found[0];
@@ -222,7 +223,7 @@ export async function saveArticle(
 ) {
   let c = contentSchema.parse(input);
   if (c.access === "Administrator only" && actor.role !== "Administrator")
-    throw new Error("Недостаточно прав");
+    throw new RequestError(403, "Недостаточно прав");
   return transaction(async (tx) => {
     await validateReferences(c, tx, actor);
     let a: Article;
@@ -237,9 +238,10 @@ export async function saveArticle(
           a.draft.access === "Administrator only") &&
           actor.role !== "Administrator")
       )
-        throw new Error("Статья недоступна");
+        throw new RequestError(403, "Статья недоступна");
       if (a.version !== options.version)
-        throw new Error(
+        throw new RequestError(
+          409,
           "Конфликт редакций. Обновите страницу перед сохранением.",
         );
     } else {
@@ -333,13 +335,14 @@ export async function changeStatus(
       tx,
       sql`SELECT * FROM articles WHERE id=${id}`,
     );
-    if (!a || a.version !== version) throw new Error("Конфликт редакций");
+    if (!a || a.version !== version)
+      throw new RequestError(409, "Конфликт редакций");
     if (
       (a.access === "Administrator only" ||
         a.draft.access === "Administrator only") &&
       actor.role !== "Administrator"
     )
-      throw new Error("Доступ запрещён");
+      throw new RequestError(403, "Доступ запрещён");
     await tx.execute(
       sql`UPDATE articles SET status=${status},version=version+1,updated_at=${now} WHERE id=${id}`,
     );
@@ -365,7 +368,7 @@ export async function restoreRevision(
     db,
     sql`SELECT snapshot FROM article_revisions WHERE article_id=${id} AND number=${number}`,
   );
-  if (!revision) throw new Error("Редакция не найдена");
+  if (!revision) throw new RequestError(400, "Редакция не найдена");
   const currentTags = await tags();
   const redirects = await rows<{ old_id: string; target_id: string }>(
     db,

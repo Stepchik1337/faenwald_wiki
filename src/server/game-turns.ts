@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import {
   turnCommand,
@@ -6,7 +7,14 @@ import {
 } from "../domain/game-turns";
 import type { AuditAction } from "../domain/game-audit";
 import { audit, loadAccount, requirePermission } from "./accounts";
-import { rows, sql, transaction, type DatabaseEnv, type Executor } from "./db";
+import {
+  db,
+  rows,
+  sql,
+  transaction,
+  type DatabaseEnv,
+  type Executor,
+} from "./db";
 
 type Calendar = {
   years_per_turn: number;
@@ -35,13 +43,16 @@ async function turn(tx: Executor, status: GameTurn["status"]) {
 }
 
 export async function readTurnClock() {
-  return transaction(async (tx) => {
-    const settings = await calendar(tx);
-    const active = settings && (await turn(tx, "ACTIVE"));
-    return active
-      ? { active, timeZone: settings.time_zone, pausedAt: settings.paused_at }
-      : null;
-  }, "read");
+  const [clock] = await rows<
+    GameTurn & { timeZone: string; pausedAt: string | null }
+  >(
+    db,
+    sql`SELECT t.*,c.time_zone AS timeZone,c.paused_at AS pausedAt
+      FROM game_calendar c JOIN game_turns t ON t.status='ACTIVE' WHERE c.id=1`,
+  );
+  if (!clock) return null;
+  const { timeZone, pausedAt, ...active } = clock;
+  return { active, timeZone, pausedAt };
 }
 
 export async function readTurnOffice(actor: string, offset: number) {
@@ -118,7 +129,7 @@ async function advance(
 ) {
   const planned = await turn(tx, "PLANNED");
   if (!planned || planned.number !== active.number + 1)
-    throw new Error("Нарушена последовательность ходов.");
+    throw new RequestError(400, "Нарушена последовательность ходов.");
   const startsAt = actor ? at : active.ends_at;
   const endsAt = shift(startsAt, settings.interval_hours * 3_600_000);
 
@@ -141,7 +152,7 @@ async function advance(
 function deadline(input: string, after: string) {
   const ms = Date.parse(input);
   if (!Number.isFinite(ms) || ms <= Date.parse(after)) {
-    throw new Error("Укажите более позднюю дату окончания.");
+    throw new RequestError(400, "Укажите более позднюю дату окончания.");
   }
   return iso(ms);
 }
@@ -201,7 +212,10 @@ export async function manageTurns(
 
     if (command.action === "initialize") {
       if (settings)
-        throw new Error("Конфликт: игровой календарь уже настроен.");
+        throw new RequestError(
+          409,
+          "Конфликт: игровой календарь уже настроен.",
+        );
       await initialize(tx, actor, command, at);
       return;
     }
@@ -212,7 +226,10 @@ export async function manageTurns(
       active.id !== command.turnId ||
       settings.revision !== command.revision
     ) {
-      throw new Error("Конфликт: календарь изменился. Обновите страницу.");
+      throw new RequestError(
+        409,
+        "Конфликт: календарь изменился. Обновите страницу.",
+      );
     }
     if (command.action === "force")
       return advance(tx, settings, active, at, actor);
@@ -223,7 +240,10 @@ export async function manageTurns(
     switch (command.action) {
       case "pause":
         if (settings.paused_at)
-          throw new Error("Конфликт: смена ходов уже приостановлена.");
+          throw new RequestError(
+            409,
+            "Конфликт: смена ходов уже приостановлена.",
+          );
         await tx.execute(
           sql`UPDATE game_calendar SET paused_at=${at} WHERE id=1`,
         );
@@ -231,7 +251,7 @@ export async function manageTurns(
         break;
       case "resume": {
         if (!settings.paused_at)
-          throw new Error("Конфликт: смена ходов уже включена.");
+          throw new RequestError(409, "Конфликт: смена ходов уже включена.");
         const endsAt = shift(
           active.ends_at,
           Math.max(0, Date.parse(at) - Date.parse(settings.paused_at)),

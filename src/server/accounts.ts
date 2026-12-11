@@ -1,3 +1,4 @@
+import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import { hash, compare } from "bcryptjs";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
@@ -46,10 +47,10 @@ async function consume(key: string, limit: number) {
 
 export async function registerAccount(raw: unknown, address: string) {
   if (!(await consume("register:" + address, 12)))
-    throw new Error("Слишком много попыток. Повторите позже.");
+    throw new RequestError(429, "Слишком много попыток. Повторите позже.");
   const { login, password } = registrationSchema.parse(raw);
   if ((await rows(db, sql`SELECT 1 FROM users WHERE login=${login}`)).length)
-    throw new Error("Логин уже занят.");
+    throw new RequestError(409, "Логин уже занят.");
   const digest = await hash(password, 12);
   return transaction(async (tx) => {
     const id = randomUUID();
@@ -59,7 +60,7 @@ export async function registerAccount(raw: unknown, address: string) {
       INSERT INTO users(id,login,name,password_hash) VALUES(${id},${login},${login},${digest})
       ON CONFLICT DO NOTHING RETURNING id`,
     );
-    if (!inserted) throw new Error("Логин уже занят.");
+    if (!inserted) throw new RequestError(409, "Логин уже занят.");
     await tx.execute(sql`INSERT INTO game_user_roles VALUES(${id},'PLAYER')`);
     return id;
   });
@@ -122,7 +123,11 @@ export async function loadAccount(
     FROM users u WHERE u.id=${id}`,
   );
   return account
-    ? { ...account, suspended: Boolean(account.suspended), permissions: account.suspended ? [] : account.permissions }
+    ? {
+        ...account,
+        suspended: Boolean(account.suspended),
+        permissions: account.suspended ? [] : account.permissions,
+      }
     : null;
 }
 
@@ -130,7 +135,8 @@ export function requirePermission(
   account: Account | null,
   permission: Permission,
 ) {
-  if (!allows(account, permission)) throw new Error("Доступ запрещён");
+  if (!allows(account, permission))
+    throw new RequestError(403, "Доступ запрещён");
 }
 
 export async function audit(

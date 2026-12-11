@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
 export async function gameRequest(
@@ -8,13 +8,25 @@ export async function gameRequest(
   method: "POST" | "PATCH" | "PUT",
   data: unknown,
 ) {
-  const response = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? "Операция не выполнена.");
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  } catch {
+    throw new Error(
+      "Связь с сервером прервалась. Проверьте последнее сохранение перед повтором.",
+    );
+  }
+  const result = await response.json().catch(() => undefined);
+  if (!response.ok || result === undefined)
+    throw new Error(
+      typeof result?.error === "string"
+        ? result.error
+        : "Сервер не подтвердил операцию. Проверьте последнее сохранение.",
+    );
   return result;
 }
 
@@ -36,13 +48,19 @@ export function GameForm({
   confirmMessage?: string;
 }) {
   const router = useRouter();
+  const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || (confirmMessage && !window.confirm(confirmMessage))) return;
+    if (
+      submitting.current ||
+      (confirmMessage && !window.confirm(confirmMessage))
+    )
+      return;
     const fields = Object.fromEntries(new FormData(event.currentTarget));
+    submitting.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -57,6 +75,7 @@ export function GameForm({
         error instanceof Error ? error.message : "Операция не выполнена.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

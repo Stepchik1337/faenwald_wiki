@@ -3,7 +3,7 @@ import { requirePermission } from "@/server/accounts";
 import { requireActor, requireAccount, assertOrigin } from "@/server/auth";
 import { saveArticle, changeStatus, restoreRevision } from "@/server/articles";
 import { z } from "zod";
-import { boundedJson, apiError } from "@/server/http";
+import { boundedJson, apiError, RequestError } from "@/server/http";
 export async function POST(r: Request) {
   try {
     await assertOrigin();
@@ -35,7 +35,8 @@ export async function POST(r: Request) {
       requirePermission(account, "wiki.article.publish");
     const administrative = allows(account, "audit.read");
     if (payload.action === "Draft" || payload.action === "Archived") {
-      if (!payload.id || !payload.version) throw new Error("Нужны ID и версия");
+      if (!payload.id || !payload.version)
+        throw new RequestError(400, "Нужны ID и версия");
       return Response.json(
         await changeStatus(
           payload.id,
@@ -48,7 +49,7 @@ export async function POST(r: Request) {
     }
     if (payload.action === "restore") {
       if (!payload.id || !payload.version || payload.number === undefined)
-        throw new Error("Нужны ID и редакция");
+        throw new RequestError(400, "Нужны ID и редакция");
       return Response.json(
         await restoreRevision(
           payload.id,
