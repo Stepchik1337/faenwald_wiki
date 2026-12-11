@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { createDecipheriv, scryptSync } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
