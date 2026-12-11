@@ -212,13 +212,20 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
   await login(page, email, adminPassword);
   await expect(page).toHaveURL("/profile");
   await page.goto("/manage/roles");
-  await page
+  const createToggle = page
     .locator("summary")
-    .getByText("Создать роль", { exact: true })
+    .getByText("Создать роль", { exact: true });
+  const createForm = page.locator("details").filter({ has: createToggle });
+  await createToggle.click();
+  await createForm
+    .getByRole("textbox", { name: "Название", exact: true })
+    .fill(name);
+  await createForm
+    .getByRole("textbox", { name: "Описание", exact: true })
+    .fill("Доступ к сводкам");
+  await createForm
+    .getByRole("button", { name: "Создать роль", exact: true })
     .click();
-  await page.getByLabel("Название", { exact: true }).fill(name);
-  await page.getByLabel("Описание", { exact: true }).fill("Доступ к сводкам");
-  await page.getByRole("button", { name: "Создать роль", exact: true }).click();
   const role = page
     .locator(".game-role-card")
     .filter({ has: page.getByRole("heading", { name, exact: true }) });
@@ -262,6 +269,11 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
   await expect(role.getByText("Разрешения (2)", { exact: true })).toBeVisible();
   await expect(archive).toBeChecked();
   await expect(provinces).toBeChecked();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
   await archive.uncheck();
   await provinces.uncheck();
   await expect(review).toContainText("Будут отозваны");
@@ -302,10 +314,14 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
   await audit.getByLabel("Поиск по игровому логину").fill(handle);
   await expect(audit.getByRole("option", { name: handle })).toHaveCount(1);
   await audit
-    .getByLabel("Пользователь", { exact: true })
+    .getByRole("combobox", { name: "Пользователь", exact: true })
     .selectOption({ label: handle });
-  await audit.getByLabel("Связь с пользователем").selectOption("actor");
-  await audit.getByLabel("Тип события").selectOption("state.create");
+  await audit
+    .getByRole("combobox", { name: "Связь с пользователем" })
+    .selectOption("actor");
+  await audit
+    .getByRole("combobox", { name: "Тип события" })
+    .selectOption("state.create");
   await audit
     .getByLabel("Дата (UTC)")
     .fill(new Date().toISOString().slice(0, 10));
@@ -317,7 +333,7 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
     audit.getByRole("link", { name: "Земля " + suffix }),
   ).toBeVisible();
   await audit.getByRole("link", { name: "Сбросить фильтры" }).click();
-  await expect(audit.getByLabel("Пользователь", { exact: true })).toHaveValue(
-    "",
-  );
+  await expect(
+    audit.getByRole("combobox", { name: "Пользователь", exact: true }),
+  ).toHaveValue("");
 });

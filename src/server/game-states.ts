@@ -197,15 +197,20 @@ export async function saveEconomy(
       current.model_version !== modelVersion
     )
       throw new Error("Конфликт версий. Загрузите последнее сохранение.");
+    const stored = {
+      domain: JSON.stringify(input.domain),
+      vassals: JSON.stringify(input.vassals),
+      treasury: JSON.stringify(input.treasury),
+    };
     const sections = (["domain", "vassals", "treasury"] as const).filter(
-      (key) => !isDeepStrictEqual(input[key], current[key]),
+      (key) => !isDeepStrictEqual(JSON.parse(stored[key]), current[key]),
     );
     if (!sections.length) return { version, input };
     const [saved] = await rows<{ version: number }>(
       tx,
       sql`
-      UPDATE game_state_economies SET domain=${JSON.stringify(input.domain)},
-        vassals=${JSON.stringify(input.vassals)},treasury=${JSON.stringify(input.treasury)},
+      UPDATE game_state_economies SET domain=${stored.domain},
+        vassals=${stored.vassals},treasury=${stored.treasury},
         version=version+1,updated_at=${now}
       WHERE state_id=${id} AND version=${version} AND model_version=${modelVersion}
       RETURNING version`,

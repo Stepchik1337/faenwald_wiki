@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { allows } from "@/domain/accounts";
 import { currentAccount } from "@/server/auth";
+import { auditSchemaVersion } from "@/server/migrations/audit";
 import { listStates } from "@/server/game-states";
 import {
   GameStateList,
@@ -23,7 +24,7 @@ export default async function States({
   const page = pageNumber(rawPage);
   const states = await listStates(account, mine, (page - 1) * 40);
   return (
-    <section className="game-office" data-schema="006_audit_actor.sql">
+    <section className="game-office" data-schema={auditSchemaVersion}>
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
       <nav className="game-actions" aria-label="Каталог государств">
         <Link href="/states" aria-current={!mine ? "page" : undefined}>
