@@ -1,0 +1,21 @@
+name: F-08 Cloudflare access
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/f08-cloudflare-access.yml]
+permissions:
+  contents: read
+jobs:
+  access:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_DEPLOY_TOKEN || secrets.CLOUDFLARE_TOKEN }}
+    steps:
+      - name: A Cloudflare Actions token is available
+        if: env.TOKEN != ''
+        run: "true"
+      - name: Check Cloudflare builds log access
+        if: env.TOKEN != ''
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/accounts/ac9d14bdef1bd58983f62d296800b736/builds/builds/f88988f3-568e-4003-b668-b03aa1568cc4/logs")
+          test "$status" = "200"
