@@ -1,0 +1,119 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+test("the state office restores a draft, lays out the ledger and submits one historical report", async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(
+    !process.env.LOCAL_E2E || !process.env.E2E_ORDINARY,
+    "Requires an ordinary on an isolated database",
+  );
+  const credentials = readFileSync(".local-credentials.txt", "utf8");
+  const origin = new URL(baseURL!).origin;
+  await page.goto("/login");
+  await page
+    .getByLabel("Логин или email", { exact: true })
+    .fill(credentials.match(/Email: (.+)/)![1]);
+  await page
+    .getByLabel("Пароль", { exact: true })
+    .fill(credentials.match(/Password: (.+)/)![1]);
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page).toHaveURL("/profile");
+  await page.goto("/manage/turns");
+  const start = page.getByRole("button", {
+    name: "Создать календарь и начать первый ход",
+  });
+  if (await start.isVisible()) {
+    await page.getByLabel("Начальный игровой год").fill("1230");
+    await page.getByLabel("Реальных часов между сменами").fill("72");
+    await page
+      .getByLabel("Окончание первого хода (UTC)")
+      .fill(new Date(Date.now() + 72 * 3_600_000).toISOString().slice(0, 16));
+    await start.click();
+    await expect(
+      page.getByRole("complementary", { name: "Игровое время" }),
+    ).toContainText("ХОД 1");
+  }
+  const created = await page.request.post("/api/states", {
+    headers: { origin },
+    data: {
+      name: "Сарнское княжество",
+      shortName: "Сарна",
+      government: "Княжество",
+      ruler: "Алев",
+      capital: "Арден",
+      description: "",
+    },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = await created.json();
+  const saved = await page.request.get(`/api/states/${id}/economy`);
+  const { input, version } = await saved.json();
+  input.domain.population = 10000;
+  input.domain.growth = 0.03;
+  input.domain.productivityLimit = 0.7;
+  input.domain.exploitationLimit = 0.7;
+  input.treasury.opening = 10000;
+  expect(
+    (
+      await page.request.put(`/api/states/${id}/economy`, {
+        headers: { origin },
+        data: { input, version },
+      })
+    ).ok(),
+  ).toBe(true);
+  expect(
+    (
+      await page.request.patch(`/api/states/${id}`, {
+        headers: { origin },
+        data: { action: "status", status: "ACTIVE" },
+      })
+    ).ok(),
+  ).toBe(true);
+  await page.goto(`/states/${id}`);
+  await page.getByRole("link", { name: "Открыть отчёт текущего хода" }).click();
+  await page.getByRole("button", { name: "Начать отчёт" }).click();
+  const navigation = page.getByRole("navigation", { name: "Разделы отчёта" });
+  await navigation.getByRole("button", { name: "Домен", exact: true }).click();
+  await page.getByRole("button", { name: "Установить P = E = 2/3" }).click();
+  await page.getByLabel("Прирост населения").fill("4");
+  await expect(page.getByText("Черновик на этом устройстве")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Прирост населения")).toHaveValue("4");
+  if (info.project.name === "chromium") {
+    for (const [width, height] of [
+      [1920, 1080],
+      [1440, 900],
+      [1280, 720],
+      [768, 1024],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: info.outputPath(`reports-${width}x${height}.png`),
+        animations: "disabled",
+        fullPage: true,
+      });
+    }
+  }
+  await page.getByRole("button", { name: "Сохранить черновик" }).click();
+  await expect(page.getByText("Черновик сохранён на сервере.")).toBeVisible();
+  await navigation
+    .getByRole("button", { name: "Итоговая проверка", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Проверить и сдать" }).click();
+  await page.getByRole("button", { name: "Подтвердить сдачу" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Итоговая ведомость" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "История отчётности" }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "Динамика развития" }),
+  ).toBeVisible();
+  await expect(page.locator(".report-timeline li")).toHaveCount(1);
+});

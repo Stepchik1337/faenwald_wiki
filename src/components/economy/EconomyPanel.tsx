@@ -79,6 +79,7 @@ export function EconomyPanel({
   change,
   share,
   changeShare,
+  lockedPopulation = false,
 }: {
   title: string;
   input: EconomyInput;
@@ -86,6 +87,7 @@ export function EconomyPanel({
   change: (patch: Partial<EconomyInput>) => void;
   share: number;
   changeShare?: (n: number) => void;
+  lockedPopulation?: boolean;
 }) {
   const r = result.result;
   return (
@@ -97,15 +99,20 @@ export function EconomyPanel({
         </span>
       </div>
       <div className="economy-fields">
-        {fields.map(([id, label, fraction]) => (
-          <NumericField
-            key={id}
-            label={label}
-            value={input[id]}
-            fraction={fraction}
-            change={(n) => change({ [id]: n ?? NaN })}
-          />
-        ))}
+        {lockedPopulation && (
+          <p>Подтверждённое население · {number(input.population)}</p>
+        )}
+        {fields
+          .filter(([id]) => !lockedPopulation || id !== "population")
+          .map(([id, label, fraction]) => (
+            <NumericField
+              key={id}
+              label={label}
+              value={input[id]}
+              fraction={fraction}
+              change={(n) => change({ [id]: n ?? NaN })}
+            />
+          ))}
         {changeShare && (
           <NumericField
             label="Доля сюзерена S"

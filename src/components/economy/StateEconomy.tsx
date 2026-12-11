@@ -245,7 +245,7 @@ export function StateEconomy({
       : value,
   );
   const dirty = Boolean(baseline && draft !== JSON.stringify(baseline.input));
-  const result = calculateState(input);
+  const result = calculateState(input, Boolean(saved && !saved.editable));
   const endpoint = baseline ? "/api/states/" + baseline.id + "/economy" : null;
 
   useEffect(() => {

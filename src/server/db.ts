@@ -96,6 +96,10 @@ export const db = {
 export type Executor = typeof db;
 
 const jsonColumns = new Set([
+  "report_baseline",
+  "report_input",
+  "report_result",
+  "report_final",
   "draft",
   "published",
   "snapshot",

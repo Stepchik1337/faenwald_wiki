@@ -1,3 +1,5 @@
+import { readReportSummary } from "@/server/game-reports";
+import "@/components/reports/reports.css";
 import { GameTurnBanner } from "@/components/GameTurnBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,9 +34,13 @@ export default async function StatePage({
   const module = (await searchParams).module ?? "overview";
   const section = sections.find(([key]) => key === module);
   if (!section) notFound();
-  const data = await readState(id, await currentAccount());
+  const account = await currentAccount();
+  const data = await readState(id, account);
   if (!data) notFound();
-  const { state, economy, editEconomy, editState } = data;
+  const { state, economy, editEconomy, editState, reportLocked } = data;
+  const reporting = await readReportSummary(state, account);
+  const cycle = reporting?.cycle;
+  const reportPath = `/states/${id}/reports`;
   const input =
     economy && economy.model_version === modelVersion
       ? {
@@ -43,7 +49,8 @@ export default async function StatePage({
           treasury: economy.treasury,
         }
       : null;
-  const result = input && module === "overview" ? calculateState(input) : null;
+  const result =
+    input && module === "overview" ? calculateState(input, reportLocked) : null;
 
   return (
     <section className="game-office">
@@ -55,6 +62,45 @@ export default async function StatePage({
         </p>
       </header>
       <GameTurnBanner />
+      {reporting && (
+        <section className="report-state-strip" aria-label="Статус отчётности">
+          <div>
+            <strong>
+              {cycle
+                ? cycle.next_id
+                  ? `Отчёт за ход ${cycle.next_number}`
+                  : "Текущий ход закрыт"
+                : "Отчётность ожидает начала кампании"}
+            </strong>
+            {cycle?.overdue ? (
+              <p className="report-error">
+                Пропущено ходов · {cycle.overdue}. Сначала сдайте самый ранний
+                отчёт.
+              </p>
+            ) : null}
+            {cycle?.next_id && !cycle.overdue && (
+              <p>
+                {cycle.draft_id ? "Заполняется" : "Доступен для заполнения"}
+              </p>
+            )}
+          </div>
+          <div className="game-actions">
+            {cycle?.next_id && (reporting.editable || cycle.draft_id) && (
+              <Link
+                className="button report-primary"
+                href={reportPath + "/" + cycle.next_id}
+              >
+                {cycle.draft_id
+                  ? "Продолжить отчёт"
+                  : cycle.overdue
+                    ? "Открыть пропущенный отчёт"
+                    : "Открыть отчёт текущего хода"}
+              </Link>
+            )}
+            <Link href={reportPath}>История отчётности</Link>
+          </div>
+        </section>
+      )}
       <nav className="game-actions" aria-label="Разделы государства">
         {sections.map(([key, label]) => (
           <Link
@@ -110,6 +156,18 @@ export default async function StatePage({
                 <Metric
                   label="Расчётный экономический доход"
                   value={result.totals?.income}
+                />
+                <Metric
+                  label="Производительность домена"
+                  value={input?.domain.productivity}
+                />
+                <Metric
+                  label="Эксплуатация домена"
+                  value={input?.domain.exploitation}
+                />
+                <Metric
+                  label="Технологическое развитие домена"
+                  value={input?.domain.technology}
                 />
                 {(
                   [
@@ -178,6 +236,19 @@ export default async function StatePage({
             </p>
           </>
         )
+      ) : module === "reports" ? (
+        <section className="report-folio">
+          <h2>Отчётность государства</h2>
+          {reporting ? (
+            <p>
+              Итоги каждого хода доступны в истории. Ходы сдаются
+              последовательно.
+            </p>
+          ) : (
+            <p>Отчётность доступна уполномоченным пользователям.</p>
+          )}
+          <Link href={`/states/${id}`}>Обзор государства</Link>
+        </section>
       ) : (
         <>
           <h2>{section[1]}</h2>

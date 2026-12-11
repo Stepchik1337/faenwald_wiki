@@ -10,8 +10,7 @@ process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows, transaction } = await import("@/server/db");
 const { loadAccount } = await import("@/server/accounts");
 const { recentAudit } = await import("@/server/game-admin");
-const { createState, readState, saveEconomy } =
-  await import("@/server/game-states");
+const { createState, readState } = await import("@/server/game-states");
 const {
   advanceDueTurns,
   manageTurns,
@@ -73,7 +72,9 @@ beforeAll(async () => {
   try {
     await cp(join(root, "migrations"), join(prior, "migrations"), {
       recursive: true,
-      filter: (file) => !file.endsWith("007_game_turns.sql"),
+      filter: (file) =>
+        !file.endsWith("007_game_turns.sql") &&
+        !file.endsWith("008_game_reports.sql"),
     });
     process.chdir(prior);
     await migrateTurso();
@@ -103,10 +104,8 @@ beforeAll(async () => {
     capital: "Сарна",
     description: "",
   });
-  await saveEconomy(player, stateId, 1, {
-    ...INITIAL_ECONOMY,
-    domain: { ...INITIAL_ECONOMY.domain, population: 1000 },
-  });
+  await db.execute(sql`UPDATE game_state_economies SET domain=${JSON.stringify({ ...INITIAL_ECONOMY.domain, population: 1000 })},
+    vassals=${JSON.stringify(INITIAL_ECONOMY.vassals)},treasury=${JSON.stringify(INITIAL_ECONOMY.treasury)},version=2 WHERE state_id=${stateId}`);
   beforeMigration = await snapshot();
 });
 
@@ -114,7 +113,7 @@ it("adds the migration once and preserves existing data and foreign keys", async
   const applied: string[] = [];
   await migrateTurso((name) => applied.push(name));
   await migrateTurso((name) => applied.push(name));
-  expect(applied).toEqual(["007_game_turns.sql"]);
+  expect(applied).toEqual(["007_game_turns.sql", "008_game_reports.sql"]);
   expect(await snapshot()).toEqual(beforeMigration);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
   expect(

@@ -332,6 +332,7 @@ export const registrationSchema = z
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
     "turns.manage",
+    "reports.review",
     "users.read",
     "users.manage",
     "roles.read",

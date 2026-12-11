@@ -464,21 +464,31 @@ export async function recentAudit(
     state_name: string | null;
     target_id: string | null;
     target_login: string | null;
+    report_turn_id: string | null;
+    report_turn: number | null;
     changes: object;
     created_at: string;
   }>(
     db,
     sql`
     SELECT a.id,u.login AS actor,a.actor_id,a.action,a.object_id,a.changes,a.created_at,s.name AS state_name,
-      target.id AS target_id,target.login AS target_login
+      target.id AS target_id,target.login AS target_login,
+      CASE WHEN r.id IS NOT NULL THEN r.turn_id END AS report_turn_id,
+      CASE WHEN r.id IS NOT NULL THEN json_extract(a.changes,'$.turn') END AS report_turn
     FROM game_audit_events a LEFT JOIN users u ON u.id=a.actor_id
     LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
     END
     LEFT JOIN game_states s ON s.id=a.object_id
-      AND a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit')
+      AND a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit','report.create','report.submit')
       AND (s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
         OR (${Number(allows(actor, "state.read.own"))}=1 AND EXISTS(
+          SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
+        )))
+    LEFT JOIN game_reports r ON r.id=json_extract(a.changes,'$.reportId')
+      AND a.action IN ('report.create','report.submit') AND r.state_id=s.id
+      AND (${Number(allows(actor, "reports.read.all"))}=1
+        OR (${Number(allows(actor, "reports.read.own"))}=1 AND EXISTS(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
     WHERE ${userMatch}

@@ -26,7 +26,7 @@ export type GameState = {
   updated_at: string;
   membership: "OWNER" | "MANAGER" | null;
 };
-type SavedEconomy = {
+export type SavedEconomy = {
   version: number;
   model_version: number;
 } & StateEconomyInput;
@@ -75,7 +75,11 @@ export async function listStates(
   );
 }
 
-async function findState(id: string, account: Account | null, ex: Executor) {
+export async function findState(
+  id: string,
+  account: Account | null,
+  ex: Executor,
+) {
   const [state] = await rows<GameState>(
     ex,
     sql`
@@ -96,11 +100,22 @@ export async function readState(id: string, account: Account | null) {
           sql`SELECT domain,vassals,treasury,version,model_version FROM game_state_economies WHERE state_id=${id}`,
         )
       : [];
+    const reportLocked = Boolean(
+      economy &&
+      (
+        await rows(
+          tx,
+          sql`SELECT 1 FROM game_reports WHERE state_id=${id} LIMIT 1`,
+        )
+      ).length,
+    );
     return {
       state,
+      reportLocked,
       economy,
       editState: canEditState(current, state),
       editEconomy:
+        !reportLocked &&
         canEditEconomy(current, state) &&
         economy?.model_version === modelVersion,
     };
@@ -176,6 +191,15 @@ export async function saveEconomy(
     const state = await findState(id, account, tx);
     if (!state || !canEditEconomy(account, state))
       throw new Error("Доступ запрещён");
+    if (
+      (
+        await rows(
+          tx,
+          sql`SELECT 1 FROM game_reports WHERE state_id=${id} LIMIT 1`,
+        )
+      ).length
+    )
+      throw new Error("Экономика изменяется через государственный отчёт.");
     const calculated = calculateState(input);
     if (!calculated.totals)
       throw new Error(

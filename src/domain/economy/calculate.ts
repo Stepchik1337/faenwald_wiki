@@ -11,6 +11,7 @@ import {
   economySchema,
   shareSchema,
   treasurySchema,
+  reportTreasurySchema,
   validationIssues,
 } from "./validation";
 
@@ -158,11 +159,16 @@ export function limitReason(technologyLimit: number, mutualLimit: number) {
     : "ограничивает вторая шкала";
 }
 
-export function calculateState(input: StateEconomyInput) {
+export function calculateState(
+  input: StateEconomyInput,
+  openingDeficit = false,
+) {
   const domain = calculateEconomy(input.domain);
   const vassals = calculateEconomy(input.vassals, input.vassals.share);
   const treasury = input.treasury;
-  const parsed = treasurySchema.safeParse(treasury);
+  const parsed = (
+    openingDeficit ? reportTreasurySchema : treasurySchema
+  ).safeParse(treasury);
   const issues = parsed.success ? [] : validationIssues(parsed.error);
   const population = input.domain.population + input.vassals.population;
   const effective =

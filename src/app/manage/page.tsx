@@ -52,7 +52,12 @@ export default async function Manage({
     mode: Object.hasOwn(auditModes, mode)
       ? (mode as AuditMode)
       : ("all" as const),
-    source: source === "system" ? ("system" as const) : source === "user" ? ("user" as const) : undefined,
+    source:
+      source === "system"
+        ? ("system" as const)
+        : source === "user"
+          ? ("user" as const)
+          : undefined,
     action: Object.hasOwn(auditEvents, action) ? action : undefined,
     date:
       Number.isFinite(parsedDay) &&
@@ -101,7 +106,12 @@ export default async function Manage({
         {flags.users && <Link href="/manage/users">Пользователи</Link>}
         {stateControls && <a href="#states">Государства</a>}
         {flags.policy && <Link href="/manage/roles">Роли и разрешения</Link>}
-        {allows(user, "turns.manage") && <Link href="/manage/turns">Игровое время</Link>}
+        {allows(user, "turns.manage") && (
+          <Link href="/manage/turns">Игровое время</Link>
+        )}
+        {allows(user, "reports.read.all") && allows(user, "reports.review") && (
+          <Link href="/manage/reports">Отчётность государств</Link>
+        )}
         {flags.audit && <a href="#audit">Журнал действий</a>}
       </nav>
       {stateControls && (
@@ -214,7 +224,9 @@ export default async function Manage({
               <li key={event.id}>
                 <strong>
                   {auditEventName(event.action)} ·{" "}
-                  {!event.actor_id ? "Система" : flags.users ? (
+                  {!event.actor_id ? (
+                    "Система"
+                  ) : flags.users ? (
                     <Link href={"/manage/users/" + event.actor_id}>
                       {event.actor ?? "Без игрового логина"}
                     </Link>
@@ -243,6 +255,13 @@ export default async function Manage({
                     event.object_id
                   )}
                 </p>
+                {event.report_turn_id && (
+                  <Link
+                    href={`/states/${event.object_id}/reports/${event.report_turn_id}`}
+                  >
+                    Отчёт за ход {event.report_turn}
+                  </Link>
+                )}
                 <details>
                   <summary>Изменения</summary>
                   <p className="game-description">

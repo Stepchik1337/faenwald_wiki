@@ -48,6 +48,10 @@ export const treasurySchema = z.object({
   expenses: z.array(ledgerEntry),
 });
 
+export const reportTreasurySchema = treasurySchema.extend({
+  opening: finite("Казна до хода"),
+});
+
 export function validationIssues(error: z.ZodError): Issue[] {
   return error.issues.map((issue) => ({
     field: issue.path.join("."),

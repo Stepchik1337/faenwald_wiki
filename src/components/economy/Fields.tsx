@@ -3,22 +3,9 @@
 import { useState } from "react";
 import type { Issue } from "@/domain/economy/types";
 
-const numberFormat = new Intl.NumberFormat("ru-RU", {
-  maximumFractionDigits: 2,
-});
-const rateFormat = new Intl.NumberFormat("ru-RU", {
-  style: "percent",
-  maximumFractionDigits: 8,
-});
+import { number } from "@/domain/economy/format";
+export { number, percent } from "@/domain/economy/format";
 
-export function number(value: number | null | undefined) {
-  return value == null || !Number.isFinite(value)
-    ? "—"
-    : numberFormat.format(value);
-}
-export function percent(value: number) {
-  return Number.isFinite(value) ? rateFormat.format(value) : "—";
-}
 export function NumericField({
   label,
   value,

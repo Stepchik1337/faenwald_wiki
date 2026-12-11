@@ -71,6 +71,8 @@ npm run test:e2e
 
 [Игровое время и порядок выпуска F‑08](docs/game-turns.md).
 
+[Государственная отчётность F‑09](docs/game-reports.md).
+
 ## Production и размещение
 
 ```sh
@@ -81,7 +83,6 @@ npm run start
 ```
 
 Постоянное подключение задаётся через `TURSO_DATABASE_URL` и `TURSO_AUTH_TOKEN`. Для переноса существующих данных и настройки Worker следуйте инструкции [миграции Neon → Turso](docs/TURSO.md).
-
 
 ## Экспорт
 
