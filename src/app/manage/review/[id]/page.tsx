@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { number } from "@/domain/economy/format";
-import { canUseRegistry, reviewLabels } from "@/domain/administration";
+import { reviewLabels } from "@/domain/administration";
 import { requirePageAccount } from "@/server/auth";
 import { readAdjudication } from "@/server/administration";
 import { ReviewNoteForm } from "@/components/administration/ReviewNoteForm";
@@ -54,9 +54,11 @@ export default async function ReviewPage({
     <section className="game-office office-page">
       <nav className="game-actions" aria-label="Связанные отчёты">
         <Link href="/manage/reports">← Контроль отчётности</Link>
-        <Link href={`/manage/states/${report.state_id}`}>
-          {report.state_name}
-        </Link>
+        {actor.permissions.includes("state.read.all") && (
+          <Link href={`/manage/states/${report.state_id}`}>
+            {report.state_name}
+          </Link>
+        )}
         {report.previous && (
           <Link href={`/manage/review/${report.previous}`}>
             Предыдущий отчёт
