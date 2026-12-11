@@ -68,3 +68,15 @@ jobs:
           path: ${{ runner.temp }}/faenwald-turso-before-f08.bin
           if-no-files-found: error
           retention-days: 30
+      - name: Fetch the tested F-08 revision
+        uses: actions/checkout@v6
+        with:
+          ref: 05faebc2d35a1dbe7687492c5e31444ee7e35b33
+          path: release
+          persist-credentials: false
+      - name: Apply migration and verify preservation
+        run: |
+          cp scripts/f08-verify-migration.ts release/scripts/
+          ln -s "$PWD/node_modules" release/node_modules
+          cd release
+          node_modules/.bin/tsx scripts/f08-verify-migration.ts
