@@ -15,12 +15,14 @@ async function login(page: Page) {
   await expect(page).toHaveURL("/profile");
 }
 async function select(area: Locator, word: string) {
-  await area.evaluate((node, word) => {
+  await area.evaluate(async (node, word) => {
+    await new Promise<void>((ready) => requestAnimationFrame(() => ready()));
     const el = node as HTMLTextAreaElement;
     const start = el.value.indexOf(word);
     if (start < 0) throw new Error("Text not found");
     el.focus();
     el.setSelectionRange(start, start + word.length);
+    await new Promise<void>((ready) => requestAnimationFrame(() => ready()));
   }, word);
 }
 test("selection formatting and image editing work in the main editor and published article", async ({

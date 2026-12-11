@@ -104,7 +104,7 @@ test("the office links the registry, historical turn and private review", async 
     page.getByRole("heading", { name: "Административный центр" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Ожидают активации" }),
+    page.getByRole("link", { name: "Ожидают активации", exact: true }),
   ).toBeVisible();
   await layouts("overview");
   await page
