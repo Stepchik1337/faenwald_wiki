@@ -1,0 +1,62 @@
+name: F-09 production migration
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/f09-production.yml, scripts/f09-verify-migration.ts, scripts/f09-backup.mjs]
+permissions:
+  contents: read
+  actions: read
+concurrency: faenwald-production-migration
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm production identity and verify backup recovery
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node scripts/f08-confirm-production.mjs
+          node scripts/f09-backup.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: faenwald-turso-before-f09
+          path: ${{ runner.temp }}/faenwald-turso-before-f09.bin
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require the successful F-09 verification run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..24}; do
+            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/48792774072 --jq '.conclusion // "pending"')
+            case "$result" in
+              success) exit 0 ;;
+              pending|"") sleep 15 ;;
+              *) echo "F-09 verification did not pass."; exit 1 ;;
+            esac
+          done
+          echo "F-09 verification did not finish in time."
+          exit 1
+      - uses: actions/checkout@v6
+        with:
+          ref: 8108851f4c19605435ecc4cb4643e4197c2c8a51
+          path: release
+          persist-credentials: false
+      - name: Apply migration and verify preservation
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          cp scripts/f09-verify-migration.ts release/scripts/
+          ln -s "$PWD/node_modules" release/node_modules
+          cd release
+          node_modules/.bin/tsx scripts/f09-verify-migration.ts
