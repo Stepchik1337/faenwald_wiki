@@ -8,11 +8,13 @@ const request = (path, options) => fetch(site + path, { signal: AbortSignal.time
 
 async function publicSmoke() {
   let catalog;
+  let version;
   for (let attempt = 0; attempt < 36; attempt++) {
     try {
       const result = await request("/states?release-check=" + Date.now());
       const html = await result.text();
-      if (result.ok && html.includes(marker) && html.includes(neutral)) {
+      version = result.headers.get("x-faenwald-worker-version");
+      if (result.ok && html.includes(marker) && html.includes(neutral) && version) {
         catalog = html;
         break;
       }
@@ -21,6 +23,7 @@ async function publicSmoke() {
   }
   if (!catalog) throw new Error("F-08 rollout marker unavailable.");
   console.log("GET /states serves F-08 with the neutral calendar.");
+  console.log("Active Cloudflare Worker version: " + version);
   if (!(await request("/")).ok) throw new Error("The homepage failed.");
   console.log("GET / returned success.");
   const match = catalog.match(stateLink);
