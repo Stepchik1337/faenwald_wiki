@@ -1,62 +1,95 @@
 import { createCipheriv, randomBytes, scryptSync } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
-import { createWriteStream } from "node:fs";
-import { pipeline } from "node:stream/promises";
-import { Readable } from "node:stream";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
+import { createClient } from "@libsql/client";
 
+const identifier = (value) => '"' + value.replaceAll('"', '""') + '"';
+let client;
+let stage = "connection";
 try {
   const url = new URL(process.env.TURSO_DATABASE_URL.replace(/^libsql:/, "https:"));
-  if (url.protocol !== "https:" || !url.hostname.endsWith(".turso.io")) throw new Error();
   const token = process.env.TURSO_AUTH_TOKEN;
-  const response = await fetch(new URL("/dump", url), {
-    headers: { authorization: `Bearer ${token}` },
-    redirect: "error",
-    signal: AbortSignal.timeout(120000),
-  });
+  if (url.protocol !== "https:" || !url.hostname.endsWith(".turso.io") || !token) throw new Error();
+  client = createClient({ url: url.href, authToken: token, intMode: "bigint" });
   const dir = process.env.RUNNER_TEMP;
-  const dumpFile = join(dir, "f08-production.sql");
-  if (!response.ok || !response.body) {
-    console.error(`Turso dump HTTP status: ${response.status}.`);
-    throw new Error();
-  }
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(dumpFile, { mode: 0o600 }));
-  const dump = await readFile(dumpFile);
-  console.log("Turso dump downloaded.");
-  let stage = "restore";
+  const localFile = join(dir, "snapshot.sqlite");
+  const local = new DatabaseSync(localFile, { enableForeignKeyConstraints: false });
+  const tx = await client.transaction("read");
+  const counts = new Map();
   try {
-    const restoredPath = join(dir, "restored.sqlite");
-    const loader = new DatabaseSync(restoredPath, { enableForeignKeyConstraints: false });
-    // libSQL dumps virtual tables by writing their definitions to sqlite_schema.
-    loader.enableDefensive(false);
-    loader.exec(dump.toString("utf8"));
-    loader.close();
-    const restored = new DatabaseSync(restoredPath, { readOnly: true });
-    stage = "integrity";
+    stage = "schema";
+    const schema = (await tx.execute(`SELECT type,name,sql FROM sqlite_schema
+      WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid`)).rows;
+    const listed = (await tx.execute("PRAGMA main.table_list")).rows;
+    const shadow = new Set(listed.filter((row) => row.type === "shadow").map((row) => row.name));
+    const tables = schema.filter((row) => row.type === "table" && !shadow.has(row.name));
+    local.exec("BEGIN");
+    for (const table of tables) local.exec(table.sql);
+
+    stage = "rows";
+    for (const table of tables) {
+      const name = identifier(table.name);
+      const virtual = listed.some((row) => row.name === table.name && row.type === "virtual");
+      if (virtual && !/^CREATE VIRTUAL TABLE .* USING fts5\(/is.test(table.sql)) {
+        throw new Error("Unrecognized virtual table.");
+      }
+      const data = await tx.execute(`SELECT ${virtual ? "rowid," : ""}* FROM ${name}`);
+      const columns = data.columns.map(identifier).join(",");
+      const placeholders = data.columns.map(() => "?").join(",");
+      const insert = local.prepare(`INSERT INTO ${name}(${columns}) VALUES(${placeholders})`);
+      for (const row of data.rows) {
+        insert.run(...data.columns.map((column) => {
+          const value = row[column];
+          return value instanceof ArrayBuffer ? new Uint8Array(value) : value;
+        }));
+      }
+      counts.set(table.name, data.rows.length);
+    }
+
+    if (listed.some((row) => row.name === "sqlite_sequence")) {
+      const sequence = await tx.execute("SELECT name,seq FROM sqlite_sequence");
+      local.exec("DELETE FROM sqlite_sequence");
+      const insert = local.prepare("INSERT INTO sqlite_sequence(name,seq) VALUES (?,?)");
+      for (const row of sequence.rows) insert.run(row.name, row.seq);
+    }
+
+    stage = "indexes and triggers";
+    for (const object of schema.filter((row) => row.type !== "table" && !shadow.has(row.name))) {
+      local.exec(object.sql);
+    }
+    await tx.commit();
+    local.exec("COMMIT");
+  } finally {
+    tx.close();
+    local.close();
+  }
+
+  stage = "snapshot integrity";
+  const restored = new DatabaseSync(localFile, { readOnly: true });
+  try {
     if (restored.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") throw new Error();
     if (restored.prepare("PRAGMA foreign_key_check").get()) throw new Error();
-    stage = "existing data";
-    for (const table of ["users", "game_roles", "game_user_permissions", "articles", "game_states", "game_state_economies", "game_audit"]) {
-      restored.prepare(`SELECT count(*) FROM ${table}`).get();
+    for (const [table, count] of counts) {
+      if (restored.prepare(`SELECT count(*) AS n FROM ${identifier(table)}`).get().n !== count) throw new Error();
     }
+    if (!counts.has("articles_fts") || !counts.has("users") || !counts.has("game_audit")) throw new Error();
+  } finally {
     restored.close();
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    const reason = ["already exists", "may not be modified", "no such table", "no such module",
-      "syntax error", "malformed database schema", "constraint failed", "not authorized"]
-      .find((pattern) => message.includes(pattern));
-    console.error(`Backup validation failed at stage: ${stage}${reason ? ` (${reason})` : ""}.`);
-    throw new Error();
   }
+
+  stage = "encrypt";
+  const snapshot = await readFile(localFile);
   const salt = randomBytes(16);
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", scryptSync(token, salt, 32), iv);
-  const encrypted = Buffer.concat([cipher.update(dump), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(snapshot), cipher.final()]);
   await writeFile(join(dir, "faenwald-turso-before-f08.bin"),
     Buffer.concat([Buffer.from("FWB1"), salt, iv, cipher.getAuthTag(), encrypted]), { mode: 0o600 });
-  console.log("Backup restored, checked, and encrypted.");
+  console.log(`Verified and encrypted a consistent SQLite snapshot of ${counts.size} tables.`);
 } catch {
-  console.error("Could not verify an encrypted production backup.");
+  console.error(`Could not verify an encrypted production backup at stage: ${stage}.`);
   process.exitCode = 1;
+} finally {
+  client?.close();
 }
