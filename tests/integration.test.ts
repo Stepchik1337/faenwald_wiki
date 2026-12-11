@@ -4,8 +4,13 @@ import { randomUUID } from "node:crypto";
 import type { Content, Actor } from "../src/domain/content";
 process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("../src/server/db");
-const { saveArticle, publicArticles, restoreRevision, changeStatus } =
-  await import("../src/server/articles");
+const {
+  saveArticle,
+  publicArticles,
+  publicArticleLinks,
+  restoreRevision,
+  changeStatus,
+} = await import("../src/server/articles");
 const { search } = await import("../src/server/search");
 const { exportKnowledge } = await import("../src/server/export");
 const { saveCategory, deleteCategory } = await import("../src/server/taxonomy");
@@ -112,6 +117,12 @@ describe("libSQL publication lifecycle", () => {
       actor,
       { publish: true },
     );
+    const calculatorLinks = await publicArticleLinks(
+      new Set(["PRIVATE_SENTINEL", "DRAFT_SENTINEL", "Публичная ссылка"]),
+    );
+    expect(calculatorLinks).toEqual({
+      "Публичная ссылка": expect.stringMatching(/\/public-link$/),
+    });
     expect((await search({ q: "PRIVATE_SENTINEL" })).total).toBe(0);
     for (const dto of await publicArticles()) {
       expect(dto).not.toHaveProperty("draft");

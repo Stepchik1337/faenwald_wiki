@@ -105,7 +105,7 @@ test("the state office restores a draft, lays out the ledger and submits one his
   const reportRoute = `**/api/states/${id}/reports`;
   await page.route(reportRoute, (route) => route.abort("internetdisconnected"));
   await save.click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(page.locator(".report-error")).toContainText(
     "Связь с сервером прервалась",
   );
   await expect(page.getByLabel("Прирост населения")).toHaveValue("4");

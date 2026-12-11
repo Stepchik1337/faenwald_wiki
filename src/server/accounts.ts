@@ -50,7 +50,7 @@ export async function registerAccount(raw: unknown, address: string) {
     throw new RequestError(429, "Слишком много попыток. Повторите позже.");
   const { login, password } = registrationSchema.parse(raw);
   if ((await rows(db, sql`SELECT 1 FROM users WHERE login=${login}`)).length)
-    throw new RequestError(409, "Логин уже занят.");
+    throw new RequestError(400, "Логин уже занят.");
   const digest = await hash(password, 12);
   return transaction(async (tx) => {
     const id = randomUUID();
@@ -60,7 +60,7 @@ export async function registerAccount(raw: unknown, address: string) {
       INSERT INTO users(id,login,name,password_hash) VALUES(${id},${login},${login},${digest})
       ON CONFLICT DO NOTHING RETURNING id`,
     );
-    if (!inserted) throw new RequestError(409, "Логин уже занят.");
+    if (!inserted) throw new RequestError(400, "Логин уже занят.");
     await tx.execute(sql`INSERT INTO game_user_roles VALUES(${id},'PLAYER')`);
     return id;
   });
