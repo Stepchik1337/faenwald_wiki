@@ -1,4 +1,6 @@
 "use client";
+import { ReformModifierFields } from "@/components/effects/TimingFields";
+import type { ReformEffectOptions } from "@/domain/game-effects";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gameRequest } from "@/components/GameForms";
@@ -24,6 +26,8 @@ export function OfficeActions({
   changeVisibility,
   withdraw,
   reformSetup,
+  canConfigureModifier,
+  canCorrectModifier,
 }: {
   state: string;
   id: string;
@@ -41,6 +45,8 @@ export function OfficeActions({
   correct?: boolean;
   changeVisibility?: boolean;
   withdraw?: boolean;
+  canConfigureModifier?: boolean;
+  canCorrectModifier?: boolean;
   reformSetup?: { metrics: Metric[]; criteria: Criteria | null } | null;
 }) {
   const router = useRouter();
@@ -48,6 +54,8 @@ export function OfficeActions({
     draft || (status === "RESOLVED" ? (latest ?? "") : ""),
   );
   const [evaluation, setEvaluation] = useState<Evaluation | null>();
+  const [modifier, setModifier] = useState<ReformEffectOptions | null>();
+  const [effectCorrectionReason, setEffectCorrectionReason] = useState("");
   const settingsChanged =
     evaluation?.outcome === "GRANTED" &&
     (reformSetup?.criteria?.version !== evaluation.criteriaVersion ||
@@ -150,8 +158,27 @@ export function OfficeActions({
                 setup={reformSetup}
                 correction={status === "RESOLVED"}
                 reconfirm={Boolean(settingsChanged)}
-                onChange={setEvaluation}
+                onChange={(next) => {
+                  if (next?.outcome !== "GRANTED") setModifier(undefined);
+                  setEvaluation(next);
+                }}
               />
+            )}
+            {canConfigureModifier && evaluation?.outcome === "GRANTED" && (
+              <ReformModifierFields onChange={setModifier} />
+            )}
+            {canCorrectModifier && status === "RESOLVED" && evaluation && (
+              <label>
+                Основание исправления модификатора
+                <textarea
+                  rows={2}
+                  maxLength={2000}
+                  value={effectCorrectionReason}
+                  onChange={(event) =>
+                    setEffectCorrectionReason(event.target.value)
+                  }
+                />
+              </label>
             )}
             <DocumentEditor
               value={text}
@@ -176,12 +203,25 @@ export function OfficeActions({
                   type="button"
                   className="button"
                   disabled={
-                    !text.trim() || evaluation === null || settingsChanged
+                    !text.trim() ||
+                    evaluation === null ||
+                    settingsChanged ||
+                    (evaluation?.outcome === "GRANTED" && modifier === null)
                   }
                   onClick={() =>
                     void send(
                       "publish",
-                      { body: text, confirmed: true, evaluation },
+                      {
+                        body: text,
+                        confirmed: true,
+                        evaluation,
+                        modifier:
+                          evaluation?.outcome === "GRANTED"
+                            ? (modifier ?? undefined)
+                            : undefined,
+                        effectCorrectionReason:
+                          effectCorrectionReason.trim() || undefined,
+                      },
                       "Опубликовать вердикт для пользователей с доступом к приказу?",
                     )
                   }
@@ -194,12 +234,25 @@ export function OfficeActions({
                   type="button"
                   className="button"
                   disabled={
-                    !text.trim() || evaluation === null || settingsChanged
+                    !text.trim() ||
+                    evaluation === null ||
+                    settingsChanged ||
+                    (evaluation?.outcome === "GRANTED" && modifier === null)
                   }
                   onClick={() =>
                     void send(
                       "correct",
-                      { body: text, confirmed: true, evaluation },
+                      {
+                        body: text,
+                        confirmed: true,
+                        evaluation,
+                        modifier:
+                          evaluation?.outcome === "GRANTED"
+                            ? (modifier ?? undefined)
+                            : undefined,
+                        effectCorrectionReason:
+                          effectCorrectionReason.trim() || undefined,
+                      },
                       "Опубликовать исправление с сохранением прежнего вердикта?",
                     )
                   }

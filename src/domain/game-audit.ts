@@ -1,4 +1,10 @@
 export const auditEvents = {
+  "effect.grant": "Выдача модификатора",
+  "effect.configure": "Настройка условий модификатора",
+  "effect.extend": "Изменение срока модификатора",
+  "effect.correct": "Исправление модификатора",
+  "effect.revoke": "Прекращение модификатора",
+
   "reform.metric.create": "Создание показателя реформ",
   "reform.metric.update": "Изменение показателя реформ",
   "reform.range.update": "Изменение диапазона реформ",

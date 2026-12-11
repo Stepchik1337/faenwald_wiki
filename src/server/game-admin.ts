@@ -464,6 +464,8 @@ export async function recentAudit(
   requirePermission(actor, "audit.read");
   const user = filter.user;
   const actorMatch = sql`a.actor_id=${user}`;
+  const effectEvent = sql`a.action LIKE 'effect.%'`;
+  const effectAccess = Number(allows(actor, "effects.read.all"));
   const orderEvent = sql`a.action LIKE 'order.%'`;
   const orderAccess = Number(allows(actor, "orders.read.all"));
   const reviewEvent = sql`a.action IN ('report.review','report.review.update')`;
@@ -520,8 +522,8 @@ export async function recentAudit(
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
     END
     LEFT JOIN game_states s ON s.id=a.object_id
-      AND (${orderEvent} OR a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit','report.create','report.submit','report.review','report.review.update'))
-      AND ((${orderEvent} AND ${orderAccess}=1) OR s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
+      AND (${orderEvent} OR ${effectEvent} OR a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit','report.create','report.submit','report.review','report.review.update'))
+      AND ((${orderEvent} AND ${orderAccess}=1) OR (${effectEvent} AND ${effectAccess}=1) OR s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
         OR (${Number(allows(actor, "state.read.own"))}=1 AND EXISTS(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
@@ -536,9 +538,10 @@ export async function recentAudit(
     LEFT JOIN game_turns ot ON ${orderEvent} AND ot.id=json_extract(a.changes,'$.turnId')
     WHERE ${userMatch}
       AND (NOT ${orderEvent} OR ${orderAccess}=1)
+      AND (NOT ${effectEvent} OR ${effectAccess}=1)
       AND (NOT ${reportEvent} OR (r.id IS NOT NULL AND (NOT ${reviewEvent} OR ${canReview}=1)))
       AND ${filter.state ? sql`s.id=${filter.state}` : sql`1`}
-      AND ${filter.turn ? sql`coalesce(rt.number,at.number,ot.number)=${filter.turn}` : sql`1`}
+      AND ${filter.turn ? sql`coalesce(rt.number,at.number,ot.number,CASE WHEN ${effectEvent} THEN json_extract(a.changes,'$.turn') END)=${filter.turn}` : sql`1`}
       AND ${filter.source === "system" ? sql`a.actor_id IS NULL` : filter.source === "user" ? sql`a.actor_id IS NOT NULL` : sql`true`}
       AND ${filter.action ? sql`a.action=${filter.action}` : sql`true`}
       AND ${from ? sql`a.created_at >= ${from}` : sql`1`}

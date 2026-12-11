@@ -6,10 +6,13 @@ import { migrateTurso } from "../scripts/turso-migrations";
 process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("@/server/db");
 const { changeOrder, readOrder } = await import("@/server/game-orders");
-const { changeReformSettings, readReformGuide, stateReformEffects } =
+const { changeReformSettings, readReformGuide } =
   await import("@/server/reforms");
+const { changeEffect, listEffects, readEffectHistory, modifiersForTurn } =
+  await import("@/server/game-effects");
+const { transaction } = await import("@/server/db");
 const { createState } = await import("@/server/game-states");
-const { manageTurns } = await import("@/server/game-turns");
+const { manageTurns, advanceDueTurns } = await import("@/server/game-turns");
 const [admin, owner, judge, outsider, metricId] = Array.from(
   { length: 5 },
   randomUUID,
@@ -198,7 +201,7 @@ it("version-controls settings and publishes only one current effect atomically w
     criteriaVersion: 3,
   });
   expect(await readOrder(outsider, order, state)).toBeNull();
-  expect(await stateReformEffects(outsider, state, 1)).toBeNull();
+  expect(await listEffects(outsider, state, {})).toBeNull();
   await changeReformSettings(admin, {
     ...metric,
     version: 1,
@@ -215,10 +218,22 @@ it("version-controls settings and publishes only one current effect atomically w
     body: "Исправление текста",
     confirmed: true,
   });
-  expect((await stateReformEffects(owner, state, 1))?.effects).toHaveLength(1);
+  const effects = (await listEffects(owner, state, {}))?.entries;
+  expect(effects).toHaveLength(1);
+  expect(effects?.[0]).toMatchObject({
+    magnitude: 4.5,
+    direction: "DECREASE",
+    status: "PENDING",
+    version: 1,
+  });
   expect(
-    (await stateReformEffects(owner, state, 1))?.effects[0].result,
-  ).toMatchObject({ effect: -4.5, max: 5, criteriaVersion: 3, criteria });
+    (await readOrder(owner, order, state))?.verdicts[0].reform,
+  ).toMatchObject({
+    effect: -4.5,
+    max: 5,
+    criteriaVersion: 3,
+    criteria,
+  });
   expect((await readOrder(owner, order, state))?.verdicts).toHaveLength(2);
   await expect(
     changeOrder(judge, state, order, {
@@ -232,14 +247,31 @@ it("version-controls settings and publishes only one current effect atomically w
       },
     }),
   ).rejects.toMatchObject({ status: 409 });
-  await changeOrder(judge, state, order, {
+  const reject = {
     action: "correct",
     version: 4,
     body: "Отклонено",
     confirmed: true,
     evaluation: { outcome: "REJECTED", category: "small" },
+  };
+  await expect(changeOrder(judge, state, order, reject)).rejects.toMatchObject({
+    status: 403,
   });
-  expect((await stateReformEffects(owner, state, 1))?.effects).toEqual([]);
+  await db.execute(
+    sql`INSERT INTO game_user_permissions(user_id,permission_id) VALUES(${judge},'effects.correct')`,
+  );
+  await changeOrder(judge, state, order, {
+    ...reject,
+    effectCorrectionReason: "Исправление оценки.",
+  });
+  expect(
+    (await listEffects(owner, state, { status: "ACTIVE" }))?.entries,
+  ).toEqual([]);
+  expect((await listEffects(owner, state, {}))?.entries[0]).toMatchObject({
+    effect_id: effects?.[0].effect_id,
+    status: "REVOKED",
+    version: 2,
+  });
   expect((await readOrder(owner, order, state))?.verdicts[0].reform).toEqual({
     outcome: "REJECTED",
     category: "small",
@@ -250,5 +282,143 @@ it("version-controls settings and publishes only one current effect atomically w
       sql`SELECT * FROM game_state_economies WHERE state_id=${state}`,
     ),
   ).toEqual(oldEconomy);
+  expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
+});
+
+it("assigns and schedules independent modifiers, preserving past turns after an extension or revocation", async () => {
+  const [id, permanent, pendingOrder] = Array.from({ length: 3 }, randomUUID);
+  const grant = {
+    action: "grant",
+    id,
+    stateId: state,
+    metricId,
+    name: "Ручной временный эффект",
+    description: "Изолированная база",
+    magnitude: 2,
+    direction: "DECREASE",
+    timing: { kind: "temporary", start: 2, duration: 3 },
+    reason: "Проверка календаря",
+  };
+  await expect(changeEffect(owner, grant)).rejects.toMatchObject({
+    status: 403,
+  });
+  expect(await changeEffect(admin, grant)).toEqual({ id, version: 1 });
+  expect(await changeEffect(admin, grant)).toEqual({ id, version: 1 });
+  await expect(
+    changeEffect(admin, { ...grant, magnitude: 3 }),
+  ).rejects.toMatchObject({ status: 409 });
+  await changeEffect(admin, {
+    ...grant,
+    id: permanent,
+    name: "Постоянный эффект",
+    timing: { kind: "permanent", start: 1 },
+  });
+  expect(await readEffectHistory(outsider, id)).toBeNull();
+  const active = (turn: number) =>
+    transaction((tx) => modifiersForTurn(tx, { stateId: state, turn }), "read");
+  expect(
+    (await listEffects(owner, state, { status: "PLANNED" }))?.entries.map(
+      (item) => item.effect_id,
+    ),
+  ).toEqual([id]);
+  expect((await active(1)).map((item) => item.effect_id)).toEqual([permanent]);
+  for (const turn of [2, 3, 4])
+    expect((await active(turn)).map((item) => item.effect_id)).toEqual(
+      expect.arrayContaining([id, permanent]),
+    );
+  expect((await active(5)).map((item) => item.effect_id)).toEqual([permanent]);
+  expect(await advanceDueTurns(start + 2 * 48 * 3_600_000)).toBe(2);
+  expect(await advanceDueTurns(start + 2 * 48 * 3_600_000)).toBe(0);
+  await changeEffect(admin, {
+    action: "configure",
+    id,
+    version: 1,
+    name: grant.name,
+    description: grant.description,
+    timing: { kind: "temporary", start: 2, duration: 4 },
+    reason: "Уточнить последний ход",
+  });
+  expect(
+    (await active(2)).find((item) => item.effect_id === id)?.end_turn,
+  ).toBe(4);
+  expect(
+    (await active(3)).find((item) => item.effect_id === id)?.end_turn,
+  ).toBe(5);
+  expect(
+    (await active(3)).filter((item) => item.metric_id === metricId),
+  ).toHaveLength(2);
+  await changeEffect(admin, {
+    action: "revoke",
+    id,
+    version: 2,
+    reason: "Завершить действие",
+    confirmed: true,
+  });
+  expect((await active(3)).map((item) => item.effect_id)).toEqual([permanent]);
+  expect((await active(2)).map((item) => item.effect_id)).toContain(id);
+  expect((await active(40)).map((item) => item.effect_id)).toEqual([permanent]);
+  expect(
+    (await readEffectHistory(owner, id))?.map((item) => item.reason),
+  ).toEqual([
+    "Завершить действие",
+    "Уточнить последний ход",
+    "Проверка календаря",
+  ]);
+  await changeReformSettings(admin, { ...metric, version: 2 });
+  await changeOrder(owner, state, pendingOrder, {
+    action: "submit",
+    turn,
+    title: "Эффект без срока",
+    body: "Описание",
+  });
+  await changeOrder(judge, state, pendingOrder, {
+    action: "review",
+    version: 1,
+  });
+  const approval = {
+    action: "publish",
+    version: 2,
+    body: "Одобрено",
+    confirmed: true,
+    evaluation: {
+      outcome: "GRANTED",
+      category: "small",
+      metricId,
+      score: 90,
+      metricVersion: 3,
+      criteriaVersion: 4,
+    },
+  };
+  const modifier = {
+    name: "Будущая реформа",
+    description: "Условия",
+    timing: { kind: "temporary", start: 4, duration: 2 },
+  };
+  await expect(
+    changeOrder(judge, state, pendingOrder, { ...approval, modifier }),
+  ).rejects.toMatchObject({ status: 403 });
+  await changeOrder(judge, state, pendingOrder, approval);
+  const pending = (await listEffects(owner, state, { q: "Эффект без срока" }))
+    ?.entries[0];
+  expect(pending).toMatchObject({ status: "PENDING", received_turn: 3 });
+  expect((await active(4)).map((item) => item.effect_id)).not.toContain(
+    pending?.effect_id,
+  );
+  await changeEffect(admin, {
+    action: "configure",
+    id: pending?.effect_id,
+    version: 1,
+    ...modifier,
+    reason: "Подтверждён срок",
+  });
+  expect((await active(4)).map((item) => item.effect_id)).toContain(
+    pending?.effect_id,
+  );
+  expect((await active(5)).map((item) => item.effect_id)).toContain(
+    pending?.effect_id,
+  );
+  expect((await active(6)).map((item) => item.effect_id)).not.toContain(
+    pending?.effect_id,
+  );
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
 });

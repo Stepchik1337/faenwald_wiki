@@ -78,7 +78,8 @@ beforeAll(async () => {
         !file.endsWith("009_administration_office.sql") &&
         !file.endsWith("010_world_analytics.sql") &&
         !file.endsWith("011_game_orders.sql") &&
-        !file.endsWith("012_reform_evaluation.sql"),
+        !file.endsWith("012_reform_evaluation.sql") &&
+        !file.endsWith("013_game_effects.sql"),
     });
     process.chdir(prior);
     await migrateTurso();
@@ -124,6 +125,7 @@ it("adds the migration once and preserves existing data and foreign keys", async
     "010_world_analytics.sql",
     "011_game_orders.sql",
     "012_reform_evaluation.sql",
+    "013_game_effects.sql",
   ]);
   expect(await snapshot()).toEqual(beforeMigration);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);

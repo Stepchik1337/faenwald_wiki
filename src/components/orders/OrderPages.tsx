@@ -1,3 +1,4 @@
+import "@/components/effects/effects.css";
 import { PublishedReform } from "@/components/reforms/Evaluation";
 import "@/components/reforms/reforms.css";
 import Link from "next/link";
@@ -354,6 +355,8 @@ export function OrderDocument({
               visibility={order.visibility}
               draft={data.draft}
               reformSetup={data.reformSetup}
+              canConfigureModifier={data.canConfigureModifier}
+              canCorrectModifier={data.canCorrectModifier}
               latest={verdicts[0]?.body}
               assignee={order.assignee_id}
               candidates={data.candidates}

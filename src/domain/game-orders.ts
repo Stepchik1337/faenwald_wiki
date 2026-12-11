@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { reformEffectOptions } from "./game-effects";
 import { evaluationSchema } from "./reforms";
 
 export const orderStatuses = {
@@ -35,6 +36,8 @@ export const orderCommand = z.discriminatedUnion("action", [
     version,
     body,
     evaluation: evaluationSchema.optional(),
+    modifier: reformEffectOptions.optional(),
+    effectCorrectionReason: z.string().trim().min(1).max(2000).optional(),
     confirmed: z.literal(true),
   }),
   z.strictObject({

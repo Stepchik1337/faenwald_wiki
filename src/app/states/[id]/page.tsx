@@ -132,11 +132,9 @@ export default async function StatePage({
           </Link>
         ))}
         <Link href={`/states/${id}/orders`}>Канцелярия</Link>
-        {(allows(account, "orders.read.all") ||
-          (state.membership &&
-            allows(account, "reforms.read") &&
-            allows(account, "orders.read.own"))) && (
-          <Link href={`/states/${id}/effects`}>Эффекты реформ</Link>
+        {(allows(account, "effects.read.all") ||
+          (state.membership && allows(account, "effects.read.own"))) && (
+          <Link href={`/states/${id}/effects`}>Игровые модификаторы</Link>
         )}
       </nav>
       {module === "overview" ? (

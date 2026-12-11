@@ -1,3 +1,5 @@
+import { registerReformModifier } from "./game-effects";
+import type { ReformEffectOptions } from "@/domain/game-effects";
 import { allows, type Account } from "@/domain/accounts";
 import {
   calculateEffect,
@@ -12,7 +14,6 @@ import {
 } from "@/domain/reforms";
 import { audit, loadAccount, requirePermission } from "./accounts";
 import { now, rows, sql, transaction, type Executor } from "./db";
-import { findState } from "./game-states";
 import { RequestError } from "./http";
 
 function stale(): never {
@@ -270,6 +271,8 @@ export async function saveReformResult(
     actorId: string;
   },
   evaluation?: Evaluation,
+  modifier?: ReformEffectOptions,
+  correctionReason?: string,
 ) {
   const {
     stateId,
@@ -288,7 +291,11 @@ export async function saveReformResult(
     SELECT result,evaluator_id FROM game_reform_results WHERE verdict_id=${verdictId} AND verdict_revision=${verdictRevision - 1}`,
         )
       : [];
-  if (!evaluation && !previous) return;
+  if (!evaluation && !previous) {
+    if (modifier || correctionReason)
+      throw new RequestError(400, "Сначала оцените реформу.");
+    return;
+  }
   let result: ReformResult;
   if (!evaluation) {
     result = JSON.parse(previous.result);
@@ -343,6 +350,14 @@ export async function saveReformResult(
   await tx.execute(sql`INSERT INTO game_reform_results VALUES(${verdictId},${verdictRevision},${orderId},
     ${orderRevision},${stateId},${turnId},${evaluation ? actorId : previous.evaluator_id},${grant?.metricId ?? null},
     ${grant?.criteriaVersion ?? null},${result.outcome},${JSON.stringify(result)},${now})`);
+  await registerReformModifier(
+    tx,
+    actor,
+    context,
+    result,
+    modifier,
+    correctionReason,
+  );
   if (evaluation) {
     const metadata = {
       orderId,
@@ -366,50 +381,4 @@ export async function saveReformResult(
     if (grant && verdictRevision === 1)
       await audit(tx, actorId, "order.reform.grant", stateId, metadata);
   }
-}
-
-export async function stateReformEffects(
-  actorId: string,
-  stateId: string,
-  page: number,
-) {
-  return transaction(async (tx) => {
-    const actor = await loadAccount(actorId, tx);
-    const state = await findState(stateId, actor, tx);
-    if (
-      !state ||
-      !(
-        allows(actor, "orders.read.all") ||
-        (state.membership &&
-          allows(actor, "reforms.read") &&
-          allows(actor, "orders.read.own"))
-      )
-    )
-      return null;
-    const effects = await rows<{
-      result: string;
-      title: string;
-      order_id: string;
-      turn: number;
-      published_at: string;
-    }>(
-      tx,
-      sql`
-      SELECT r.result,r.order_id,r.published_at,t.number AS turn,o.title
-      FROM game_reform_results r JOIN game_verdicts v ON v.id=r.verdict_id AND v.revision=r.verdict_revision
-      JOIN game_turns t ON t.id=r.turn_id JOIN game_order_revisions o ON o.order_id=r.order_id AND o.revision=r.order_revision
-      WHERE r.state_id=${stateId} AND r.outcome='GRANTED' ORDER BY r.published_at DESC,r.verdict_id
-      LIMIT 31 OFFSET ${(page - 1) * 30}`,
-    );
-    return {
-      state,
-      effects: effects.map((entry) => ({
-        ...entry,
-        result: JSON.parse(entry.result) as Extract<
-          ReformResult,
-          { outcome: "GRANTED" }
-        >,
-      })),
-    };
-  }, "read");
 }

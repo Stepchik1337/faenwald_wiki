@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="F-12.02"';
+const marker = 'data-release="F-12.03"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -13,7 +13,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     const version = response.headers.get("x-faenwald-worker-version");
     if (response.ok && version && (await response.text()).includes(marker)) {
-      console.log("Production /states is serving F-12.02.");
+      console.log("Production /states is serving F-12.03.");
       console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;

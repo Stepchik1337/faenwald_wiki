@@ -114,7 +114,9 @@ test("configures reform rules, previews the result on mobile and publishes an ef
     page.getByRole("heading", { name: "Вердикт администрации", exact: true }),
   ).toBeVisible();
   await page.goto(`/states/${state}/effects`);
-  await expect(page.getByRole("cell", { name: /\+4,5%/ })).toBeVisible();
+  await expect(
+    page.locator(".effect-value").filter({ hasText: "+4,5%" }),
+  ).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(
@@ -126,4 +128,42 @@ test("configures reform rules, previews the result on mobile and publishes an ef
     .toBeLessThanOrEqual(0);
   await page.getByRole("link", { name: "Вердикт", exact: true }).click();
   await expect(page.locator(".reform-result")).toContainText("+4,5%");
+  await page.goto("/manage/effects");
+  await page.getByText("Назначить эффект", { exact: true }).click();
+  const assignment = page
+    .locator("details.effect-action")
+    .filter({ has: page.getByText("Назначить эффект", { exact: true }) });
+  await assignment
+    .getByRole("combobox", { name: "Государство", exact: true })
+    .selectOption({ label: "Земля реформ " + tag });
+  await assignment
+    .getByLabel("Название модификатора")
+    .fill("Назначенный эффект " + tag);
+  await assignment
+    .getByRole("combobox", { name: "Игровой показатель", exact: true })
+    .selectOption({ label: "Тестовый показатель " + tag });
+  await assignment.locator('input[name="magnitude"]').fill("3");
+  await assignment
+    .getByRole("combobox", { name: "Продолжительность", exact: true })
+    .selectOption("permanent");
+  await assignment
+    .getByLabel("Основание")
+    .fill("Основание изолированного теста.");
+  await assignment
+    .getByRole("button", { name: "Подтвердить назначение", exact: true })
+    .click();
+  await expect(
+    page.getByText("Модификатор назначен.", { exact: true }),
+  ).toBeVisible();
+  await page.goto(`/states/${state}/effects?status=ACTIVE`);
+  await expect(
+    page.getByRole("heading", {
+      name: "Назначенный эффект " + tag,
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "История изменений" }).click();
+  await expect(
+    page.getByText("Основание · Основание изолированного теста."),
+  ).toBeVisible();
 });

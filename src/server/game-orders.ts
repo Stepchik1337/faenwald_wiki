@@ -230,6 +230,9 @@ export async function readOrder(
         (order.status === "REVIEW" || order.status === "RESOLVED")
           ? await reformCatalog(tx, false)
           : null,
+      canConfigureModifier:
+        administrative && allows(actor, "effects.configure"),
+      canCorrectModifier: administrative && allows(actor, "effects.correct"),
       draft,
       candidates,
       next,
@@ -418,6 +421,8 @@ export async function changeOrder(
               actorId,
             },
             cmd.evaluation,
+            cmd.modifier,
+            cmd.effectCorrectionReason,
           );
           await tx.execute(
             sql`UPDATE game_verdicts SET draft_body='',revision=${next} WHERE id=${verdictId}`,

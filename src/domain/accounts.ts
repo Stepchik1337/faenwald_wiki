@@ -21,6 +21,49 @@ export const roleNames: Record<string, string> = {
 };
 
 export const permissionCatalog = {
+  "effects.read.own": {
+    group: "Игровые модификаторы",
+    name: "Чтение модификаторов своего государства",
+    description:
+      "Чтение модификаторов своего государства в пределах предоставленного доступа.",
+  },
+  "effects.read.all": {
+    group: "Игровые модификаторы",
+    name: "Реестр всех модификаторов",
+    description:
+      "Реестр всех модификаторов в пределах предоставленного доступа.",
+  },
+  "effects.grant": {
+    group: "Игровые модификаторы",
+    name: "Ручное назначение модификаторов",
+    description:
+      "Ручное назначение модификаторов в пределах предоставленного доступа.",
+  },
+  "effects.configure": {
+    group: "Игровые модификаторы",
+    name: "Настройка срока модификатора",
+    description:
+      "Настройка срока модификатора в пределах предоставленного доступа.",
+  },
+  "effects.correct": {
+    group: "Игровые модификаторы",
+    name: "Исправление модификатора",
+    description:
+      "Исправление модификатора в пределах предоставленного доступа.",
+  },
+  "effects.revoke": {
+    group: "Игровые модификаторы",
+    name: "Прекращение модификатора",
+    description:
+      "Прекращение модификатора в пределах предоставленного доступа.",
+  },
+  "effects.history.read": {
+    group: "Игровые модификаторы",
+    name: "Чтение истории модификаторов",
+    description:
+      "Чтение истории модификаторов в пределах предоставленного доступа.",
+  },
+
   "reforms.read": {
     group: "Игровые механики",
     name: "Справочник и эффекты реформ",
@@ -425,6 +468,7 @@ export function canManagePlatform(account: Account | null) {
     "analytics.settings",
     "orders.read.all",
     "reforms.manage",
+    "effects.read.all",
     "turns.manage",
     "reports.review",
     "users.read",

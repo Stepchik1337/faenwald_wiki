@@ -1,0 +1,132 @@
+.effect-workspace {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.effect-cards,
+.effect-filters,
+.effect-timing {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.effect-card,
+.effect-action,
+.effect-modifier-options,
+.effect-history li {
+  padding: 0.8rem;
+  border: 1px solid #ac966d55;
+  background: #222019;
+  min-width: 0;
+}
+.effect-card[data-status="ACTIVE"] {
+  border-inline-start: 3px solid #81865b;
+}
+.effect-card[data-status="EXPIRED"],
+.effect-card[data-status="REVOKED"] {
+  border-inline-start: 3px solid #774f53;
+}
+.effect-card[data-status="PENDING"],
+.effect-card[data-status="PLANNED"] {
+  border-inline-start: 3px solid #ac966d;
+}
+.effect-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.effect-heading h3 {
+  margin: 0 0 0.4rem;
+}
+.effect-heading span {
+  border: 1px solid #ac966d55;
+  padding: 0.15rem 0.4rem;
+}
+.effect-value {
+  color: #dec89a;
+  font-size: 1.4em;
+  font-variant-numeric: tabular-nums;
+}
+.effect-facts {
+  margin-block: 0.5rem;
+}
+.effect-facts div {
+  display: grid;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+.effect-facts dd {
+  margin: 0;
+}
+.effect-facts dt {
+  color: #c1b59f;
+}
+.effect-progress {
+  display: grid;
+  gap: 0.35rem;
+}
+.effect-progress progress {
+  max-width: 100%;
+  accent-color: #ac966d;
+}
+.effect-filters {
+  border-bottom: 1px solid #ac966d55;
+  padding: 0.6rem 0;
+  align-items: end;
+}
+.effect-workspace label,
+.effect-modifier-options label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.effect-modifier-options label.effect-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.effect-workspace input,
+.effect-workspace select,
+.effect-workspace textarea {
+  max-width: 100%;
+  min-width: 0;
+  background: #171716;
+  color: #eee7db;
+  border: 1px solid #ac966d55;
+  padding: 0.48rem;
+}
+.effect-action {
+  margin-block: 0.45rem;
+}
+.effect-action fieldset {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.65rem 0 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.effect-action summary {
+  cursor: pointer;
+}
+.effect-timing {
+  margin-block: 0.55rem;
+}
+.effect-tabs a[aria-current="page"] {
+  border-bottom: 2px solid #ac966d;
+}
+.effect-description {
+  white-space: pre-wrap;
+}
+.effect-history {
+  padding-inline-start: 1.2rem;
+}
+.effect-history li {
+  margin-block: 0.55rem;
+}
+.effect-workspace :focus-visible {
+  outline: 2px solid #ac966d;
+  outline-offset: 3px;
+}
