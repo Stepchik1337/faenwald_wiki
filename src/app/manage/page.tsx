@@ -1,3 +1,4 @@
+import { GameTurnBanner } from "@/components/GameTurnBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -30,6 +31,7 @@ export default async function Manage({
     date?: string;
     states?: string;
     audit?: string;
+    source?: string;
     state?: string;
   }>;
 }) {
@@ -41,6 +43,7 @@ export default async function Manage({
   const day = value(query.date);
   const parsedDay = /^\d{4}-\d{2}-\d{2}$/.test(day) ? Date.parse(day) : NaN;
   const action = value(query.action);
+  const source = value(query.source);
   const mode = value(query.mode);
   const filter = {
     user: z.uuid().safeParse(query.user).success
@@ -49,6 +52,7 @@ export default async function Manage({
     mode: Object.hasOwn(auditModes, mode)
       ? (mode as AuditMode)
       : ("all" as const),
+    source: source === "system" ? ("system" as const) : source === "user" ? ("user" as const) : undefined,
     action: Object.hasOwn(auditEvents, action) ? action : undefined,
     date:
       Number.isFinite(parsedDay) &&
@@ -97,6 +101,7 @@ export default async function Manage({
         {flags.users && <Link href="/manage/users">Пользователи</Link>}
         {stateControls && <a href="#states">Государства</a>}
         {flags.policy && <Link href="/manage/roles">Роли и разрешения</Link>}
+        {allows(user, "turns.manage") && <Link href="/manage/turns">Игровое время</Link>}
         {flags.audit && <a href="#audit">Журнал действий</a>}
       </nav>
       {stateControls && (
@@ -116,6 +121,7 @@ export default async function Manage({
                 </Link>
               </h3>
               <p>{stateStatusNames[selected.state.status]}</p>
+              <GameTurnBanner />
               {flags.activate && selected.state.status === "DRAFT" && (
                 <StatusForm id={selected.state.id} status="ACTIVE" />
               )}
@@ -162,6 +168,14 @@ export default async function Manage({
               </select>
             </label>
             <label>
+              Инициатор
+              <select name="source" defaultValue={filter.source ?? ""}>
+                <option value="">Все</option>
+                <option value="user">Пользователь</option>
+                <option value="system">Система</option>
+              </select>
+            </label>
+            <label>
               Тип события
               <select name="action" defaultValue={filter.action ?? ""}>
                 <option value="">Все события</option>
@@ -200,7 +214,7 @@ export default async function Manage({
               <li key={event.id}>
                 <strong>
                   {auditEventName(event.action)} ·{" "}
-                  {flags.users ? (
+                  {!event.actor_id ? "Система" : flags.users ? (
                     <Link href={"/manage/users/" + event.actor_id}>
                       {event.actor ?? "Без игрового логина"}
                     </Link>

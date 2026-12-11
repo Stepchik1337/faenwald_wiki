@@ -12,7 +12,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export { sql };
 export const now = sql`(strftime('%Y-%m-%dT%H:%M:%f','now') || '000Z')`;
 
-type DatabaseEnv = {
+export type DatabaseEnv = {
   TURSO_DATABASE_URL?: string;
   TURSO_AUTH_TOKEN?: string;
 };
@@ -35,7 +35,18 @@ const localDb = globalThis as typeof globalThis & {
 
 let verifiedWorkerDatabase: string | undefined;
 
-async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
+async function withClient<T>(
+  fn: (client: Client) => Promise<T>,
+  workerEnv?: DatabaseEnv,
+): Promise<T> {
+  if (workerEnv) {
+    const client = connect(workerEnv, true);
+    try {
+      return await fn(client);
+    } finally {
+      client.close();
+    }
+  }
   let context;
   try {
     context = getCloudflareContext();
@@ -120,6 +131,7 @@ export async function rows<T>(executor: Executor, query: Query): Promise<T[]> {
 export function transaction<T>(
   fn: (tx: Executor) => Promise<T>,
   mode: TransactionMode = "write",
+  workerEnv?: DatabaseEnv,
 ): Promise<T> {
   return withClient((client) => {
     // Drizzle's libSQL adapter calls Client.transaction() with no mode.
@@ -135,5 +147,5 @@ export function transaction<T>(
     return drizzle(scoped).transaction((tx) =>
       fn({ execute: async (query) => tx.run(query) }),
     );
-  });
+  }, workerEnv);
 }

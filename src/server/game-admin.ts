@@ -427,6 +427,7 @@ export async function recentAudit(
   filter: {
     user?: string;
     mode?: AuditMode;
+    source?: "system" | "user";
     action?: string;
     date?: string;
   } = {},
@@ -457,7 +458,7 @@ export async function recentAudit(
   return rows<{
     id: string;
     actor: string | null;
-    actor_id: string;
+    actor_id: string | null;
     action: string;
     object_id: string;
     state_name: string | null;
@@ -470,7 +471,7 @@ export async function recentAudit(
     sql`
     SELECT a.id,u.login AS actor,a.actor_id,a.action,a.object_id,a.changes,a.created_at,s.name AS state_name,
       target.id AS target_id,target.login AS target_login
-    FROM game_audit a JOIN users u ON u.id=a.actor_id
+    FROM game_audit_events a LEFT JOIN users u ON u.id=a.actor_id
     LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
     END
@@ -481,6 +482,7 @@ export async function recentAudit(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
     WHERE ${userMatch}
+      AND ${filter.source === "system" ? sql`a.actor_id IS NULL` : filter.source === "user" ? sql`a.actor_id IS NOT NULL` : sql`true`}
       AND ${filter.action ? sql`a.action=${filter.action}` : sql`true`}
       AND ${filter.date ? sql`a.created_at >= ${filter.date} AND a.created_at < ${nextDay}` : sql`true`}
     ORDER BY a.created_at DESC,a.id LIMIT 41 OFFSET ${offset}`,

@@ -267,7 +267,7 @@ export const permissionCatalog = {
   "turns.manage": {
     group: "Игровое время",
     name: "Управление игровыми ходами",
-    description: "Зарезервировано для будущего игрового модуля.",
+    description: "Настраивать календарь и управлять сменой глобальных ходов.",
   },
   "audit.read": {
     group: "Администрирование",
@@ -331,6 +331,7 @@ export const registrationSchema = z
 
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
+    "turns.manage",
     "users.read",
     "users.manage",
     "roles.read",

@@ -1,4 +1,12 @@
 export const auditEvents = {
+  "turn.create": "Создание хода",
+  "turn.start": "Начало хода",
+  "turn.complete": "Завершение хода",
+  "turn.extend": "Продление хода",
+  "turn.schedule.update": "Изменение расписания ходов",
+  "turn.pause": "Приостановка смены ходов",
+  "turn.resume": "Возобновление смены ходов",
+  "turn.force_advance": "Принудительная смена хода",
   "role.create": "Создание роли",
   "role.edit": "Редактирование роли",
   "role.delete": "Удаление роли",

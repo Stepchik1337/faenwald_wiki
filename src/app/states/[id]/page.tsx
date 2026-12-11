@@ -1,3 +1,4 @@
+import { GameTurnBanner } from "@/components/GameTurnBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -53,6 +54,7 @@ export default async function StatePage({
           {state.short_name} · {stateStatusNames[state.status]}
         </p>
       </header>
+      <GameTurnBanner />
       <nav className="game-actions" aria-label="Разделы государства">
         {sections.map(([key, label]) => (
           <Link

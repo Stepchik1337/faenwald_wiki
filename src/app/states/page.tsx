@@ -1,8 +1,8 @@
+import { GameTurnBanner } from "@/components/GameTurnBanner";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { allows } from "@/domain/accounts";
 import { currentAccount } from "@/server/auth";
-import { auditSchemaVersion } from "@/server/migrations/audit";
 import { listStates } from "@/server/game-states";
 import {
   GameStateList,
@@ -24,8 +24,9 @@ export default async function States({
   const page = pageNumber(rawPage);
   const states = await listStates(account, mine, (page - 1) * 40);
   return (
-    <section className="game-office" data-schema={auditSchemaVersion}>
+    <section className="game-office" data-schema="007_game_turns.sql">
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
+      <GameTurnBanner />
       <nav className="game-actions" aria-label="Каталог государств">
         <Link href="/states" aria-current={!mine ? "page" : undefined}>
           Каталог

@@ -2730,3 +2730,14 @@ textarea[readonly] {
 @media (max-width: 480px) {
   .game-permission-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
+
+.turn-clock { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; }
+.turn-clock strong { color: var(--bronze); }
+.turn-form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: .75rem; }
+.turn-form label { display: grid; gap: .25rem; max-width: 100%; }
+.turn-form input { width: 100%; min-width: 0; padding: .4rem .55rem; background: var(--surface); border: 1px solid var(--line); color: var(--text); color-scheme: dark; }
+.turn-form p { flex-basis: 100%; }
+.turn-table { overflow-x: auto; }
+.turn-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.turn-table th, .turn-table td { border-bottom: 1px solid var(--line); padding: .5rem; }
+.turn-table th { color: var(--bronze); }

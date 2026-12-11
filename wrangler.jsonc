@@ -1,10 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "faenwald-wiki",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
   "compatibility_date": "2026-12-03",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] },
   "keep_vars": true,
   "vars": {
     "NEXTAUTH_URL": "https://faenwald-wiki.stepadmitriev18.workers.dev"
