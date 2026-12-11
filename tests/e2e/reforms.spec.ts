@@ -86,7 +86,7 @@ test("configures reform rules, previews the result on mobile and publishes an ef
   await page.getByRole("button", { name: "Взять на рассмотрение" }).click();
   await page.getByLabel("Решение по реформе").selectOption("approve");
   await page
-    .getByLabel("Игровой показатель", { exact: true })
+    .getByRole("combobox", { name: "Игровой показатель", exact: true })
     .selectOption({ label: "Тестовый показатель " + tag });
   await page.getByLabel("Общая оценка").fill("90");
   await expect(page.getByRole("slider")).toHaveValue("90");
