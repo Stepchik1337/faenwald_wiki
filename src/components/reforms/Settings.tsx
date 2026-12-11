@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { gameRequest } from "@/components/GameForms";
 import {
@@ -382,6 +383,7 @@ export function CriteriaEditor({
   initial: Criterion[];
   initialVersion: number;
 }) {
+  const router = useRouter();
   const [items, setItems] = useState(initial);
   const [version, setVersion] = useState(initialVersion);
   const [busy, setBusy] = useState(false);
@@ -415,6 +417,7 @@ export function CriteriaEditor({
         criteria: items,
       });
       setVersion(result.version);
+      if (action === "publishCriteria") router.refresh();
       setNotice(
         action === "publishCriteria"
           ? `Опубликована версия ${result.version}.`

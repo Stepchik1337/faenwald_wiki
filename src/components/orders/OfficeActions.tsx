@@ -48,6 +48,11 @@ export function OfficeActions({
     draft || (status === "RESOLVED" ? (latest ?? "") : ""),
   );
   const [evaluation, setEvaluation] = useState<Evaluation | null>();
+  const settingsChanged =
+    evaluation?.outcome === "GRANTED" &&
+    (reformSetup?.criteria?.version !== evaluation.criteriaVersion ||
+      reformSetup?.metrics.find((item) => item.id === evaluation.metricId)
+        ?.version !== evaluation.metricVersion);
   const [reason, setReason] = useState("");
   const [staff, setStaff] = useState(assignee ?? "");
   const [busy, setBusy] = useState(false);
@@ -144,6 +149,7 @@ export function OfficeActions({
               <ReformEvaluation
                 setup={reformSetup}
                 correction={status === "RESOLVED"}
+                reconfirm={Boolean(settingsChanged)}
                 onChange={setEvaluation}
               />
             )}
@@ -169,7 +175,9 @@ export function OfficeActions({
                 <button
                   type="button"
                   className="button"
-                  disabled={!text.trim() || evaluation === null}
+                  disabled={
+                    !text.trim() || evaluation === null || settingsChanged
+                  }
                   onClick={() =>
                     void send(
                       "publish",
@@ -185,7 +193,9 @@ export function OfficeActions({
                 <button
                   type="button"
                   className="button"
-                  disabled={!text.trim() || evaluation === null}
+                  disabled={
+                    !text.trim() || evaluation === null || settingsChanged
+                  }
                   onClick={() =>
                     void send(
                       "correct",
@@ -245,6 +255,11 @@ export function OfficeActions({
         )}
       </fieldset>
       {busy && <p role="status">Выполняем действие…</p>}
+      {failed && message.includes("Настройки реформ изменились") && (
+        <button type="button" onClick={() => router.refresh()}>
+          Обновить настройки расчёта
+        </button>
+      )}
       {message && (
         <p
           role={failed ? "alert" : "status"}

@@ -72,10 +72,12 @@ export function ReformEvaluation({
   setup,
   onChange,
   correction,
+  reconfirm,
 }: {
   setup: { metrics: Metric[]; criteria: Criteria | null };
   onChange: (selection: Evaluation | null | undefined) => void;
   correction: boolean;
+  reconfirm: boolean;
 }) {
   const [mode, setMode] = useState<"ordinary" | "approve" | "reject">(
     "ordinary",
@@ -208,6 +210,7 @@ export function ReformEvaluation({
             Выбрать баллы
             <input
               type="range"
+              step="any"
               min={0}
               max={100}
               value={score || 0}
@@ -217,6 +220,20 @@ export function ReformEvaluation({
               }}
             />
           </label>
+          {reconfirm && (
+            <p>
+              Проверьте обновлённый диапазон и выберите оценку заново. Текст
+              вердикта сохранён в редакторе.
+            </p>
+          )}
+          {reconfirm && metric && range && setup.criteria && (
+            <button
+              type="button"
+              onClick={() => update(mode, category, metricId, score)}
+            >
+              Подтвердить актуальный расчёт
+            </button>
+          )}
           {metric &&
             range &&
             score &&
