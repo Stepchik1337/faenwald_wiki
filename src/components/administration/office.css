@@ -387,3 +387,13 @@
     width: 100%;
   }
 }
+
+.office-shell #audit .game-actions > *,
+.office-shell #audit :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.office-shell #audit .game-role-list {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
