@@ -26,9 +26,13 @@ try {
   console.log("Turso dump downloaded.");
   let stage = "restore";
   try {
-    const restored = new DatabaseSync(":memory:", { enableForeignKeyConstraints: false });
-    restored.exec(dump.toString("utf8"));
-    restored.exec("PRAGMA foreign_keys=ON");
+    const restoredPath = join(dir, "restored.sqlite");
+    const loader = new DatabaseSync(restoredPath, { enableForeignKeyConstraints: false });
+    // libSQL dumps virtual tables by writing their definitions to sqlite_schema.
+    loader.enableDefensive(false);
+    loader.exec(dump.toString("utf8"));
+    loader.close();
+    const restored = new DatabaseSync(restoredPath, { readOnly: true });
     stage = "integrity";
     if (restored.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") throw new Error();
     if (restored.prepare("PRAGMA foreign_key_check").get()) throw new Error();
@@ -37,8 +41,12 @@ try {
       restored.prepare(`SELECT count(*) FROM ${table}`).get();
     }
     restored.close();
-  } catch {
-    console.error(`Backup validation failed at stage: ${stage}.`);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const reason = ["already exists", "may not be modified", "no such table", "no such module",
+      "syntax error", "malformed database schema", "constraint failed", "not authorized"]
+      .find((pattern) => message.includes(pattern));
+    console.error(`Backup validation failed at stage: ${stage}${reason ? ` (${reason})` : ""}.`);
     throw new Error();
   }
   const salt = randomBytes(16);
