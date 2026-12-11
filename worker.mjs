@@ -5,6 +5,15 @@ import { advanceDueTurns } from "./src/server/game-turns";
 
 export default {
   ...nextWorker,
+  async fetch(request, env, context) {
+    const response = await nextWorker.fetch(request, env, context);
+    const version = env.WORKER_VERSION?.id;
+    if (!version || new URL(request.url).pathname !== "/states")
+      return response;
+    const tagged = new Response(response.body, response);
+    tagged.headers.set("X-Faenwald-Worker-Version", version);
+    return tagged;
+  },
   async scheduled(_event, env) {
     await advanceDueTurns(Date.now(), env);
   },

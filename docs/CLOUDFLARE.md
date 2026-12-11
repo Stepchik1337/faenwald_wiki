@@ -37,6 +37,8 @@ npx wrangler tail faenwald-wiki --format json
 
 ## Игровой календарь
 
+Ответ `/states` содержит заголовок `X-Faenwald-Worker-Version` с идентификатором обслуживающей версии Worker.
+
 Wrangler публикует `worker.mjs`, который передаёт HTTP-запросы OpenNext и принимает минутный Cron Trigger. Миграция `007_game_turns.sql` должна быть применена до публикации этой версии. Порядок проверки и семантика календаря описаны в [F‑08](game-turns.md).
 
 Установка npm использует бинарники из lockfile. Загрузка rclone на этапе `postinstall` отключена в `.npmrc`: рабочая конфигурация OpenNext не использует rclone для заполнения кэша.
