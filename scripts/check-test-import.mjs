@@ -35,10 +35,14 @@ async function checkNeon() {
     const field = ({ table_name, column_name }) => `${table_name}.${column_name}`;
     const sourceFields = new Set(source.map(field));
     const supportedTypes = new Set(["uuid", "text", "integer", "jsonb", "timestamp with time zone"]);
-    const matches = source.length === target.length &&
-      target.every((column) => sourceFields.has(field(column))) &&
-      source.every((column) => supportedTypes.has(column.data_type));
-    if (!matches) {
+    const targetFields = new Set(target.map(field));
+    const missing = [...targetFields].filter((column) => !sourceFields.has(column));
+    const extra = source.filter((column) => !targetFields.has(field(column))).length;
+    const unsupported = source.filter((column) => !supportedTypes.has(column.data_type)).length;
+    if (missing.length || extra || unsupported) {
+      if (missing.length) console.log("Missing expected columns:", missing.sort().join(", "));
+      console.log("Unexpected column count:", extra);
+      console.log("Unsupported column type count:", unsupported);
       throw new CheckError(
         "Neon schema differs from v0.3. See docs/TURSO.md for upgrading only the test copy.",
       );

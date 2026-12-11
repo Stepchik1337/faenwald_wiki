@@ -26,7 +26,7 @@ jobs:
           package-manager-cache: false
       - name: Install migration dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Check both connections and the Neon schema
+      - name: Check connections and report Neon schema differences
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
