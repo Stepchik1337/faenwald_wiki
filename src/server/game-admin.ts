@@ -421,6 +421,18 @@ export async function auditUsers(
   );
 }
 
+export async function auditStates(actor: Account, selected?: string) {
+  requirePermission(actor, "audit.read");
+  return rows<{ id: string; name: string }>(
+    db,
+    sql`SELECT id,name FROM game_states s
+    WHERE (s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
+      OR (${Number(allows(actor, "state.read.own"))}=1 AND EXISTS(
+        SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
+      ))) ORDER BY (s.id=${selected ?? null}) DESC,name,id LIMIT 101`,
+  );
+}
+
 export async function recentAudit(
   actor: Account,
   offset: number,
@@ -430,7 +442,12 @@ export async function recentAudit(
     source?: "system" | "user";
     action?: string;
     date?: string;
+    since?: string;
+    until?: string;
+    turn?: number;
+    state?: string;
   } = {},
+  limit = 41,
 ) {
   requirePermission(actor, "audit.read");
   const user = filter.user;
@@ -452,9 +469,11 @@ export async function recentAudit(
       : filter.mode === "target"
         ? targetMatch
         : sql`(${actorMatch} OR ${targetMatch})`;
-  const nextDay = filter.date
-    ? new Date(Date.parse(filter.date) + 86_400_000).toISOString().slice(0, 10)
+  const through = filter.until ?? filter.date;
+  const nextDay = through
+    ? new Date(Date.parse(through) + 86_400_000).toISOString().slice(0, 10)
     : undefined;
+  const from = filter.since ?? filter.date;
   return rows<{
     id: string;
     actor: string | null;
@@ -466,6 +485,7 @@ export async function recentAudit(
     target_login: string | null;
     report_turn_id: string | null;
     report_turn: number | null;
+    report_id: string | null;
     changes: object;
     created_at: string;
   }>(
@@ -474,28 +494,34 @@ export async function recentAudit(
     SELECT a.id,u.login AS actor,a.actor_id,a.action,a.object_id,a.changes,a.created_at,s.name AS state_name,
       target.id AS target_id,target.login AS target_login,
       CASE WHEN r.id IS NOT NULL THEN r.turn_id END AS report_turn_id,
-      CASE WHEN r.id IS NOT NULL THEN json_extract(a.changes,'$.turn') END AS report_turn
+      CASE WHEN r.id IS NOT NULL THEN rt.number END AS report_turn,
+      CASE WHEN ${Number(allows(actor, "reports.read.all") && allows(actor, "reports.review"))}=1 THEN r.id END AS report_id
     FROM game_audit_events a LEFT JOIN users u ON u.id=a.actor_id
     LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
     END
     LEFT JOIN game_states s ON s.id=a.object_id
-      AND a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit','report.create','report.submit')
+      AND a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit','report.create','report.submit','report.review','report.review.update')
       AND (s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
         OR (${Number(allows(actor, "state.read.own"))}=1 AND EXISTS(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
     LEFT JOIN game_reports r ON r.id=json_extract(a.changes,'$.reportId')
-      AND a.action IN ('report.create','report.submit') AND r.state_id=s.id
+      AND a.action IN ('report.create','report.submit','report.review','report.review.update') AND r.state_id=s.id
       AND (${Number(allows(actor, "reports.read.all"))}=1
         OR (${Number(allows(actor, "reports.read.own"))}=1 AND EXISTS(
           SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
         )))
+    LEFT JOIN game_turns rt ON rt.id=r.turn_id
+    LEFT JOIN game_turns at ON a.action LIKE 'turn.%' AND at.id=a.object_id
     WHERE ${userMatch}
+      AND ${filter.state ? sql`s.id=${filter.state}` : sql`1`}
+      AND ${filter.turn ? sql`coalesce(rt.number,at.number)=${filter.turn}` : sql`1`}
       AND ${filter.source === "system" ? sql`a.actor_id IS NULL` : filter.source === "user" ? sql`a.actor_id IS NOT NULL` : sql`true`}
       AND ${filter.action ? sql`a.action=${filter.action}` : sql`true`}
-      AND ${filter.date ? sql`a.created_at >= ${filter.date} AND a.created_at < ${nextDay}` : sql`true`}
-    ORDER BY a.created_at DESC,a.id LIMIT 41 OFFSET ${offset}`,
+      AND ${from ? sql`a.created_at >= ${from}` : sql`1`}
+      AND ${nextDay ? sql`a.created_at < ${nextDay}` : sql`1`}
+    ORDER BY a.created_at DESC,a.id LIMIT ${limit} OFFSET ${offset}`,
   );
 }
 

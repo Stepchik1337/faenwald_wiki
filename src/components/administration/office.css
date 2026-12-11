@@ -1,0 +1,389 @@
+.office-shell {
+  --office-bronze: #ac966d;
+  --office-edge: #ac966d52;
+  --office-paper: #211d18;
+  --office-ink: #ecdcc1;
+}
+.office-shell > .office-nav,
+.game-office.office-page {
+  max-width: 1330px;
+  margin-inline: auto;
+}
+.office-nav,
+.office-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.15rem;
+  border-block: 1px solid var(--office-edge);
+  align-items: center;
+}
+.office-nav {
+  margin-block: 0 1.15rem;
+  padding: 0.15rem 0.65rem;
+}
+.office-nav a,
+.office-tabs a {
+  padding: 0.65rem 0.12rem;
+  border-bottom: 2px solid transparent;
+  color: #d5be96;
+  text-decoration: none;
+}
+.office-nav a[aria-current="page"],
+.office-tabs a[aria-current="page"] {
+  color: #f3e5c7;
+  border-color: var(--office-bronze);
+}
+.office-shell a:focus-visible,
+.office-shell button:focus-visible,
+.office-shell :is(input, select, textarea, summary):focus-visible {
+  outline: 2px solid #d5bd8a;
+  outline-offset: 3px;
+}
+.office-page .office-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: clamp(1rem, 3vw, 2.1rem);
+  position: static;
+  background: var(--office-paper);
+  border-block: 1px solid var(--office-edge);
+}
+.office-page .office-masthead h1 {
+  font-size: clamp(1.9rem, 4.8vw, 3.55rem);
+  margin-block: 0.15rem 0.45rem;
+  line-height: 1.04;
+  color: var(--office-ink);
+}
+.office-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #cbb184;
+  font-size: 0.72rem;
+}
+.office-clock {
+  display: grid;
+  border-inline-start: 1px solid var(--office-edge);
+  padding-inline-start: 1rem;
+  gap: 0.25rem;
+  min-width: 10rem;
+}
+.office-clock strong {
+  font-family: Georgia, serif;
+  font-size: 1.45rem;
+  color: #ddc196;
+}
+.office-ledgers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(1.15rem, 4vw, 3rem);
+}
+.office-ledgers > section {
+  min-width: 0;
+}
+.office-tallies,
+.office-facts {
+  margin: 0.6rem 0 0;
+  padding: 0;
+}
+.office-tallies > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.48rem 0;
+  border-top: 1px solid var(--office-edge);
+}
+.office-tallies dd {
+  margin: 0;
+  color: var(--office-ink);
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.office-distribution {
+  margin: 1.25rem 0 0;
+}
+.office-distribution h3 {
+  font-size: 1rem;
+  margin: 0.6rem 0;
+  font-weight: normal;
+}
+.office-bar {
+  display: flex;
+  gap: 3px;
+  height: 7px;
+  background: #141310;
+  margin-bottom: 0.55rem;
+}
+.office-bar span {
+  flex-basis: 0;
+}
+.office-color-complete {
+  background: #7d8c59;
+}
+.office-color-draft {
+  background: #b68d59;
+}
+.office-color-new {
+  background: #8d7355;
+}
+.office-color-overdue {
+  background: #a64d4e;
+}
+.office-color-outside {
+  background: #7f7567;
+}
+.office-distribution ul,
+.office-alerts {
+  padding: 0;
+  margin: 0.4rem 0;
+  list-style: none;
+}
+.office-distribution ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+}
+.office-distribution li {
+  white-space: normal;
+}
+.office-distribution i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-inline-end: 0.3rem;
+}
+.office-alerts > li {
+  border-top: 1px solid var(--office-edge);
+  padding: 0.62rem 0;
+  display: grid;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.office-alerts small {
+  color: #c0ae97;
+}
+.office-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--office-edge);
+}
+.office-filters > label,
+.office-note-form > label {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+.office-filters :is(input, select),
+.office-note-form :is(select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.44rem 0.55rem;
+  border: 1px solid var(--office-edge);
+  background: #191712;
+  color: #eee0c8;
+  border-radius: 3px;
+}
+.office-filters .game-actions {
+  gap: 0.6rem;
+}
+.office-columns {
+  position: relative;
+}
+.office-columns[open] {
+  background: var(--office-paper);
+  padding: 0.45rem;
+  border: 1px solid var(--office-edge);
+}
+.office-columns > label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.office-tablebox {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+  max-height: min(65vh, 52rem);
+  border-block: 1px solid var(--office-edge);
+}
+.office-table {
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.91rem;
+}
+.office-table th,
+.office-table td {
+  text-align: start;
+  padding: 0.64rem 0.58rem;
+  border-bottom: 1px solid #ac966d30;
+  vertical-align: top;
+}
+.office-table thead th {
+  position: sticky;
+  top: 0;
+  background: #2b241b;
+  color: #ebd4ae;
+  z-index: 1;
+  white-space: normal;
+}
+.office-table tbody tr:nth-child(even) {
+  background: #ac966d0a;
+}
+.office-table tbody tr:focus-within {
+  background: #ac966d19;
+}
+.office-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.65rem;
+  row-gap: 0.25rem;
+}
+.office-debt {
+  color: #f5a397;
+  font-weight: 600;
+}
+.office-empty {
+  border-block: 1px solid var(--office-edge);
+  padding: 0.95rem 0;
+  color: #c5b39a;
+}
+.office-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.45rem 1.2rem;
+}
+.office-facts > div {
+  border-top: 1px solid var(--office-edge);
+  padding: 0.55rem 0.1rem;
+}
+.office-facts dt {
+  color: #cbb79c;
+}
+.office-facts dd {
+  margin: 0.25rem 0 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.office-details,
+.office-review {
+  padding: 0.8rem 0.85rem;
+  border-block: 1px solid var(--office-edge);
+  background: var(--office-paper);
+  min-width: 0;
+}
+.office-details[open] > summary {
+  margin-bottom: 0.75rem;
+}
+.office-details[open] > :not(summary) {
+  animation: office-reveal 0.18s ease-out;
+}
+.office-note-form {
+  display: grid;
+  gap: 0.7rem;
+  max-width: 50rem;
+  margin-bottom: 0.8rem;
+}
+.office-note-form button {
+  justify-self: start;
+}
+.office-note-form [role="alert"] {
+  color: #f5a397;
+}
+.office-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@keyframes office-reveal {
+  from {
+    opacity: 0.72;
+    translate: 0 2px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (max-width: 850px) {
+  .office-ledgers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .office-nav,
+  .office-tabs {
+    gap: 0.15rem 0.7rem;
+  }
+  .office-filters > label {
+    flex: 1 1 11rem;
+  }
+}
+@media (max-width: 600px) {
+  .office-nav {
+    padding-inline: 0.25rem;
+  }
+  .office-nav a {
+    padding-block: 0.45rem;
+  }
+  .office-tablebox:has(.office-responsive) {
+    overflow: visible;
+    max-height: none;
+  }
+  .office-responsive,
+  .office-responsive tbody,
+  .office-responsive tr,
+  .office-responsive td,
+  .office-responsive tbody th {
+    display: block;
+  }
+  .office-responsive thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .office-responsive tbody tr {
+    padding: 0.55rem 0.45rem;
+    border-bottom: 1px solid var(--office-edge);
+  }
+  .office-responsive tbody :is(td, th) {
+    border: 0;
+    padding: 0.28rem 0.3rem;
+  }
+  .office-responsive td::before {
+    content: attr(data-label);
+    min-width: 7rem;
+    display: inline-block;
+    color: #cbb79c;
+    padding-inline-end: 0.45rem;
+  }
+  .office-responsive td:has(.office-row-actions)::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .office-details[open] > :not(summary) {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .office-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.55rem;
+  }
+  .office-filters > .game-actions,
+  .office-columns {
+    grid-column: 1 / -1;
+  }
+  .office-filters > label > :is(input, select) {
+    width: 100%;
+  }
+}

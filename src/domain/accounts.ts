@@ -339,6 +339,7 @@ export function canManagePlatform(account: Account | null) {
     "roles.manage",
     "permissions.read",
     "audit.read",
+    "state.read.all",
     "state.activate",
     "state.archive",
     "state.members.manage",

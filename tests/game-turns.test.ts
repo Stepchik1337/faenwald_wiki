@@ -74,7 +74,8 @@ beforeAll(async () => {
       recursive: true,
       filter: (file) =>
         !file.endsWith("007_game_turns.sql") &&
-        !file.endsWith("008_game_reports.sql"),
+        !file.endsWith("008_game_reports.sql") &&
+        !file.endsWith("009_administration_office.sql"),
     });
     process.chdir(prior);
     await migrateTurso();
@@ -113,7 +114,11 @@ it("adds the migration once and preserves existing data and foreign keys", async
   const applied: string[] = [];
   await migrateTurso((name) => applied.push(name));
   await migrateTurso((name) => applied.push(name));
-  expect(applied).toEqual(["007_game_turns.sql", "008_game_reports.sql"]);
+  expect(applied).toEqual([
+    "007_game_turns.sql",
+    "008_game_reports.sql",
+    "009_administration_office.sql",
+  ]);
   expect(await snapshot()).toEqual(beforeMigration);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
   expect(

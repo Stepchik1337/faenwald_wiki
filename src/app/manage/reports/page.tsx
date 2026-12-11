@@ -1,106 +1,176 @@
 import Link from "next/link";
+import Form from "next/form";
 import { notFound } from "next/navigation";
-import { allows } from "@/domain/accounts";
+import {
+  officeHref,
+  canUseRegistry,
+  reportLabels,
+  reviewLabels,
+  value,
+  type OfficeQuery,
+} from "@/domain/administration";
 import { requirePageAccount } from "@/server/auth";
-import { readReportingOffice } from "@/server/game-reports";
+import { readOfficeRegistry } from "@/server/administration";
 import { ListPages, pageNumber } from "@/components/GameStateList";
 import { EnrollmentForm } from "@/components/reports/EnrollmentForm";
-import "@/components/reports/reports.css";
-
-const labels = {
-  "": "Все государства",
-  complete: "Сдали отчёт",
-  draft: "Заполняют отчёт",
-  new: "Не начали",
-  overdue: "Имеют задолженность",
-  none: "Календарь недоступен",
-};
 
 export default async function ReportingOffice({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; page?: string }>;
+  searchParams: Promise<OfficeQuery>;
 }) {
   const actor = await requirePageAccount();
-  if (!allows(actor, "reports.read.all") || !allows(actor, "reports.review"))
-    notFound();
   const query = await searchParams;
-  const page = pageNumber(query.page);
+  const page = pageNumber(value(query.page));
+  const data = await readOfficeRegistry(actor.id, query, (page - 1) * 40, true);
+  if (!data) notFound();
+  const { list, available, selected, reviewQueue, canEnroll } = data;
   const filter =
-    query.status && Object.hasOwn(labels, query.status) ? query.status : "";
-  const { result, canEnroll, turns } = await readReportingOffice(
-    actor.id,
-    filter,
-    (page - 1) * 40,
-  );
+    reviewQueue && value(query.status) !== "draft"
+      ? "unreviewed"
+      : value(query.status);
   return (
-    <section className="game-office report-office">
-      <Link href="/manage">← Управление</Link>
-      <header className="report-masthead">
-        <h1>Государственная отчётность</h1>
+    <section className="game-office office-page">
+      <header className="office-masthead">
+        <div>
+          <p className="office-kicker">Судейство</p>
+          <h1>Государственная отчётность</h1>
+          {selected && (
+            <p>
+              Ход {selected.number} ·{" "}
+              {selected.status === "ACTIVE" ? "Текущий" : "Завершённый"}
+            </p>
+          )}
+          {reviewQueue && (
+            <p>
+              {filter === "draft"
+                ? "Открытые черновики всех ходов"
+                : "Не просмотренные отчёты всех ходов"}
+            </p>
+          )}
+        </div>
       </header>
-      <form className="game-actions">
+      <Form action="/manage/reports" className="office-filters">
         <label>
-          Статус{" "}
-          <select name="status" defaultValue={filter}>
-            {Object.entries(labels)
-              .filter(([id]) => id !== "none")
-              .map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
+          Государство
+          <input name="q" maxLength={120} defaultValue={value(query.q)} />
+        </label>
+        <label>
+          Игровой ход
+          <select
+            name="turn"
+            defaultValue={reviewQueue ? "all" : (selected?.id ?? "")}
+          >
+            <option value="">Текущий ход</option>
+            <option value="all">Все ходы для черновиков и ознакомления</option>
+            {selected && !available.some((turn) => turn.id === selected.id) && (
+              <option value={selected.id}>Ход {selected.number}</option>
+            )}
+            {available.map((turn) => (
+              <option key={turn.id} value={turn.id}>
+                Ход {turn.number}
+              </option>
+            ))}
           </select>
         </label>
-        <button>Показать</button>
-      </form>
-      {!result.length && <p>Государства не найдены.</p>}
-      <ul className="report-timeline">
-        {result.slice(0, 40).map((item) => {
-          const base = `/states/${item.state_id}`;
-          return (
-            <li key={item.state_id}>
-              <Link href={base + "?module=reports"}>{item.name}</Link>
-              <span>
-                {labels[item.status as keyof typeof labels]} · пропущено{" "}
-                {item.overdue}
-              </span>
-              <span>
-                Последний завершённый ход · {item.latest ?? "—"}. Последняя
-                активность ·{" "}
-                {item.activity
-                  ? new Date(item.activity).toLocaleString("ru-RU", {
-                      timeZone: "UTC",
-                    }) + " UTC"
-                  : "—"}
-              </span>
-              <div className="game-actions">
-                {item.draft_id && (
-                  <Link href={base + "/reports/" + item.next_id}>
-                    Открыть черновик
-                  </Link>
-                )}
-                {item.latest_id && (
-                  <Link href={base + "/reports/" + item.latest_id}>
-                    Последний отчёт
-                  </Link>
-                )}
-              </div>
-              {canEnroll && !item.latest && !item.draft_id && (
-                <EnrollmentForm
-                  stateId={item.state_id}
-                  turns={turns}
-                  first={item.first_number}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ul>
+        <label>
+          Состояние
+          <select name="status" defaultValue={filter}>
+            <option value="">Все государства</option>
+            {Object.entries(reportLabels).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="game-actions">
+          <button>Показать</button>
+          <Link href="/manage/reports">Сбросить</Link>
+        </div>
+      </Form>
+      {!list.length ? (
+        <p className="office-empty">Записей по выбранным условиям нет.</p>
+      ) : (
+        <div className="office-tablebox">
+          <table className="office-table office-responsive">
+            <thead>
+              <tr>
+                <th>Государство</th>
+                <th>Отчётность</th>
+                <th>Ознакомление</th>
+                <th>Ходы в долгу</th>
+                <th>Переходы</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.slice(0, 40).map((item) => (
+                <tr key={reviewQueue ? item.report_id : item.id}>
+                  <th scope="row">
+                    {canUseRegistry(actor) &&
+                    (item.status === "ACTIVE" ||
+                      actor.permissions.includes("state.read.all")) ? (
+                      <Link href={`/manage/states/${item.id}`}>
+                        {item.name}
+                      </Link>
+                    ) : (
+                      item.name
+                    )}
+                  </th>
+                  <td data-label="Отчётность">
+                    {reviewQueue
+                      ? `Ход ${item.next_number}`
+                      : reportLabels[
+                          item.report_status as keyof typeof reportLabels
+                        ]}
+                  </td>
+                  <td data-label="Ознакомление">
+                    {item.report_status === "complete"
+                      ? item.review_status
+                        ? reviewLabels[item.review_status]
+                        : "Не просмотрен"
+                      : "—"}
+                  </td>
+                  <td data-label="Ходы в долгу">
+                    <span className={item.overdue ? "office-debt" : undefined}>
+                      {reviewQueue ? "—" : item.overdue}
+                    </span>
+                  </td>
+                  <td data-label="Переходы">
+                    <div className="office-row-actions">
+                      {item.report_id && (
+                        <Link href={`/manage/review/${item.report_id}`}>
+                          Отчёт
+                        </Link>
+                      )}
+                      {item.previous_report && (
+                        <Link href={`/manage/review/${item.previous_report}`}>
+                          Предыдущий
+                        </Link>
+                      )}
+                      <Link href={`/states/${item.id}/reports`}>История</Link>
+                    </div>
+                    {canEnroll &&
+                      !item.latest_report &&
+                      !item.next_report &&
+                      item.status === "ACTIVE" && (
+                        <EnrollmentForm
+                          stateId={item.id}
+                          turns={available}
+                          first={item.first_number}
+                        />
+                      )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <ListPages
         page={page}
-        hasNext={result.length > 40}
-        href={(n) => `/manage/reports?status=${filter}&page=${n}`}
+        hasNext={list.length > 40}
+        href={(n) => officeHref("/manage/reports", query, { page: n })}
       />
     </section>
   );
