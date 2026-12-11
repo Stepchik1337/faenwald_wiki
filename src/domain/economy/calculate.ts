@@ -1,7 +1,6 @@
 import { EXCEL_TOLERANCE, REFORMS, TWO_THIRDS } from "./constants";
 import type {
   EconomyInput,
-  Issue,
   Reform,
   StateEconomyInput,
   Strategy,
