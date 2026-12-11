@@ -1,0 +1,31 @@
+name: F-08 production smoke
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/f08-smoke.yml, scripts/f08-smoke.mjs]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the new release and public routes
+        run: node scripts/f08-smoke.mjs
+      - name: Verify authenticated management reads
+        env:
+          LOGIN: ${{ secrets.E2E_ADMIN_EMAIL }}
+          PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+        run: |
+          if [[ -z "$LOGIN" || -z "$PASSWORD" ]]; then
+            echo "Production test account not configured."
+            exit 0
+          fi
+          node scripts/f08-smoke.mjs authenticated
