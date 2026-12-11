@@ -10,8 +10,9 @@ export function apiError(error: unknown) {
       { status: 400 },
     );
   const message = error instanceof Error ? error.message : "Ошибка сервера";
-  const code = (error as { cause?: { code?: string } })?.cause?.code;
-  if (code === "40001" || code === "40P01")
+  const failure = error as { code?: string; cause?: { code?: string } } | null;
+  const code = failure?.cause?.code ?? failure?.code;
+  if (/^SQLITE_(BUSY|LOCKED)(_|$)/.test(code ?? ""))
     return Response.json(
       { error: "Конфликт редакций. Повторите после обновления страницы." },
       { status: 409 },

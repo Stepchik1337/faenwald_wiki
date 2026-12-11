@@ -5,6 +5,7 @@ node_modules/
 !.env.example
 .npm-runtime/
 .local-db/
+.local-db.sqlite*
 .local-postgres/
 .local-postgres.json
 .local-credentials.txt

@@ -1,13 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { readFile, readdir } from "node:fs/promises";
+import { migrateTurso } from "../scripts/turso-migrations";
 import { randomUUID } from "node:crypto";
+import { hash } from "bcryptjs";
 import { calculateState } from "@/domain/economy/calculate";
 import { INITIAL_ECONOMY } from "@/domain/economy/constants";
 
-if (process.env.TEST_DATABASE_ENGINE !== "postgres") {
-  process.env.DATABASE_ENGINE = "pglite";
-  process.env.PGLITE_PATH = "memory://";
-}
+process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("@/server/db");
 const { loadAccount, registerAccount, verifyCredentials } =
   await import("@/server/accounts");
@@ -41,19 +39,13 @@ const details = {
 };
 
 beforeAll(async () => {
-  for (const name of (await readdir("migrations"))
-    .filter((n) => n.endsWith(".sql"))
-    .sort()) {
-    if (name.startsWith("003")) {
-      await db.execute(sql`INSERT INTO users(id,email,name,password_hash,role)
-        VALUES(${admin},'legacy@example.test','Бывший администратор','fixture','Administrator')`);
-    }
-    for (const statement of (await readFile("migrations/" + name, "utf8"))
-      .split(";")
-      .map((s) => s.trim())
-      .filter(Boolean))
-      await db.execute(sql.raw(statement));
-  }
+  await migrateTurso();
+  // Model the rows copied from a v0.3 Neon database, including mapped roles.
+  await db.execute(sql`INSERT INTO users(id,email,name,password_hash,role)
+    VALUES(${admin},'legacy@example.test','Бывший администратор',${await hash(secret, 12)},'Administrator')`);
+  await db.execute(
+    sql`INSERT INTO game_user_roles VALUES(${admin},'PLAYER'),(${admin},'ADMIN')`,
+  );
   player = await registerAccount(registration("ArdenOwner"), "test-address");
   outsider = await registerAccount(registration("GuestPlayer"), "test-address");
 });
@@ -85,7 +77,10 @@ describe("registration and permissions", () => {
     ).rejects.toThrow();
   });
 
-  it("authenticates the login and throttles repeated invalid passwords", async () => {
+  it("authenticates current logins and legacy email accounts, and throttles invalid passwords", async () => {
+    expect(
+      await verifyCredentials("LEGACY@example.test", secret, "test-address"),
+    ).toMatchObject({ id: admin, email: "legacy@example.test" });
     expect(
       await verifyCredentials("ARDENOWNER", secret, "test-address"),
     ).toMatchObject({ id: player });

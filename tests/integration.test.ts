@@ -1,11 +1,8 @@
 import { beforeAll, describe, it, expect } from "vitest";
-import { readFile, readdir } from "node:fs/promises";
+import { migrateTurso } from "../scripts/turso-migrations";
 import { randomUUID } from "node:crypto";
 import type { Content, Actor } from "../src/domain/content";
-if (process.env.TEST_DATABASE_ENGINE !== "postgres") {
-  process.env.DATABASE_ENGINE = "pglite";
-  process.env.PGLITE_PATH = "memory://";
-}
+process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("../src/server/db");
 const { saveArticle, publicArticles, restoreRevision, changeStatus } =
   await import("../src/server/articles");
@@ -32,19 +29,12 @@ const base: Content = {
   relations: [],
 };
 beforeAll(async () => {
-  for (const name of (await readdir("migrations"))
-    .filter((n) => n.endsWith(".sql"))
-    .sort())
-    for (const statement of (await readFile("migrations/" + name, "utf8"))
-      .split(";")
-      .map((s) => s.trim())
-      .filter(Boolean))
-      await db.execute(sql.raw(statement));
+  await migrateTurso();
   await db.execute(
     sql`INSERT INTO users(id,email,name,password_hash,role) VALUES(${actor.id},'test@example.test','Тест','not-used','Administrator')`,
   );
 });
-describe("PostgreSQL publication lifecycle", () => {
+describe("libSQL publication lifecycle", () => {
   it("isolates drafts, resolves links to stable IDs, preserves revisions, detects conflicts", async () => {
     const target = await saveArticle(base, actor, { publish: true });
     let source = await saveArticle(
@@ -145,9 +135,39 @@ describe("PostgreSQL publication lifecycle", () => {
   });
   it("uses Russian full text morphology and aliases", async () => {
     expect((await search({ q: "провинциями" })).total).toBeGreaterThan(0);
+    expect((await search({ q: "провинцыя" })).articles[0].content.title).toBe(
+      "Провинция",
+    );
     expect((await search({ q: "Область" })).articles[0].content.title).toBe(
       "Провинция",
     );
+  });
+  it("commits one concurrent edit for a given version", async () => {
+    const original = await saveArticle(
+      { ...base, title: "Транзакции", slug: "transactions", aliases: [] },
+      actor,
+      { publish: true },
+    );
+    const options = {
+      id: original.id,
+      version: original.version,
+      publish: true,
+    };
+    const edits = await Promise.allSettled([
+      saveArticle(
+        { ...original.draft, title: "Первая редакция" },
+        actor,
+        options,
+      ),
+      saveArticle(
+        { ...original.draft, title: "Вторая редакция" },
+        actor,
+        options,
+      ),
+    ]);
+    expect(edits.map((edit) => edit.status)).toEqual(["fulfilled", "rejected"]);
+    expect(await search({ q: "Первая редакция" })).toMatchObject({ total: 1 });
+    expect(await search({ q: "Транзакции" })).toMatchObject({ total: 0 });
   });
   it("rejects ambiguous targets and category cycles", async () => {
     await saveArticle(

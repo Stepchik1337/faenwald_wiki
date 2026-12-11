@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
+const workerBuild = process.env.FAENWALD_WORKER_BUILD === "1";
 const config: NextConfig = {
   devIndicators: false,
-  serverExternalPackages: ["pg", "@electric-sql/pglite"],
+  transpilePackages: workerBuild ? ["@libsql/client"] : [],
+  webpack(config) {
+    if (workerBuild) {
+      config.resolve.alias["@libsql/client$"] = "@libsql/client/web";
+    }
+    return config;
+  },
   async headers() {
     return [
       {
