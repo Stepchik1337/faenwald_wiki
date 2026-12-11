@@ -1,0 +1,233 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { migrateTurso } from "../scripts/turso-migrations";
+import { randomUUID } from "node:crypto";
+import { hash } from "bcryptjs";
+import { calculateState } from "@/domain/economy/calculate";
+import { INITIAL_ECONOMY } from "@/domain/economy/constants";
+
+process.env.TURSO_DATABASE_URL = "file::memory:";
+const { db, sql, rows } = await import("@/server/db");
+const { loadAccount, registerAccount, verifyCredentials } =
+  await import("@/server/accounts");
+const { bootstrapOrdinary, changeRole, changeRolePolicy, recentAudit } =
+  await import("@/server/game-admin");
+const {
+  createState,
+  editState,
+  manageMembership,
+  readState,
+  saveEconomy,
+  setStateStatus,
+} = await import("@/server/game-states");
+const secret = "local-test-only-password";
+const registration = (login: string) => ({
+  login,
+  password: secret,
+  confirmation: secret,
+});
+const admin = randomUUID();
+let player: string;
+let outsider: string;
+let stateId: string;
+const details = {
+  name: "Ардена",
+  shortName: "АРД",
+  government: "Княжество",
+  ruler: "Алев",
+  capital: "Арден",
+  description: "Пограничная земля",
+};
+
+beforeAll(async () => {
+  await migrateTurso();
+  // Model the rows copied from a v0.3 Neon database, including mapped roles.
+  await db.execute(sql`INSERT INTO users(id,email,name,password_hash,role)
+    VALUES(${admin},'legacy@example.test','Бывший администратор',${await hash(secret, 12)},'Administrator')`);
+  await db.execute(
+    sql`INSERT INTO game_user_roles VALUES(${admin},'PLAYER'),(${admin},'ADMIN')`,
+  );
+  player = await registerAccount(registration("ArdenOwner"), "test-address");
+  outsider = await registerAccount(registration("GuestPlayer"), "test-address");
+});
+
+describe("registration and permissions", () => {
+  it("creates a salted account, preserves legacy administration and rejects a duplicate login", async () => {
+    expect(await loadAccount(player)).toMatchObject({
+      handle: "ardenowner",
+      roles: ["PLAYER"],
+    });
+    const [credential] = await rows<{
+      password_hash: string;
+      email: string | null;
+    }>(db, sql`SELECT password_hash,email FROM users WHERE id=${player}`);
+    expect(credential.email).toBeNull();
+    expect(credential.password_hash).toMatch(/^\$2b\$12\$/);
+    expect(credential.password_hash).not.toBe(secret);
+    expect(await loadAccount(admin)).toMatchObject({
+      roles: ["ADMIN", "PLAYER"],
+    });
+    await expect(
+      registerAccount(registration("ARDENOWNER"), "test-address"),
+    ).rejects.toThrow("занят");
+    await expect(
+      registerAccount(
+        { ...registration("extra"), role: "ADMIN" },
+        "test-address",
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("authenticates current logins and legacy email accounts, and throttles invalid passwords", async () => {
+    expect(
+      await verifyCredentials("LEGACY@example.test", secret, "test-address"),
+    ).toMatchObject({ id: admin, email: "legacy@example.test" });
+    expect(
+      await verifyCredentials("ARDENOWNER", secret, "test-address"),
+    ).toMatchObject({ id: player });
+    expect(
+      await verifyCredentials("ardenowner", "incorrect", "test-address"),
+    ).toBeNull();
+    const login = "guestplayer";
+    for (let i = 0; i < 10; i++)
+      expect(
+        await verifyCredentials(login, "incorrect", "test-address"),
+      ).toBeNull();
+    expect(await verifyCredentials(login, secret, "test-address")).toBeNull();
+  });
+
+  it("allows only assigned administrative privileges and logs authorized grants", async () => {
+    await expect(changeRole(player, player, "ADMIN", true)).rejects.toThrow(
+      "Доступ",
+    );
+    await expect(changeRole(player, outsider, "JUDGE", true)).rejects.toThrow(
+      "Доступ",
+    );
+    await expect(
+      changeRole(admin, outsider, "SUPERADMIN", true),
+    ).rejects.toThrow("Доступ");
+    await expect(changeRole(admin, admin, "JUDGE", true)).rejects.toThrow(
+      "Доступ",
+    );
+    await changeRole(admin, outsider, "JUDGE", true);
+    expect((await loadAccount(outsider))?.roles).toEqual(["JUDGE", "PLAYER"]);
+    expect((await loadAccount(outsider))?.permissions).not.toContain(
+      "economy.edit.all",
+    );
+    expect(await recentAudit((await loadAccount(admin))!, 0)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          action: "role.grant",
+          object_id: outsider,
+          changes: { role: "JUDGE" },
+        }),
+      ]),
+    );
+    await expect(
+      changeRolePolicy(admin, "JUDGE", "economy.edit.all", true),
+    ).rejects.toThrow("Доступ");
+  });
+});
+
+describe("state ownership, economy and moderation", () => {
+  it("creates a draft and links only the creating player", async () => {
+    stateId = await createState(player, details);
+    const data = await readState(stateId, await loadAccount(player));
+    expect(data?.state).toMatchObject({ status: "DRAFT", membership: "OWNER" });
+    expect(data?.economy).toMatchObject({
+      version: 1,
+      model_version: 2,
+      domain: { population: 0 },
+    });
+    expect(await readState(stateId, null)).toBeNull();
+    expect(await readState(stateId, await loadAccount(outsider))).toBeDefined();
+    await expect(editState(outsider, stateId, details)).rejects.toThrow(
+      "Доступ",
+    );
+  });
+
+  it("recalculates the original model and keeps the inputs through persistence and conflicts", async () => {
+    const input = structuredClone(INITIAL_ECONOMY);
+    input.treasury.opening = 300;
+    expect(calculateState(input).totals?.income).toBeCloseTo(
+      5179.208078444268,
+      11,
+    );
+    await expect(saveEconomy(outsider, stateId, 1, input)).rejects.toThrow(
+      "Доступ",
+    );
+    await expect(
+      saveEconomy(player, stateId, 1, { ...input, totals: { closing: 1 } }),
+    ).rejects.toThrow();
+    await expect(
+      saveEconomy(player, stateId, 1, {
+        ...input,
+        domain: { ...input.domain, productivity: 1, exploitation: 1 },
+      }),
+    ).rejects.toThrow("предел");
+    expect((await saveEconomy(player, stateId, 1, input)).version).toBe(2);
+    await expect(saveEconomy(player, stateId, 1, input)).rejects.toThrow(
+      "Конфликт",
+    );
+    const result = await readState(stateId, await loadAccount(player));
+    expect(result?.economy).toMatchObject({
+      domain: { population: 15000 },
+      vassals: { population: 45000 },
+      treasury: { opening: 300 },
+    });
+    expect(result?.economy?.version).toBe(2);
+  });
+
+  it("keeps details private when a judge opens the state to public view", async () => {
+    await expect(setStateStatus(player, stateId, "ACTIVE")).rejects.toThrow(
+      "Доступ",
+    );
+    await setStateStatus(outsider, stateId, "ACTIVE");
+    expect((await readState(stateId, null))?.state.status).toBe("ACTIVE");
+    expect((await readState(stateId, null))?.economy).toBeUndefined();
+    expect(
+      (await readState(stateId, await loadAccount(outsider)))?.economy,
+    ).toBeDefined();
+    await changeRole(admin, outsider, "JUDGE", false);
+    expect(
+      (await readState(stateId, await loadAccount(outsider)))?.economy,
+    ).toBeUndefined();
+  });
+
+  it("grants, revokes and transfers access without reinitializing saved data", async () => {
+    await expect(
+      manageMembership(player, stateId, "guestplayer", "transfer"),
+    ).rejects.toThrow("Доступ");
+    await manageMembership(admin, stateId, "guestplayer", "grant");
+    expect(
+      (await readState(stateId, await loadAccount(outsider)))?.editEconomy,
+    ).toBe(true);
+    await manageMembership(admin, stateId, "guestplayer", "revoke");
+    expect(
+      (await readState(stateId, await loadAccount(outsider)))?.economy,
+    ).toBeUndefined();
+    await manageMembership(admin, stateId, "guestplayer", "transfer");
+    const changed = await readState(stateId, await loadAccount(outsider));
+    expect(changed?.state).toMatchObject({ id: stateId, membership: "OWNER" });
+    expect(changed?.economy).toMatchObject({
+      version: 2,
+      treasury: { opening: 300 },
+    });
+    await expect(
+      saveEconomy(player, stateId, 2, INITIAL_ECONOMY),
+    ).rejects.toThrow("Доступ");
+    await setStateStatus(admin, stateId, "ARCHIVED");
+    await expect(
+      saveEconomy(outsider, stateId, 2, INITIAL_ECONOMY),
+    ).rejects.toThrow("Доступ");
+  });
+
+  it("promotes a first ordinary only through the operator service and supports permission grants", async () => {
+    await bootstrapOrdinary("legacy@example.test");
+    await expect(bootstrapOrdinary("guestplayer")).rejects.toThrow("уже");
+    await changeRolePolicy(admin, "JUDGE", "economy.edit.all", true);
+    await changeRole(admin, outsider, "JUDGE", true);
+    expect((await loadAccount(outsider))?.permissions).toContain(
+      "economy.edit.all",
+    );
+  });
+});

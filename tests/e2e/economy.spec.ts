@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("recalculates the workbook across the four economy sections", async ({
   page,
 }) => {
-  await page.goto("/states");
+  await page.goto("/states/calculator");
   const nav = page.getByRole("navigation", {
     name: "Разделы государственной канцелярии",
   });

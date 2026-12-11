@@ -1,6 +1,8 @@
 import { WorkspaceMode, WikiViewProvider } from "@/components/WorkspaceMode";
 import { visibleArticles } from "@/server/reading";
-import { actor } from "@/server/auth";
+import { canManagePlatform } from "@/domain/accounts";
+import { AccountMenu } from "@/components/AccountMenu";
+import { actor, currentAccount } from "@/server/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { categories, articleUrl } from "@/server/articles";
@@ -21,7 +23,8 @@ export default async function Layout({
   children: React.ReactNode;
 }) {
   const [cats, articles] = await Promise.all([categories(), visibleArticles()]);
-  const authenticated = Boolean(await actor());
+  const [editor, account] = await Promise.all([actor(), currentAccount()]);
+  const authenticated = Boolean(editor);
   return (
     <html lang="ru" data-mode="reading" suppressHydrationWarning>
       <head>
@@ -72,10 +75,21 @@ export default async function Layout({
                 >
                   ?
                 </Link>
+              ) : null}
+              {account ? (
+                <AccountMenu
+                  name={account.name}
+                  administration={canManagePlatform(account)}
+                />
               ) : (
-                <Link className="quiet-link" href="/login">
-                  Войти
-                </Link>
+                <>
+                  <Link className="quiet-link" href="/login">
+                    Войти
+                  </Link>
+                  <Link className="quiet-link" href="/register">
+                    Регистрация
+                  </Link>
+                </>
               )}
             </div>
           </header>

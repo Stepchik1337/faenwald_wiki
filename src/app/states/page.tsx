@@ -1,22 +1,55 @@
-import { StateEconomy } from "@/components/economy/StateEconomy";
-import { SOCIAL_ORDERS } from "@/domain/economy/constants";
-import { platformSections } from "@/domain/platform";
-import { articleUrl, publicArticles } from "@/server/articles";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { allows } from "@/domain/accounts";
+import { currentAccount } from "@/server/auth";
+import { listStates } from "@/server/game-states";
+import {
+  GameStateList,
+  ListPages,
+  pageNumber,
+} from "@/components/GameStateList";
 
-const { title } = platformSections.states;
-export const metadata = { title };
+export const metadata = { title: "Данные о государстве" };
 
-export default async function Page() {
-  const titles = new Set([
-    "Экономическая система",
-    ...Object.values(SOCIAL_ORDERS).flatMap((orders) =>
-      orders.map((order) => order.title),
-    ),
-  ]);
-  const links = Object.fromEntries(
-    (await publicArticles())
-      .filter((article) => titles.has(article.content.title))
-      .map((article) => [article.content.title, articleUrl(article)]),
+export default async function States({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string; page?: string }>;
+}) {
+  const { view, page: rawPage } = await searchParams;
+  const account = await currentAccount();
+  const mine = view === "mine";
+  if (mine && !account) redirect("/login");
+  const page = pageNumber(rawPage);
+  const states = await listStates(account, mine, (page - 1) * 40);
+  return (
+    <section className="game-office">
+      <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
+      <nav className="game-actions" aria-label="Каталог государств">
+        <Link href="/states" aria-current={!mine ? "page" : undefined}>
+          Каталог
+        </Link>
+        {account && (
+          <Link
+            href="/states?view=mine"
+            aria-current={mine ? "page" : undefined}
+          >
+            Мои государства
+          </Link>
+        )}
+        {allows(account, "state.create") && (
+          <Link className="button" href="/states/new">
+            Создать государство
+          </Link>
+        )}
+        <Link href="/states/calculator">Пробный калькулятор</Link>
+      </nav>
+      <GameStateList states={states.slice(0, 40)} />
+      <ListPages
+        page={page}
+        hasNext={states.length > 40}
+        href={(n) => "/states?" + (mine ? "view=mine&" : "") + "page=" + n}
+      />
+    </section>
   );
-  return <StateEconomy title={title} links={links} />;
 }

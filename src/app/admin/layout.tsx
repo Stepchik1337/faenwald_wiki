@@ -1,6 +1,6 @@
 import { label } from "@/domain/i18n";
-import { actor } from "@/server/auth";
-import { redirect } from "next/navigation";
+import { allows } from "@/domain/accounts";
+import { requirePageActor, currentAccount } from "@/server/auth";
 import Link from "next/link";
 import { Logout } from "@/components/Editor";
 export default async function AdminLayout({
@@ -8,8 +8,7 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const a = await actor();
-  if (!a) redirect("/login");
+  const [a, account] = await Promise.all([requirePageActor(), currentAccount()]);
   return (
     <>
       <nav className="admin-nav" aria-label="Навигация редакции">
@@ -19,7 +18,7 @@ export default async function AdminLayout({
         <Link className="button" href="/admin/new">
           Создать статью
         </Link>
-        {a.role === "Administrator" && (
+        {allows(account, "wiki.taxonomy.manage") && (
           <Link className="button" href="/admin/taxonomy">
             Категории и теги
           </Link>

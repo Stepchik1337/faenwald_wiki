@@ -8,10 +8,10 @@ async function login(page: Page) {
   const password =
     process.env.E2E_ADMIN_PASSWORD || local.match(/Password: (.+)/)![1];
   await page.goto("/login");
-  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Логин или email", { exact: true }).fill(email);
   await page.getByLabel("Пароль", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(page).toHaveURL("/admin");
+  await expect(page).toHaveURL("/profile");
 }
 test("create and edit directly in a category without the editorial dashboard", async ({
   page,
@@ -149,6 +149,7 @@ test("immersive reading preferences and interactive administration guide", async
     "Admin credentials required for guide",
   );
   await login(page);
+  await page.goto("/admin");
   await page
     .getByRole("navigation", { name: "Навигация редакции" })
     .getByRole("link", { name: "? Руководство", exact: true })

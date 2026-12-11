@@ -6,13 +6,13 @@ async function login(page: Page) {
     : "";
   await page.goto("/login");
   await page
-    .getByLabel("Email", { exact: true })
+    .getByLabel("Логин или email", { exact: true })
     .fill(process.env.E2E_ADMIN_EMAIL || local.match(/Email: (.+)/)![1]);
   await page
     .getByLabel("Пароль", { exact: true })
     .fill(process.env.E2E_ADMIN_PASSWORD || local.match(/Password: (.+)/)![1]);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
-  await expect(page).toHaveURL("/admin");
+  await expect(page).toHaveURL("/profile");
 }
 async function select(area: Locator, word: string) {
   await area.evaluate((node, word) => {

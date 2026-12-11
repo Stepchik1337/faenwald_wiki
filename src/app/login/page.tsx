@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 export default function Login() {
@@ -6,33 +7,43 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   return (
     <section className="login">
-      <p className="eyebrow">РЕДАКЦИЯ FAENWALD WIKI</p>
+      <p className="eyebrow">FAENWALD WIKI</p>
       <h1>Вход</h1>
       <p>
-        Доступ предоставляется администратором. Публичная регистрация отключена.
+        Войдите по логину. Для прежних учётных записей действует вход по email.
       </p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
           const data = new FormData(e.currentTarget);
-          const result = await signIn("credentials", {
-            email: data.get("email"),
-            password: data.get("password"),
-            redirect: false,
-          });
-          if (result?.ok) location.assign("/admin");
-          else {
-            setError(
-              "Не удалось войти. Проверьте учётные данные или повторите позже.",
-            );
+          setError("");
+          try {
+            const result = await signIn("credentials", {
+              login: data.get("login"),
+              password: data.get("password"),
+              redirect: false,
+            });
+            if (result?.ok) location.assign("/profile");
+            else
+              setError(
+                "Не удалось войти. Проверьте учётные данные или повторите позже.",
+              );
+          } catch {
+            setError("Сервер входа недоступен. Повторите позже.");
+          } finally {
             setBusy(false);
           }
         }}
       >
         <label>
-          Email
-          <input type="email" name="email" autoComplete="username" required />
+          Логин или email
+          <input
+            name="login"
+            autoComplete="username"
+            required
+            maxLength={254}
+          />
         </label>
         <label>
           Пароль
@@ -51,6 +62,7 @@ export default function Login() {
           {error}
         </p>
       </form>
+      <Link href="/register">Зарегистрироваться</Link>
     </section>
   );
 }

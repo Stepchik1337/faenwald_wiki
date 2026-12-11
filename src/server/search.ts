@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { rows, sql, transaction } from "./db";
 import { readPredicate, accessibleArticles } from "./articles";
-import { normalize, spaces, types, type Actor } from "@/domain/content";
+import {
+  normalize,
+  spaces,
+  types,
+  type Actor,
+  type Content,
+} from "@/domain/content";
+import { oneEditApart, searchStem, searchWords } from "./search-terms";
+
 export const searchSchema = z.object({
   q: z.string().max(200).default(""),
   space: z.enum(spaces).optional(),
@@ -10,24 +18,90 @@ export const searchSchema = z.object({
   type: z.enum(types).optional(),
   page: z.coerce.number().int().min(1).max(10000).default(1),
 });
+
+function priority(content: Content, query: string, approximateTitle?: string) {
+  const title = normalize(content.title);
+  if (title === query) return 0;
+  if (content.aliases.some((alias) => normalize(alias) === query)) return 1;
+  if (title.includes(query)) return 2;
+  if (
+    approximateTitle &&
+    searchWords(title).some((word) => oneEditApart(approximateTitle, word))
+  )
+    return 3;
+  if (normalize(JSON.stringify(content.metadata)).includes(query)) return 4;
+  return 5;
+}
+
 export async function search(input: unknown, actor?: Actor | null) {
+  const p = searchSchema.parse(input);
+  const q = normalize(p.q);
+  const words = searchWords(q);
+  const approximateTitle =
+    words.length === 1 && words[0].length >= 4 ? words[0] : undefined;
+  const match = words
+    .map((word) => {
+      const stem = searchStem(word);
+      return stem === word ? `"${word}"*` : `("${word}"* OR "${stem}")`;
+    })
+    .join(" AND ");
+
   return transaction(async (tx) => {
-    const p = searchSchema.parse(input),
-      q = normalize(p.q);
-    const where = sql`${readPredicate(actor)} ${p.space ? sql`AND published->>'space'=${p.space}` : sql``} ${p.category ? sql`AND published->>'categoryId'=${p.category}` : sql``} ${p.tag ? sql`AND published->'tagIds' @> ${JSON.stringify([p.tag])}::jsonb` : sql``} ${p.type ? sql`AND published->>'type'=${p.type}` : sql``}`;
-    const fuzzy =
-      process.env.DATABASE_ENGINE === "pglite"
-        ? sql`false`
-        : sql`similarity(search_text,${q})>0.08 OR word_similarity(${q},search_text)>0.35`;
-    const found = await rows<{ public_id: string; total: string }>(
+    const hits = await rows<{
+      public_id: string;
+      search_text: string;
+      rank: number | null;
+    }>(
       tx,
-      sql`SELECT public_id,count(*) OVER() AS total FROM articles WHERE ${where} AND (${q}='' OR search_vector @@ websearch_to_tsquery('russian',${q}) OR search_text LIKE ${"%" + q + "%"} OR ${fuzzy}) ORDER BY CASE WHEN lower(replace(published->>'title','ё','е'))=${q} THEN 0 WHEN EXISTS(SELECT 1 FROM jsonb_array_elements_text(published->'aliases') AS alias WHERE lower(replace(alias,'ё','е'))=${q}) THEN 1 WHEN lower(published->>'title') LIKE ${"%" + q + "%"} THEN 2 WHEN (published->'metadata')::text ILIKE ${"%" + q + "%"} THEN 3 ELSE 4 END, ts_rank(search_vector,websearch_to_tsquery('russian',${q})) DESC, published->>'title' LIMIT 20 OFFSET ${(p.page - 1) * 20}`,
+      sql`SELECT a.public_id,a.search_text,fts.rank
+      FROM articles a
+      LEFT JOIN (
+        SELECT rowid,rank FROM articles_fts WHERE articles_fts MATCH ${match || '""'}
+      ) fts ON a.search_id=fts.rowid
+      WHERE ${readPredicate(actor)}
+        ${p.space ? sql`AND published->>'space'=${p.space}` : sql``}
+        ${p.category ? sql`AND published_category_id=${p.category}` : sql``}
+        ${p.tag ? sql`AND EXISTS(SELECT 1 FROM article_tags WHERE article_id=a.id AND tag_id=${p.tag})` : sql``}
+        ${p.type ? sql`AND published->>'type'=${p.type}` : sql``}`,
     );
-    const all = await accessibleArticles(tx, actor);
+
+    const matching = new Map<string, number>();
+    for (const hit of hits) {
+      if (!q || hit.rank !== null || hit.search_text.includes(q)) {
+        matching.set(hit.public_id, hit.rank ?? 0);
+      } else if (words.some((word) => word.length >= 4)) {
+        const indexed = searchWords(hit.search_text);
+        if (
+          words.every((word) =>
+            indexed.some(
+              (token) =>
+                token.startsWith(word) ||
+                (word.length >= 4 && oneEditApart(word, token)),
+            ),
+          )
+        )
+          matching.set(hit.public_id, 1);
+      }
+    }
+
+    const articles = (await accessibleArticles(tx, actor))
+      .filter((article) => matching.has(article.public_id))
+      .sort((a, b) => {
+        const first = priority(a.content, q, approximateTitle);
+        const second = priority(b.content, q, approximateTitle);
+        return (
+          first - second ||
+          (first >= 2
+            ? matching.get(a.public_id)! - matching.get(b.public_id)!
+            : 0) ||
+          a.content.title.localeCompare(b.content.title, "ru") ||
+          a.public_id.localeCompare(b.public_id)
+        );
+      });
     return {
-      articles: found.map((f) => all.find((a) => a.public_id === f.public_id)!),
-      total: Number(found[0]?.total || 0),
+      articles: articles.slice((p.page - 1) * 20, p.page * 20),
+      total: articles.length,
       page: p.page,
     };
-  });
+  }, "read");
 }

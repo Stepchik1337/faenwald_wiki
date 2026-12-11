@@ -22,7 +22,7 @@ afterEach(() => {
 
 test("Cloudflare output excludes private variables while preserving public values and source env", () => {
   const source = ["production", "development", "test"].map(mode =>
-    `export const ${mode} = ${JSON.stringify({ DATABASE_URL: "private-db", NEXTAUTH_SECRET: "private-session", NEXT_PUBLIC_LABEL: "Вики" })};\n`,
+    `export const ${mode} = ${JSON.stringify({ TURSO_DATABASE_URL: "private-db", TURSO_AUTH_TOKEN: "private-token", NEXTAUTH_SECRET: "private-session", NEXT_PUBLIC_LABEL: "Вики" })};\n`,
   ).join("");
   const root = fixture(source);
   writeFileSync(path.join(root, ".env"), "NEXTAUTH_SECRET=source-kept\n");

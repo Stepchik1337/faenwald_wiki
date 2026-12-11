@@ -1,37 +1,31 @@
+import { cache } from "react";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { compare } from "bcryptjs";
-import { db, rows, sql } from "./db";
+import { loadAccount, verifyCredentials, requestAddress } from "./accounts";
+import { allows } from "@/domain/accounts";
 import type { Actor } from "@/domain/content";
 import { headers } from "next/headers";
 import { redirect, notFound } from "next/navigation";
+
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/login" },
   providers: [
     Credentials({
-      name: "Локальная учётная запись",
-      credentials: { email: { type: "email" }, password: { type: "password" } },
+      name: "Учётная запись FAENWALD",
+      credentials: {
+        login: { type: "text" },
+        email: { type: "email" },
+        password: { type: "password" },
+      },
       async authorize(credentials) {
-        if (
-          !credentials?.email ||
-          !credentials.password ||
-          credentials.password.length > 200
-        )
-          return null;
-        const key = credentials.email.toLowerCase().slice(0, 254);
-        const attempts = await rows<{ count: number }>(
-          db,
-          sql`INSERT INTO login_attempts(key,count,expires_at) VALUES(${key},1,now()+interval '15 minutes') ON CONFLICT(key) DO UPDATE SET count=CASE WHEN login_attempts.expires_at<now() THEN 1 ELSE login_attempts.count+1 END, expires_at=CASE WHEN login_attempts.expires_at<now() THEN now()+interval '15 minutes' ELSE login_attempts.expires_at END RETURNING count`,
+        const identifier = credentials?.login || credentials?.email;
+        if (!identifier || !credentials?.password) return null;
+        return verifyCredentials(
+          identifier,
+          credentials.password,
+          requestAddress(await headers()),
         );
-        if (attempts[0].count > 10) return null;
-        const [user] = await rows<
-          Actor & { email: string; password_hash: string }
-        >(db, sql`SELECT * FROM users WHERE email=${key}`);
-        if (!user || !(await compare(credentials.password, user.password_hash)))
-          return null;
-        await db.execute(sql`DELETE FROM login_attempts WHERE key=${key}`);
-        return { id: user.id, name: user.name, email: user.email };
       },
     }),
   ],
@@ -46,36 +40,49 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
-export async function actor(): Promise<Actor | null> {
+
+export const currentAccount = cache(async () => {
   const session = await getServerSession(authOptions);
   const id = (session?.user as { id?: string } | undefined)?.id;
-  if (!id) return null;
-  return (
-    (
-      await rows<Actor>(db, sql`SELECT id,role,name FROM users WHERE id=${id}`)
-    )[0] || null
-  );
+  return id ? loadAccount(id) : null;
+});
+export const actor = cache(async (): Promise<Actor | null> => {
+  const account = await currentAccount();
+  if (!account || !allows(account, "wiki.article.read.restricted")) return null;
+  return {
+    id: account.id,
+    name: account.name,
+    role: allows(account, "wiki.article.read.private")
+      ? "Administrator"
+      : "Editor",
+  };
+});
+export async function requireAccount() {
+  const account = await currentAccount();
+  if (!account) throw new Error("Доступ запрещён. Войдите в аккаунт.");
+  return account;
+}
+export async function requirePageAccount() {
+  const account = await currentAccount();
+  if (!account) redirect("/login");
+  return account;
 }
 export async function requireActor(admin = false) {
   const a = await actor();
-  if (!a || (admin && a.role !== "Administrator"))
+  if (!a || (admin && !allows(await currentAccount(), "wiki.taxonomy.manage")))
     throw new Error("Доступ запрещён");
   return a;
 }
 export async function requirePageActor(admin = false) {
+  if (!(await currentAccount())) redirect("/login");
   const a = await actor();
-  if (!a) redirect("/login");
-  if (admin && a.role !== "Administrator") notFound();
+  if (!a || (admin && !allows(await currentAccount(), "wiki.taxonomy.manage")))
+    notFound();
   return a;
 }
 export async function assertOrigin() {
-  const h = await headers();
-  const origin = h.get("origin");
+  const origin = (await headers()).get("origin");
   const expected = process.env.NEXTAUTH_URL;
-  if (
-    !origin ||
-    !expected ||
-    new URL(origin).origin !== new URL(expected).origin
-  )
+  if (!origin || !expected || origin !== new URL(expected).origin)
     throw new Error("Недопустимый источник запроса");
 }

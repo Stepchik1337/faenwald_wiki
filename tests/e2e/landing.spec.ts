@@ -103,7 +103,7 @@ test("platform cards, direct routes and shared navigation", async ({
         section.href === "/map"
           ? page.getByText("Раздел находится в разработке.")
           : page.getByRole("navigation", {
-              name: "Разделы государственной канцелярии",
+              name: "Каталог государств",
             }),
       ).toBeVisible();
     }

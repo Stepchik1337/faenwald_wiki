@@ -1,0 +1,61 @@
+name: Test Neon to Turso import
+
+on:
+  push:
+    branches: [feature/v0.3-turso]
+    paths: [.github/workflows/turso-test-import.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: faenwald-test-turso-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install migration dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check connections and report Neon schema differences
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: node scripts/check-test-import.mjs preflight
+      - name: Apply Turso schema migrations
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          if ! npm run db:migrate >/dev/null 2>&1; then
+            echo "::error::db:migrate failed. Raw driver diagnostics are withheld to protect secrets."
+            exit 1
+          fi
+          echo "Turso schema migrations completed."
+      - name: Dry-run the import
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: npm run db:import-neon -- --dry-run
+      - name: Apply the import
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: npm run db:import-neon -- --apply
+      - name: Verify the committed import
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: node scripts/check-test-import.mjs verify
