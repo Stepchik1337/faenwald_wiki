@@ -79,18 +79,25 @@ export async function verifyCredentials(
     email: string | null;
     name: string;
     password_hash: string;
+    suspended: boolean;
+    session_epoch: number;
   }>(
     db,
     login.includes("@")
-      ? sql`SELECT id,email,name,password_hash FROM users WHERE email=${login}`
-      : sql`SELECT id,email,name,password_hash FROM users WHERE login=${login}`,
+      ? sql`SELECT id,email,name,password_hash,suspended,session_epoch FROM users WHERE email=${login}`
+      : sql`SELECT id,email,name,password_hash,suspended,session_epoch FROM users WHERE login=${login}`,
   );
   const valid = await compare(password, user?.password_hash ?? dummyHash);
-  if (!user || !valid) return null;
+  if (!user || !valid || user.suspended) return null;
   await db.execute(
     sql`DELETE FROM login_attempts WHERE key=${"login-id:" + login}`,
   );
-  return { id: user.id, name: user.name, email: user.email };
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    sessionEpoch: user.session_epoch,
+  };
 }
 
 export async function loadAccount(
@@ -100,18 +107,22 @@ export async function loadAccount(
   const [account] = await rows<Account>(
     ex,
     sql`
-    SELECT u.id,coalesce(u.login,u.email) AS handle,u.name,u.created_at,
+    SELECT u.id,coalesce(u.login,u.email) AS handle,u.name,u.created_at,u.suspended,u.session_epoch,
       (SELECT json_group_array(role_id) FROM (
         SELECT role_id FROM game_user_roles WHERE user_id=u.id ORDER BY role_id
       )) AS roles,
+      (SELECT json_group_object(gr.id,gr.label) FROM game_roles gr JOIN game_user_roles ur ON ur.role_id=gr.id WHERE ur.user_id=u.id) AS role_labels,
       (SELECT json_group_array(permission_id) FROM (
-        SELECT DISTINCT rp.permission_id FROM game_user_roles ur
-        JOIN game_role_permissions rp ON rp.role_id=ur.role_id
-        WHERE ur.user_id=u.id ORDER BY rp.permission_id
+        SELECT rp.permission_id FROM game_user_roles ur JOIN game_role_permissions rp
+          ON rp.role_id=ur.role_id WHERE ur.user_id=u.id
+        UNION SELECT permission_id FROM game_user_permissions WHERE user_id=u.id AND scope='GLOBAL' AND scope_id=''
+        ORDER BY permission_id
       )) AS permissions
     FROM users u WHERE u.id=${id}`,
   );
-  return account ?? null;
+  return account
+    ? { ...account, suspended: Boolean(account.suspended), permissions: account.suspended ? [] : account.permissions }
+    : null;
 }
 
 export function requirePermission(

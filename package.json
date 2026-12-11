@@ -16,7 +16,7 @@
     "admin:create": "tsx scripts/create-admin.ts",
     "admin:local": "tsx scripts/create-local-admin.ts",
     "cloudflare:build": "opennextjs-cloudflare build && node scripts/cloudflare-env.mjs",
-    "cloudflare:deploy": "node scripts/cloudflare-env.mjs && opennextjs-cloudflare deploy",
+    "cloudflare:deploy": "node scripts/cloudflare-env.mjs && opennextjs-cloudflare deploy && node scripts/cloudflare-smoke.mjs",
     "cloudflare:preview": "opennextjs-cloudflare preview",
     "db:import-neon": "tsx scripts/import-neon.ts"
   },

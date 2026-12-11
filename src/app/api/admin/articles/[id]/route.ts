@@ -1,4 +1,5 @@
-import { requireActor } from "@/server/auth";
+import { requirePermission } from "@/server/accounts";
+import { requireActor, requireAccount } from "@/server/auth";
 import { db, rows, sql } from "@/server/db";
 import type { Article } from "@/domain/content";
 import { z } from "zod";
@@ -10,6 +11,7 @@ export async function GET(
 ) {
   try {
     const actor = await requireActor();
+    requirePermission(await requireAccount(), "wiki.article.edit");
     const { id } = await params;
     if (!z.uuid().safeParse(id).success)
       return Response.json({ error: "Статья не найдена" }, { status: 404 });

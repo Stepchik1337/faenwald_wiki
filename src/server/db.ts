@@ -1,3 +1,4 @@
+import { ensureRbacSchema } from "./migrations/rbac";
 import {
   createClient,
   type Client,
@@ -31,6 +32,8 @@ const localDb = globalThis as typeof globalThis & {
   faenwaldLibsqlQueue?: Promise<unknown>;
 };
 
+let verifiedWorkerDatabase: string | undefined;
+
 async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
   let context;
   try {
@@ -41,8 +44,13 @@ async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
 
   if (context) {
     // HTTP streams for interactive transactions belong to the current request.
-    const client = connect(context.env as DatabaseEnv, true);
+    const env = context.env as DatabaseEnv;
+    const client = connect(env, true);
     try {
+      if (verifiedWorkerDatabase !== env.TURSO_DATABASE_URL) {
+        await ensureRbacSchema(client);
+        verifiedWorkerDatabase = env.TURSO_DATABASE_URL;
+      }
       return await fn(client);
     } finally {
       client.close();
@@ -85,6 +93,7 @@ const jsonColumns = new Set([
   "treasury",
   "changes",
   "roles",
+  "role_labels",
   "permissions",
 ]);
 

@@ -1,4 +1,5 @@
-import { actor } from "@/server/auth";
+import { allows } from "@/domain/accounts";
+import { actor, currentAccount } from "@/server/auth";
 import { visibleArticles } from "@/server/reading";
 import { label } from "@/domain/i18n";
 import { TableOfContents } from "@/components/TableOfContents";
@@ -21,7 +22,9 @@ export default async function ArticlePage({
     categories(),
     tags(),
   ]);
-  const editor = await actor();
+  const [editor, account] = await Promise.all([actor(), currentAccount()]);
+  const canEdit = allows(account, "wiki.article.edit");
+  const canCreate = allows(account, "wiki.article.create");
   const a = all.find((a) => a.public_id === id);
   if (!a) notFound();
   let requestedSlug: string | undefined;
@@ -65,7 +68,7 @@ export default async function ArticlePage({
             category ? { id: category.id, name: category.name } : undefined
           }
           words={c.markdown.split(/\s+/).length}
-          canEdit={Boolean(editor)}
+          canEdit={Boolean(editor && canEdit)}
         />
         <nav className="breadcrumbs">
           <Link href="/">Главная</Link> /{" "}
@@ -104,21 +107,25 @@ export default async function ArticlePage({
             ))}
         </div>
         <ArticleActions id={id} title={c.title} />
-        {editor && (
+        {editor && (canEdit || canCreate) && (
           <div className="article-context-actions">
-            <QuickArticleEditor
-              articleId={a.id}
-              categoryName={category?.name}
-              role={editor.role}
-              targets={targets}
-              tags={ts}
-            />
-            {category && (
+            {canEdit && (
+              <QuickArticleEditor
+                articleId={a.id}
+                categoryName={category?.name}
+                role={editor.role}
+                canPublish={allows(account, "wiki.article.publish")}
+                targets={targets}
+                tags={ts}
+              />
+            )}
+            {canCreate && category && (
               <QuickArticleEditor
                 categoryId={category.id}
                 categoryName={category.name}
                 space={c.space}
                 role={editor.role}
+                canPublish={allows(account, "wiki.article.publish")}
                 targets={targets}
                 tags={ts}
                 trigger="＋ Статья в этом разделе"

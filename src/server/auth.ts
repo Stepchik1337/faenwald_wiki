@@ -31,11 +31,20 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.sub = user.id;
+      if (user) {
+        token.sub = user.id;
+        token.sessionEpoch =
+          (user as { sessionEpoch?: number }).sessionEpoch ?? 0;
+      }
       return token;
     },
     async session({ session, token }) {
-      if (session.user) (session.user as { id?: string }).id = token.sub;
+      if (session.user) {
+        const identity = session.user as { id?: string; sessionEpoch?: number };
+        identity.id = token.sub;
+        identity.sessionEpoch =
+          typeof token.sessionEpoch === "number" ? token.sessionEpoch : 0;
+      }
       return session;
     },
   },
@@ -43,8 +52,14 @@ export const authOptions: NextAuthOptions = {
 
 export const currentAccount = cache(async () => {
   const session = await getServerSession(authOptions);
-  const id = (session?.user as { id?: string } | undefined)?.id;
-  return id ? loadAccount(id) : null;
+  const identity = session?.user as
+    { id?: string; sessionEpoch?: number } | undefined;
+  const account = identity?.id ? await loadAccount(identity.id) : null;
+  return account &&
+    !account.suspended &&
+    account.session_epoch === (identity?.sessionEpoch ?? 0)
+    ? account
+    : null;
 });
 export const actor = cache(async (): Promise<Actor | null> => {
   const account = await currentAccount();

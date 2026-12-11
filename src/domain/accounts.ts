@@ -7,8 +7,12 @@ export const roles = [
   "ADMIN",
   "SUPERADMIN",
 ] as const;
-export type GameRole = (typeof roles)[number];
-export const roleNames: Record<GameRole, string> = {
+export type SystemRole = (typeof roles)[number];
+export type GameRole = string;
+export const roleKey = z
+  .string()
+  .regex(/^(?:[A-Z]{3,12}|CUSTOM_[a-f0-9]{32})$/);
+export const roleNames: Record<string, string> = {
   PLAYER: "Игрок",
   EDITOR: "Редактор",
   JUDGE: "Судья",
@@ -16,33 +20,270 @@ export const roleNames: Record<GameRole, string> = {
   SUPERADMIN: "Ординарий",
 };
 
-export const permissions = [
-  "wiki.article.read.restricted",
-  "wiki.article.read.private",
-  "wiki.article.create",
-  "wiki.article.edit",
-  "wiki.article.publish",
-  "wiki.article.archive",
-  "wiki.article.delete",
-  "wiki.taxonomy.manage",
-  "state.create",
-  "state.read.own",
-  "state.read.all",
-  "state.edit.own",
-  "state.edit.all",
-  "state.activate",
-  "state.archive",
-  "state.transfer",
-  "state.members.manage",
-  "economy.read.own",
-  "economy.read.all",
-  "economy.edit.own",
-  "economy.edit.all",
-  "users.manage",
-  "roles.assign",
-  "roles.manage",
-  "audit.read",
-] as const;
+export const permissionCatalog = {
+  "users.read": {
+    group: "Пользователи",
+    name: "Просмотр карточек пользователей",
+    description:
+      "Просмотр карточек пользователей в пределах предоставленного доступа.",
+  },
+  "users.manage": {
+    group: "Пользователи",
+    name: "Управление пользователями",
+    description:
+      "Управление пользователями в пределах предоставленного доступа.",
+  },
+  "users.suspend": {
+    group: "Пользователи",
+    name: "Приостановка доступа",
+    description: "Приостановка доступа в пределах предоставленного доступа.",
+  },
+  "users.reactivate": {
+    group: "Пользователи",
+    name: "Восстановление доступа",
+    description: "Восстановление доступа в пределах предоставленного доступа.",
+  },
+  "roles.read": {
+    group: "Роли и права",
+    name: "Просмотр ролей",
+    description: "Просмотр ролей в пределах предоставленного доступа.",
+  },
+  "roles.create": {
+    group: "Роли и права",
+    name: "Создание ролей",
+    description: "Создание ролей в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "roles.edit": {
+    group: "Роли и права",
+    name: "Настройка ролей",
+    description: "Настройка ролей в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "roles.delete": {
+    group: "Роли и права",
+    name: "Удаление ролей",
+    description: "Удаление ролей в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "roles.assign": {
+    group: "Роли и права",
+    name: "Назначение ролей",
+    description: "Назначение ролей в пределах предоставленного доступа.",
+  },
+  "roles.revoke": {
+    group: "Роли и права",
+    name: "Отзыв ролей",
+    description: "Отзыв ролей в пределах предоставленного доступа.",
+  },
+  "roles.manage": {
+    group: "Роли и права",
+    name: "Управление политикой ролей",
+    description:
+      "Управление политикой ролей в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "permissions.read": {
+    group: "Роли и права",
+    name: "Просмотр разрешений",
+    description: "Просмотр разрешений в пределах предоставленного доступа.",
+  },
+  "permissions.grant": {
+    group: "Роли и права",
+    name: "Выдача индивидуальных разрешений",
+    description:
+      "Выдача индивидуальных разрешений в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "permissions.revoke": {
+    group: "Роли и права",
+    name: "Отзыв индивидуальных разрешений",
+    description:
+      "Отзыв индивидуальных разрешений в пределах предоставленного доступа.",
+    protected: true,
+  },
+  "wiki.article.read.restricted": {
+    group: "Энциклопедия",
+    name: "Чтение закрытых статей",
+    description: "Чтение закрытых статей в пределах предоставленного доступа.",
+  },
+  "wiki.article.read.private": {
+    group: "Энциклопедия",
+    name: "Доступ к статьям для администраторов",
+    description:
+      "Доступ к статьям для администраторов в пределах предоставленного доступа.",
+  },
+  "wiki.article.create": {
+    group: "Энциклопедия",
+    name: "Создание статей",
+    description: "Создание статей в пределах предоставленного доступа.",
+  },
+  "wiki.article.edit": {
+    group: "Энциклопедия",
+    name: "Редактирование статей",
+    description: "Редактирование статей в пределах предоставленного доступа.",
+  },
+  "wiki.article.publish": {
+    group: "Энциклопедия",
+    name: "Публикация статей",
+    description: "Публикация статей в пределах предоставленного доступа.",
+  },
+  "wiki.article.archive": {
+    group: "Энциклопедия",
+    name: "Архивация статей",
+    description: "Архивация статей в пределах предоставленного доступа.",
+  },
+  "wiki.article.delete": {
+    group: "Энциклопедия",
+    name: "Удаление статей",
+    description: "Удаление статей в пределах предоставленного доступа.",
+  },
+  "wiki.taxonomy.manage": {
+    group: "Энциклопедия",
+    name: "Управление категориями и тегами",
+    description:
+      "Управление категориями и тегами в пределах предоставленного доступа.",
+  },
+  "state.create": {
+    group: "Государства",
+    name: "Создание государств",
+    description: "Создание государств в пределах предоставленного доступа.",
+  },
+  "state.read.own": {
+    group: "Государства",
+    name: "Чтение своих государств",
+    description:
+      "Действует только для объектов, к которым есть принадлежность.",
+  },
+  "state.read.all": {
+    group: "Государства",
+    name: "Чтение всех государств",
+    description: "Чтение всех государств в пределах предоставленного доступа.",
+  },
+  "state.edit.own": {
+    group: "Государства",
+    name: "Правка своих государств",
+    description:
+      "Действует только для объектов, к которым есть принадлежность.",
+  },
+  "state.edit.all": {
+    group: "Государства",
+    name: "Правка всех государств",
+    description: "Правка всех государств в пределах предоставленного доступа.",
+  },
+  "state.activate": {
+    group: "Государства",
+    name: "Утверждение государств",
+    description: "Утверждение государств в пределах предоставленного доступа.",
+  },
+  "state.archive": {
+    group: "Государства",
+    name: "Архивация государств",
+    description: "Архивация государств в пределах предоставленного доступа.",
+  },
+  "state.transfer": {
+    group: "Государства",
+    name: "Передача владения",
+    description: "Передача владения в пределах предоставленного доступа.",
+  },
+  "state.members.manage": {
+    group: "Государства",
+    name: "Управление доступом к государствам",
+    description:
+      "Управление доступом к государствам в пределах предоставленного доступа.",
+  },
+  "economy.read.own": {
+    group: "Экономика",
+    name: "Чтение своей экономики",
+    description:
+      "Действует только для объектов, к которым есть принадлежность.",
+  },
+  "economy.read.all": {
+    group: "Экономика",
+    name: "Чтение всей экономики",
+    description: "Чтение всей экономики в пределах предоставленного доступа.",
+  },
+  "economy.edit.own": {
+    group: "Экономика",
+    name: "Правка своей экономики",
+    description:
+      "Действует только для объектов, к которым есть принадлежность.",
+  },
+  "economy.edit.all": {
+    group: "Экономика",
+    name: "Правка всей экономики",
+    description: "Правка всей экономики в пределах предоставленного доступа.",
+  },
+  "reports.read.own": {
+    group: "Отчётность",
+    name: "Чтение собственных отчётов",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "reports.read.all": {
+    group: "Отчётность",
+    name: "Чтение всех отчётов",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "reports.submit": {
+    group: "Отчётность",
+    name: "Сдача отчётности",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "reports.review": {
+    group: "Отчётность",
+    name: "Проверка отчётности",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "reports.correct": {
+    group: "Отчётность",
+    name: "Исправление отчётов",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "map.province.edit": {
+    group: "Карта",
+    name: "Редактирование провинций",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "map.ownership.edit": {
+    group: "Карта",
+    name: "Изменение владений",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "map.army.manage.own": {
+    group: "Карта",
+    name: "Управление своими армиями",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "map.army.manage.all": {
+    group: "Карта",
+    name: "Управление всеми армиями",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "map.army.read.restricted": {
+    group: "Карта",
+    name: "Чтение закрытых сведений об армиях",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "turns.manage": {
+    group: "Игровое время",
+    name: "Управление игровыми ходами",
+    description: "Зарезервировано для будущего игрового модуля.",
+  },
+  "audit.read": {
+    group: "Администрирование",
+    name: "Просмотр журнала действий",
+    description:
+      "Просмотр журнала действий в пределах предоставленного доступа.",
+  },
+} satisfies Record<
+  string,
+  { group: string; name: string; description: string; protected?: boolean }
+>;
+export const permissions = Object.keys(
+  permissionCatalog,
+) as (keyof typeof permissionCatalog)[];
+export const protectedPermission = (key: Permission) =>
+  "protected" in permissionCatalog[key];
 export type Permission = (typeof permissions)[number];
 export type Account = {
   id: string;
@@ -50,11 +291,16 @@ export type Account = {
   name: string;
   created_at: string;
   roles: GameRole[];
+  role_labels: Record<string, string>;
+  suspended: boolean;
+  session_epoch: number;
   permissions: Permission[];
 };
 
 export const allows = (account: Account | null, permission: Permission) =>
-  account?.permissions.includes(permission) ?? false;
+  Boolean(
+    account && !account.suspended && account.permissions.includes(permission),
+  );
 
 export const loginSchema = z
   .string()
@@ -85,8 +331,11 @@ export const registrationSchema = z
 
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
+    "users.read",
     "users.manage",
+    "roles.read",
     "roles.manage",
+    "permissions.read",
     "audit.read",
     "state.activate",
     "state.archive",
