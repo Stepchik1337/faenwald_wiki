@@ -28,8 +28,8 @@ jobs:
           node scripts/f10-backup.mjs
       - uses: actions/upload-artifact@v6
         with:
-          name: faenwald-turso-before-f09
-          path: ${{ runner.temp }}/faenwald-turso-before-f09.bin
+          name: faenwald-turso-before-f10
+          path: ${{ runner.temp }}/faenwald-turso-before-f10.bin
           if-no-files-found: error
           retention-days: 30
       - name: Require the successful F-10 verification run
@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..24}; do
-            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/48798045425 --jq '.conclusion // "pending"')
+            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/48836972643 --jq '.conclusion // "pending"')
             case "$result" in
               success) exit 0 ;;
               pending|"") sleep 15 ;;
@@ -48,7 +48,7 @@ jobs:
           exit 1
       - uses: actions/checkout@v6
         with:
-          ref: 914d800c363e3eb75acc4d08f7ea0d6f085e5500
+          ref: 1134eafae26162fd4918b238bb7d162803b34c33
           path: release
           persist-credentials: false
       - name: Apply migration and verify preservation
