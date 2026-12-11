@@ -1,25 +1,37 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "faenwald-wiki",
+  "name": "faenwald-wiki-test",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-03",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
   "workers_dev": true,
   "keep_vars": true,
   "vars": {
-    "NEXTAUTH_URL": "https://faenwald-wiki.stepadmitriev18.workers.dev"
+    "NEXTAUTH_URL": "https://faenwald-wiki-test.stepadmitriev18.workers.dev"
   },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "images": { "binding": "IMAGES" },
+  "images": {
+    "binding": "IMAGES"
+  },
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "faenwald-wiki" }
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "faenwald-wiki-test"
+    }
   ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
-    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
   }
 }
