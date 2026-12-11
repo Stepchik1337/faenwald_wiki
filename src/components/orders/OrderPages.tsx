@@ -1,3 +1,5 @@
+import { PublishedReform } from "@/components/reforms/Evaluation";
+import "@/components/reforms/reforms.css";
 import Link from "next/link";
 import { Markdown } from "@/components/Markdown";
 import { orderStatuses } from "@/domain/game-orders";
@@ -316,13 +318,16 @@ export function OrderDocument({
         </div>
         <div className="order-document">
           {verdicts.length > 0 && (
-            <section className="order-verdict">
+            <section className="order-verdict" id="verdict">
               <h2>Вердикт администрации</h2>
               <p>
                 К редакции приказа {verdicts[0].order_revision} ·{" "}
                 {verdicts[0].author} · {verdicts[0].published_at.slice(0, 10)}
               </p>
               <Markdown source={verdicts[0].body} />
+              {verdicts[0].reform && (
+                <PublishedReform result={verdicts[0].reform} />
+              )}
               <CopyDocument
                 text={verdicts[0].body}
                 label="Копировать вердикт"
@@ -334,6 +339,7 @@ export function OrderDocument({
                     {item.published_at.slice(0, 10)}
                   </summary>
                   <Markdown source={item.body} />
+                  {item.reform && <PublishedReform result={item.reform} />}
                 </details>
               ))}
             </section>
@@ -347,6 +353,7 @@ export function OrderDocument({
               status={order.status}
               visibility={order.visibility}
               draft={data.draft}
+              reformSetup={data.reformSetup}
               latest={verdicts[0]?.body}
               assignee={order.assignee_id}
               candidates={data.candidates}

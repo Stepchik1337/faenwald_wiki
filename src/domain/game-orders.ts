@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { evaluationSchema } from "./reforms";
 
 export const orderStatuses = {
   SUBMITTED: "Подан",
@@ -33,6 +34,7 @@ export const orderCommand = z.discriminatedUnion("action", [
     action: z.enum(["publish", "correct"]),
     version,
     body,
+    evaluation: evaluationSchema.optional(),
     confirmed: z.literal(true),
   }),
   z.strictObject({

@@ -1,3 +1,4 @@
+import { allows } from "@/domain/accounts";
 import { WorldPosition } from "@/components/analytics/WorldPosition";
 import { readReportSummary } from "@/server/game-reports";
 import "@/components/reports/reports.css";
@@ -131,6 +132,12 @@ export default async function StatePage({
           </Link>
         ))}
         <Link href={`/states/${id}/orders`}>Канцелярия</Link>
+        {(allows(account, "orders.read.all") ||
+          (state.membership &&
+            allows(account, "reforms.read") &&
+            allows(account, "orders.read.own"))) && (
+          <Link href={`/states/${id}/effects`}>Эффекты реформ</Link>
+        )}
       </nav>
       {module === "overview" ? (
         <>

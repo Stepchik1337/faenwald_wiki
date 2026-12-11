@@ -1,4 +1,12 @@
 export const auditEvents = {
+  "reform.metric.create": "Создание показателя реформ",
+  "reform.metric.update": "Изменение показателя реформ",
+  "reform.range.update": "Изменение диапазона реформ",
+  "reform.criteria.publish": "Публикация критериев реформ",
+  "order.reform.publish": "Публикация оценки реформы",
+  "order.reform.grant": "Выдача эффекта реформы",
+  "order.reform.correct": "Исправление результата реформы",
+
   "order.submit": "Подача приказа",
   "order.revise": "Повторная подача приказа",
   "order.withdraw": "Отзыв приказа",

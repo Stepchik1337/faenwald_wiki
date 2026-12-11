@@ -27,7 +27,7 @@ export default async function States({
     <section
       className="game-office"
       data-schema="010_world_analytics.sql"
-      data-release="F-12.01"
+      data-release="F-12.02"
     >
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
       <GameTurnBanner />
@@ -49,6 +49,9 @@ export default async function States({
           </Link>
         )}
         <Link href="/states/calculator">Пробный калькулятор</Link>
+        {allows(account, "reforms.read") && (
+          <Link href="/states/reforms">Справочник реформ</Link>
+        )}
         <Link href="/states/analytics">Мировая статистика</Link>
       </nav>
       <GameStateList states={states.slice(0, 40)} />

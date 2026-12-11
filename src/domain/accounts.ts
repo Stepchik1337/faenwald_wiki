@@ -21,6 +21,24 @@ export const roleNames: Record<string, string> = {
 };
 
 export const permissionCatalog = {
+  "reforms.read": {
+    group: "Игровые механики",
+    name: "Справочник и эффекты реформ",
+    description:
+      "Чтение опубликованных игровых правил и эффектов своих государств.",
+  },
+  "reforms.manage": {
+    group: "Игровые механики",
+    name: "Настройка реформ",
+    description: "Управление показателями, диапазонами и версиями критериев.",
+  },
+  "reforms.evaluate": {
+    group: "Игровые механики",
+    name: "Оценивание реформ",
+    description:
+      "Расчёт и подтверждение эффекта в рамках полномочий канцелярии.",
+  },
+
   "orders.read.own": {
     group: "Игровые приказы",
     name: "Чтение приказов своего государства",
@@ -406,6 +424,7 @@ export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
     "analytics.settings",
     "orders.read.all",
+    "reforms.manage",
     "turns.manage",
     "reports.review",
     "users.read",

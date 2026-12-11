@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { gameRequest } from "@/components/GameForms";
+import { ReformEvaluation } from "@/components/reforms/Evaluation";
+import type { Criteria, Evaluation, Metric } from "@/domain/reforms";
 import { DocumentEditor } from "./DocumentEditor";
 
 export function OfficeActions({
@@ -21,6 +23,7 @@ export function OfficeActions({
   correct,
   changeVisibility,
   withdraw,
+  reformSetup,
 }: {
   state: string;
   id: string;
@@ -38,11 +41,13 @@ export function OfficeActions({
   correct?: boolean;
   changeVisibility?: boolean;
   withdraw?: boolean;
+  reformSetup?: { metrics: Metric[]; criteria: Criteria | null } | null;
 }) {
   const router = useRouter();
   const [text, setText] = useState(
     draft || (status === "RESOLVED" ? (latest ?? "") : ""),
   );
+  const [evaluation, setEvaluation] = useState<Evaluation | null>();
   const [reason, setReason] = useState("");
   const [staff, setStaff] = useState(assignee ?? "");
   const [busy, setBusy] = useState(false);
@@ -135,6 +140,13 @@ export function OfficeActions({
         )}
         {editing && (
           <>
+            {reformSetup && (
+              <ReformEvaluation
+                setup={reformSetup}
+                correction={status === "RESOLVED"}
+                onChange={setEvaluation}
+              />
+            )}
             <DocumentEditor
               value={text}
               change={setText}
@@ -157,11 +169,11 @@ export function OfficeActions({
                 <button
                   type="button"
                   className="button"
-                  disabled={!text.trim()}
+                  disabled={!text.trim() || evaluation === null}
                   onClick={() =>
                     void send(
                       "publish",
-                      { body: text, confirmed: true },
+                      { body: text, confirmed: true, evaluation },
                       "Опубликовать вердикт для пользователей с доступом к приказу?",
                     )
                   }
@@ -173,11 +185,11 @@ export function OfficeActions({
                 <button
                   type="button"
                   className="button"
-                  disabled={!text.trim()}
+                  disabled={!text.trim() || evaluation === null}
                   onClick={() =>
                     void send(
                       "correct",
-                      { body: text, confirmed: true },
+                      { body: text, confirmed: true, evaluation },
                       "Опубликовать исправление с сохранением прежнего вердикта?",
                     )
                   }

@@ -1,0 +1,92 @@
+.reform-office {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.reform-table {
+  overflow-x: auto;
+}
+.reform-table table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.reform-table th,
+.reform-table td {
+  min-width: 8rem;
+  padding: 0.6rem;
+  border-bottom: 1px solid #ac966d55;
+  vertical-align: top;
+}
+.reform-table th:first-child {
+  min-width: 12rem;
+}
+.reform-table small {
+  display: block;
+}
+.reform-evaluation,
+.reform-result,
+.reform-settings {
+  padding: 0.8rem;
+  margin-block: 0.7rem;
+  border: 1px solid #ac966d55;
+  background: #222019;
+}
+.reform-result {
+  border-left: 2px solid #ac966d;
+}
+.reform-score {
+  color: #dec89a;
+  font-size: 1.3em;
+  font-variant-numeric: tabular-nums;
+}
+.reform-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
+}
+.reform-settings label,
+.reform-evaluation label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  margin-bottom: 0.45rem;
+}
+.reform-settings input:not([type="checkbox"]),
+.reform-settings textarea,
+.reform-settings select {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  background: #171716;
+  color: #eee7db;
+  border: 1px solid #ac966d55;
+  padding: 0.45rem;
+}
+.reform-settings label.reform-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.reform-settings fieldset {
+  border: 0;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0.4rem 0;
+}
+.reform-settings fieldset.reform-range {
+  border: 1px solid #ac966d55;
+  padding: 0.55rem;
+}
+.reform-criteria div {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #ac966d40;
+}
+.reform-criteria dd {
+  margin: 0.3rem 0 0;
+  white-space: pre-wrap;
+}
+.reform-office :focus-visible {
+  outline: 2px solid #ac966d;
+  outline-offset: 3px;
+}

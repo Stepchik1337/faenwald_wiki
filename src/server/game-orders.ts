@@ -1,3 +1,5 @@
+import { reformCatalog, saveReformResult } from "./reforms";
+import type { ReformResult } from "@/domain/reforms";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { allows, type Account, type Permission } from "@/domain/accounts";
@@ -39,6 +41,7 @@ type Revision = {
   author: string;
 };
 type Verdict = {
+  reform_result: string | null;
   revision: number;
   order_revision: number;
   body: string;
@@ -173,8 +176,9 @@ export async function readOrder(
       : [];
     const verdicts = await rows<Verdict>(
       tx,
-      sql`SELECT r.revision,r.order_revision,r.body,r.published_at,u.name AS author
+      sql`SELECT r.revision,r.order_revision,r.body,r.published_at,u.name AS author,f.result AS reform_result
       FROM game_verdicts v JOIN game_verdict_revisions r ON r.verdict_id=v.id JOIN users u ON u.id=r.author_id
+      LEFT JOIN game_reform_results f ON f.verdict_id=v.id AND f.verdict_revision=r.revision
       WHERE v.order_id=${id} ${full ? sql`` : sql`AND r.revision=v.revision`} ORDER BY r.revision DESC`,
     );
     const draft =
@@ -213,7 +217,19 @@ export async function readOrder(
       order,
       revisions,
       history,
-      verdicts,
+      verdicts: verdicts.map(({ reform_result, ...verdict }) => ({
+        ...verdict,
+        reform: reform_result
+          ? (JSON.parse(reform_result) as ReformResult)
+          : null,
+      })),
+      reformSetup:
+        administrative &&
+        allows(actor, "reforms.evaluate") &&
+        allows(actor, "orders.review") &&
+        (order.status === "REVIEW" || order.status === "RESOLVED")
+          ? await reformCatalog(tx, false)
+          : null,
       draft,
       candidates,
       next,
@@ -388,6 +404,20 @@ export async function changeOrder(
           const next = (verdict?.revision ?? 0) + 1;
           await tx.execute(
             sql`INSERT INTO game_verdict_revisions VALUES(${verdictId},${next},${id},${revision},${actorId},${cmd.body},${now})`,
+          );
+          await saveReformResult(
+            tx,
+            actor,
+            {
+              stateId,
+              orderId: id,
+              orderRevision: revision,
+              turnId: order.turn_id,
+              verdictId,
+              verdictRevision: next,
+              actorId,
+            },
+            cmd.evaluation,
           );
           await tx.execute(
             sql`UPDATE game_verdicts SET draft_body='',revision=${next} WHERE id=${verdictId}`,
