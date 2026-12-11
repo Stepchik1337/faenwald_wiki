@@ -10,7 +10,7 @@ import {
   type StateStatus,
 } from "@/domain/game-states";
 import { audit, loadAccount, requirePermission } from "./accounts";
-import { db, rows, sql, transaction, type Executor } from "./db";
+import { db, rows, sql, now, transaction, type Executor } from "./db";
 
 export type GameState = {
   id: string;
@@ -21,8 +21,8 @@ export type GameState = {
   capital: string;
   description: string;
   status: StateStatus;
-  created_at: Date;
-  updated_at: Date;
+  created_at: string;
+  updated_at: string;
   membership: "OWNER" | "MANAGER" | null;
 };
 type SavedEconomy = {
@@ -103,7 +103,7 @@ export async function readState(id: string, account: Account | null) {
         canEditEconomy(current, state) &&
         economy?.model_version === modelVersion,
     };
-  });
+  }, "read");
 }
 
 export async function createState(actor: string, raw: unknown) {
@@ -118,29 +118,20 @@ export async function createState(actor: string, raw: unknown) {
     );
     const { domain, vassals, treasury } = newStateEconomy();
     await tx.execute(sql`INSERT INTO game_state_economies(state_id,model_version,domain,vassals,treasury)
-      VALUES(${id},${modelVersion},${JSON.stringify(domain)}::jsonb,${JSON.stringify(vassals)}::jsonb,${JSON.stringify(treasury)}::jsonb)`);
+      VALUES(${id},${modelVersion},${JSON.stringify(domain)},${JSON.stringify(vassals)},${JSON.stringify(treasury)})`);
     return id;
   });
-}
-
-async function lockState(tx: Executor, id: string) {
-  const [row] = await rows(
-    tx,
-    sql`SELECT id FROM game_states WHERE id=${id} FOR UPDATE`,
-  );
-  if (!row) throw new Error("Доступ запрещён");
 }
 
 export async function editState(actor: string, id: string, raw: unknown) {
   const data = stateDetails.parse(raw);
   await transaction(async (tx) => {
-    await lockState(tx, id);
     const account = await loadAccount(actor, tx);
     const state = await findState(id, account, tx);
     if (!state || !canEditState(account, state))
       throw new Error("Доступ запрещён");
     await tx.execute(sql`UPDATE game_states SET name=${data.name},short_name=${data.shortName},
-      government=${data.government},ruler=${data.ruler},capital=${data.capital},description=${data.description},updated_at=now() WHERE id=${id}`);
+      government=${data.government},ruler=${data.ruler},capital=${data.capital},description=${data.description},updated_at=${now} WHERE id=${id}`);
     if (!state.membership)
       await audit(tx, actor, "state.edit", id, {
         before: {
@@ -164,7 +155,6 @@ export async function saveEconomy(
 ) {
   const input = stateEconomySchema.parse(raw);
   return transaction(async (tx) => {
-    await lockState(tx, id);
     const account = await loadAccount(actor, tx);
     const state = await findState(id, account, tx);
     if (!state || !canEditEconomy(account, state))
@@ -183,16 +173,16 @@ export async function saveEconomy(
     const [saved] = await rows<{ version: number }>(
       tx,
       sql`
-      UPDATE game_state_economies SET domain=${JSON.stringify(input.domain)}::jsonb,
-        vassals=${JSON.stringify(input.vassals)}::jsonb,treasury=${JSON.stringify(input.treasury)}::jsonb,
-        version=version+1,updated_at=now()
+      UPDATE game_state_economies SET domain=${JSON.stringify(input.domain)},
+        vassals=${JSON.stringify(input.vassals)},treasury=${JSON.stringify(input.treasury)},
+        version=version+1,updated_at=${now}
       WHERE state_id=${id} AND version=${version} AND model_version=${modelVersion}
       RETURNING version`,
     );
     if (!saved)
       throw new Error("Конфликт версий. Загрузите последнее сохранение.");
     await tx.execute(
-      sql`UPDATE game_states SET updated_at=now() WHERE id=${id}`,
+      sql`UPDATE game_states SET updated_at=${now} WHERE id=${id}`,
     );
     if (!state.membership)
       await audit(tx, actor, "economy.edit", id, {
@@ -209,19 +199,18 @@ export async function setStateStatus(
   status: "ACTIVE" | "ARCHIVED",
 ) {
   await transaction(async (tx) => {
-    await lockState(tx, id);
     const account = await loadAccount(actor, tx);
     requirePermission(
       account,
       status === "ACTIVE" ? "state.activate" : "state.archive",
     );
     const state = await findState(id, account, tx);
-    if (!state) throw new Error("Государство не найдено");
+    if (!state) throw new Error("Доступ запрещён");
     if (state.status === status) return;
     if (state.status === "ARCHIVED")
       throw new Error("Архивное государство нельзя активировать.");
     await tx.execute(
-      sql`UPDATE game_states SET status=${status},updated_at=now() WHERE id=${id}`,
+      sql`UPDATE game_states SET status=${status},updated_at=${now} WHERE id=${id}`,
     );
     await audit(tx, actor, "state.status", id, {
       from: state.status,
@@ -251,7 +240,8 @@ export async function manageMembership(
   action: "transfer" | "grant" | "revoke",
 ) {
   await transaction(async (tx) => {
-    await lockState(tx, id);
+    const [state] = await rows(tx, sql`SELECT 1 FROM game_states WHERE id=${id}`);
+    if (!state) throw new Error("Доступ запрещён");
     requirePermission(
       await loadAccount(actor, tx),
       action === "transfer" ? "state.transfer" : "state.members.manage",
@@ -293,7 +283,7 @@ export async function manageMembership(
       if (!removed.length) return;
     }
     await tx.execute(
-      sql`UPDATE game_states SET updated_at=now() WHERE id=${id}`,
+      sql`UPDATE game_states SET updated_at=${now} WHERE id=${id}`,
     );
     await audit(tx, actor, "state.member." + action, id, {
       userId: target.id,

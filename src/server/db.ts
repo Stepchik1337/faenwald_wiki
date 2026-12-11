@@ -1,71 +1,128 @@
-import "dotenv/config";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { drizzle as pgliteDrizzle } from "drizzle-orm/pglite";
-import { Pool } from "pg";
-import { PGlite } from "@electric-sql/pglite";
+import {
+  createClient,
+  type Client,
+  type TransactionMode,
+} from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import { sql } from "drizzle-orm";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+
 export { sql };
-const globalDb = globalThis as unknown as {
-  codexDb?: ReturnType<typeof connect>;
+export const now = sql`(strftime('%Y-%m-%dT%H:%M:%f','now') || '000Z')`;
+
+type DatabaseEnv = {
+  TURSO_DATABASE_URL?: string;
+  TURSO_AUTH_TOKEN?: string;
 };
-function connect() {
-  if (process.env.DATABASE_ENGINE === "pglite") {
-    if (process.env.NODE_ENV === "production" && !process.env.ALLOW_LOCAL_DB)
-      throw new Error("PGlite disabled in production");
-    return pgliteDrizzle(new PGlite(process.env.PGLITE_PATH || ".local-db"));
+
+function connect(env: DatabaseEnv, worker: boolean) {
+  const url = env.TURSO_DATABASE_URL?.replace(/^libsql:/, "https:");
+  if (!url) throw new Error("TURSO_DATABASE_URL is missing");
+  if (worker && (!url.startsWith("https:") || !env.TURSO_AUTH_TOKEN)) {
+    throw new Error(
+      "Cloudflare requires an HTTPS Turso URL and TURSO_AUTH_TOKEN",
+    );
   }
-  return drizzle(
-    new Pool({ connectionString: process.env.DATABASE_URL, max: 10 }),
-  );
+  return createClient({ url, authToken: env.TURSO_AUTH_TOKEN });
 }
-type Database = ReturnType<typeof connect>;
-async function withDatabase<T>(fn: (connection: Database) => Promise<T>): Promise<T> {
+
+const localDb = globalThis as typeof globalThis & {
+  faenwaldLibsql?: Client;
+  faenwaldLibsqlQueue?: Promise<unknown>;
+};
+
+async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
   let context;
   try {
     context = getCloudflareContext();
   } catch {
-    // Node.js scripts, tests and the local Next server have no Worker context.
+    // Node.js and the local Next server run outside a Worker request.
   }
-  if (!context) return fn((globalDb.codexDb ??= connect()));
 
-  // TCP sockets belong to the Worker request that created them. A global Pool
-  // can retain canceled sockets/waiters and hang subsequent requests. Give each
-  // operation its own pool; a transaction keeps that pool for its whole lifetime.
-  const connectionString = (context.env as { DATABASE_URL?: string }).DATABASE_URL;
-  if (!connectionString) throw new Error("Cloudflare Secret DATABASE_URL is missing");
-  const pool = new Pool({
-    connectionString,
-    max: 1,
-    connectionTimeoutMillis: 10_000,
-    query_timeout: 20_000,
-  });
-  pool.on("error", () => {
-    console.error("PostgreSQL: idle connection closed unexpectedly");
-  });
-  try {
-    return await fn(drizzle(pool));
-  } finally {
-    await pool.end();
+  if (context) {
+    // HTTP streams for interactive transactions belong to the current request.
+    const client = connect(context.env as DatabaseEnv, true);
+    try {
+      return await fn(client);
+    } finally {
+      client.close();
+    }
   }
+
+  const client = (localDb.faenwaldLibsql ??= connect(
+    {
+      TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL,
+      TURSO_AUTH_TOKEN: process.env.TURSO_AUTH_TOKEN,
+    },
+    false,
+  ));
+  if (client.protocol !== "file") return fn(client);
+
+  // The embedded driver calls SQLite synchronously. A queued write must never
+  // block the event loop while a transaction in this process awaits its commit.
+  const result = (localDb.faenwaldLibsqlQueue ?? Promise.resolve()).then(() =>
+    fn(client),
+  );
+  localDb.faenwaldLibsqlQueue = result.catch(() => undefined);
+  return result;
 }
+
+type Query = Parameters<ReturnType<typeof drizzle>["run"]>[0];
 export const db = {
-  execute: (query: Parameters<Database["execute"]>[0]) =>
-    withDatabase(async (connection) => connection.execute(query)),
+  execute: (query: Query) =>
+    withClient(async (client) => drizzle(client).run(query)),
 };
-export type Executor = Pick<typeof db, "execute">;
-export async function rows<T>(
-  executor: Executor,
-  query: Parameters<Executor["execute"]>[0],
-): Promise<T[]> {
+export type Executor = typeof db;
+
+const jsonColumns = new Set([
+  "draft",
+  "published",
+  "snapshot",
+  "metadata",
+  "colors",
+  "domain",
+  "vassals",
+  "treasury",
+  "changes",
+  "roles",
+  "permissions",
+]);
+
+export async function rows<T>(executor: Executor, query: Query): Promise<T[]> {
   const result = await executor.execute(query);
-  return result.rows as T[];
+  return result.rows.map(
+    (row) =>
+      Object.fromEntries(
+        result.columns.map((column) => {
+          const value = row[column];
+          return [
+            column,
+            typeof value === "string" && jsonColumns.has(column)
+              ? JSON.parse(value)
+              : value,
+          ];
+        }),
+      ) as T,
+  );
 }
-export async function transaction<T>(
+
+export function transaction<T>(
   fn: (tx: Executor) => Promise<T>,
+  mode: TransactionMode = "write",
 ): Promise<T> {
-  // Both PostgreSQL adapters implement the same transactional SQL interface.
-  return withDatabase((connection) => connection.transaction(async (tx) => fn(tx), {
-    isolationLevel: "repeatable read",
-  }));
+  return withClient((client) => {
+    // Drizzle's libSQL adapter calls Client.transaction() with no mode.
+    // Forward it explicitly so reads can use a read-only snapshot and writes
+    // reserve the SQLite write lock before reading permissions or versions.
+    const scoped = new Proxy(client, {
+      get(target, key) {
+        if (key === "transaction") return () => target.transaction(mode);
+        const value = Reflect.get(target, key, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+    return drizzle(scoped).transaction((tx) =>
+      fn({ execute: async (query) => tx.run(query) }),
+    );
+  });
 }

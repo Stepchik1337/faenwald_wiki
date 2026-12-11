@@ -32,8 +32,10 @@ export async function listAccounts(
     db,
     sql`
     SELECT u.id,coalesce(u.login,u.email) AS handle,u.created_at,
-      ARRAY(SELECT role_id FROM game_user_roles WHERE user_id=u.id ORDER BY role_id) AS roles
-    FROM users u WHERE strpos(lower(coalesce(u.login,u.email)),${filter}) > 0 OR ${filter}=''
+      (SELECT json_group_array(role_id) FROM (
+        SELECT role_id FROM game_user_roles WHERE user_id=u.id ORDER BY role_id
+      )) AS roles
+    FROM users u WHERE instr(lower(coalesce(u.login,u.email)),${filter}) > 0 OR ${filter}=''
     ORDER BY handle,id LIMIT 41 OFFSET ${offset}`,
   );
 }
@@ -45,10 +47,6 @@ export async function changeRole(
   grant: boolean,
 ) {
   await transaction(async (tx) => {
-    await rows(
-      tx,
-      sql`SELECT id FROM users WHERE id IN (${actorId},${userId}) ORDER BY id FOR UPDATE`,
-    );
     const actor = await loadAccount(actorId, tx);
     const target = await loadAccount(userId, tx);
     if (!actor || !target || !canAssignRole(actor, target, role))
@@ -60,8 +58,6 @@ export async function changeRole(
         : sql`DELETE FROM game_user_roles WHERE user_id=${userId} AND role_id=${role} RETURNING role_id`,
     );
     if (result.length) {
-      // Mark the locked account row so stale concurrent transactions retry.
-      await tx.execute(sql`UPDATE users SET name=name WHERE id=${userId}`);
       await audit(tx, actor.id, grant ? "role.grant" : "role.revoke", userId, {
         role,
       });
@@ -92,7 +88,6 @@ export async function changeRolePolicy(
   if (role === "SUPERADMIN" || permission === "roles.manage")
     throw new Error("Доступ запрещён: полномочия ординария зарезервированы.");
   await transaction(async (tx) => {
-    await rows(tx, sql`SELECT id FROM game_roles WHERE id=${role} FOR UPDATE`);
     const actor = await loadAccount(actorId, tx);
     requireRolePolicy(actor);
     const result = await rows(
@@ -120,7 +115,7 @@ export async function recentAudit(actor: Account, offset: number) {
     action: string;
     object_id: string;
     changes: object;
-    created_at: Date;
+    created_at: string;
   }>(
     db,
     sql`SELECT a.id,coalesce(u.login,u.email) AS actor,a.action,a.object_id,a.changes,a.created_at
@@ -130,10 +125,6 @@ export async function recentAudit(actor: Account, offset: number) {
 
 export async function bootstrapOrdinary(handle: string) {
   await transaction(async (tx) => {
-    // All bootstrap invocations contend on the same row. Its update invalidates stale snapshots.
-    await tx.execute(
-      sql`UPDATE game_roles SET rank=rank WHERE id='SUPERADMIN'`,
-    );
     if (
       (
         await rows(

@@ -14,9 +14,6 @@ export async function saveCategory(input: unknown, actorId?: string) {
     })
     .parse(input);
   return transaction(async (tx) => {
-    await tx.execute(
-      sql`LOCK TABLE articles,categories IN SHARE ROW EXCLUSIVE MODE`,
-    );
     const all = await categories(tx);
     let current = c.parentId;
     const seen = new Set([c.id]);
@@ -55,9 +52,6 @@ export async function saveCategory(input: unknown, actorId?: string) {
 export async function deleteCategory(id: string, actorId?: string) {
   z.uuid().parse(id);
   return transaction(async (tx) => {
-    await tx.execute(
-      sql`LOCK TABLE articles,categories IN SHARE ROW EXCLUSIVE MODE`,
-    );
     const used = await rows(
       tx,
       sql`SELECT id FROM articles WHERE draft->>'categoryId'=${id} OR published->>'categoryId'=${id} UNION ALL SELECT id FROM categories WHERE parent_id=${id}`,
@@ -81,7 +75,6 @@ export async function saveTag(name: string, id?: string, actorId?: string) {
   z.string().trim().min(1).max(100).parse(name);
   if (id) z.uuid().parse(id);
   return transaction(async (tx) => {
-    await tx.execute(sql`LOCK TABLE articles,tags IN SHARE ROW EXCLUSIVE MODE`);
     const key = id ?? randomUUID();
     if (id) await tx.execute(sql`UPDATE tags SET name=${name} WHERE id=${id}`);
     else
@@ -95,7 +88,6 @@ export async function mergeTag(from: string, to: string, actorId?: string) {
   z.uuid().parse(to);
   if (from === to) throw new Error("Одинаковые теги");
   return transaction(async (tx) => {
-    await tx.execute(sql`LOCK TABLE articles,tags IN SHARE ROW EXCLUSIVE MODE`);
     if (!(await rows(tx, sql`SELECT id FROM tags WHERE id=${to}`)).length)
       throw new Error("Тег не найден");
     const records = await rows<{
@@ -109,7 +101,7 @@ export async function mergeTag(from: string, to: string, actorId?: string) {
         tagIds: [...new Set(c.tagIds.map((id) => (id === from ? to : id)))],
       });
       await tx.execute(
-        sql`UPDATE articles SET draft=${JSON.stringify(update(a.draft))}::jsonb,published=${a.published ? JSON.stringify(update(a.published)) : null}::jsonb,version=version+1 WHERE id=${a.id}`,
+        sql`UPDATE articles SET draft=${JSON.stringify(update(a.draft))},published=${a.published ? JSON.stringify(update(a.published)) : null},version=version+1 WHERE id=${a.id}`,
       );
     }
     await tx.execute(

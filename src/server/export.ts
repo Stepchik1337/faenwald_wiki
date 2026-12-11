@@ -37,7 +37,7 @@ export async function exportKnowledge(input: unknown, actor?: Actor | null) {
     all: await accessibleArticles(tx, p.scope === "accessible" ? actor : null),
     categories: await categories(tx),
     tags: await tags(tx),
-  }));
+  }), "read");
   let selected = snapshot.all.filter(
     (a) =>
       (!p.spaces.length || p.spaces.includes(a.content.space)) &&

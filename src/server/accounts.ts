@@ -7,7 +7,7 @@ import {
   type Account,
   type Permission,
 } from "@/domain/accounts";
-import { db, rows, sql, transaction, type Executor } from "./db";
+import { db, rows, sql, now, transaction, type Executor } from "./db";
 
 // Constant comparison work for unknown logins. This is a hash of a fixed dummy string.
 const dummyHash =
@@ -30,15 +30,15 @@ async function consume(key: string, limit: number) {
   const [attempt] = await rows<{ count: number }>(
     db,
     sql`
-    INSERT INTO login_attempts(key,count,expires_at) VALUES(${key},1,now()+interval '15 minutes')
+    INSERT INTO login_attempts(key,count,expires_at) VALUES(${key},1,(strftime('%Y-%m-%dT%H:%M:%f','now','+15 minutes') || '000Z'))
     ON CONFLICT(key) DO UPDATE SET
-      count=CASE WHEN login_attempts.expires_at<=now() THEN 1 ELSE least(login_attempts.count+1, 1000000) END,
-      expires_at=CASE WHEN login_attempts.expires_at<=now() THEN now()+interval '15 minutes' ELSE login_attempts.expires_at END
+      count=CASE WHEN login_attempts.expires_at<=${now} THEN 1 ELSE min(login_attempts.count+1, 1000000) END,
+      expires_at=CASE WHEN login_attempts.expires_at<=${now} THEN (strftime('%Y-%m-%dT%H:%M:%f','now','+15 minutes') || '000Z') ELSE login_attempts.expires_at END
     RETURNING count`,
   );
   if (attempt.count === 1) {
     await db.execute(sql`DELETE FROM login_attempts WHERE key IN
-      (SELECT key FROM login_attempts WHERE expires_at < now() ORDER BY expires_at LIMIT 50)`);
+      (SELECT key FROM login_attempts WHERE expires_at < ${now} ORDER BY expires_at LIMIT 50)`);
   }
   return attempt.count <= limit;
 }
@@ -101,9 +101,14 @@ export async function loadAccount(
     ex,
     sql`
     SELECT u.id,coalesce(u.login,u.email) AS handle,u.name,u.created_at,
-      ARRAY(SELECT role_id FROM game_user_roles WHERE user_id=u.id ORDER BY role_id) AS roles,
-      ARRAY(SELECT DISTINCT rp.permission_id FROM game_user_roles ur JOIN game_role_permissions rp
-        ON rp.role_id=ur.role_id WHERE ur.user_id=u.id ORDER BY rp.permission_id) AS permissions
+      (SELECT json_group_array(role_id) FROM (
+        SELECT role_id FROM game_user_roles WHERE user_id=u.id ORDER BY role_id
+      )) AS roles,
+      (SELECT json_group_array(permission_id) FROM (
+        SELECT DISTINCT rp.permission_id FROM game_user_roles ur
+        JOIN game_role_permissions rp ON rp.role_id=ur.role_id
+        WHERE ur.user_id=u.id ORDER BY rp.permission_id
+      )) AS permissions
     FROM users u WHERE u.id=${id}`,
   );
   return account ?? null;
@@ -124,5 +129,5 @@ export async function audit(
   changes: object,
 ) {
   await tx.execute(sql`INSERT INTO game_audit(id,actor_id,action,object_id,changes)
-    VALUES(${randomUUID()},${actor},${action},${object},${JSON.stringify(changes)}::jsonb)`);
+    VALUES(${randomUUID()},${actor},${action},${object},${JSON.stringify(changes)})`);
 }

@@ -1,6 +1,8 @@
+import { jsonBatches } from "./json-batches";
+import { indexedTerms } from "./search-terms";
 import { audit } from "./accounts";
 import { randomUUID } from "node:crypto";
-import { db, rows, sql, transaction, type Executor } from "./db";
+import { db, rows, sql, now, transaction, type Executor } from "./db";
 import {
   canRead,
   contentSchema,
@@ -93,7 +95,7 @@ export function sanitizeContent(c: Content, allowed: Set<string>): Content {
   };
 }
 export async function refreshSearchIndex(tx: Executor) {
-  const records = await rows<Article>(
+  const records = await rows<Article & { search_text: string; search_terms: string }>(
     tx,
     sql`SELECT * FROM articles WHERE status='Published'`,
   );
@@ -102,7 +104,7 @@ export async function refreshSearchIndex(tx: Executor) {
   );
   const cats = await categories(tx);
   const ts = await tags(tx);
-  const updates = records.map((a) => {
+  const updates = records.flatMap((a) => {
     const c = sanitizeContent(a.published!, allowed);
     const text = normalize(
       [
@@ -117,12 +119,15 @@ export async function refreshSearchIndex(tx: Executor) {
         a.public_id,
       ].join(" "),
     );
-    return { id: a.id, search_text: text };
+    if (text === a.search_text && a.search_terms) return [];
+    return [{ id: a.id, search_text: text, search_terms: indexedTerms(text) }];
   });
-  if (updates.length)
+  for (const batch of jsonBatches(updates)) {
     await tx.execute(
-      sql`UPDATE articles a SET search_text=v.search_text FROM jsonb_to_recordset(${JSON.stringify(updates)}::jsonb) AS v(id uuid,search_text text) WHERE a.id=v.id`,
+      sql`UPDATE articles AS a SET search_text=v.value->>'search_text', search_terms=v.value->>'search_terms'
+        FROM json_each(${batch}) AS v WHERE a.id=v.value->>'id'`,
     );
+  }
 }
 async function validateReferences(c: Content, tx: Executor, actor: Actor) {
   if (c.categoryId) {
@@ -219,16 +224,12 @@ export async function saveArticle(
   if (c.access === "Administrator only" && actor.role !== "Administrator")
     throw new Error("Недостаточно прав");
   return transaction(async (tx) => {
-    // Serialize publication/taxonomy operations; prevents category races and alias ambiguity.
-    await tx.execute(
-      sql`LOCK TABLE articles,categories,tags IN SHARE ROW EXCLUSIVE MODE`,
-    );
     await validateReferences(c, tx, actor);
     let a: Article;
     if (options.id) {
       [a] = await rows<Article>(
         tx,
-        sql`SELECT * FROM articles WHERE id=${options.id} FOR UPDATE`,
+        sql`SELECT * FROM articles WHERE id=${options.id}`,
       );
       if (
         !a ||
@@ -242,9 +243,14 @@ export async function saveArticle(
           "Конфликт редакций. Обновите страницу перед сохранением.",
         );
     } else {
+      const [sequence] = await rows<{ last_value: number }>(
+        tx,
+        sql`UPDATE article_public_sequence SET last_value=last_value+1 WHERE singleton=1 RETURNING last_value`,
+      );
+      const publicId = "FW-ART-" + String(sequence.last_value).padStart(6, "0");
       [a] = await rows<Article>(
         tx,
-        sql`INSERT INTO articles(id,draft,author_id) VALUES(${randomUUID()},${JSON.stringify(c)}::jsonb,${actor.id}) RETURNING *`,
+        sql`INSERT INTO articles(id,public_id,draft,author_id) VALUES(${randomUUID()},${publicId},${JSON.stringify(c)},${actor.id}) RETURNING *`,
       );
     }
     const resolved = await resolveLinks(c, tx, actor);
@@ -252,7 +258,7 @@ export async function saveArticle(
     if (options.publish) {
       if (a.published) {
         await tx.execute(
-          sql`INSERT INTO article_revisions(id,article_id,number,snapshot,author_id,comment) VALUES(${randomUUID()},${a.id},${a.revision},${JSON.stringify(a.published)}::jsonb,${actor.id},${options.comment || "Публикация новой редакции"})`,
+          sql`INSERT INTO article_revisions(id,article_id,number,snapshot,author_id,comment) VALUES(${randomUUID()},${a.id},${a.revision},${JSON.stringify(a.published)},${actor.id},${options.comment || "Публикация новой редакции"})`,
         );
         await tx.execute(
           sql`INSERT INTO redirects(path,article_id) VALUES(${`/a/${a.public_id}/${a.published.slug}`},${a.id}) ON CONFLICT DO NOTHING`,
@@ -260,15 +266,16 @@ export async function saveArticle(
       }
       await tx.execute(sql`DELETE FROM article_links WHERE source_id=${a.id}`);
       await tx.execute(
-        sql`INSERT INTO article_links(source_id,target_id,target_label,section,snippet) SELECT ${a.id},v."targetId",v.label,v.section,v.snippet FROM jsonb_to_recordset(${JSON.stringify(resolved.links)}::jsonb) AS v("targetId" uuid,label text,section text,snippet text) ON CONFLICT DO NOTHING`,
+        sql`INSERT INTO article_links(source_id,target_id,target_label,section,snippet) SELECT ${a.id},value->>'targetId',value->>'label',value->>'section',value->>'snippet'
+          FROM json_each(${JSON.stringify(resolved.links)}) WHERE true ON CONFLICT DO NOTHING`,
       );
       await tx.execute(sql`DELETE FROM aliases WHERE article_id=${a.id}`);
       await tx.execute(
-        sql`INSERT INTO aliases(article_id,name) SELECT ${a.id},value FROM jsonb_array_elements_text(${JSON.stringify([...new Set(c.aliases)])}::jsonb)`,
+        sql`INSERT INTO aliases(article_id,name) SELECT ${a.id},value FROM json_each(${JSON.stringify([...new Set(c.aliases)])})`,
       );
       await tx.execute(sql`DELETE FROM article_tags WHERE article_id=${a.id}`);
       await tx.execute(
-        sql`INSERT INTO article_tags(article_id,tag_id) SELECT ${a.id},value::uuid FROM jsonb_array_elements_text(${JSON.stringify([...new Set(c.tagIds)])}::jsonb)`,
+        sql`INSERT INTO article_tags(article_id,tag_id) SELECT ${a.id},value FROM json_each(${JSON.stringify([...new Set(c.tagIds)])})`,
       );
       await tx.execute(
         sql`DELETE FROM entity_relations WHERE source_id=${a.id}`,
@@ -282,15 +289,16 @@ export async function saveArticle(
         ends: r.ends || null,
       }));
       await tx.execute(
-        sql`INSERT INTO entity_relations(id,source_id,target_id,type,metadata,starts,ends) SELECT v.id,${a.id},v.target_id,v.type,v.metadata,v.starts,v.ends FROM jsonb_to_recordset(${JSON.stringify(relationRows)}::jsonb) AS v(id uuid,target_id uuid,type text,metadata jsonb,starts text,ends text) ON CONFLICT(source_id,target_id,type) DO NOTHING`,
+        sql`INSERT INTO entity_relations(id,source_id,target_id,type,metadata,starts,ends) SELECT value->>'id',${a.id},value->>'target_id',value->>'type',value->'metadata',value->>'starts',value->>'ends'
+          FROM json_each(${JSON.stringify(relationRows)}) WHERE true ON CONFLICT(source_id,target_id,type) DO NOTHING`,
       );
       await tx.execute(
-        sql`UPDATE articles SET draft=${JSON.stringify(c)}::jsonb,published=${JSON.stringify(c)}::jsonb,status='Published',access=${c.access},revision=revision+1,version=version+1,published_at=now(),updated_at=now() WHERE id=${a.id}`,
+        sql`UPDATE articles SET draft=${JSON.stringify(c)},published=${JSON.stringify(c)},status='Published',access=${c.access},revision=revision+1,version=version+1,published_at=${now},updated_at=${now} WHERE id=${a.id}`,
       );
       await refreshSearchIndex(tx);
     } else
       await tx.execute(
-        sql`UPDATE articles SET draft=${JSON.stringify(c)}::jsonb,version=version+1,updated_at=now() WHERE id=${a.id}`,
+        sql`UPDATE articles SET draft=${JSON.stringify(c)},version=version+1,updated_at=${now} WHERE id=${a.id}`,
       );
     await tx.execute(
       sql`UPDATE articles SET draft_category_id=${c.categoryId} ${options.publish ? sql`,published_category_id=${c.categoryId}` : sql``} WHERE id=${a.id}`,
@@ -321,12 +329,9 @@ export async function changeStatus(
   administrative = false,
 ) {
   return transaction(async (tx) => {
-    await tx.execute(
-      sql`LOCK TABLE articles,categories,tags IN SHARE ROW EXCLUSIVE MODE`,
-    );
     const [a] = await rows<Article>(
       tx,
-      sql`SELECT * FROM articles WHERE id=${id} FOR UPDATE`,
+      sql`SELECT * FROM articles WHERE id=${id}`,
     );
     if (!a || a.version !== version) throw new Error("Конфликт редакций");
     if (
@@ -336,7 +341,7 @@ export async function changeStatus(
     )
       throw new Error("Доступ запрещён");
     await tx.execute(
-      sql`UPDATE articles SET status=${status},version=version+1,updated_at=now() WHERE id=${id}`,
+      sql`UPDATE articles SET status=${status},version=version+1,updated_at=${now} WHERE id=${id}`,
     );
     await refreshSearchIndex(tx);
     if (administrative)

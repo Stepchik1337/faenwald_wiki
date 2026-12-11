@@ -48,7 +48,7 @@ export type Account = {
   id: string;
   handle: string;
   name: string;
-  created_at: Date;
+  created_at: string;
   roles: GameRole[];
   permissions: Permission[];
 };
