@@ -187,9 +187,25 @@ export function PlayerDraft({
     const close = () => {
       persist();
     };
+    const navigate = (event: MouseEvent) => {
+      if (
+        !(event.target instanceof Element) ||
+        !event.target.closest("a[href]")
+      )
+        return;
+      if (
+        !persist() &&
+        !window.confirm("Текст не сохранён на устройстве. Покинуть редактор?")
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    document.addEventListener("click", navigate, true);
     window.addEventListener("beforeunload", leaving);
     window.addEventListener("pagehide", close);
     return () => {
+      document.removeEventListener("click", navigate, true);
       window.removeEventListener("beforeunload", leaving);
       window.removeEventListener("pagehide", close);
       close();

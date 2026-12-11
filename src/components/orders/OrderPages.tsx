@@ -54,7 +54,8 @@ export function OrderRegister({
           href={lane("")}
           aria-current={!filter.status && !filter.mine ? "page" : undefined}
         >
-          Все
+          Все{" "}
+          <strong>{counts.reduce((sum, item) => sum + item.count, 0)}</strong>
         </Link>
         {Object.entries(orderStatuses).map(([key, title]) => (
           <Link

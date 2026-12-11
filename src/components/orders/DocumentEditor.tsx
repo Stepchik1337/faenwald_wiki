@@ -71,7 +71,7 @@ export function DocumentEditor({
                   if (url.protocol !== "https:" && url.protocol !== "http:")
                     return;
                   const text = (editor.selectedText() || "Ссылка").replace(
-                    /[\[\]\r\n]/g,
+                    /[[\]\r\n]/g,
                     " ",
                   );
                   editor.insert(`[${text}](<${url.href}>)`);

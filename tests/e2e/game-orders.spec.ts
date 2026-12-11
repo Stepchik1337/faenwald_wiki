@@ -52,7 +52,9 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   const { id: state } = await created.json();
   await page.goto(`/states/${state}/orders`);
   await page.getByRole("link", { name: "Составить приказ" }).click();
-  await page.getByLabel("Заголовок", { exact: true }).fill("Приказ " + short);
+  await page
+    .getByRole("textbox", { name: "Заголовок", exact: true })
+    .fill("Приказ " + short);
   await page
     .getByLabel("Текст приказа", { exact: true })
     .fill("Текст **распоряжения**");
