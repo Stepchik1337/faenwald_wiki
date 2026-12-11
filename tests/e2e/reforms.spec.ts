@@ -162,6 +162,12 @@ test("configures reform rules, previews the result on mobile and publishes an ef
       exact: true,
     }),
   ).toBeVisible();
+  if (info.project.name === "chromium") {
+    await page.screenshot({
+      path: info.outputPath("effects-state-390.png"),
+      fullPage: true,
+    });
+  }
   await page.getByRole("link", { name: "История изменений" }).click();
   await expect(
     page.getByText("Основание · Основание изолированного теста."),

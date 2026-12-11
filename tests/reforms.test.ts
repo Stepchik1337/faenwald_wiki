@@ -420,5 +420,32 @@ it("assigns and schedules independent modifiers, preserving past turns after an 
   expect((await active(6)).map((item) => item.effect_id)).not.toContain(
     pending?.effect_id,
   );
+  const exactCorrection = {
+    ...approval,
+    action: "correct",
+    version: 3,
+    evaluation: { ...approval.evaluation, score: 100 },
+  };
+  await expect(
+    changeOrder(judge, state, pendingOrder, exactCorrection),
+  ).rejects.toMatchObject({ status: 400 });
+  await changeOrder(judge, state, pendingOrder, {
+    ...exactCorrection,
+    effectCorrectionReason: "Исправление величины.",
+  });
+  expect(
+    (await listEffects(owner, state, { q: "Будущая реформа" }))?.entries[0],
+  ).toMatchObject({
+    effect_id: pending?.effect_id,
+    magnitude: 5,
+    start_turn: 4,
+    end_turn: 5,
+    version: 3,
+  });
+  const corrected = (await readOrder(owner, pendingOrder, state))?.verdicts;
+  expect(corrected?.map((item) => item.reform)).toEqual([
+    expect.objectContaining({ effect: -5 }),
+    expect.objectContaining({ effect: -4.5 }),
+  ]);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
 });
