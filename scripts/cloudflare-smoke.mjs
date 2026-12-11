@@ -5,15 +5,18 @@ const url = new URL(
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
 const marker = 'data-schema="008_game_reports.sql"';
+const attempts = 24;
 
-for (let attempt = 1; attempt <= 8; attempt++) {
+for (let attempt = 1; attempt <= attempts; attempt++) {
   url.searchParams.set("release-check", String(Date.now()));
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-    if (response.ok && (await response.text()).includes(marker)) {
+    const version = response.headers.get("x-faenwald-worker-version");
+    if (response.ok && version && (await response.text()).includes(marker)) {
       console.log(
         "Production /states is serving F-09 with Turso migration 008 applied.",
       );
+      console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;
     }
@@ -24,5 +27,5 @@ for (let attempt = 1; attempt <= 8; attempt++) {
     console.log(`Production smoke attempt ${attempt}: request failed.`);
   }
   process.exitCode = 1;
-  if (attempt < 8) await delay(5_000);
+  if (attempt < attempts) await delay(5_000);
 }
