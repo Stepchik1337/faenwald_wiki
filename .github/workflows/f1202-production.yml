@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for attempt in {1..24}; do
-            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/48898941110 --jq '.conclusion // "pending"')
+            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/48899227364 --jq '.conclusion // "pending"')
             case "$result" in
               success) exit 0 ;;
               pending|"") sleep 15 ;;
@@ -48,7 +48,7 @@ jobs:
           exit 1
       - uses: actions/checkout@v6
         with:
-          ref: c14cff778b4293a2e5922f07323ce5a90616f4d7
+          ref: 4e9a5f7b21c5d30bc30f451e21149739e4eebc03
           path: release
           persist-credentials: false
       - name: Apply migration and verify preservation
