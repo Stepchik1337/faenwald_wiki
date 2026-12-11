@@ -58,3 +58,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check that the configured Turso backs the production Worker
         run: node scripts/f08-confirm-production.mjs
+      - name: Back up and verify the production database
+        run: node scripts/f08-backup.mjs
+      - name: Retain the encrypted production backup
+        uses: actions/upload-artifact@v6
+        with:
+          name: faenwald-turso-before-f08
+          path: ${{ runner.temp }}/faenwald-turso-before-f08.bin
+          if-no-files-found: error
+          retention-days: 30
