@@ -36,8 +36,34 @@ export async function categories(ex: Executor = db) {
 export async function tags(ex: Executor = db) {
   return rows<Tag>(ex, sql`SELECT * FROM tags ORDER BY name`);
 }
-export function articleUrl(a: { public_id: string; content: Content }) {
+export function articleUrl(a: {
+  public_id: string;
+  content: Pick<Content, "slug">;
+}) {
   return `/a/${a.public_id}/${encodeURIComponent(a.content.slug)}`;
+}
+export async function publicArticleLinks(titles: ReadonlySet<string>) {
+  if (titles.size === 0) return {};
+  const matches = await rows<{
+    public_id: string;
+    slug: string;
+    title: string;
+  }>(
+    db,
+    sql`SELECT public_id,published->>'slug' AS slug,published->>'title' AS title
+      FROM articles WHERE ${publicPredicate} AND published->>'title' IN
+      (${sql.join(
+        [...titles].map((title) => sql`${title}`),
+        sql`,`,
+      )})
+      ORDER BY public_id`,
+  );
+  return Object.fromEntries(
+    matches.map(({ public_id, slug, title }) => [
+      title,
+      articleUrl({ public_id, content: { slug } }),
+    ]),
+  );
 }
 export async function publicArticles(
   ex: Executor = db,
