@@ -192,3 +192,132 @@ test("administrator can suspend access and old sessions remain revoked", async (
     await other.close();
   }
 });
+
+test("ordinary can stage, cancel and save role permissions and filter the audit by login", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.skip(
+    !process.env.E2E_ORDINARY,
+    "Requires an ordinary on an isolated database",
+  );
+  const email = process.env.E2E_ADMIN_EMAIL!;
+  const adminPassword = process.env.E2E_ADMIN_PASSWORD!;
+  const origin = new URL(baseURL!).origin;
+  const suffix = randomUUID().slice(0, 8);
+  const handle = "audit_" + suffix;
+  const name = "Казначей " + suffix;
+
+  await login(page, email, adminPassword);
+  await expect(page).toHaveURL("/profile");
+  await page.goto("/manage/roles");
+  await page
+    .locator("summary")
+    .getByText("Создать роль", { exact: true })
+    .click();
+  await page.getByLabel("Название", { exact: true }).fill(name);
+  await page.getByLabel("Описание", { exact: true }).fill("Доступ к сводкам");
+  await page.getByRole("button", { name: "Создать роль", exact: true }).click();
+  const role = page
+    .locator(".game-role-card")
+    .filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await expect(
+    role.getByText("Пользовательская роль · Пользователей: 0"),
+  ).toBeVisible();
+  await role.getByText("Редактировать роль", { exact: true }).click();
+  await role.getByLabel("Описание").fill("Доступ к архиву и провинциям");
+  await role.getByRole("button", { name: "Сохранить роль" }).click();
+  await expect(role.locator(".game-description")).toHaveText(
+    "Доступ к архиву и провинциям",
+  );
+  await role.getByText("Разрешения (0)", { exact: true }).click();
+
+  const archive = role.getByRole("switch", {
+    name: "Архивация статей",
+    exact: true,
+  });
+  const provinces = role.getByRole("switch", {
+    name: "Редактирование провинций",
+  });
+  await expect(
+    role.getByRole("switch", { name: "Создание ролей" }),
+  ).toBeDisabled();
+  await archive.focus();
+  await archive.press("Space");
+  await provinces.check();
+  const review = role.getByRole("region", { name: "Изменения разрешений" });
+  await expect(review).toContainText("Архивация статей");
+  await expect(review).toContainText("Редактирование провинций");
+  await role.getByRole("button", { name: "Отменить изменения" }).click();
+  await expect(archive).not.toBeChecked();
+  await expect(provinces).not.toBeChecked();
+
+  await role.getByLabel("Поиск разрешений").fill("провинций");
+  await expect(archive).toHaveCount(0);
+  await provinces.check();
+  await role.getByLabel("Поиск разрешений").clear();
+  await archive.check();
+  await role.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(role.getByText("Разрешения (2)", { exact: true })).toBeVisible();
+  await expect(archive).toBeChecked();
+  await expect(provinces).toBeChecked();
+  await archive.uncheck();
+  await provinces.uncheck();
+  await expect(review).toContainText("Будут отозваны");
+  await role.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(role.getByText("Разрешения (0)", { exact: true })).toBeVisible();
+
+  const context = await browser.newContext({ baseURL });
+  try {
+    expect(
+      (
+        await context.request.post("/api/register", {
+          headers: { origin },
+          data: { login: handle, password, confirmation: password },
+        })
+      ).status(),
+    ).toBe(201);
+    const player = await context.newPage();
+    await login(player, handle);
+    await expect(player).toHaveURL("/profile");
+    const result = await context.request.post("/api/states", {
+      headers: { origin },
+      data: {
+        name: "Земля " + suffix,
+        shortName: "Земля",
+        government: "Княжество",
+        ruler: "Алев",
+        capital: "Арден",
+        description: "",
+      },
+    });
+    expect(result.status()).toBe(201);
+  } finally {
+    await context.close();
+  }
+
+  await page.goto("/manage#audit");
+  const audit = page.locator("#audit");
+  await audit.getByLabel("Поиск по игровому логину").fill(handle);
+  await expect(audit.getByRole("option", { name: handle })).toHaveCount(1);
+  await audit
+    .getByLabel("Пользователь", { exact: true })
+    .selectOption({ label: handle });
+  await audit.getByLabel("Связь с пользователем").selectOption("actor");
+  await audit.getByLabel("Тип события").selectOption("state.create");
+  await audit
+    .getByLabel("Дата (UTC)")
+    .fill(new Date().toISOString().slice(0, 10));
+  await audit.getByRole("button", { name: "Найти" }).click();
+  await expect(
+    audit.getByText("Создание государства ·", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    audit.getByRole("link", { name: "Земля " + suffix }),
+  ).toBeVisible();
+  await audit.getByRole("link", { name: "Сбросить фильтры" }).click();
+  await expect(audit.getByLabel("Пользователь", { exact: true })).toHaveValue(
+    "",
+  );
+});

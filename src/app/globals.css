@@ -2675,3 +2675,58 @@ textarea[readonly] {
 .rbac-table table { width: 100%; border-collapse: collapse; text-align: left; }
 .rbac-table th, .rbac-table td { border-bottom: 1px solid var(--line); padding: 10px 12px; vertical-align: top; }
 .rbac-table small { overflow-wrap: anywhere; min-width: 13ch; }
+
+.game-role-card > h2 { margin: 0; }
+.game-role-card > .game-panel, .game-role-policy { margin-top: 12px; }
+.game-permission-group {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.game-permission-group legend { padding: 10px 0 4px; font-weight: 600; }
+.game-permission-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.game-permission-row small { display: block; opacity: .8; }
+.game-permission-control { display: inline-flex; gap: 8px; align-items: center; }
+.game-permission-control input[role="switch"] {
+  appearance: none;
+  width: 2.4rem;
+  height: 1.35rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 2rem;
+  border: 1px solid currentColor;
+  background: #312e2a;
+  color: #b6aea4;
+  cursor: pointer;
+  position: relative;
+}
+.game-permission-control input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  width: .85rem;
+  height: .85rem;
+  border-radius: 50%;
+  top: .18rem;
+  left: .2rem;
+  background: currentColor;
+}
+.game-permission-control input[role="switch"]:checked { background: #464c28; color: #dae2ac; }
+.game-permission-control input[role="switch"]:checked::after { left: 1.19rem; }
+.game-permission-control input[role="switch"]:focus-visible { outline: 2px solid #d5af70; outline-offset: 3px; }
+.game-permission-control input[role="switch"]:disabled { cursor: default; opacity: .65; }
+.game-permission-review { width: 100%; }
+.game-permission-review li { border: 0; padding: 0; }
+.game-audit-filter { display: grid; gap: 8px; min-width: 0; }
+.game-audit-filter select { max-width: 100%; }
+@media (max-width: 480px) {
+  .game-permission-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

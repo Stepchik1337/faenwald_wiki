@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { allows, type Account } from "@/domain/accounts";
 import { calculateState } from "@/domain/economy/calculate";
 import type { StateEconomyInput } from "@/domain/economy/types";
@@ -106,6 +107,14 @@ export async function readState(id: string, account: Account | null) {
   }, "read");
 }
 
+async function stateOwner(tx: Executor, id: string) {
+  const [owner] = await rows<{ user_id: string }>(
+    tx,
+    sql`SELECT user_id FROM game_state_members WHERE state_id=${id} AND access='OWNER'`,
+  );
+  return owner?.user_id;
+}
+
 export async function createState(actor: string, raw: unknown) {
   const data = stateDetails.parse(raw);
   return transaction(async (tx) => {
@@ -119,6 +128,10 @@ export async function createState(actor: string, raw: unknown) {
     const { domain, vassals, treasury } = newStateEconomy();
     await tx.execute(sql`INSERT INTO game_state_economies(state_id,model_version,domain,vassals,treasury)
       VALUES(${id},${modelVersion},${JSON.stringify(domain)},${JSON.stringify(vassals)},${JSON.stringify(treasury)})`);
+    await audit(tx, actor, "state.create", id, {
+      ownerId: actor,
+      status: "DRAFT",
+    });
     return id;
   });
 }
@@ -130,20 +143,24 @@ export async function editState(actor: string, id: string, raw: unknown) {
     const state = await findState(id, account, tx);
     if (!state || !canEditState(account, state))
       throw new Error("Доступ запрещён");
+    const before = {
+      name: state.name,
+      shortName: state.short_name,
+      government: state.government,
+      ruler: state.ruler,
+      capital: state.capital,
+      description: state.description,
+    };
+    const fields = (Object.keys(data) as (keyof typeof data)[]).filter(
+      (key) => before[key] !== data[key],
+    );
+    if (!fields.length) return;
     await tx.execute(sql`UPDATE game_states SET name=${data.name},short_name=${data.shortName},
       government=${data.government},ruler=${data.ruler},capital=${data.capital},description=${data.description},updated_at=${now} WHERE id=${id}`);
-    if (!state.membership)
-      await audit(tx, actor, "state.edit", id, {
-        before: {
-          name: state.name,
-          shortName: state.short_name,
-          government: state.government,
-          ruler: state.ruler,
-          capital: state.capital,
-          description: state.description,
-        },
-        after: data,
-      });
+    await audit(tx, actor, "state.edit", id, {
+      fields,
+      ownerId: await stateOwner(tx, id),
+    });
   });
 }
 
@@ -170,6 +187,20 @@ export async function saveEconomy(
           .map((issue) => issue.message)
           .join(" ") || "Экономические параметры недопустимы.",
       );
+    const [current] = await rows<SavedEconomy>(
+      tx,
+      sql`SELECT domain,vassals,treasury,version,model_version FROM game_state_economies WHERE state_id=${id}`,
+    );
+    if (
+      !current ||
+      current.version !== version ||
+      current.model_version !== modelVersion
+    )
+      throw new Error("Конфликт версий. Загрузите последнее сохранение.");
+    const sections = (["domain", "vassals", "treasury"] as const).filter(
+      (key) => !isDeepStrictEqual(input[key], current[key]),
+    );
+    if (!sections.length) return { version, input };
     const [saved] = await rows<{ version: number }>(
       tx,
       sql`
@@ -184,11 +215,12 @@ export async function saveEconomy(
     await tx.execute(
       sql`UPDATE game_states SET updated_at=${now} WHERE id=${id}`,
     );
-    if (!state.membership)
-      await audit(tx, actor, "economy.edit", id, {
-        fromVersion: version,
-        toVersion: saved.version,
-      });
+    await audit(tx, actor, "economy.edit", id, {
+      fromVersion: version,
+      toVersion: saved.version,
+      sections,
+      ownerId: await stateOwner(tx, id),
+    });
     return { version: saved.version, input };
   });
 }
@@ -213,6 +245,7 @@ export async function setStateStatus(
       sql`UPDATE game_states SET status=${status},updated_at=${now} WHERE id=${id}`,
     );
     await audit(tx, actor, "state.status", id, {
+      ownerId: await stateOwner(tx, id),
       from: state.status,
       to: status,
     });
@@ -240,7 +273,10 @@ export async function manageMembership(
   action: "transfer" | "grant" | "revoke",
 ) {
   await transaction(async (tx) => {
-    const [state] = await rows(tx, sql`SELECT 1 FROM game_states WHERE id=${id}`);
+    const [state] = await rows(
+      tx,
+      sql`SELECT 1 FROM game_states WHERE id=${id}`,
+    );
     if (!state) throw new Error("Доступ запрещён");
     requirePermission(
       await loadAccount(actor, tx),
@@ -251,11 +287,8 @@ export async function manageMembership(
       sql`SELECT id FROM users WHERE login=${handle} OR email=${handle}`,
     );
     if (!target) throw new Error("Игрок не найден.");
-    const [owner] = await rows<{ user_id: string }>(
-      tx,
-      sql`SELECT user_id FROM game_state_members WHERE state_id=${id} AND access='OWNER'`,
-    );
-    if (owner?.user_id === target.id) {
+    const owner = await stateOwner(tx, id);
+    if (owner === target.id) {
       if (action === "transfer") return;
       throw new Error("Для изменения доступа владельца передайте государство.");
     }
@@ -285,9 +318,9 @@ export async function manageMembership(
     await tx.execute(
       sql`UPDATE game_states SET updated_at=${now} WHERE id=${id}`,
     );
-    await audit(tx, actor, "state.member." + action, id, {
+    await audit(tx, actor, `state.member.${action}`, id, {
       userId: target.id,
-      ...(action === "transfer" && { formerOwner: owner?.user_id }),
+      ...(action === "transfer" && { formerOwner: owner }),
     });
   });
 }

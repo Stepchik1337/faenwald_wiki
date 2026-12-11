@@ -1,0 +1,51 @@
+export const auditEvents = {
+  "role.create": "Создание роли",
+  "role.edit": "Редактирование роли",
+  "role.delete": "Удаление роли",
+  "role.grant": "Назначение роли",
+  "role.revoke": "Отзыв роли",
+  "role.bootstrap": "Первичное назначение ординария",
+  "permission.grant": "Выдача разрешения роли",
+  "permission.revoke": "Отзыв разрешения роли",
+  "permission.update": "Изменение разрешений роли",
+  "user.permission.grant": "Выдача индивидуального разрешения",
+  "user.permission.revoke": "Отзыв индивидуального разрешения",
+  "account.suspend": "Приостановка доступа",
+  "account.reactivate": "Восстановление доступа",
+  "state.create": "Создание государства",
+  "state.edit": "Редактирование государства",
+  "state.status": "Изменение статуса государства",
+  "state.member.transfer": "Передача государства",
+  "state.member.grant": "Назначение управляющего",
+  "state.member.revoke": "Отзыв управляющего",
+  "economy.edit": "Сохранение экономики",
+  "wiki.publish": "Публикация статьи",
+  "wiki.save": "Сохранение статьи",
+  "wiki.status": "Изменение статуса статьи",
+  "wiki.category.save": "Сохранение категории",
+  "wiki.category.delete": "Удаление категории",
+  "wiki.tag.save": "Сохранение тега",
+  "wiki.tag.merge": "Объединение тегов",
+  "report.create": "Создание отчёта",
+  "report.submit": "Подача отчёта",
+  "report.review": "Проверка отчёта",
+  "report.approve": "Утверждение отчёта",
+  "report.reject": "Отклонение отчёта",
+  "report.correct": "Исправление отчёта",
+} as const;
+
+export type AuditAction = keyof typeof auditEvents;
+
+export function auditEventName(action: string) {
+  return Object.hasOwn(auditEvents, action)
+    ? auditEvents[action as AuditAction]
+    : action;
+}
+
+export const auditModes = {
+  all: "Все связанные действия",
+  actor: "Пользователь совершил действие",
+  target: "Действие совершено в отношении пользователя",
+} as const;
+
+export type AuditMode = keyof typeof auditModes;

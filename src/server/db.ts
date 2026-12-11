@@ -1,3 +1,4 @@
+import { ensureAuditSchema } from "./migrations/audit";
 import { ensureRbacSchema } from "./migrations/rbac";
 import {
   createClient,
@@ -49,6 +50,7 @@ async function withClient<T>(fn: (client: Client) => Promise<T>): Promise<T> {
     try {
       if (verifiedWorkerDatabase !== env.TURSO_DATABASE_URL) {
         await ensureRbacSchema(client);
+        await ensureAuditSchema(client);
         verifiedWorkerDatabase = env.TURSO_DATABASE_URL;
       }
       return await fn(client);

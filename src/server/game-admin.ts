@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   allows,
@@ -7,8 +7,9 @@ import {
   type GameRole,
   type Permission,
 } from "@/domain/accounts";
+import type { AuditMode } from "@/domain/game-audit";
 import { audit, loadAccount, requirePermission } from "./accounts";
-import { db, rows, sql, transaction } from "./db";
+import { db, rows, sql, transaction, type Executor } from "./db";
 
 const delegatedRoles = ["PLAYER", "EDITOR", "JUDGE"];
 const ordinary = (account: Account | null) =>
@@ -194,7 +195,24 @@ export const roleDetailsSchema = z.strictObject({
   description: z.string().trim().max(400),
 });
 
-export async function listRoles(actor: Account) {
+function policyRevision(
+  role: string,
+  permissions: Permission[],
+  members: string,
+) {
+  return createHash("sha256")
+    .update(JSON.stringify([role, permissions, members]))
+    .digest("hex");
+}
+
+const orderedMembers = sql`(SELECT json_group_array(user_id) FROM (
+  SELECT user_id FROM game_user_roles WHERE role_id=r.id ORDER BY user_id
+))`;
+const orderedPermissions = sql`(SELECT json_group_array(permission_id) FROM (
+  SELECT permission_id FROM game_role_permissions WHERE role_id=r.id ORDER BY permission_id
+))`;
+
+export async function listRoles(actor: Account, withRevision = false) {
   if (
     !allows(actor, "roles.read") &&
     !allows(actor, "users.read") &&
@@ -202,21 +220,30 @@ export async function listRoles(actor: Account) {
     !allows(actor, "permissions.read")
   )
     throw new Error("Доступ запрещён");
-  return rows<{
+  const roles = await rows<{
     id: string;
     label: string;
     description: string;
     system: boolean;
     members: number;
+    member_ids: string | null;
     permissions: Permission[];
   }>(
     db,
     sql`
     SELECT r.id,r.label,r.description,r.system,
       (SELECT count(*) FROM game_user_roles WHERE role_id=r.id) AS members,
-      (SELECT json_group_array(permission_id) FROM (SELECT permission_id FROM game_role_permissions WHERE role_id=r.id ORDER BY permission_id)) AS permissions
+      ${orderedPermissions} AS permissions,
+      ${withRevision ? orderedMembers : sql`NULL`} AS member_ids
     FROM game_roles r ORDER BY r.system DESC,r.rank,r.label,r.id`,
   );
+  return roles.map(({ member_ids, ...role }) => ({
+    ...role,
+    revision:
+      member_ids === null
+        ? null
+        : policyRevision(role.id, role.permissions, member_ids),
+  }));
 }
 
 export async function manageRole(
@@ -252,6 +279,7 @@ export async function manageRole(
       throw new Error("Доступ запрещён: системная роль защищена.");
     const { label, description } = existing;
     if (action === "edit" && data) {
+      if (label === data.label && description === data.description) return;
       await tx.execute(
         sql`UPDATE game_roles SET label=${data.label},description=${data.description} WHERE id=${id}`,
       );
@@ -285,6 +313,73 @@ export async function rolePolicies(actor: Account) {
   );
 }
 
+async function updateRolePermissions(
+  tx: Executor,
+  actorId: string,
+  role: GameRole,
+  added: Permission[],
+  removed: Permission[],
+) {
+  if (role === "SUPERADMIN" || [...added, ...removed].some(protectedPermission))
+    throw new Error("Доступ запрещён: полномочия ординария зарезервированы.");
+  const granted = added.length
+    ? await rows<{ permission_id: Permission }>(
+        tx,
+        sql`INSERT INTO game_role_permissions
+      SELECT ${role}, value FROM json_each(${JSON.stringify(added)})
+      WHERE true ON CONFLICT DO NOTHING RETURNING permission_id`,
+      )
+    : [];
+  const revoked = removed.length
+    ? await rows<{ permission_id: Permission }>(
+        tx,
+        sql`DELETE FROM game_role_permissions WHERE role_id=${role}
+      AND permission_id IN (SELECT value FROM json_each(${JSON.stringify(removed)}))
+      RETURNING permission_id`,
+      )
+    : [];
+  if (granted.length || revoked.length)
+    await audit(tx, actorId, "permission.update", role, {
+      added: granted.map(({ permission_id }) => permission_id),
+      removed: revoked.map(({ permission_id }) => permission_id),
+    });
+}
+
+export async function saveRolePolicy(
+  actorId: string,
+  role: GameRole,
+  revision: string,
+  desired: Permission[],
+) {
+  await transaction(async (tx) => {
+    requireOrdinary(await loadAccount(actorId, tx), "roles.manage");
+    const [current] = await rows<{
+      permissions: Permission[];
+      member_ids: string;
+    }>(
+      tx,
+      sql`SELECT ${orderedPermissions} AS permissions, ${orderedMembers} AS member_ids
+        FROM game_roles r WHERE r.id=${role}`,
+    );
+    if (
+      !current ||
+      revision !== policyRevision(role, current.permissions, current.member_ids)
+    )
+      throw new Error(
+        "Конфликт: состав роли или разрешения изменились. Обновите страницу.",
+      );
+    const before = new Set(current.permissions);
+    const after = new Set(desired);
+    await updateRolePermissions(
+      tx,
+      actorId,
+      role,
+      [...after].filter((permission) => !before.has(permission)),
+      [...before].filter((permission) => !after.has(permission)),
+    );
+  });
+}
+
 export async function changeRolePolicy(
   actorId: string,
   role: GameRole,
@@ -292,8 +387,6 @@ export async function changeRolePolicy(
   grant: boolean,
   expectedMembers?: number,
 ) {
-  if (role === "SUPERADMIN" || protectedPermission(permission))
-    throw new Error("Доступ запрещён: полномочия ординария зарезервированы.");
   await transaction(async (tx) => {
     requireOrdinary(await loadAccount(actorId, tx), "roles.manage");
     const [row] = await rows<{ members: number }>(
@@ -304,21 +397,28 @@ export async function changeRolePolicy(
       throw new Error(
         "Конфликт: число пользователей изменилось. Обновите страницу.",
       );
-    const result = await rows(
+    await updateRolePermissions(
       tx,
-      grant
-        ? sql`INSERT INTO game_role_permissions VALUES(${role},${permission}) ON CONFLICT DO NOTHING RETURNING permission_id`
-        : sql`DELETE FROM game_role_permissions WHERE role_id=${role} AND permission_id=${permission} RETURNING permission_id`,
+      actorId,
+      role,
+      grant ? [permission] : [],
+      grant ? [] : [permission],
     );
-    if (result.length)
-      await audit(
-        tx,
-        actorId,
-        grant ? "permission.grant" : "permission.revoke",
-        role,
-        { permission, before: !grant, after: grant },
-      );
   });
+}
+
+export async function auditUsers(
+  actor: Account,
+  search = "",
+  selected?: string,
+) {
+  requirePermission(actor, "audit.read");
+  return rows<{ id: string; login: string | null }>(
+    db,
+    sql`SELECT id, login FROM users WHERE
+      (login IS NOT NULL AND instr(login, ${search}) > 0) OR id=${selected ?? null}
+      ORDER BY id=${selected ?? null} DESC, login COLLATE NOCASE,id LIMIT 51`,
+  );
 }
 
 export async function recentAudit(
@@ -326,33 +426,63 @@ export async function recentAudit(
   offset: number,
   filter: {
     user?: string;
+    mode?: AuditMode;
     action?: string;
     date?: string;
-    object?: string;
   } = {},
 ) {
   requirePermission(actor, "audit.read");
+  const user = filter.user;
+  const actorMatch = sql`a.actor_id=${user}`;
+  const directTarget = sql`a.action IN (
+    'role.grant','role.revoke','role.bootstrap','account.suspend','account.reactivate',
+    'user.permission.grant','user.permission.revoke'
+  )`;
+  const targetMatch = sql`(
+    (a.object_id=${user} AND ${directTarget})
+    OR json_extract(a.changes,'$.userId')=${user}
+    OR json_extract(a.changes,'$.formerOwner')=${user}
+    OR json_extract(a.changes,'$.ownerId')=${user}
+  )`;
+  const userMatch = !user
+    ? sql`true`
+    : filter.mode === "actor"
+      ? actorMatch
+      : filter.mode === "target"
+        ? targetMatch
+        : sql`(${actorMatch} OR ${targetMatch})`;
+  const nextDay = filter.date
+    ? new Date(Date.parse(filter.date) + 86_400_000).toISOString().slice(0, 10)
+    : undefined;
   return rows<{
     id: string;
-    actor: string;
+    actor: string | null;
+    actor_id: string;
     action: string;
     object_id: string;
+    state_name: string | null;
+    target_id: string | null;
+    target_login: string | null;
     changes: object;
-    created_at: Date;
+    created_at: string;
   }>(
     db,
     sql`
-    SELECT a.id,coalesce(u.login,u.email) AS actor,a.action,a.object_id,a.changes,a.created_at
-    FROM game_audit a JOIN users u ON u.id=a.actor_id WHERE
-      ${
-        filter.user
-          ? sql`(instr(lower(coalesce(u.login,u.email)),${filter.user})>0
-        OR EXISTS(SELECT 1 FROM users target WHERE target.id=a.object_id AND instr(lower(coalesce(target.login,target.email)),${filter.user})>0))`
-          : sql`true`
-      }
-      AND ${filter.action ? sql`instr(lower(a.action),${filter.action})>0` : sql`true`}
-      AND ${filter.date ? sql`date(a.created_at)=${filter.date}` : sql`true`}
-      AND ${filter.object ? sql`(a.object_id=${filter.object} OR a.actor_id=${filter.object})` : sql`true`}
+    SELECT a.id,u.login AS actor,a.actor_id,a.action,a.object_id,a.changes,a.created_at,s.name AS state_name,
+      target.id AS target_id,target.login AS target_login
+    FROM game_audit a JOIN users u ON u.id=a.actor_id
+    LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
+      ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
+    END
+    LEFT JOIN game_states s ON s.id=a.object_id
+      AND a.action IN ('state.create','state.edit','state.status','state.member.grant','state.member.revoke','state.member.transfer','economy.edit')
+      AND (s.status='ACTIVE' OR ${Number(allows(actor, "state.read.all"))}=1
+        OR (${Number(allows(actor, "state.read.own"))}=1 AND EXISTS(
+          SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actor.id}
+        )))
+    WHERE ${userMatch}
+      AND ${filter.action ? sql`a.action=${filter.action}` : sql`true`}
+      AND ${filter.date ? sql`a.created_at >= ${filter.date} AND a.created_at < ${nextDay}` : sql`true`}
     ORDER BY a.created_at DESC,a.id LIMIT 41 OFFSET ${offset}`,
   );
 }

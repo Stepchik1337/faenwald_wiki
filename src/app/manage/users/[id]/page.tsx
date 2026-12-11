@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auditEventName } from "@/domain/game-audit";
 import { z } from "zod";
 import {
   allows,
@@ -37,7 +38,7 @@ export default async function UserCard({
   const { account, sources } = info;
   const [roles, log] = await Promise.all([
     listRoles(actor),
-    allows(actor, "audit.read") ? recentAudit(actor, 0, { object: id }) : [],
+    allows(actor, "audit.read") ? recentAudit(actor, 0, { user: id }) : [],
   ]);
   const ordinary = actor.roles.includes("SUPERADMIN");
   const direct = sources
@@ -105,7 +106,7 @@ export default async function UserCard({
           allows(actor, "permissions.grant") &&
           allows(actor, "permissions.revoke") && (
             <PermissionAssignment
-              target={{ userId: id }}
+              userId={id}
               choices={permissions.filter((p) => !protectedPermission(p))}
               assigned={direct}
             />
@@ -143,7 +144,8 @@ export default async function UserCard({
               <ul className="game-links">
                 {log.slice(0, 40).map((e) => (
                   <li key={e.id}>
-                    {e.action} · {e.actor} ·{" "}
+                    {auditEventName(e.action)} ·{" "}
+                    {e.actor ?? "Без игрового логина"} ·{" "}
                     {new Date(e.created_at).toLocaleString("ru-RU", {
                       timeZone: "UTC",
                     })}{" "}
@@ -151,13 +153,7 @@ export default async function UserCard({
                   </li>
                 ))}
               </ul>
-              <Link
-                href={
-                  "/manage?user=" +
-                  encodeURIComponent(account.handle) +
-                  "#audit"
-                }
-              >
+              <Link href={"/manage?user=" + encodeURIComponent(id) + "#audit"}>
                 Открыть журнал
               </Link>
             </>

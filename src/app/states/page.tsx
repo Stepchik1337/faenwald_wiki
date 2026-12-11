@@ -23,7 +23,7 @@ export default async function States({
   const page = pageNumber(rawPage);
   const states = await listStates(account, mine, (page - 1) * 40);
   return (
-    <section className="game-office" data-schema="005_rbac_controls.sql">
+    <section className="game-office" data-schema="006_audit_actor.sql">
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
       <nav className="game-actions" aria-label="Каталог государств">
         <Link href="/states" aria-current={!mine ? "page" : undefined}>

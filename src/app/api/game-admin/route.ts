@@ -2,8 +2,9 @@ import { z } from "zod";
 import { permissions, roleKey } from "@/domain/accounts";
 import { assertOrigin, requireAccount } from "@/server/auth";
 import {
+  auditUsers,
   changeRole,
-  changeRolePolicy,
+  saveRolePolicy,
   changeUserPermission,
   manageRole,
   roleDetailsSchema,
@@ -19,11 +20,10 @@ const schema = z.discriminatedUnion("kind", [
     grant: z.boolean(),
   }),
   z.strictObject({
-    kind: z.literal("permission"),
+    kind: z.literal("role-policy"),
     role: roleKey,
-    permission: z.enum(permissions),
-    grant: z.boolean(),
-    expectedMembers: z.number().int().nonnegative(),
+    revision: z.string().regex(/^[a-f0-9]{64}$/),
+    permissions: z.array(z.enum(permissions)).max(permissions.length),
   }),
   z.strictObject({
     kind: z.literal("direct"),
@@ -47,6 +47,23 @@ const schema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({ kind: z.literal("role-delete"), role: roleKey }),
 ]);
+export async function GET(request: Request) {
+  try {
+    const actor = await requireAccount();
+    const search =
+      new URL(request.url).searchParams
+        .get("audit-user")
+        ?.trim()
+        .toLowerCase()
+        .slice(0, 32) ?? "";
+    return Response.json(await auditUsers(actor, search), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    return apiError(error);
+  }
+}
+
 export async function PATCH(request: Request) {
   try {
     await assertOrigin();
@@ -56,13 +73,12 @@ export async function PATCH(request: Request) {
       case "role":
         await changeRole(account.id, data.userId, data.role, data.grant);
         break;
-      case "permission":
-        await changeRolePolicy(
+      case "role-policy":
+        await saveRolePolicy(
           account.id,
           data.role,
-          data.permission,
-          data.grant,
-          data.expectedMembers,
+          data.revision,
+          data.permissions,
         );
         break;
       case "direct":
