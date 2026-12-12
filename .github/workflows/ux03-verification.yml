@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: bd7422a0c60674ccd502fd920d4e98ac3260b478
+          ref: b6719523e484c7af01195761e6e0ac64c17d7871
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
