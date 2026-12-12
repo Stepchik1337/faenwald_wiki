@@ -1,5 +1,5 @@
 .player-space {
-  --rail: #191a1d;
+  --rail: var(--rail-bg);
   --radius: 5px;
   font:
     14px/1.5 Arimo,
@@ -12,44 +12,18 @@
   outline: 2px solid #d3b781;
   outline-offset: 3px;
 }
-.player-bar,
-.player-brand,
+
 .player-lines li,
 .player-counts {
   display: flex;
   align-items: center;
   gap: 14px;
 }
-.player-bar {
-  position: sticky;
-  top: 0;
-  z-index: 25;
-  min-height: 58px;
-  background: var(--rail);
-  border-bottom: 1px solid var(--line);
-  padding: 8px 20px;
-  gap: 24px;
-}
-.player-brand {
-  margin-right: auto;
-  font:
-    bold 21px Georgia,
-    serif;
-  color: var(--text);
-}
-.player-brand .brand-monogram {
-  width: 42px;
-  height: 30px;
-  color: var(--accent);
-}
-.player-brand span {
-  padding-left: 14px;
-  border-left: 1px solid var(--line);
-}
+
 .player-grid {
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
-  min-height: calc(100dvh - 58px);
+  min-height: calc(100dvh - var(--platform-height));
 }
 .player-rail {
   background: var(--rail);
@@ -57,14 +31,13 @@
   padding: 12px;
   min-width: 0;
   position: sticky;
-  top: 58px;
+  top: var(--platform-height);
   align-self: start;
-  height: calc(100dvh - 58px);
+  height: calc(100dvh - var(--platform-height));
   overflow: auto;
 }
 .player-context,
-.player-clock,
-.player-extra {
+.player-clock {
   padding: 10px 8px 16px;
 }
 .player-context {
@@ -92,8 +65,7 @@
   background: var(--bg);
   margin-top: 8px;
 }
-.player-context a,
-.player-extra a {
+.player-context a {
   display: block;
   padding: 9px 5px;
 }
@@ -128,8 +100,7 @@
   box-shadow: inset 3px 0 var(--accent);
   color: white;
 }
-.player-clock,
-.player-extra {
+.player-clock {
   border-top: 1px solid var(--line);
   margin-top: 16px;
   font-size: 13px;
@@ -262,25 +233,6 @@
   }
 }
 @media (max-width: 900px) {
-  .player-bar {
-    position: relative;
-    min-height: 48px;
-    gap: 12px;
-    padding: 8px 12px;
-    font-size: 13px;
-  }
-  .player-brand span {
-    display: none;
-  }
-  .player-brand .brand-monogram {
-    width: 34px;
-  }
-  .player-bar summary {
-    max-width: 18vw;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .player-grid {
     display: block;
   }
@@ -328,8 +280,7 @@
     margin: 0;
     gap: 2px;
   }
-  .player-clock .turn-clock span + span,
-  .player-extra {
+  .player-clock .turn-clock span + span {
     display: none;
   }
   .player-grid main {
@@ -350,9 +301,7 @@
   .player-rail nav svg {
     display: none;
   }
-  .player-bar {
-    gap: 8px;
-  }
+
   .player-grid .game-facts dt {
     font-size: 12px;
   }
@@ -382,17 +331,7 @@
 .player-grid .economy-metric dd.economy-positive {
   color: var(--office-positive);
 }
-.player-bar .account-menu summary {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.player-bar .account-menu summary::before {
-  content: "▾ ";
-}
-.player-bar .account-menu summary::marker {
-  content: "";
-}
+
 @media (max-width: 900px) {
   .player-rail {
     display: contents;
@@ -408,7 +347,7 @@
   }
   .player-rail nav {
     position: sticky;
-    top: 0;
+    top: var(--platform-height);
     z-index: 15;
     background: var(--rail);
     padding: 4px 8px;

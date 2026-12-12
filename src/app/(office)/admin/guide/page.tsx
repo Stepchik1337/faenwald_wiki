@@ -9,7 +9,7 @@ export default async function GuidePage() {
   return (
     <>
       <div className="guide-heading">
-        <p className="eyebrow">FAENWALD WIKI · ПОМОЩЬ</p>
+        <p className="eyebrow">FAENWALD WPG · ПОМОЩЬ</p>
         <h1>Ваша вики. Всё под рукой.</h1>
         <p>
           От первой статьи до управления знаниями — короткие шаги, живые примеры

@@ -26,7 +26,7 @@ export default async function Home() {
         <p className="landing-kicker">ВСЕЛЕННАЯ ФЕНВАЛЬДА</p>
         <h1 id="landing-title" className="landing-title">
           <span>FAENWALD</span>
-          <span>WIKI</span>
+          <span>WPG</span>
         </h1>
         <div className="landing-hero-plate">
           <DecorativePlate />
@@ -158,7 +158,7 @@ export default async function Home() {
       <div className="landing-colophon" aria-hidden="true">
         <span>FAENWALD</span>
         <span>
-          WIKI <Monogram />
+          WPG <Monogram />
         </span>
       </div>
     </div>

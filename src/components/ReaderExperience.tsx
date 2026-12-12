@@ -198,7 +198,7 @@ export function ReaderExperience({
         )}
       </div>
       <p className="reading-caption">
-        FAENWALD WIKI <span>·</span> {Math.max(1, Math.ceil(words / 180))} мин.
+        FAENWALD WPG <span>·</span> {Math.max(1, Math.ceil(words / 180))} мин.
         чтения
       </p>
     </>

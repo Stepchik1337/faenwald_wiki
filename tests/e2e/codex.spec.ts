@@ -8,15 +8,11 @@ test("public navigation, preview, export and access boundaries", async ({
   await expect(
     page.getByRole("heading", { name: /Мир, правила, история/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Поиск по платформе" }).click();
   await page.locator("#global-search").fill("Баронство");
+  await expect(page.locator("#command-0")).toContainText("Баронство");
   await page.locator("#global-search").press("Enter");
-  await expect(
-    page.getByRole("link", { name: /Баронство/ }).first(),
-  ).toBeVisible();
-  await page
-    .getByRole("link", { name: /Баронство/ })
-    .first()
-    .click();
+  await expect(page).toHaveURL(/\/a\/FW-ART-000002\//);
   await expect(
     page.getByRole("heading", { name: "Баронство", exact: true }),
   ).toBeVisible();
@@ -37,6 +33,9 @@ test("public navigation, preview, export and access boundaries", async ({
     "/llms-full.txt",
     "/api/export?format=json",
     "/api/search?q=PRIVATE_SENTINEL",
+    "/api/platform-search?q=PRIVATE_SENTINEL",
+    "/api/platform-search?q=Секретный",
+    "/api/platform-search?q=DRAFT_SENTINEL",
   ]) {
     const result = await request.get(path);
     expect(result.ok()).toBeTruthy();
@@ -179,7 +178,7 @@ test("reading is the default, technical details stay in the working mode", async
   await expect(page.getByRole("link", { name: "Индекс для ИИ" })).toHaveCount(
     0,
   );
-  await expect(page.locator(".brand")).toHaveText(/FAENWALD\s*WIKI/);
+  await expect(page.locator(".brand")).toHaveText(/FAENWALD\s*WPG/);
   await page.getByRole("button", { name: "К обзору", exact: true }).click();
   await expect(page.locator("article>.eyebrow")).toBeVisible();
   await page.reload();

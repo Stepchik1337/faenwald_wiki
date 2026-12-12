@@ -114,7 +114,7 @@ export async function exportKnowledge(input: unknown, actor?: Actor | null) {
     markdown: a.content.markdown,
   }));
   const data = {
-    project: "FAENWALD WIKI",
+    project: "FAENWALD WPG",
     generatedAt: new Date().toISOString(),
     version,
     language: "ru",
@@ -124,7 +124,7 @@ export async function exportKnowledge(input: unknown, actor?: Actor | null) {
   };
   const render = (a: (typeof articles)[number]) =>
     `<!-- ARTICLE START ${a.id} -->\n# ${a.title}\n\nID: ${a.id}\nURL: ${a.url}\nПространство: ${label(a.space)}\nКатегория: ${a.category || "—"}\nТеги: ${a.tags.join(", ")}\nАльтернативные названия: ${a.aliases.join(", ")}\nКаноничность: ${label(a.canonicity)}\nИзвестность: ${label(a.knowledge)}\nИсточник: ${label(a.source)}\n${a.demo ? "ДЕМОНСТРАЦИОННЫЙ МАТЕРИАЛ\n" : ""}${p.metadata === "1" ? `Метаданные: ${JSON.stringify(a.metadata)}\n` : ""}${p.related === "1" ? `Связанные статьи: ${a.related?.join(", ")}\n` : ""}\n${a.markdown}\n<!-- ARTICLE END ${a.id} -->`;
-  const markdown = `# FAENWALD WIKI\n\nДата: ${data.generatedAt}\nВерсия: ${version}\nЯзык: ru\nПространства: ${data.spaces.map((s) => label(s)).join(", ")}\n\n## Оглавление\n\n${articles.map((a) => `- ${a.title} — ${a.id}`).join("\n")}\n\n${articles.map(render).join("\n\n---\n\n")}`;
+  const markdown = `# FAENWALD WPG\n\nДата: ${data.generatedAt}\nВерсия: ${version}\nЯзык: ru\nПространства: ${data.spaces.map((s) => label(s)).join(", ")}\n\n## Оглавление\n\n${articles.map((a) => `- ${a.title} — ${a.id}`).join("\n")}\n\n${articles.map(render).join("\n\n---\n\n")}`;
   if (p.format === "zip") {
     const zip = new JSZip();
     zip.file("index.md", markdown.split("<!-- ARTICLE START")[0]);
