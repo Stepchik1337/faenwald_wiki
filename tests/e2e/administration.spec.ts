@@ -133,6 +133,15 @@ test("the office links the registry, historical turn and private review", async 
     }
   }
 
+  for (const path of ["/manage", "/admin"]) {
+    await page.goto(path);
+    const home = page.getByRole("link", {
+      name: "Faenwald Project — главная страница вики",
+    });
+    await expect(home).toContainText("Faenwald Project");
+    await home.locator("svg").click();
+    await expect(page).toHaveURL("/");
+  }
   await page.goto("/manage");
   await expect(
     page.getByRole("heading", { name: "Административный центр" }),
