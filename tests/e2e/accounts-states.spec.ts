@@ -256,7 +256,7 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
   await expect(page).toHaveURL("/profile");
   await page.goto("/manage/roles");
   const createToggle = page
-    .locator("summary")
+    .locator("summary:visible")
     .getByText("Создать роль", { exact: true });
   const createForm = page.locator("details").filter({ has: createToggle });
   await createToggle.click();
