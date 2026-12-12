@@ -22,10 +22,12 @@ import "./orders.css";
 
 export function OrderRegister({
   data,
+  draftsOnly = false,
   account,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof listOrders>>>;
   account?: string;
+  draftsOnly?: boolean;
 }) {
   const { state, items, counts, filter, turns } = data;
   const path = state ? `/states/${state.id}/orders` : "/manage/orders";
@@ -68,11 +70,21 @@ export function OrderRegister({
       <Tabs className="order-counts" label="Очереди приказов">
         <Link
           href={lane("")}
-          aria-current={!filter.status && !filter.mine ? "page" : undefined}
+          aria-current={
+            !draftsOnly && !filter.status && !filter.mine ? "page" : undefined
+          }
         >
           Все{" "}
           <strong>{counts.reduce((sum, item) => sum + item.count, 0)}</strong>
         </Link>
+        {state && data.actorId && (
+          <Link
+            href={path + "?view=drafts"}
+            aria-current={draftsOnly ? "page" : undefined}
+          >
+            Локальные черновики
+          </Link>
+        )}
         {Object.entries(orderStatuses).map(([key, title]) => (
           <Link
             key={key}
@@ -96,188 +108,216 @@ export function OrderRegister({
           </Link>
         )}
       </Tabs>
-      <FilterBar
-        action={path}
-        reset={path}
-        key={page(filter.page)}
-        filters={filter}
-        account={account ?? data.actorId}
-        presets={
-          !state
-            ? [
-                { label: "На рассмотрении", href: path + "?status=REVIEW" },
-                { label: "Назначены мне", href: path + "?mine=1" },
-              ]
-            : []
-        }
-        count={{ shown: Math.min(30, items.length), more: items.length > 30 }}
-        extra={
-          <>
-            {!state && (
-              <>
-                <label>
-                  Государство
-                  <select name="state" defaultValue={filter.state ?? ""}>
-                    <option value="">Все государства</option>
-                    {data.states.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Автор
-                  <input
-                    name="author"
-                    maxLength={80}
-                    defaultValue={filter.author}
-                  />
-                </label>
-                <label>
-                  Ответственный
-                  <input
-                    name="assignee"
-                    maxLength={80}
-                    defaultValue={filter.assignee}
-                  />
-                </label>
-                {filter.mine && <input type="hidden" name="mine" value="1" />}
-              </>
-            )}
-            <label>
-              Подан с
-              <input type="date" name="since" defaultValue={filter.since} />
-            </label>
-            <label>
-              Подан по
-              <input type="date" name="until" defaultValue={filter.until} />
-            </label>
-            <label>
-              Порядок
-              <select name="sort" defaultValue={filter.sort ?? ""}>
-                <option value="">Сначала новые</option>
-                <option value="oldest">Сначала старые</option>
-              </select>
-            </label>
-          </>
-        }
-      >
-        <SearchField
-          label="Поиск по названию"
-          name="q"
-          maxLength={120}
-          defaultValue={filter.q}
-        />
-        <label>
-          Игровой ход
-          <select name="turn" defaultValue={filter.turn ?? ""}>
-            <option value="">Все ходы</option>
-            {turns.map((t) => (
-              <option key={t.id} value={t.id}>
-                Ход {t.number}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Статус
-          <select name="status" defaultValue={filter.status ?? ""}>
-            <option value="">Все статусы</option>
-            {Object.entries(orderStatuses).map(([key, title]) => (
-              <option key={key} value={key}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="game-actions">
-          <button>Применить</button>
-        </div>
-      </FilterBar>
+      {!draftsOnly && (
+        <FilterBar
+          action={path}
+          reset={path}
+          key={page(filter.page)}
+          filters={filter}
+          account={account ?? data.actorId}
+          presets={
+            !state
+              ? [
+                  { label: "На рассмотрении", href: path + "?status=REVIEW" },
+                  { label: "Назначены мне", href: path + "?mine=1" },
+                ]
+              : []
+          }
+          count={{ shown: Math.min(30, items.length), more: items.length > 30 }}
+          extra={
+            <>
+              {!state && (
+                <>
+                  <label>
+                    Государство
+                    <select name="state" defaultValue={filter.state ?? ""}>
+                      <option value="">Все государства</option>
+                      {data.states.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Автор
+                    <input
+                      name="author"
+                      maxLength={80}
+                      defaultValue={filter.author}
+                    />
+                  </label>
+                  <label>
+                    Ответственный
+                    <input
+                      name="assignee"
+                      maxLength={80}
+                      defaultValue={filter.assignee}
+                    />
+                  </label>
+                  {filter.mine && <input type="hidden" name="mine" value="1" />}
+                </>
+              )}
+              <label>
+                Подан с
+                <input type="date" name="since" defaultValue={filter.since} />
+              </label>
+              <label>
+                Подан по
+                <input type="date" name="until" defaultValue={filter.until} />
+              </label>
+              <label>
+                Порядок
+                <select name="sort" defaultValue={filter.sort ?? ""}>
+                  <option value="">Сначала новые</option>
+                  <option value="oldest">Сначала старые</option>
+                </select>
+              </label>
+            </>
+          }
+        >
+          <SearchField
+            label="Поиск по названию"
+            name="q"
+            maxLength={120}
+            defaultValue={filter.q}
+          />
+          <label>
+            Игровой ход
+            <select name="turn" defaultValue={filter.turn ?? ""}>
+              <option value="">Все ходы</option>
+              {turns.map((t) => (
+                <option key={t.id} value={t.id}>
+                  Ход {t.number}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Статус
+            <select name="status" defaultValue={filter.status ?? ""}>
+              <option value="">Все статусы</option>
+              {Object.entries(orderStatuses).map(([key, title]) => (
+                <option key={key} value={key}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="game-actions">
+            <button>Применить</button>
+          </div>
+        </FilterBar>
+      )}
       {state && data.actorId && (
         <LocalDrafts actor={data.actorId} state={state.id} />
       )}
-      <section>
-        <h2>{state ? "Реестр распоряжений" : "Очередь рассмотрения"}</h2>
-        {!items.length ? (
-          <EmptyState>
-            {Object.keys(filter).some(
-              (key) => key !== "page" && filter[key as keyof typeof filter],
-            )
-              ? "Приказы по этим фильтрам не найдены."
-              : state && data.canCreate
-                ? "В реестре ещё нет приказов. Составьте первое распоряжение."
-                : "В реестре пока нет приказов."}
-          </EmptyState>
-        ) : (
-          <DataTable label="Таблица приказов">
-            <thead>
-              <tr>
-                <th>Приказ</th>
-                {!state && <th>Государство</th>}
-                <th className="fw-number">Ход</th>
-                <th>Статус</th>
-                <th>Подан, UTC</th>
-                {!state && <th>Ответственный</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {items.slice(0, 30).map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <Link
-                      href={
-                        path +
-                        "/" +
-                        item.id +
-                        "?" +
-                        new URLSearchParams({ registryFrom: page(filter.page) })
-                      }
-                    >
-                      {item.title}
-                    </Link>
-                    <small>{item.author}</small>
-                  </td>
-                  {!state && (
-                    <td>
-                      <Link href={`/states/${item.state_id}`}>
-                        {item.state}
-                      </Link>
-                    </td>
-                  )}
-                  <td className="fw-number">{item.turn}</td>
-                  <td>
-                    <StatusBadge
-                      tone={
-                        item.status === "RESOLVED"
-                          ? "positive"
-                          : item.status === "WITHDRAWN"
-                            ? "neutral"
-                            : "warning"
-                      }
-                    >
-                      {orderStatuses[item.status]}
-                    </StatusBadge>
-                  </td>
-                  <td>
-                    <time dateTime={item.submitted_at}>
-                      {item.submitted_at.slice(0, 10)}
-                    </time>
-                  </td>
-                  {!state && <td>{item.assignee ?? "Не назначен"}</td>}
+      {!draftsOnly && (
+        <section>
+          <h2>{state ? "Реестр распоряжений" : "Очередь рассмотрения"}</h2>
+          {!items.length ? (
+            <EmptyState>
+              {Object.keys(filter).some(
+                (key) => key !== "page" && filter[key as keyof typeof filter],
+              )
+                ? "Приказы по этим фильтрам не найдены."
+                : state && data.canCreate
+                  ? "В реестре ещё нет приказов. Составьте первое распоряжение."
+                  : "В реестре пока нет приказов."}
+            </EmptyState>
+          ) : (
+            <DataTable label="Таблица приказов">
+              <thead>
+                <tr>
+                  <th>Приказ</th>
+                  {!state && <th>Государство</th>}
+                  <th className="fw-number">Ход</th>
+                  <th>Статус</th>
+                  <th>Подан, UTC</th>
+                  {!state && <th>Ответственный</th>}
                 </tr>
-              ))}
-            </tbody>
-          </DataTable>
-        )}
-        <Pagination
-          label="Страницы приказов"
-          page={filter.page}
-          hasNext={items.length > 30}
-          href={page}
-        />
-      </section>
+              </thead>
+              <tbody>
+                {items.slice(0, 30).map((item) => (
+                  <tr key={item.id}>
+                    <td>
+                      <Link
+                        href={
+                          path +
+                          "/" +
+                          item.id +
+                          "?" +
+                          new URLSearchParams({
+                            registryFrom: page(filter.page),
+                          })
+                        }
+                      >
+                        {item.title}
+                      </Link>
+                      <small>{item.author}</small>
+                      {state &&
+                        (item.status === "RESOLVED" ||
+                          item.status === "RETURNED") && (
+                          <Link
+                            href={
+                              path +
+                              "/" +
+                              item.id +
+                              "?" +
+                              new URLSearchParams({
+                                registryFrom: page(filter.page),
+                              }) +
+                              (item.status === "RESOLVED"
+                                ? "#verdict"
+                                : "#history")
+                            }
+                          >
+                            {item.status === "RESOLVED"
+                              ? "К вердикту"
+                              : "К возврату"}
+                          </Link>
+                        )}
+                    </td>
+                    {!state && (
+                      <td>
+                        <Link href={`/states/${item.state_id}`}>
+                          {item.state}
+                        </Link>
+                      </td>
+                    )}
+                    <td className="fw-number">{item.turn}</td>
+                    <td>
+                      <StatusBadge
+                        tone={
+                          item.status === "RESOLVED"
+                            ? "positive"
+                            : item.status === "WITHDRAWN"
+                              ? "neutral"
+                              : "warning"
+                        }
+                      >
+                        {orderStatuses[item.status]}
+                      </StatusBadge>
+                    </td>
+                    <td>
+                      <time dateTime={item.submitted_at}>
+                        {item.submitted_at.slice(0, 10)}
+                      </time>
+                    </td>
+                    {!state && <td>{item.assignee ?? "Не назначен"}</td>}
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          )}
+          <Pagination
+            label="Страницы приказов"
+            page={filter.page}
+            hasNext={items.length > 30}
+            href={page}
+          />
+        </section>
+      )}
     </section>
   );
 }
@@ -372,7 +412,7 @@ export function OrderDocument({
           )}
           {history.length > 0 && (
             <section>
-              <h2>История статусов</h2>
+              <h2 id="history">История статусов</h2>
               <ol>
                 {history.map((event) => (
                   <li key={event.version}>
@@ -396,6 +436,11 @@ export function OrderDocument({
                 {verdicts[0].author} · {verdicts[0].published_at.slice(0, 10)}
               </p>
               <Markdown source={verdicts[0].body} />
+              {data.linkedEffect && (
+                <Link href={"/effects/" + data.linkedEffect}>
+                  Полученный модификатор
+                </Link>
+              )}
               {verdicts[0].reform && (
                 <PublishedReform result={verdicts[0].reform} />
               )}

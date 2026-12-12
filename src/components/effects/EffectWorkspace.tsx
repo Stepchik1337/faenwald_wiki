@@ -229,6 +229,15 @@ export function EffectWorkspace({
                       >
                         {effectStatuses[item.status]}
                       </StatusBadge>
+                      {state && (
+                        <small>
+                          {item.status !== "ACTIVE"
+                            ? "Не действует в выбранном ходу"
+                            : item.connected
+                              ? "Привязка включена · итог в расчёте"
+                              : "Без привязки к экономике"}
+                        </small>
+                      )}
                     </td>
                     <td className="fw-number">
                       <strong className="effect-value">

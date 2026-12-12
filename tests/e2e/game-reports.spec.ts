@@ -26,7 +26,9 @@ test("the state office restores a draft, lays out the ledger and submits one his
     name: "Создать календарь и начать первый ход",
   });
   if (await start.isVisible()) {
-    await page.getByLabel("Начальный игровой год").fill("1230");
+    await page
+      .getByRole("spinbutton", { name: "Начальный игровой год" })
+      .fill("1230");
     await page.getByLabel("Реальных часов между сменами").fill("72");
     await page
       .getByLabel("Окончание первого хода (UTC)")
@@ -96,6 +98,7 @@ test("the state office restores a draft, lays out the ledger and submits one his
   expect(createMetric.ok()).toBe(true);
   await page.goto("/manage/effects");
   await page
+    .locator("summary:visible")
     .getByText("Применение в экономике и симулятор", { exact: true })
     .click();
   await page
@@ -140,6 +143,14 @@ test("the state office restores a draft, lays out the ledger and submits one his
   await page.getByRole("button", { name: "Установить P = E = 2/3" }).click();
   await page.getByLabel("Прирост населения").fill("4");
   await expect(page.getByText("Черновик на этом устройстве")).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Разделы государства" })
+    .getByRole("link", { name: "Отчётность" })
+    .click();
+  await page
+    .getByRole("link", { name: "Продолжить отчёт", exact: true })
+    .click();
+  await navigation.getByRole("button", { name: "Домен", exact: true }).click();
   await page.reload();
   await expect(page.getByLabel("Прирост населения")).toHaveValue("4");
   if (info.project.name === "chromium") {
@@ -193,4 +204,29 @@ test("the state office restores a draft, lays out the ledger and submits one his
     page.getByRole("heading", { name: "Динамика развития" }),
   ).toBeVisible();
   await expect(page.locator(".report-timeline li")).toHaveCount(1);
+  await page.goto("/states/" + id);
+  await expect(page.getByText(/Завершён отчёт за ход/)).toBeVisible();
+  if (info.project.name === "chromium")
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.screenshot({
+        path: info.outputPath("ux04-campaign-" + width + ".png"),
+        fullPage: true,
+      });
+    }
+  const guest = await page.context().browser()!.newContext({ baseURL });
+  try {
+    const publicPage = await guest.newPage();
+    await publicPage.goto("/states/" + id);
+    await expect(
+      publicPage.getByRole("heading", { name: "Сарнское княжество" }),
+    ).toBeVisible();
+    await expect(publicPage.locator(".player-space")).toHaveCount(0);
+    await expect(
+      publicPage.getByRole("region", { name: "Экономические показатели" }),
+    ).toHaveCount(0);
+    await expect(publicPage.getByText(/Завершён отчёт за ход/)).toHaveCount(0);
+  } finally {
+    await guest.close();
+  }
 });

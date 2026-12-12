@@ -95,7 +95,7 @@ function canWriteReport(account: Account | null, state: GameState) {
   );
 }
 
-type Cycle = {
+export type Cycle = {
   first_number: number;
   next_number: number;
   active_number: number;
@@ -105,8 +105,8 @@ type Cycle = {
   overdue: number;
 };
 
-const cycleSelect = sql`
-  SELECT f.number AS first_number, coalesce(p.number+1,f.number) AS next_number,
+export const cycleSelect = sql`
+  SELECT e.state_id, f.number AS first_number, coalesce(p.number+1,f.number) AS next_number,
     a.number AS active_number, n.id AS next_id, n.status AS next_status,
     d.id AS draft_id, max(0,a.number-coalesce(p.number+1,f.number)) AS overdue
   FROM game_report_enrollment e JOIN game_turns f ON f.id=e.first_turn_id
@@ -428,6 +428,7 @@ export async function readReportHistory(
     return {
       state,
       cycle: await cycle(tx, stateId),
+      editable: canWriteReport(actor, state),
       history: await rows<HistoryEntry>(
         tx,
         sql`${metrics} ORDER BY t.number DESC LIMIT 21 OFFSET ${offset}`,

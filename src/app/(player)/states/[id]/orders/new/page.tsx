@@ -1,3 +1,4 @@
+import { PlayerShell } from "@/components/player/PlayerShell";
 import { randomUUID } from "node:crypto";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -24,20 +25,22 @@ export default async function Page({
   if (await readOrder(account.id, draft, id))
     redirect(`/states/${id}/orders/${draft}`);
   return (
-    <section className="game-office order-office">
-      <Link href={`/states/${id}/orders`}>← Канцелярия</Link>
-      <header className="order-title">
-        <div>
-          <h1>Составить приказ</h1>
-          <p>{data.state?.name}</p>
-        </div>
-      </header>
-      <PlayerDraft
-        actor={account.id}
-        state={id}
-        id={draft}
-        turns={data.turns}
-      />
-    </section>
+    <PlayerShell id={id} section="orders">
+      <section className="game-office order-office">
+        <Link href={`/states/${id}/orders`}>← Канцелярия</Link>
+        <header className="order-title">
+          <div>
+            <h1>Составить приказ</h1>
+            <p>{data.state?.name}</p>
+          </div>
+        </header>
+        <PlayerDraft
+          actor={account.id}
+          state={id}
+          id={draft}
+          turns={data.turns}
+        />
+      </section>
+    </PlayerShell>
   );
 }

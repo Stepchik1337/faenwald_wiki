@@ -1,0 +1,421 @@
+.player-space {
+  --rail: #191a1d;
+  --radius: 5px;
+  font:
+    14px/1.5 Arimo,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.player-space :focus-visible {
+  outline: 2px solid #d3b781;
+  outline-offset: 3px;
+}
+.player-bar,
+.player-brand,
+.player-lines li,
+.player-counts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.player-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
+  min-height: 58px;
+  background: var(--rail);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 20px;
+  gap: 24px;
+}
+.player-brand {
+  margin-right: auto;
+  font:
+    bold 21px Georgia,
+    serif;
+  color: var(--text);
+}
+.player-brand .brand-monogram {
+  width: 42px;
+  height: 30px;
+  color: var(--accent);
+}
+.player-brand span {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.player-grid {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  min-height: calc(100dvh - 58px);
+}
+.player-rail {
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+  padding: 12px;
+  min-width: 0;
+  position: sticky;
+  top: 58px;
+  align-self: start;
+  height: calc(100dvh - 58px);
+  overflow: auto;
+}
+.player-context,
+.player-clock,
+.player-extra {
+  padding: 10px 8px 16px;
+}
+.player-context {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.player-context summary,
+.player-context strong {
+  font:
+    600 22px/1.15 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #d4be93;
+  cursor: pointer;
+}
+.player-context strong {
+  cursor: auto;
+}
+.player-context small {
+  margin-top: 7px;
+}
+.player-context details div {
+  max-height: 35vh;
+  overflow: auto;
+  background: var(--bg);
+  margin-top: 8px;
+}
+.player-context a,
+.player-extra a {
+  display: block;
+  padding: 9px 5px;
+}
+.player-context a[aria-current] {
+  background: var(--surface);
+  color: var(--text);
+}
+.player-rail nav {
+  display: grid;
+  gap: 4px;
+}
+.player-rail nav a {
+  display: flex;
+  align-items: center;
+  padding: 11px 9px;
+  gap: 10px;
+  border-radius: 4px;
+  color: var(--text);
+  line-height: 1.35;
+}
+.player-rail nav svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.player-rail nav a:hover {
+  background: var(--surface);
+  text-decoration: none;
+}
+.player-rail nav a[aria-current] {
+  background: #52212a;
+  box-shadow: inset 3px 0 var(--accent);
+  color: white;
+}
+.player-clock,
+.player-extra {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  font-size: 13px;
+}
+.player-clock .turn-clock {
+  display: grid;
+  padding: 0;
+  background: none;
+  border: 0;
+  margin: 6px 0 10px;
+  color: var(--muted);
+}
+.player-grid main {
+  padding: 24px clamp(18px, 2.4vw, 48px);
+}
+.player-grid .game-office {
+  max-width: 1450px;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.player-grid .game-office > * {
+  min-width: 0;
+}
+.player-grid .game-office h1 {
+  font:
+    600 clamp(2rem, 3.2vw, 3rem)/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+.player-grid .game-state-title p {
+  margin: 5px 0 12px;
+}
+.player-grid .game-panel,
+.player-grid .report-folio,
+.player-grid .economy-card,
+.player-grid .fw-panel {
+  border-color: var(--line);
+  background: var(--rail);
+  border-radius: 5px;
+  box-shadow: none;
+}
+.player-grid .game-panel h2,
+.player-grid .fw-panel > h2 {
+  font:
+    600 22px/1.15 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #cfb88c;
+}
+.player-grid .fw-panel > h2 {
+  margin: 0;
+  background: var(--surface);
+}
+.player-brief {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.player-brief > .fw-panel:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.player-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.player-lines li {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 9px 0;
+  gap: 5px 14px;
+}
+.player-lines li + li {
+  border-top: 1px solid var(--line);
+}
+.player-lines a {
+  color: var(--text);
+}
+.player-lines time {
+  color: var(--muted);
+  font-size: 12px;
+}
+.player-counts {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.player-grid .game-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 10px;
+  padding: 8px;
+}
+.player-grid .game-facts dd {
+  font-size: 16px;
+}
+.player-grid .fw-metrics {
+  border: 0;
+  background: none;
+}
+.player-grid .economy-metric {
+  border-left: 2px solid var(--line);
+  padding-left: 10px;
+}
+.player-grid .economy-metric dd {
+  color: #a5cecc;
+  font-size: 18px;
+}
+.player-grid .state-economy {
+  --office-line: var(--line);
+  gap: 14px;
+}
+.player-grid .economy-heading {
+  padding: 4px 0 12px;
+}
+.player-grid .economy-navigation {
+  position: static;
+}
+.player-grid .report-state-strip {
+  border-color: var(--line);
+  background: var(--surface);
+}
+@media (max-width: 1100px) {
+  .player-grid {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .player-rail {
+    padding: 8px;
+  }
+  .player-brief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .player-bar {
+    position: relative;
+    min-height: 48px;
+    gap: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .player-brand span {
+    display: none;
+  }
+  .player-brand .brand-monogram {
+    width: 34px;
+  }
+  .player-bar summary {
+    max-width: 18vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .player-grid {
+    display: block;
+  }
+  .player-rail {
+    position: static;
+    height: auto;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    overflow: visible;
+  }
+  .player-context {
+    padding: 3px 2px 6px;
+    margin: 0 0 6px;
+  }
+  .player-context summary,
+  .player-context strong {
+    font-size: 18px;
+  }
+  .player-context small {
+    margin-top: 2px;
+  }
+  .player-rail nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .player-rail nav a {
+    padding: 6px 3px;
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    min-height: 38px;
+    gap: 6px;
+  }
+  .player-clock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 5px;
+    padding: 6px 0 0;
+    font-size: 12px;
+  }
+  .player-clock .turn-clock {
+    margin: 0;
+    gap: 2px;
+  }
+  .player-clock .turn-clock span + span,
+  .player-extra {
+    display: none;
+  }
+  .player-grid main {
+    padding: 16px 12px;
+  }
+  .player-grid .game-office {
+    gap: 12px;
+  }
+  .player-grid .game-panel {
+    padding: 12px;
+  }
+  .player-grid .game-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+  }
+}
+@media (max-width: 550px) {
+  .player-rail nav svg {
+    display: none;
+  }
+  .player-bar {
+    gap: 8px;
+  }
+  .player-grid .game-facts dt {
+    font-size: 12px;
+  }
+}
+.player-more {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.player-more summary {
+  cursor: pointer;
+  color: var(--bronze);
+}
+.player-space [id] {
+  scroll-margin-top: 70px;
+}
+.player-space .economy-summary .fw-metrics {
+  background: none;
+  border: none;
+}
+.player-grid .game-facts .economy-metric {
+  border-top: none;
+}
+.player-grid .economy-metric dd.economy-negative {
+  color: var(--office-negative);
+}
+.player-grid .economy-metric dd.economy-positive {
+  color: var(--office-positive);
+}
+.player-bar .account-menu summary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-bar .account-menu summary::before {
+  content: "▾ ";
+}
+.player-bar .account-menu summary::marker {
+  content: "";
+}
+@media (max-width: 900px) {
+  .player-rail {
+    display: contents;
+  }
+  .player-context,
+  .player-clock {
+    margin: 0;
+    padding: 8px 12px;
+    background: var(--rail);
+  }
+  .player-clock p {
+    margin: 0;
+  }
+  .player-rail nav {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: var(--rail);
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .player-space [id],
+  .player-space :focus-visible {
+    scroll-margin-top: 104px;
+  }
+}

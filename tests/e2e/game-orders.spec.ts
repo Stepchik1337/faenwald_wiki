@@ -26,7 +26,9 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
     name: "Создать календарь и начать первый ход",
   });
   if (await createCalendar.isVisible()) {
-    await page.getByLabel("Начальный игровой год").fill("1230");
+    await page
+      .getByRole("spinbutton", { name: "Начальный игровой год" })
+      .fill("1230");
     await page.getByLabel("Реальных часов между сменами").fill("72");
     await page
       .getByLabel("Окончание первого хода (UTC)")
@@ -61,6 +63,15 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await expect(
     page.getByRole("status").filter({ hasText: "Черновик на устройстве" }),
   ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Разделы государства" })
+    .getByRole("link", { name: "Канцелярия" })
+    .click();
+  await page.getByRole("link", { name: "Локальные черновики" }).click();
+  await page.getByRole("link", { name: new RegExp("Приказ " + short) }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Текст приказа", exact: true }),
+  ).toHaveValue("Текст **распоряжения**");
   await page.reload();
   await expect(page.getByLabel("Текст приказа", { exact: true })).toHaveValue(
     "Текст **распоряжения**",
@@ -117,7 +128,15 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await expect(
     page.getByRole("heading", { name: "Вердикт администрации", exact: true }),
   ).toBeVisible();
-  await page.goto(`/states/${state}/orders/${id}`);
+  await page.goto("/profile");
+  await page
+    .getByRole("link", {
+      name: new RegExp("Вердикт опубликован · Приказ " + short),
+    })
+    .click();
+  await expect(page).toHaveURL(
+    "/states/" + state + "/orders/" + id + "#verdict",
+  );
   await expect(
     page.getByText("Одобрено канцелярией.", { exact: true }),
   ).toBeVisible();

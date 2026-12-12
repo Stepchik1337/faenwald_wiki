@@ -383,3 +383,112 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
     audit.getByRole("combobox", { name: "Пользователь", exact: true }),
   ).toHaveValue("");
 });
+
+test("player keeps the section across states and can cancel a dirty switch", async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(!process.env.LOCAL_E2E, "Isolated accounts only");
+  const origin = new URL(baseURL!).origin;
+  const loginName = "realm_" + randomUUID().slice(0, 8);
+  const headers = { origin };
+  expect(
+    (
+      await page.request.post("/api/register", {
+        headers,
+        data: { login: loginName, password, confirmation: password },
+      })
+    ).ok(),
+  ).toBe(true);
+  await login(page, loginName);
+  await expect(page).toHaveURL("/profile");
+  await expect(page.getByText(/Нет доступных государств/)).toBeVisible();
+  const ids: string[] = [];
+  for (const name of ["Княжество Северных Марок", "Вольный город Арден"]) {
+    const res = await page.request.post("/api/states", {
+      headers,
+      data: {
+        name,
+        shortName: "Марка",
+        government: "Княжество",
+        ruler: "Ада",
+        capital: "Арден",
+        description: "",
+      },
+    });
+    expect(res.status()).toBe(201);
+    ids.push((await res.json()).id);
+  }
+  async function layouts(name: string) {
+    if (info.project.name !== "chromium") return;
+    for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+      await page.setViewportSize({ width, height: width < 600 ? 840 : 960 });
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+      if (width === 390 || width === 1440)
+        await page.screenshot({
+          path: info.outputPath("ux04-" + name + "-" + width + ".png"),
+          fullPage: true,
+        });
+    }
+  }
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Княжество Северных Марок", exact: true }),
+  ).toBeVisible();
+  await layouts("profile");
+  await page
+    .getByRole("link", { name: "Княжество Северных Марок", exact: true })
+    .click();
+  const nav = page.getByRole("navigation", { name: "Разделы государства" });
+  await expect(nav).toBeVisible();
+  await expect(page.locator('a[href="/manage"]')).toHaveCount(0);
+  await layouts("overview");
+  for (const [label, name] of [
+    ["Канцелярия", "orders"],
+    ["Игровые модификаторы", "effects"],
+    ["Отчётность", "reports"],
+    ["Управление", "settings"],
+    ["Экономика", "economy"],
+  ]) {
+    const link = nav.getByRole("link", { name: label, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await layouts(name);
+  }
+  await page.getByRole("button", { name: "Экономика", exact: true }).click();
+  const population = page
+    .getByRole("region", { name: "Домен", exact: true })
+    .getByLabel("Население", { exact: true });
+  await population.fill("3120");
+  await expect(
+    page.getByText(/Локальный черновик в этой вкладке/),
+  ).toBeVisible();
+  await page.locator(".player-context summary:visible").click();
+  const second = page
+    .locator(".player-context")
+    .getByRole("link", { name: /Вольный город/ });
+  page.once("dialog", (d) => d.dismiss());
+  await second.click();
+  await expect(population).toHaveValue("3120");
+  page.once("dialog", (d) => d.accept());
+  await second.click();
+  await expect(page).toHaveURL("/states/" + ids[1] + "?module=economy");
+  await nav.getByRole("link", { name: "Отчётность" }).click();
+  await expect(page).toHaveURL("/states/" + ids[1] + "/reports");
+  const toggle = page.locator(".player-context summary:visible");
+  if (!(await page.locator(".player-context details[open]").count()))
+    await toggle.click();
+  await page
+    .locator(".player-context")
+    .getByRole("link", { name: /Княжество Северных/ })
+    .click();
+  await expect(page).toHaveURL("/states/" + ids[0] + "/reports");
+  await nav.getByRole("link", { name: "Экономика" }).click();
+  await page.getByRole("button", { name: "Экономика", exact: true }).click();
+  await expect(population).toHaveValue("3120");
+  page.once("dialog", (d) => d.accept());
+  await page.locator(".player-brand:visible").click();
+  await expect(page).toHaveURL("/");
+});

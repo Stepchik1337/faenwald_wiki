@@ -345,3 +345,34 @@ it("audits private versioned review marks without changing economics or duplicat
   expect(JSON.stringify(logs)).not.toContain("Служебное примечание");
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
 });
+
+it("limits player summaries to current memberships and report access", async () => {
+  const { readPlayer } = await import("@/server/player-workspace");
+  expect(await readPlayer(clerk, waiting, true)).toBeNull();
+  expect(
+    (await readPlayer(clerk, null, true))?.choices.map((s) => s.id),
+  ).not.toContain(waiting);
+  const summary = await readPlayer(player, delayed, true);
+  expect(summary?.cycles[0]).toMatchObject({ next_id: first, overdue: 1 });
+  const own = await readPlayer(player, waiting, true);
+  expect(own?.history[0]?.turn_id).toBe(first);
+  expect(own?.cycles[0]?.draft_id).toBeTruthy();
+  await db.execute(
+    sql`INSERT INTO game_state_members VALUES(${waiting},${clerk},'MANAGER')`,
+  );
+  try {
+    expect((await readPlayer(clerk, waiting, true))?.history).toHaveLength(1);
+    await db.execute(
+      sql`DELETE FROM game_user_roles WHERE user_id=${clerk} AND role_id='PLAYER'`,
+    );
+    expect(await readPlayer(clerk, waiting, true)).toBeNull();
+  } finally {
+    await db.execute(
+      sql`INSERT OR IGNORE INTO game_user_roles(user_id,role_id) VALUES(${clerk},'PLAYER')`,
+    );
+    await db.execute(
+      sql`DELETE FROM game_state_members WHERE state_id=${waiting} AND user_id=${clerk}`,
+    );
+  }
+  expect(await readPlayer(clerk, waiting, true)).toBeNull();
+});

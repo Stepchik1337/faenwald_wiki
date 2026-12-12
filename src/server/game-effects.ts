@@ -47,6 +47,7 @@ type Entry = Revision & {
   order_id: string | null;
   status: EffectStatus;
   overlap: number;
+  connected: number;
 };
 type Change = Omit<
   Revision,
@@ -415,7 +416,10 @@ export async function changeEffect(actorId: string, raw: unknown) {
   });
 }
 
-function selectedRevisions(turn: number, filter: ReturnType<typeof sql>) {
+export function selectedRevisions(
+  turn: number,
+  filter: ReturnType<typeof sql>,
+) {
   return sql`
     SELECT r.*,e.state_id,e.source,e.received_turn FROM game_effects e
     JOIN game_effect_revisions r ON r.effect_id=e.id AND r.version=(
@@ -423,7 +427,7 @@ function selectedRevisions(turn: number, filter: ReturnType<typeof sql>) {
       ORDER BY rev.recorded_turn DESC,rev.version DESC LIMIT 1)
     WHERE ${filter}`;
 }
-function statusSql(turn: number) {
+export function statusSql(turn: number) {
   return sql`CASE WHEN revoked=1 THEN 'REVOKED' WHEN start_turn IS NULL THEN 'PENDING'
     WHEN start_turn>${turn} THEN 'PLANNED' WHEN end_turn<${turn} THEN 'EXPIRED' ELSE 'ACTIVE' END`;
 }
@@ -482,6 +486,7 @@ export async function listEffects(
       states AS (SELECT revisions.*,${statusSql(at)} AS status FROM revisions),
       counted AS (SELECT states.*,sum(status='ACTIVE') OVER(PARTITION BY state_id,metric_id) AS overlap FROM states)
       SELECT counted.*,s.name AS state_name,
+        coalesce((SELECT b.enabled FROM game_economy_modifier_rules b WHERE b.metric_id=counted.metric_id AND b.turn<=${at} ORDER BY b.turn DESC,b.version DESC LIMIT 1),0) AS connected,
         CASE WHEN ${Number(allows(actor, "orders.read.all"))}=1
           OR (${Number(allows(actor, "orders.read.own"))}=1 AND EXISTS(
             SELECT 1 FROM game_state_members m WHERE m.state_id=s.id AND m.user_id=${actorId}))
