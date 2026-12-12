@@ -141,9 +141,11 @@ test("the atlas compares completed states, charts ranks and keeps private fields
   await expect(
     page.getByRole("heading", { name: "Доступность рейтингов" }),
   ).toBeVisible();
-  const control = page.getByLabel("Публичность: Совокупное население", {
-    exact: true,
-  });
+  const control = page
+    .getByLabel("Публичность: Совокупное население", {
+      exact: true,
+    })
+    .filter({ visible: true });
   await control.selectOption("PUBLIC");
   page.once("dialog", (dialog) => dialog.accept());
   await control

@@ -6,9 +6,11 @@ import { signOut } from "next-auth/react";
 export function AccountMenu({
   name,
   administration,
+  wiki,
 }: {
   name: string;
   administration: boolean;
+  wiki: boolean;
 }) {
   return (
     <details className="account-menu">
@@ -16,6 +18,7 @@ export function AccountMenu({
       <div>
         <Link href="/profile">Профиль</Link>
         <Link href="/states?view=mine">Мои государства</Link>
+        {wiki && <Link href="/admin">Мои статьи</Link>}
         {administration && <Link href="/manage">Управление</Link>}
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>
           Выйти

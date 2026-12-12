@@ -24,9 +24,14 @@ export function AdminGuide({
         setCompleted(
           saved.filter((id) => guideTopics.some((t) => t.id === id)),
         );
+    } catch {}
+    function readChapter() {
       const hash = location.hash.slice(1);
       if (guideTopics.some((t) => t.id === hash)) setSelected(hash);
-    } catch {}
+    }
+    readChapter();
+    window.addEventListener("hashchange", readChapter);
+    return () => window.removeEventListener("hashchange", readChapter);
   }, []);
   const visible = guideTopics.filter((t) =>
     (t.title + " " + t.intro + " " + t.steps.join(" "))

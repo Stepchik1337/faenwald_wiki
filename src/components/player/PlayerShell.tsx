@@ -1,38 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import WikiLayout from "@/app/(wiki)/layout";
-import { allows, canManagePlatform } from "@/domain/accounts";
 import { stateStatusNames } from "@/domain/game-states";
 import { currentAccount } from "@/server/auth";
-import { readPlayer, type Player } from "@/server/player-workspace";
+import { readPlayer } from "@/server/player-workspace";
 import { GameTurnBanner } from "../GameTurnBanner";
-import { AccountMenu } from "../AccountMenu";
-import { Monogram } from "../Monogram";
 import { WorkspaceIcon } from "../ui/WorkspaceIcon";
 import "./player.css";
 
-const sections = [
-  ["overview", "Обзор", "", "flag"],
-  ["economy", "Экономика", "?module=economy", "scales"],
-  ["reports", "Отчётность", "/reports", "book"],
-  ["orders", "Канцелярия", "/orders", "scroll"],
-  ["effects", "Игровые модификаторы", "/effects", "layers"],
-  ["settings", "Управление", "?module=settings", "sliders"],
-] as const;
-type Section = (typeof sections)[number][0];
-function navigation(data: Player, state: Player["choices"][number]) {
-  return sections.filter(
-    ([key]) =>
-      key === "overview" ||
-      (key === "settings"
-        ? data.access.members ||
-          allows(data.account, "state.edit.all") ||
-          (state.status !== "ARCHIVED" &&
-            allows(data.account, "state.edit.own"))
-        : data.access[key]),
-  );
-}
-
+import { navigation, type Section } from "@/server/player-navigation";
 export async function PlayerShell({
   id = null,
   section = "overview",
@@ -45,28 +21,16 @@ export async function PlayerShell({
   const user = await currentAccount();
   const data = user && (await readPlayer(user.id, id, section === "overview"));
   if (!data) return <WikiLayout>{children}</WikiLayout>;
-  const { account, choices, cycles } = data;
+  const { choices, cycles } = data;
   const state = choices.find((s) => s.id === id);
   const cycle = cycles.find((c) => c.state_id === id);
   const base = "/states/" + id;
   return (
-    <div className="player-space" data-release="UX-04">
-      <div className="player-bar">
-        <Link
-          href="/"
-          className="player-brand"
-          aria-label="Faenwald Project — на главную"
-        >
-          <Monogram />
-          <span>Faenwald Project</span>
-        </Link>
-        <Link href="/catalog">Энциклопедия</Link>
-        <Link href="/profile">Профиль</Link>
-        <AccountMenu
-          name={account.name}
-          administration={canManagePlatform(account)}
-        />
-      </div>
+    <div
+      className="player-space"
+      data-state-id={id ?? undefined}
+      data-release="UX-05"
+    >
       <div className="player-grid">
         <div className="player-rail">
           {state && (
@@ -148,12 +112,6 @@ export async function PlayerShell({
                     : "Отчётность завершена"}
                 {cycle?.overdue ? " · долг " + cycle.overdue : ""}
               </Link>
-            )}
-          </div>
-          <div className="player-extra">
-            <Link href="/states">Каталог государств</Link>
-            {canManagePlatform(account) && (
-              <Link href="/manage">Административный центр</Link>
             )}
           </div>
         </div>

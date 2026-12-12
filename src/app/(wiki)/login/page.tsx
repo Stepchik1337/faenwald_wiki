@@ -7,7 +7,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   return (
     <section className="login">
-      <p className="eyebrow">FAENWALD WIKI</p>
+      <p className="eyebrow">FAENWALD WPG</p>
       <h1>Вход</h1>
       <p>
         Войдите по логину. Для прежних учётных записей действует вход по email.

@@ -2,24 +2,6 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { label } from "@/domain/i18n";
-import { useWikiView } from "./WorkspaceMode";
-export function SearchShortcut() {
-  const { setWorking } = useWikiView();
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        setWorking(true);
-        requestAnimationFrame(() =>
-          document.querySelector<HTMLInputElement>("#global-search")?.focus(),
-        );
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [setWorking]);
-  return null;
-}
 export function ArticleActions({ id, title }: { id: string; title: string }) {
   const [favorite, setFavorite] = useState(false);
   const [message, setMessage] = useState("");

@@ -7,7 +7,7 @@ test("Juice landing connects to real wiki routes without language or footer plac
   await page.goto("/");
   await expect(page.locator(".landing-page")).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "FAENWALD WIKI", exact: true }),
+    page.getByRole("link", { name: "FAENWALD WPG", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByText(
@@ -108,6 +108,8 @@ test("platform cards, direct routes and shared navigation", async ({
       ).toBeVisible();
     }
 
+    const toggle = page.locator(".platform-toggle");
+    if (await toggle.isVisible()) await toggle.click();
     const nav = page.getByRole("navigation", { name: "Основные разделы" });
     await expect(nav.getByRole("link")).toHaveCount(3);
     for (const destination of platformSections) {
@@ -130,9 +132,7 @@ test("platform cards, direct routes and shared navigation", async ({
     if (index === 1) await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(next.href);
-    await page
-      .getByRole("link", { name: "FAENWALD WIKI", exact: true })
-      .click();
+    await page.getByRole("link", { name: "FAENWALD WPG", exact: true }).click();
     await expect(page).toHaveURL("/");
   }
 });
@@ -153,6 +153,8 @@ test("platform navigation and cards fit a tablet viewport", async ({
     page.getByRole("navigation", { name: "Основные разделы" }),
   ).toBeHidden();
   await page.getByRole("button", { name: "К обзору" }).click();
+  const toggle = page.locator(".platform-toggle");
+  if (await toggle.isVisible()) await toggle.click();
   await expect(
     page.getByRole("navigation", { name: "Основные разделы" }),
   ).toBeVisible();
@@ -164,4 +166,35 @@ test("downloaded design entry opens the functional wiki", async ({ page }) => {
   );
   await expect(page).toHaveURL("http://localhost:3000/");
   await expect(page.locator(".landing-page")).toBeVisible();
+});
+
+test("shared header, guest guides and keyboard search", async ({
+  page,
+}, info) => {
+  await page.goto("/catalog");
+  await expect(page.locator(".global-bar")).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("catalog.png") });
+  await page.getByRole("button", { name: "Поиск по платформе" }).click();
+  const input = page.locator("#global-search");
+  await input.fill("экономка");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/states/calculator",
+  );
+  await input.fill("как создать государство");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/help#state",
+  );
+  await expect(page.locator('#commands a[href="/states/new"]')).toHaveCount(0);
+  await input.press("ArrowDown");
+  await input.press("ArrowUp");
+  await input.press("Enter");
+  await expect(page).toHaveURL("/help#state");
+  await page.keyboard.press("Control+k");
+  await input.fill("экономика");
+  await expect(page.locator("#command-0")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("search.png") });
+  await input.press("Escape");
+  await expect(input).toHaveCount(0);
 });

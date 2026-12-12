@@ -40,9 +40,16 @@ test("a player can register, save a state, log out and reload private data", asy
   await expect(page.getByRole("main")).toContainText(handle);
   await expect(page.getByRole("main")).toContainText("Игрок");
 
-  await page
-    .getByRole("link", { name: "Создать государство", exact: true })
-    .click();
+  const denied = await page.request.get("/api/platform-search?q=роли");
+  expect(denied.ok()).toBe(true);
+  expect(await denied.text()).not.toContain("/manage");
+  await page.keyboard.press("Control+k");
+  await page.locator("#global-search").fill("создать государство");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/states/new",
+  );
+  await page.keyboard.press("Enter");
   if (info.project.name === "chromium") {
     const viewport = page.viewportSize()!;
     await expect(
@@ -438,6 +445,17 @@ test("player keeps the section across states and can cancel a dirty switch", asy
     page.getByRole("link", { name: "Княжество Северных Марок", exact: true }),
   ).toBeVisible();
   await layouts("profile");
+  await page.getByRole("button", { name: "Поиск по платформе" }).click();
+  await page.locator("#global-search").fill("Написать приказ");
+  await expect(page.locator("#command-0")).toContainText(
+    "Выберите государство",
+  );
+  await page.getByLabel("Государство для поиска").selectOption(ids[1]);
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/states/" + ids[1] + "/orders/new",
+  );
+  await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: "Княжество Северных Марок", exact: true })
     .click();
@@ -445,6 +463,17 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   await expect(nav).toBeVisible();
   await expect(page.locator('a[href="/manage"]')).toHaveCount(0);
   await layouts("overview");
+  await page.keyboard.press("Meta+k");
+  await page.locator("#global-search").fill("экономика");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/states/" + ids[0] + "?module=economy",
+  );
+  await expect(
+    page.locator('#commands [href="/states/calculator"]'),
+  ).toBeVisible();
+  await expect(page.locator('#commands [href="/help#economy"]')).toBeVisible();
+  await page.keyboard.press("Escape");
   for (const [label, name] of [
     ["Канцелярия", "orders"],
     ["Игровые модификаторы", "effects"],
@@ -489,6 +518,6 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   await page.getByRole("button", { name: "Экономика", exact: true }).click();
   await expect(population).toHaveValue("3120");
   page.once("dialog", (d) => d.accept());
-  await page.locator(".player-brand:visible").click();
+  await page.locator(".global-bar .brand:visible").click();
   await expect(page).toHaveURL("/");
 });

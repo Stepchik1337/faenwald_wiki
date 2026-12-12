@@ -1,8 +1,9 @@
 import type { OfficeIcon } from "@/domain/office-navigation";
 const paths: Record<
-  OfficeIcon | "menu" | "close" | "help" | "external",
+  OfficeIcon | "menu" | "close" | "help" | "external" | "search",
   string
 > = {
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
   home: "M3 10l9-7 9 7v11H3z M9 21v-7h6v7",
   flag: "M5 22V3m0 1h14l-3 5 3 5H5",
   scroll: "M6 4h13v13H7a2 2 0 0 0 0 4h12M6 4a2 2 0 0 0-2 2v13m5-11h7m-7 4h7",

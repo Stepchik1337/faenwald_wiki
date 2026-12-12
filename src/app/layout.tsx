@@ -1,15 +1,24 @@
 import { WikiViewProvider } from "@/components/WorkspaceMode";
 import type { Metadata } from "next";
-import { SearchShortcut } from "@/components/Controls";
+import { GlobalHeader } from "@/components/GlobalHeader";
+import { currentAccount } from "@/server/auth";
+import { allows, canManagePlatform } from "@/domain/accounts";
 import "./globals.css";
+import "./platform.css";
+
 import "katex/dist/katex.min.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: { default: "FAENWALD WIKI", template: "%s · FAENWALD WIKI" },
-  description: "Энциклопедия мира Фенвальд, игровые правила и архив",
+  title: { default: "FAENWALD WPG", template: "%s · FAENWALD WPG" },
+  description: "Мир Фенвальда, игровая энциклопедия и управление государствами",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const account = await currentAccount();
   return (
     <html lang="ru" data-mode="reading" suppressHydrationWarning>
       <head>
@@ -29,8 +38,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <a className="skip" href="#content">
             К содержимому
           </a>
+          <GlobalHeader
+            name={account?.name}
+            administration={!!account && canManagePlatform(account)}
+            wiki={!!account && allows(account, "wiki.article.read.restricted")}
+          />
           {children}
-          <SearchShortcut />
         </WikiViewProvider>
       </body>
     </html>

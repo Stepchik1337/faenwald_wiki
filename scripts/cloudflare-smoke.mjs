@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="UX-04"';
+const marker = 'data-release="UX-05"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -12,7 +12,24 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     const version = response.headers.get("x-faenwald-worker-version");
-    if (response.ok && version && (await response.text()).includes(marker)) {
+    const html = await response.text();
+    if (
+      response.ok &&
+      version &&
+      html.includes(marker) &&
+      html.includes('aria-label="FAENWALD WPG"')
+    ) {
+      const search = await fetch(
+        new URL("/api/platform-search?q=экономика", url),
+        { signal: AbortSignal.timeout(10000) },
+      );
+      if (
+        !search.ok ||
+        !(await search.json()).results.some(
+          (item) => item.href === "/states/calculator",
+        )
+      )
+        throw new Error("Missing public calculator");
       for (const path of ["/manage", "/admin", "/profile", "/states/new"]) {
         const response = await fetch(new URL(path, url), {
           redirect: "manual",
@@ -31,7 +48,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       console.log(
         "Production management, profile and creation pages require authentication.",
       );
-      console.log("Production /states is serving UX-04.");
+      console.log("Production /states is serving UX-05.");
       console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;

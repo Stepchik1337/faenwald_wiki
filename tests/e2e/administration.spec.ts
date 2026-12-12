@@ -22,6 +22,19 @@ test("the office links the registry, historical turn and private review", async 
     .fill(credentials.match(/Password: (.+)/)![1]);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL("/profile");
+  await page.locator(".account-menu summary").click();
+  await page
+    .locator(".account-menu")
+    .getByRole("link", { name: "Управление" })
+    .click();
+  await expect(page).toHaveURL("/manage");
+  if (await page.locator(".platform-toggle").isVisible())
+    await page.locator(".platform-toggle").click();
+  await page
+    .locator(".global-bar nav")
+    .getByRole("link", { name: "Игровой справочник" })
+    .click();
+  await expect(page).toHaveURL("/catalog");
   await page.goto("/manage/turns");
   const start = page.getByRole("button", {
     name: "Создать календарь и начать первый ход",
@@ -142,9 +155,9 @@ test("the office links the registry, historical turn and private review", async 
   for (const path of ["/manage", "/admin"]) {
     await page.goto(path);
     const home = page.getByRole("link", {
-      name: "Faenwald Project — главная страница вики",
+      name: "FAENWALD WPG",
     });
-    await expect(home).toContainText("Faenwald Project");
+    await expect(home).toHaveText(/FAENWALD\s*WPG/);
     await home.locator("svg").click();
     await expect(page).toHaveURL("/");
   }
@@ -155,10 +168,15 @@ test("the office links the registry, historical turn and private review", async 
   await expect(
     page.getByRole("link", { name: "Ожидают активации", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Основные разделы" }),
-  ).toHaveCount(0);
+  await expect(page.locator("header.global-bar nav")).toHaveCount(1);
   await expect(page.getByRole("search")).toHaveCount(1);
+  await page.keyboard.press("Control+k");
+  await page.locator("#global-search").fill("редактор ролей");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/manage/roles",
+  );
+  await page.keyboard.press("Escape");
   await expect(
     page.getByRole("region", { name: "Таблица рабочей очереди" }),
   ).toContainText("Приказ для рабочей очереди");
