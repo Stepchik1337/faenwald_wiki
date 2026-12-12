@@ -53,13 +53,11 @@ export function AdminShell({
   groups,
   name,
   guide,
-  administration,
 }: {
   children: ReactNode;
   groups: OfficeGroup[];
   name: string;
   guide: boolean;
-  administration: boolean;
 }) {
   const pathname = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
@@ -119,12 +117,12 @@ export function AdminShell({
           <AdminIcon name="menu" />
         </button>
         <Link
-          href={administration ? "/manage" : "/admin"}
+          href="/"
           className="admin-brand"
-          aria-label="FAENWALD WIKI"
+          aria-label="Faenwald Project — главная страница вики"
         >
           <Monogram />
-          <span>FAENWALD WIKI</span>
+          <span>Faenwald Project</span>
         </Link>
         <form action="/catalog" role="search">
           <input
