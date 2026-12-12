@@ -213,7 +213,22 @@ export async function readOrder(
           )
         )[0]?.id ?? null)
       : null;
+    const linkedEffect =
+      !administrative &&
+      full &&
+      verdicts.length &&
+      allows(actor, "effects.history.read") &&
+      (allows(actor, "effects.read.all") ||
+        owns(actor, state?.membership, "effects.read.own"))
+        ? (
+            await rows<{ id: string }>(
+              tx,
+              sql`SELECT e.id FROM game_effects e JOIN game_verdicts v ON v.id=e.verdict_id WHERE v.order_id=${order.id} AND e.state_id=${order.state_id}`,
+            )
+          )[0]?.id
+        : undefined;
     return {
+      linkedEffect,
       order,
       revisions,
       history,

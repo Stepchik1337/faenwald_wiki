@@ -1,3 +1,4 @@
+import { PlayerShell } from "@/components/player/PlayerShell";
 import { notFound } from "next/navigation";
 import { currentAccount } from "@/server/auth";
 import { listOrders } from "@/server/game-orders";
@@ -14,5 +15,12 @@ export default async function Page({
   const account = await currentAccount();
   const data = await listOrders(account?.id ?? null, id, await searchParams);
   if (!data) notFound();
-  return <OrderRegister data={data} />;
+  return (
+    <PlayerShell id={id} section="orders">
+      <OrderRegister
+        data={data}
+        draftsOnly={!!data.actorId && (await searchParams).view === "drafts"}
+      />
+    </PlayerShell>
+  );
 }

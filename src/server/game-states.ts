@@ -300,7 +300,7 @@ export async function stateMembers(actor: Account, id: string) {
   return rows<{ id: string; handle: string; access: "OWNER" | "MANAGER" }>(
     db,
     sql`
-    SELECT u.id,coalesce(u.login,u.email) AS handle,m.access FROM game_state_members m JOIN users u ON u.id=m.user_id
+    SELECT u.id,coalesce(u.login,u.name) AS handle,m.access FROM game_state_members m JOIN users u ON u.id=m.user_id
     WHERE m.state_id=${id} ORDER BY m.access DESC,handle`,
   );
 }

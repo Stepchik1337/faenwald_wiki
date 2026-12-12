@@ -1,3 +1,4 @@
+import { PlayerShell } from "@/components/player/PlayerShell";
 import { notFound } from "next/navigation";
 import { requirePageAccount } from "@/server/auth";
 import { listEffects } from "@/server/game-effects";
@@ -14,5 +15,9 @@ export default async function Page({
   const { id } = await params;
   const data = await listEffects(actor.id, id, await searchParams);
   if (!data) notFound();
-  return <EffectWorkspace data={data} />;
+  return (
+    <PlayerShell id={id} section="effects">
+      <EffectWorkspace data={data} />
+    </PlayerShell>
+  );
 }

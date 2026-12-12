@@ -347,13 +347,43 @@ export function ReportEditor({
   }, [cache, dirty, editing, hydrated, input]);
 
   useEffect(() => {
-    if (!editing || !dirty || durable) return;
+    if (!editing || !dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = "";
     };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    const leave = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (
+        !(link instanceof HTMLAnchorElement) ||
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        link.target
+      )
+        return;
+      if (durable && !link.closest(".player-context")) return;
+      if (
+        !window.confirm(
+          durable
+            ? "Отчёт сохранён только на этом устройстве. Переключить государство?"
+            : "Есть несохранённые данные отчёта. Покинуть страницу?",
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    if (!durable) window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", leave, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", leave, true);
+    };
   }, [dirty, durable, editing]);
 
   function select(key: Section) {

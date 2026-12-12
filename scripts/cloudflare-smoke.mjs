@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="UX-03"';
+const marker = 'data-release="UX-04"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -13,7 +13,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     const version = response.headers.get("x-faenwald-worker-version");
     if (response.ok && version && (await response.text()).includes(marker)) {
-      for (const path of ["/manage", "/admin"]) {
+      for (const path of ["/manage", "/admin", "/profile", "/states/new"]) {
         const response = await fetch(new URL(path, url), {
           redirect: "manual",
           signal: AbortSignal.timeout(10_000),
@@ -28,8 +28,10 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
             path + " did not redirect anonymous requests to login.",
           );
       }
-      console.log("Production /manage and /admin require authentication.");
-      console.log("Production /states is serving UX-03.");
+      console.log(
+        "Production management, profile and creation pages require authentication.",
+      );
+      console.log("Production /states is serving UX-04.");
       console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;

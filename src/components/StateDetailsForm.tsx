@@ -27,7 +27,7 @@ export function StateDetailsForm({
       method={id ? "PATCH" : "POST"}
       data={(fields) => (id ? { action: "edit", state: fields } : fields)}
       label={id ? "Сохранить сведения" : "Создать черновик"}
-      warnDirty={!id}
+      warnDirty
       validate={
         !id
           ? (input) => {

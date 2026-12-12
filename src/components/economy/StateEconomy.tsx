@@ -1,5 +1,7 @@
 "use client";
 
+import { MetricStrip } from "../ui/Workspace";
+import { stateEconomySchema } from "@/domain/game-states";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -93,7 +95,7 @@ function Summary({
         >
           {number(totals?.closing)}
         </strong>
-        <dl className="economy-metrics">
+        <MetricStrip className="economy-metrics" label="Расчёт за ход">
           <Metric label="Общее население" value={result.population} />
           <Metric label="Эффективное население" value={result.effective} />
           <Metric label="Налоговый доход домена" value={domain.result?.tax} />
@@ -105,7 +107,7 @@ function Summary({
           <Metric label="Совокупные расходы" value={totals?.expenses} />
           <Metric label="Чистый доход" value={totals?.net} signed />
           <Metric label="Казна до хода" value={opening} signed />
-        </dl>
+        </MetricStrip>
         {!totals && (
           <>
             {domain.issues.length > 0 && (
@@ -231,6 +233,7 @@ export function StateEconomy({
   links: Record<string, string>;
   modifiers?: ModifierContext;
   saved?: {
+    actorId?: string;
     id: string;
     input: StateEconomyInput;
     version: number;
@@ -252,6 +255,41 @@ export function StateEconomy({
       : value,
   );
   const dirty = Boolean(baseline && draft !== JSON.stringify(baseline.input));
+  const cacheKey =
+    baseline?.actorId && baseline.editable
+      ? "faenwald:calculation:" +
+        baseline.actorId +
+        ":" +
+        baseline.id +
+        ":" +
+        baseline.version
+      : null;
+  const [readyKey, setReadyKey] = useState<string | null>(null);
+  const [local, setLocal] = useState(false);
+  useEffect(() => {
+    if (!cacheKey) return;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const restored = stateEconomySchema.safeParse(JSON.parse(cached));
+        if (restored.success) setInput(restored.data);
+      }
+    } catch {
+      setLocal(false);
+    }
+    setReadyKey(cacheKey);
+  }, [cacheKey]);
+  useEffect(() => {
+    if (!cacheKey || readyKey !== cacheKey) return;
+    try {
+      const store = dirty && stateEconomySchema.safeParse(input).success;
+      if (store) sessionStorage.setItem(cacheKey, draft);
+      else sessionStorage.removeItem(cacheKey);
+      setLocal(store);
+    } catch {
+      setLocal(false);
+    }
+  }, [dirty, input, draft, cacheKey, readyKey]);
   const allowDeficit = Boolean(saved && !saved.editable);
   const baseResult = calculateState(input, allowDeficit);
   const impact = modifiers && applyModifiers(input, modifiers);
@@ -347,6 +385,14 @@ export function StateEconomy({
         setInput(data.input);
         router.refresh();
       }
+      if (cacheKey) {
+        try {
+          sessionStorage.removeItem(cacheKey);
+        } catch {
+          /* storage unavailable */
+        }
+      }
+      setLocal(false);
       setState(reload ? "loaded" : "saved");
     } catch (failure) {
       setError(
@@ -402,6 +448,13 @@ export function StateEconomy({
                   Загрузить сохранение
                 </button>
               </div>
+              {dirty && (
+                <small>
+                  {local
+                    ? "Локальный черновик в этой вкладке. Для сброса загрузите сохранение."
+                    : "Локальная копия недоступна. Перед уходом проверьте и сохраните данные."}
+                </small>
+              )}
               <small>Сохранение показателей не завершает ход.</small>
             </>
           ) : (

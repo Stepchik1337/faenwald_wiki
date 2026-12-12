@@ -194,8 +194,15 @@ export function PlayerDraft({
       )
         return;
       if (
-        !persist() &&
-        !window.confirm("Текст не сохранён на устройстве. Покинуть редактор?")
+        !persist()
+          ? !window.confirm(
+              "Текст не сохранён на устройстве. Покинуть редактор?",
+            )
+          : storedKey.current &&
+            event.target.closest(".player-context") &&
+            !window.confirm(
+              "Черновик приказа сохранён на устройстве. Сменить государство?",
+            )
       ) {
         event.preventDefault();
         event.stopPropagation();

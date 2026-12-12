@@ -1,3 +1,4 @@
+import { PlayerShell } from "@/components/player/PlayerShell";
 import { registryReturn } from "@/domain/registry-navigation";
 import { notFound } from "next/navigation";
 import { currentAccount } from "@/server/auth";
@@ -20,13 +21,15 @@ export default async function Page({
       ? (await listOrders(account?.id ?? null, id, {}))?.turns
       : undefined;
   return (
-    <OrderDocument
-      data={data}
-      turns={turns}
-      registryBack={registryReturn(
-        (await searchParams).registryFrom,
-        `/states/${id}/orders`,
-      )}
-    />
+    <PlayerShell id={id} section="orders">
+      <OrderDocument
+        data={data}
+        turns={turns}
+        registryBack={registryReturn(
+          (await searchParams).registryFrom,
+          `/states/${id}/orders`,
+        )}
+      />
+    </PlayerShell>
   );
 }
