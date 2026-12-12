@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 test("the office links the registry, historical turn and private review", async ({
   page,
   baseURL,
+  browser,
 }, info) => {
   test.skip(
     !process.env.LOCAL_E2E || !process.env.E2E_ORDINARY,
@@ -78,14 +79,42 @@ test("the office links the registry, historical turn and private review", async 
     ).ok(),
   ).toBe(true);
 
+  expect(
+    (
+      await page.request.post("/api/states", {
+        headers: { origin },
+        data: {
+          name: "Лесная марка " + randomUUID().slice(0, 8),
+          shortName: "Марка",
+          government: "Княжество",
+          ruler: "Ада",
+          capital: "Марк",
+          description: "",
+        },
+      })
+    ).status(),
+  ).toBe(201);
+
+  const orderId = randomUUID();
+  const order = await page.request.post(`/api/states/${id}/orders/${orderId}`, {
+    headers: { origin },
+    data: {
+      action: "submit",
+      turn: turnId,
+      title: "Приказ для рабочей очереди",
+      body: "Тестовый приказ",
+    },
+  });
+  expect(order.ok()).toBe(true);
+
   async function layouts(tag: string) {
     if (info.project.name !== "chromium") return;
     for (const [width, height] of [
       [1920, 1080],
       [1440, 900],
-      [1280, 720],
+      [1024, 768],
       [768, 1024],
-      [390, 844],
+      [360, 800],
     ]) {
       await page.setViewportSize({ width, height });
       await expect
@@ -106,9 +135,62 @@ test("the office links the registry, historical turn and private review", async 
   await expect(
     page.getByRole("link", { name: "Ожидают активации", exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Основные разделы" }),
+  ).toHaveCount(0);
+  await expect(page.getByRole("search")).toHaveCount(1);
+  await expect(
+    page.getByRole("region", { name: "Таблица рабочей очереди" }),
+  ).toContainText("Приказ для рабочей очереди");
+  if (info.project.name === "chromium") {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole("button", { name: "Свернуть меню" }).click();
+    await page
+      .locator(".admin-sidebar")
+      .getByRole("link", { name: "Статьи", exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "Развернуть меню" }),
+    ).toBeVisible();
+    await page
+      .locator(".admin-sidebar")
+      .getByRole("link", { name: "Административный центр", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Развернуть меню" }).click();
+  }
   await layouts("overview");
+  await page.goto(
+    "/manage?queueType=order&queueStatus=SUBMITTED&queueState=" +
+      encodeURIComponent(name) +
+      "#queue",
+  );
+  const queueRow = page
+    .getByRole("region", { name: "Таблица рабочей очереди" })
+    .getByRole("row")
+    .filter({ hasText: name });
+  await expect(queueRow).toContainText("Подан");
+  await queueRow
+    .getByRole("link", { name: "Приказ для рабочей очереди" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Приказ для рабочей очереди" }),
+  ).toBeVisible();
   await page
-    .getByRole("navigation", { name: "Инструменты управления" })
+    .getByRole("link", { name: "К рабочей очереди", exact: false })
+    .click();
+  await expect(page).toHaveURL(/queueType=order/);
+  const drawer = page.getByRole("button", {
+    name: "Открыть административную навигацию",
+  });
+  if (await drawer.isVisible()) {
+    await drawer.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await drawer.click();
+  }
+  await page
+    .getByRole("navigation", { name: "Административная навигация" })
     .getByRole("link", { name: "Государства", exact: true })
     .click();
   await page.getByLabel("Государство", { exact: true }).fill(name);
@@ -137,4 +219,64 @@ test("the office links the registry, historical turn and private review", async 
   await expect(page.getByRole("row").filter({ hasText: name })).toContainText(
     "Просмотрен",
   );
+
+  const handle = "office_" + randomUUID().slice(0, 8);
+  const password = "isolated-office-test-password";
+  const limited = await browser.newContext({ baseURL });
+  try {
+    expect(
+      (
+        await limited.request.post("/api/register", {
+          headers: { origin },
+          data: { login: handle, password, confirmation: password },
+        })
+      ).status(),
+    ).toBe(201);
+    await page.goto("/manage/users?q=" + handle);
+    const userLink = await page
+      .getByRole("link", { name: handle, exact: true })
+      .getAttribute("href");
+    expect(userLink).toBeTruthy();
+    expect(
+      (
+        await page.request.patch("/api/game-admin", {
+          headers: { origin },
+          data: {
+            kind: "direct",
+            userId: userLink!.split("/").at(-1),
+            permission: "users.read",
+            grant: true,
+          },
+        })
+      ).ok(),
+    ).toBe(true);
+    const observer = await limited.newPage();
+    await observer.setViewportSize({ width: 1280, height: 850 });
+    await observer.goto("/login");
+    await observer.getByLabel("Логин или email", { exact: true }).fill(handle);
+    await observer.getByLabel("Пароль", { exact: true }).fill(password);
+    await observer.getByRole("button", { name: "Войти", exact: true }).click();
+    await expect(observer).toHaveURL("/profile");
+    await observer.goto("/manage");
+    const nav = observer.getByRole("navigation", {
+      name: "Административная навигация",
+    });
+    await expect(nav.getByRole("link", { name: "Пользователи" })).toBeVisible();
+    await expect(
+      nav.getByRole("link", { name: "Игровые приказы" }),
+    ).toHaveCount(0);
+    await expect(
+      observer.getByText("Для ваших полномочий нет реестров рабочей очереди."),
+    ).toBeVisible();
+    if (info.project.name === "chromium")
+      await observer.screenshot({
+        path: info.outputPath("office-restricted-1280x850.png"),
+      });
+    await observer.goto("/manage/orders");
+    await expect(
+      observer.getByRole("heading", { name: "Раздел недоступен" }),
+    ).toBeVisible();
+  } finally {
+    await limited.close();
+  }
 });

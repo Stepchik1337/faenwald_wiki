@@ -238,10 +238,12 @@ export function OrderRegister({
 export function OrderDocument({
   data,
   admin = false,
+  officeBack,
   turns = [],
 }: {
   data: NonNullable<Awaited<ReturnType<typeof readOrder>>>;
   admin?: boolean;
+  officeBack?: string | null;
   turns?: { id: string; number: number; status: string }[];
 }) {
   const { order, revisions, history, verdicts } = data;
@@ -249,8 +251,13 @@ export function OrderDocument({
   return (
     <section className="game-office order-office">
       <div className="game-actions">
-        <Link href={admin ? "/manage/orders" : path}>
-          ← {admin ? "Очередь приказов" : "Канцелярия"}
+        <Link href={officeBack ?? (admin ? "/manage/orders" : path)}>
+          ←{" "}
+          {officeBack
+            ? "К рабочей очереди"
+            : admin
+              ? "Очередь приказов"
+              : "Канцелярия"}
         </Link>
         {admin && data.next && (
           <Link href={`/manage/orders/${data.next}`}>

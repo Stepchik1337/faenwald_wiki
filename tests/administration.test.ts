@@ -121,6 +121,71 @@ it("counts each active state once and hides unrelated authority", async () => {
   expect(await readOfficeRegistry(clerk, {}, 0, true)).toBeNull();
 });
 
+it("filters and paginates the shared work queue after applying authorization", async () => {
+  const { changeOrder } = await import("@/server/game-orders");
+  const { officeNavigation } = await import("@/domain/office-navigation");
+  const { queueReturn } = await import("@/domain/office-queue");
+  for (let i = 0; i < 11; i++) {
+    await changeOrder(player, waiting, randomUUID(), {
+      action: "submit",
+      turn: current,
+      title: "Приказ " + i,
+      body: "Тестовая запись",
+    });
+  }
+  const filters = {
+    queueType: "order",
+    queueStatus: "SUBMITTED",
+    queueTurn: current,
+    queueState: "ВЕРХНЯЯ",
+  };
+  const a = (await readOfficeOverview(ordinary, filters))!.queue!;
+  const b = (await readOfficeOverview(ordinary, {
+    ...filters,
+    queuePage: "2",
+  }))!.queue!;
+  expect(a).toMatchObject({
+    total: 11,
+    page: 1,
+    items: expect.arrayContaining([{ ...a.items[0], state_id: waiting }]),
+  });
+  expect(a.items).toHaveLength(10);
+  expect(b.items).toHaveLength(1);
+  expect(a.items.map((row) => row.item_id)).not.toContain(b.items[0].item_id);
+  expect(
+    (
+      await readOfficeOverview(ordinary, {
+        queueType: "report",
+        queueStatus: "overdue",
+        queueTurn: first,
+      })
+    )?.queue?.items,
+  ).toMatchObject([{ state_id: delayed, turn: 1 }]);
+  expect(
+    (
+      await readOfficeOverview(ordinary, {
+        queueType: "report",
+        queueStatus: "unreviewed",
+      })
+    )?.queue?.items,
+  ).toMatchObject([{ item_id: submitted }]);
+  expect((await readOfficeOverview(clerk, filters))?.queue).toMatchObject({
+    total: 0,
+    items: [],
+    sections: [],
+  });
+  const judgeAccount = (await loadAccount(judge))!;
+  const menu = officeNavigation(judgeAccount).flatMap(({ links }) =>
+    links.map(({ href }) => href),
+  );
+  expect(menu).toContain("/manage/reports");
+  expect(menu).not.toContain("/manage/roles");
+  expect(queueReturn("//example.com/manage")).toBeNull();
+  expect(queueReturn("/manage?queueType=order&queuePage=2&ignored=1")).toBe(
+    "/manage?queueType=order&queuePage=2#queue",
+  );
+});
+
 it("filters by Unicode state and owner, honors debt and sorts only authorized economy", async () => {
   expect(
     (

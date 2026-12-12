@@ -32,7 +32,7 @@ const paths: Record<
   external: "M13 3h8v8m0-8L10 14m11 1v6H3V3h6",
 };
 
-export function AdminIcon({ name }: { name: keyof typeof paths }) {
+function AdminIcon({ name }: { name: keyof typeof paths }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -143,15 +143,17 @@ export function AdminShell({
           >
             <AdminIcon name="external" />
           </Link>
-          {guide && (
-            <Link
-              href="/admin/guide"
-              aria-label="Руководство администратора"
-              title="Руководство администратора"
-            >
-              <AdminIcon name="help" />
-            </Link>
-          )}
+          <Link
+            href={
+              guide
+                ? "/admin/guide"
+                : "https://github.com/Stepchik1337/faenwald_wiki/blob/main/docs/administration-office.md"
+            }
+            aria-label="Руководство администратора"
+            title="Руководство администратора"
+          >
+            <AdminIcon name="help" />
+          </Link>
           <AccountMenu name={name} administration={false} />
         </div>
       </header>
