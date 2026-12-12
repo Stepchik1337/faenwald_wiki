@@ -1,0 +1,60 @@
+name: F-12.04 verification
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/f1204-verification.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, mobile]
+    env:
+      TURSO_DATABASE_URL: file:./.local-db.sqlite
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: local-browser-test-fixture
+      LOCAL_E2E: '1'
+      E2E_ORDINARY: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 0ad32ee24990bf7ac6978d4afd561c21472f8a26
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - if: matrix.project == 'chromium'
+        run: npm test && npm run typecheck
+      - run: npx playwright install chromium
+      - run: npm run db:migrate && npm run admin:local && npm run db:seed
+      - run: ORDINARY_LOGIN=admin@faenwald.local npm run admin:ordinary
+      - run: npm run build
+      - name: Run browser scenarios
+        run: |
+          echo "::add-mask::$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          export E2E_ADMIN_EMAIL="$(sed -n 's/^Email: //p' .local-credentials.txt)"
+          export E2E_ADMIN_PASSWORD="$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          npm run start > /tmp/f1204-server.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3000/states -o /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:e2e -- --project ${{ matrix.project }} --retries=2
+      - if: always() && matrix.project == 'chromium'
+        uses: actions/upload-artifact@v6
+        with:
+          name: f1204-layouts
+          path: |
+            test-results/**/stability-*.png
+            test-results/**/orders-*.png
+            test-results/**/reforms-*.png
+            test-results/**/effects-*.png
+            test-results/**/reports-*.png
+            test-results/**/office-*.png
+          if-no-files-found: warn
