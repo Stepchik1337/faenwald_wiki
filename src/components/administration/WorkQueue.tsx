@@ -1,3 +1,10 @@
+import {
+  DataTable,
+  StatusBadge,
+  Tabs,
+  FilterBar,
+  EmptyState,
+} from "@/components/ui/Workspace";
 import Link from "next/link";
 import { officeHref } from "@/domain/administration";
 import {
@@ -41,7 +48,7 @@ export function WorkQueue({ queue }: { queue: Queue }) {
         </p>
       ) : (
         <>
-          <nav className="admin-queue-tabs" aria-label="Тип задачи">
+          <Tabs className="admin-queue-tabs" label="Тип задачи">
             <Link
               aria-current={!filters.queueType ? "page" : undefined}
               href={queueHref({
@@ -67,11 +74,10 @@ export function WorkQueue({ queue }: { queue: Queue }) {
                 {queueTypes[key]}
               </Link>
             ))}
-          </nav>
-          <form
-            className="admin-queue-filters"
+          </Tabs>
+          <FilterBar
             action="/manage#queue"
-            aria-label="Фильтры рабочей очереди"
+            filters={{ ...filters, queuePage: undefined }}
           >
             {filters.queueType && (
               <input type="hidden" name="queueType" value={filters.queueType} />
@@ -125,51 +131,48 @@ export function WorkQueue({ queue }: { queue: Queue }) {
                 Сбросить
               </Link>
             </div>
-          </form>
+          </FilterBar>
           {items.length ? (
-            <div
-              className="admin-queue-scroll"
-              tabIndex={0}
-              role="region"
-              aria-label="Таблица рабочей очереди"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Государство</th>
-                    <th scope="col">Задача</th>
-                    <th scope="col">Статус</th>
-                    <th scope="col">Ход</th>
-                    <th scope="col">Ответственный</th>
+            <DataTable label="Таблица рабочей очереди">
+              <thead>
+                <tr>
+                  <th scope="col">Государство</th>
+                  <th scope="col">Задача</th>
+                  <th scope="col">Статус</th>
+                  <th className="fw-number" scope="col">
+                    Ход
+                  </th>
+                  <th scope="col">Ответственный</th>
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((item) => (
+                  <tr key={item.kind + ":" + item.status + ":" + item.item_id}>
+                    <td>{item.state_name}</td>
+                    <td>
+                      <Link href={itemPath(item, back)}>{item.title}</Link>
+                      <small>{queueTypes[item.kind]}</small>
+                    </td>
+                    <td>
+                      <StatusBadge
+                        tone={
+                          item.status === "overdue" ||
+                          item.status === "attention"
+                            ? "critical"
+                            : "warning"
+                        }
+                      >
+                        {queueStatuses[item.status].label}
+                      </StatusBadge>
+                    </td>
+                    <td className="fw-number">{item.turn ?? "—"}</td>
+                    <td>{item.assignee ?? "—"}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr
-                      key={item.kind + ":" + item.status + ":" + item.item_id}
-                    >
-                      <td>{item.state_name}</td>
-                      <td>
-                        <Link href={itemPath(item, back)}>{item.title}</Link>
-                        <small>{queueTypes[item.kind]}</small>
-                      </td>
-                      <td>
-                        <span
-                          className="admin-task-status"
-                          data-status={item.status}
-                        >
-                          {queueStatuses[item.status].label}
-                        </span>
-                      </td>
-                      <td>{item.turn ?? "—"}</td>
-                      <td>{item.assignee ?? "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </DataTable>
           ) : (
-            <p className="admin-empty">По выбранным условиям задач нет.</p>
+            <EmptyState>По выбранным условиям задач нет.</EmptyState>
           )}
           <div className="admin-queue-foot">
             <span>

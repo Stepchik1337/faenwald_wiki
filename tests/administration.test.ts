@@ -122,10 +122,10 @@ it("counts each active state once and hides unrelated authority", async () => {
 });
 
 it("filters and paginates the shared work queue after applying authorization", async () => {
-  const { changeOrder } = await import("@/server/game-orders");
+  const { changeOrder, listOrders } = await import("@/server/game-orders");
   const { officeNavigation } = await import("@/domain/office-navigation");
   const { queueReturn } = await import("@/domain/office-queue");
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 31; i++) {
     await changeOrder(player, waiting, randomUUID(), {
       action: "submit",
       turn: current,
@@ -142,13 +142,31 @@ it("filters and paginates the shared work queue after applying authorization", a
   const a = (await readOfficeOverview(ordinary, filters))!.queue!;
   const b = (await readOfficeOverview(ordinary, {
     ...filters,
-    queuePage: "2",
+    queuePage: "4",
   }))!.queue!;
   expect(a).toMatchObject({
-    total: 11,
+    total: 31,
     page: 1,
     items: expect.arrayContaining([{ ...a.items[0], state_id: waiting }]),
   });
+  const firstPage = await listOrders(ordinary, null, {
+    state: waiting,
+    turn: current,
+    page: "1",
+  });
+  const secondPage = await listOrders(ordinary, null, {
+    state: waiting,
+    turn: current,
+    page: "2",
+  });
+  expect(firstPage?.items).toHaveLength(31);
+  expect(secondPage?.items).toHaveLength(1);
+  expect(firstPage?.items.slice(0, 30).map(({ id }) => id)).not.toContain(
+    secondPage?.items[0].id,
+  );
+  expect(
+    await listOrders(clerk, null, { state: waiting, page: "2" }),
+  ).toBeNull();
   expect(a.items).toHaveLength(10);
   expect(b.items).toHaveLength(1);
   expect(a.items.map((row) => row.item_id)).not.toContain(b.items[0].item_id);

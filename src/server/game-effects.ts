@@ -549,9 +549,9 @@ export async function readEffectHistory(actorId: string, id: string) {
       )
     )
       return null;
-    return rows<Revision>(
+    return rows<Revision & { state_id: string }>(
       tx,
-      sql`SELECT * FROM game_effect_revisions WHERE effect_id=${id} ORDER BY version DESC`,
+      sql`SELECT *,${header.state_id} AS state_id FROM game_effect_revisions WHERE effect_id=${id} ORDER BY version DESC`,
     );
   }, "read");
 }

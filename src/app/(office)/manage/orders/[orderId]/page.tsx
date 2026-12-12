@@ -1,3 +1,4 @@
+import { registryReturn } from "@/domain/registry-navigation";
 import { queueReturn } from "@/domain/office-queue";
 import { notFound } from "next/navigation";
 import { requirePageAccount } from "@/server/auth";
@@ -9,17 +10,19 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ orderId: string }>;
-  searchParams: Promise<{ officeFrom?: string }>;
+  searchParams: Promise<{ officeFrom?: string; registryFrom?: string }>;
 }) {
   const { orderId } = await params;
   const actor = await requirePageAccount();
   const data = await readOrder(actor.id, orderId, undefined, true);
   if (!data) notFound();
+  const q = await searchParams;
   return (
     <OrderDocument
       data={data}
       admin
-      officeBack={queueReturn((await searchParams).officeFrom)}
+      registryBack={registryReturn(q.registryFrom, "/manage/orders")}
+      officeBack={queueReturn(q.officeFrom)}
     />
   );
 }

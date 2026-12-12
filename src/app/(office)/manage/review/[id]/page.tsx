@@ -1,9 +1,11 @@
+import { DataTable } from "@/components/ui/Workspace";
+import { registryReturn } from "@/domain/registry-navigation";
 import { queueReturn } from "@/domain/office-queue";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { number } from "@/domain/economy/format";
-import { reviewLabels } from "@/domain/administration";
+import { officeHref, reviewLabels } from "@/domain/administration";
 import { requirePageAccount } from "@/server/auth";
 import { readAdjudication } from "@/server/administration";
 import { ReviewNoteForm } from "@/components/administration/ReviewNoteForm";
@@ -26,7 +28,7 @@ export default async function ReviewPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ officeFrom?: string }>;
+  searchParams: Promise<{ officeFrom?: string; registryFrom?: string }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -34,7 +36,14 @@ export default async function ReviewPage({
   const data = await readAdjudication(actor.id, id);
   if (!data) notFound();
   const { report, notes } = data;
-  const back = queueReturn((await searchParams).officeFrom);
+  const q = await searchParams;
+  const back = queueReturn(q.officeFrom);
+  const from = registryReturn(q.registryFrom, "/manage/reports");
+  const related = (target: string) =>
+    officeHref("/manage/review/" + target, {
+      officeFrom: back ?? undefined,
+      registryFrom: from ?? undefined,
+    });
   const last = notes[0];
   const baseline = report.report_baseline;
   const input = report.report_input;
@@ -57,7 +66,7 @@ export default async function ReviewPage({
   return (
     <section className="game-office office-page">
       <nav className="game-actions" aria-label="Связанные отчёты">
-        <Link href={back ?? "/manage/reports"}>
+        <Link href={back ?? from ?? "/manage/reports"}>
           {back ? "← К рабочей очереди" : "← Контроль отчётности"}
         </Link>
         {actor.permissions.includes("state.read.all") && (
@@ -66,12 +75,10 @@ export default async function ReviewPage({
           </Link>
         )}
         {report.previous && (
-          <Link href={`/manage/review/${report.previous}`}>
-            Предыдущий отчёт
-          </Link>
+          <Link href={related(report.previous)}>Предыдущий отчёт</Link>
         )}
         {report.next && (
-          <Link href={`/manage/review/${report.next}`}>Следующий отчёт</Link>
+          <Link href={related(report.next)}>Следующий отчёт</Link>
         )}
       </nav>
       <header className="office-masthead">
@@ -85,69 +92,63 @@ export default async function ReviewPage({
           </p>
         </div>
       </header>
-      <div className="office-tablebox">
-        <table className="office-table">
-          <thead>
-            <tr>
-              <th>Показатель</th>
-              <th>До хода</th>
-              <th>После хода</th>
-              <th>Изменение</th>
+      <DataTable label="Динамика показателей">
+        <thead>
+          <tr>
+            <th>Показатель</th>
+            <th>До хода</th>
+            <th>После хода</th>
+            <th>Изменение</th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparison.map(({ label, before, after }) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{number(before)}</td>
+              <td>{number(after)}</td>
+              <td>
+                {after !== undefined && after > before && "+"}
+                {number(after === undefined ? null : after - before)}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {comparison.map(({ label, before, after }) => (
-              <tr key={label}>
-                <th scope="row">{label}</th>
-                <td>{number(before)}</td>
-                <td>{number(after)}</td>
-                <td>
-                  {after !== undefined && after > before && "+"}
-                  {number(after === undefined ? null : after - before)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DataTable>
       {(["domain", "vassals"] as const).map((region) => (
         <details className="office-details" key={region}>
           <summary>
             {region === "domain" ? "Домен" : "Вассалы"} · исходные и введённые
             показатели
           </summary>
-          <div className="office-tablebox">
-            <table className="office-table">
-              <thead>
-                <tr>
-                  <th>Показатель</th>
-                  <th>Исходное</th>
-                  <th>Введено</th>
-                  <th>Итог</th>
+          <DataTable label={region === "domain" ? "Домен" : "Вассалы"}>
+            <thead>
+              <tr>
+                <th>Показатель</th>
+                <th>Исходное</th>
+                <th>Введено</th>
+                <th>Итог</th>
+              </tr>
+            </thead>
+            <tbody>
+              {fields.map(([label, field, scale]) => (
+                <tr key={field}>
+                  <th scope="row">{label}</th>
+                  <td>{number(baseline[region][field] * scale)}</td>
+                  <td>{number(input[region][field] * scale)}</td>
+                  <td>{number(final ? final[region][field] * scale : null)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {fields.map(([label, field, scale]) => (
-                  <tr key={field}>
-                    <th scope="row">{label}</th>
-                    <td>{number(baseline[region][field] * scale)}</td>
-                    <td>{number(input[region][field] * scale)}</td>
-                    <td>
-                      {number(final ? final[region][field] * scale : null)}
-                    </td>
-                  </tr>
-                ))}
-                {region === "vassals" && (
-                  <tr>
-                    <th scope="row">Доля сюзерена, %</th>
-                    <td>{number(baseline.vassals.share * 100)}</td>
-                    <td>{number(input.vassals.share * 100)}</td>
-                    <td>{number(final ? final.vassals.share * 100 : null)}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+              ))}
+              {region === "vassals" && (
+                <tr>
+                  <th scope="row">Доля сюзерена, %</th>
+                  <td>{number(baseline.vassals.share * 100)}</td>
+                  <td>{number(input.vassals.share * 100)}</td>
+                  <td>{number(final ? final.vassals.share * 100 : null)}</td>
+                </tr>
+              )}
+            </tbody>
+          </DataTable>
         </details>
       ))}
       <details className="office-details">

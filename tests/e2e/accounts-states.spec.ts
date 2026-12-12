@@ -14,7 +14,7 @@ test("a player can register, save a state, log out and reload private data", asy
   page,
   browser,
   baseURL,
-}) => {
+}, info) => {
   const origin = new URL(baseURL!).origin;
   const handle = "state_" + randomUUID().slice(0, 12);
   await page.goto("/register");
@@ -43,15 +43,58 @@ test("a player can register, save a state, log out and reload private data", asy
   await page
     .getByRole("link", { name: "Создать государство", exact: true })
     .click();
-  await page.getByLabel("Название государства").fill("Долина " + handle);
+  if (info.project.name === "chromium") {
+    const viewport = page.viewportSize()!;
+    await expect(
+      page.getByRole("heading", { name: "Создать государство", exact: true }),
+    ).toBeVisible();
+    for (const [width, height] of [
+      [360, 800],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      await page.setViewportSize({ width, height });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: info.outputPath(`ux03-create-${width}.png`),
+        fullPage: true,
+      });
+    }
+    await page.setViewportSize(viewport);
+  }
+  await page.getByLabel("Название государства").fill("   ");
   await page.getByLabel("Краткое наименование").fill("Долина");
   await page.getByLabel("Форма правления").fill("Княжество");
   await page.getByLabel("Имя правителя").fill("Алев");
   await page.getByLabel("Столица").fill("Арден");
   await page.getByRole("button", { name: "Создать черновик" }).click();
+  await expect(page.getByLabel("Название государства")).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(
+    page.getByText("Заполните поле.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Столица")).toHaveValue("Арден");
+  await page.getByLabel("Название государства").fill("Долина " + handle);
+  page.once("dialog", async (dialog) => {
+    expect(dialog.message()).toContain("несохранённые данные");
+    await dialog.dismiss();
+  });
+  await page
+    .getByRole("link", { name: "Мои государства", exact: false })
+    .last()
+    .click();
+  await expect(page).toHaveURL("/states/new");
+  await page.getByRole("button", { name: "Создать черновик" }).click();
   await expect(
     page.getByRole("heading", { name: "Долина " + handle }),
   ).toBeVisible();
+  await expect(page.getByText("Черновик государства создан.")).toBeVisible();
   const statePath = new URL(page.url()).pathname;
   const id = statePath.split("/").pop()!;
   const api = "/api/states/" + id + "/economy";
@@ -326,9 +369,12 @@ test("ordinary can stage, cancel and save role permissions and filter the audit 
     .getByLabel("Дата (UTC)")
     .fill(new Date().toISOString().slice(0, 10));
   await audit.getByRole("button", { name: "Найти" }).click();
-  await expect(
-    audit.getByText("Создание государства ·", { exact: false }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/[?&]action=state.create/);
+  const event = audit.getByRole("rowheader", {
+    name: "Создание государства · " + handle,
+  });
+  await expect(event).toBeVisible();
+  await expect(audit.getByRole("rowheader")).toHaveCount(1);
   await expect(
     audit.getByRole("link", { name: "Земля " + suffix }),
   ).toBeVisible();

@@ -1,3 +1,4 @@
+import { registryReturn } from "@/domain/registry-navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auditEventName } from "@/domain/game-audit";
@@ -23,8 +24,10 @@ import {
 
 export default async function UserCard({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ registryFrom?: string }>;
 }) {
   const actor = await requirePageAccount();
   const { id } = await params;
@@ -64,7 +67,14 @@ export default async function UserCard({
     );
   return (
     <section className="game-office">
-      <Link href="/manage/users">← Пользователи</Link>
+      <Link
+        href={
+          registryReturn((await searchParams).registryFrom, "/manage/users") ??
+          "/manage/users"
+        }
+      >
+        ← Пользователи
+      </Link>
       <h1>{account.handle}</h1>
       <dl className="game-facts">
         <div>

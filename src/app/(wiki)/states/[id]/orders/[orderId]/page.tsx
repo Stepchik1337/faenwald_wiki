@@ -1,3 +1,4 @@
+import { registryReturn } from "@/domain/registry-navigation";
 import { notFound } from "next/navigation";
 import { currentAccount } from "@/server/auth";
 import { listOrders, readOrder } from "@/server/game-orders";
@@ -5,8 +6,10 @@ import { OrderDocument } from "@/components/orders/OrderPages";
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; orderId: string }>;
+  searchParams: Promise<{ registryFrom?: string }>;
 }) {
   const { id, orderId } = await params;
   const account = await currentAccount();
@@ -16,5 +19,14 @@ export default async function Page({
     data.canRevise && data.order.status === "RETURNED"
       ? (await listOrders(account?.id ?? null, id, {}))?.turns
       : undefined;
-  return <OrderDocument data={data} turns={turns} />;
+  return (
+    <OrderDocument
+      data={data}
+      turns={turns}
+      registryBack={registryReturn(
+        (await searchParams).registryFrom,
+        `/states/${id}/orders`,
+      )}
+    />
+  );
 }

@@ -17,6 +17,7 @@ export default async function Page({
   return (
     <EffectWorkspace
       data={data}
+      account={actor.id}
       rules={rules && <EconomyRules data={rules} />}
     />
   );

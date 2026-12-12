@@ -1,0 +1,307 @@
+.fw-heading,
+.fw-panel,
+.fw-form-section,
+.fw-filters,
+.fw-tablebox,
+.fw-empty,
+.fw-tabs,
+.fw-metrics {
+  --fw-bg: var(--admin-bg, var(--bg));
+  --fw-surface: var(--admin-surface, var(--surface));
+  --fw-line: var(--admin-edge, var(--line));
+  --fw-bronze: var(--admin-bronze, var(--bronze));
+  --fw-radius: var(--admin-radius, 5px);
+  min-width: 0;
+}
+.fw-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 0 0 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--fw-line);
+}
+.game-office .fw-heading h1 {
+  margin: 0;
+  font:
+    600 clamp(2rem, 4vw, 3rem)/1.07 "Cormorant Garamond",
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.fw-heading p {
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.fw-panel,
+.fw-filters,
+.fw-tablebox,
+.fw-metrics {
+  border: 1px solid var(--fw-line);
+  border-radius: var(--fw-radius);
+  background: var(--fw-bg);
+}
+.fw-panel > h2 {
+  font:
+    600 1.32rem/1.2 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: var(--fw-bronze);
+  padding: 9px 13px;
+  margin: 0;
+  border-bottom: 1px solid var(--fw-line);
+}
+.fw-panel > div {
+  padding: 12px;
+}
+.fw-form-section {
+  width: 100%;
+  border: 1px solid var(--fw-line);
+  border-radius: var(--fw-radius);
+  margin: 0;
+  padding: 10px 12px 12px;
+}
+.fw-form-section > legend {
+  padding: 0 6px;
+  color: var(--fw-bronze);
+  font-family: Georgia, serif;
+}
+.fw-field {
+  width: 100%;
+  min-width: 0;
+}
+.fw-field label {
+  margin: 3px 0;
+}
+.fw-field [aria-invalid="true"] {
+  border-color: #c9535e;
+}
+.fw-field [role="alert"] {
+  color: #f3a5ab;
+  margin-top: 3px;
+}
+.fw-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fw-empty {
+  color: var(--muted);
+  padding: 12px;
+  border: 1px dashed var(--fw-line);
+  border-radius: var(--fw-radius);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.fw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.fw-tabs > a {
+  display: inline-block;
+  padding: 5px 8px;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.fw-tabs > a[aria-current="page"] {
+  color: white;
+  background: #792c35;
+}
+.fw-filters {
+  padding: 9px 12px;
+  display: grid;
+  gap: 7px;
+}
+.fw-filter-form,
+.fw-saved {
+  min-width: 0;
+}
+.fw-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 7px 10px;
+  align-items: end;
+}
+.fw-filter-fields label {
+  min-width: 0;
+  margin: 0;
+  font-size: 0.82rem;
+}
+.fw-filter-fields :is(input, select) {
+  padding: 5px 8px;
+  margin-top: 3px;
+  border-radius: 5px;
+}
+.fw-filter-fields input[type="checkbox"] {
+  width: auto;
+}
+.fw-filter-form > details {
+  margin-top: 6px;
+  border-top: 1px solid var(--fw-line);
+  padding-top: 5px;
+}
+.fw-filter-meta,
+.fw-saved form,
+.fw-saved li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 0.82rem;
+}
+.fw-saved summary,
+.fw-filter-form summary,
+.fw-row-menu summary {
+  cursor: pointer;
+  color: var(--bronze);
+}
+.fw-saved form {
+  align-items: end;
+}
+.fw-saved label {
+  margin: 0;
+}
+.fw-saved ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.fw-table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--fw-line);
+}
+.fw-table-toolbar button,
+.fw-saved button {
+  font-size: 0.78rem;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+.fw-table-toolbar button[aria-pressed="true"] {
+  border-color: var(--fw-bronze);
+}
+.fw-table-scroll {
+  overflow: auto;
+  max-height: min(65vh, 690px);
+}
+.fw-table-scroll:focus-visible {
+  outline: 2px solid var(--fw-bronze);
+}
+.fw-table-scroll > table {
+  width: 100%;
+  min-width: 460px;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.86rem;
+}
+.fw-table-scroll :is(th, td) {
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 7px 9px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--fw-line);
+}
+.fw-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fw-surface);
+  color: var(--fw-bronze);
+  white-space: nowrap;
+}
+.fw-table-scroll :is(th, td).fw-number {
+  text-align: right;
+}
+.fw-table-scroll tbody tr:hover > *,
+.fw-table-scroll tbody tr:focus-within > * {
+  background: var(--fw-surface);
+}
+.fw-tablebox[data-density="compact"] :is(th, td) {
+  padding-block: 3px;
+}
+.fw-status {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text);
+  background: #343438;
+}
+.fw-status[data-tone="positive"] {
+  background: #344530;
+  color: #e0ebd8;
+}
+.fw-status[data-tone="warning"] {
+  background: #453922;
+  color: #f4dfb9;
+}
+.fw-status[data-tone="critical"] {
+  background: #592c32;
+  color: #ffdce0;
+}
+.fw-row-menu {
+  min-width: 100px;
+}
+.fw-row-menu > div {
+  display: grid;
+  gap: 4px;
+}
+.fw-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.fw-pagination a {
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+.fw-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fw-metrics > div {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .fw-filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fw-filter-fields > label:has(input[type="search"]) {
+    grid-column: 1/-1;
+  }
+  .fw-filter-fields > .game-actions {
+    grid-column: 1/-1;
+  }
+}
+.fw-role-options {
+  width: 68%;
+}
+.fw-role-options .game-panel {
+  padding: 8px;
+}
+.effect-group .fw-table-scroll td:nth-child(4) {
+  min-width: 190px;
+}
+.effect-group .fw-table-scroll :is(dl, p) {
+  margin: 3px 0;
+}
+.game-office.fw-create-state {
+  max-width: 860px;
+}
+.fw-create-state .game-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+}
