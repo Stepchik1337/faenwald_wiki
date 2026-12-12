@@ -27,7 +27,9 @@ test("the office links the registry, historical turn and private review", async 
     name: "Создать календарь и начать первый ход",
   });
   if (await start.isVisible()) {
-    await page.getByLabel("Начальный игровой год").fill("1220");
+    await page
+      .getByRole("spinbutton", { name: "Начальный игровой год" })
+      .fill("1220");
     await page.getByLabel("Реальных часов между сменами").fill("48");
     await page
       .getByLabel("Окончание первого хода (UTC)")
