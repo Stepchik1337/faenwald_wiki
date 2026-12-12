@@ -1,3 +1,4 @@
+import { DataTable, PageHeading, StatusBadge } from "@/components/ui/Workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allows } from "@/domain/accounts";
@@ -20,49 +21,63 @@ export default async function Roles() {
   return (
     <section className="game-office">
       <Link href="/manage">← Управление</Link>
-      <h1>Роли и разрешения</h1>
+      <PageHeading title="Роли и разрешения" />
       {ordinary && allows(actor, "roles.create") && (
         <details className="game-panel">
           <summary>Создать роль</summary>
           <RoleDetailsForm />
         </details>
       )}
-      <ul className="game-role-list">
-        {roles.map((role) => (
-          <li key={role.id} className="game-role-card">
-            <h2>{role.label}</h2>
-            <p>
-              {role.system ? "Системная роль" : "Пользовательская роль"} ·
-              Пользователей: {role.members}
-            </p>
-            {role.description && (
-              <p className="game-description">{role.description}</p>
-            )}
-            {ordinary && !role.system && allows(actor, "roles.edit") && (
-              <details className="game-panel">
-                <summary>Редактировать роль</summary>
-                <RoleDetailsForm
-                  key={JSON.stringify([role.label, role.description])}
-                  role={role}
-                />
-                {role.members === 0 && allows(actor, "roles.delete") && (
-                  <DeleteRole id={role.id} />
+      <DataTable label="Реестр ролей">
+        <thead>
+          <tr>
+            <th>Роль</th>
+            <th>Настройки</th>
+          </tr>
+        </thead>
+        <tbody>
+          {roles.map((role) => (
+            <tr key={role.id} className="game-role-card">
+              <td>
+                <h2>{role.label}</h2>
+                <p>
+                  <StatusBadge tone={role.system ? "neutral" : "positive"}>
+                    {role.system ? "Системная роль" : "Пользовательская роль"}
+                  </StatusBadge>{" "}
+                  · Пользователей: {role.members}
+                </p>
+                {role.description && (
+                  <p className="game-description">{role.description}</p>
                 )}
-              </details>
-            )}
-            <details className="game-panel">
-              <summary>Разрешения ({role.permissions.length})</summary>
-              <RolePolicyEditor
-                key={role.revision ?? role.permissions.join(",")}
-                id={role.id}
-                assigned={role.permissions}
-                members={role.members}
-                revision={role.id === "SUPERADMIN" ? null : role.revision}
-              />
-            </details>
-          </li>
-        ))}
-      </ul>
+              </td>
+              <td className="fw-role-options">
+                {ordinary && !role.system && allows(actor, "roles.edit") && (
+                  <details className="game-panel">
+                    <summary>Редактировать роль</summary>
+                    <RoleDetailsForm
+                      key={JSON.stringify([role.label, role.description])}
+                      role={role}
+                    />
+                    {role.members === 0 && allows(actor, "roles.delete") && (
+                      <DeleteRole id={role.id} />
+                    )}
+                  </details>
+                )}
+                <details className="game-panel">
+                  <summary>Разрешения ({role.permissions.length})</summary>
+                  <RolePolicyEditor
+                    key={role.revision ?? role.permissions.join(",")}
+                    id={role.id}
+                    assigned={role.permissions}
+                    members={role.members}
+                    revision={role.id === "SUPERADMIN" ? null : role.revision}
+                  />
+                </details>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </DataTable>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { DataTable } from "@/components/ui/Workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ListPages, pageNumber } from "@/components/GameStateList";
@@ -64,39 +65,35 @@ function TurnTable({
   timeZone: string;
 }) {
   return (
-    <div className="turn-table">
-      <table>
-        <thead>
-          <tr>
-            <th>Ход</th>
-            <th>Игровые годы</th>
-            <th>Начало</th>
-            <th>Срок</th>
-            <th>Завершён</th>
+    <DataTable label="История игровых ходов">
+      <thead>
+        <tr>
+          <th>Ход</th>
+          <th>Игровые годы</th>
+          <th>Начало</th>
+          <th>Срок</th>
+          <th>Завершён</th>
+        </tr>
+      </thead>
+      <tbody>
+        {turns.map((t) => (
+          <tr key={t.id}>
+            <th scope="row">
+              {t.number}
+              {t.name && ` · ${t.name}`}
+            </th>
+            <td>
+              {t.start_year}–{t.end_year}
+            </td>
+            <td>{formatTurnDate(t.starts_at, timeZone)}</td>
+            <td>{formatTurnDate(t.ends_at, timeZone)}</td>
+            <td>
+              {t.completed_at ? formatTurnDate(t.completed_at, timeZone) : "—"}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {turns.map((t) => (
-            <tr key={t.id}>
-              <th scope="row">
-                {t.number}
-                {t.name && ` · ${t.name}`}
-              </th>
-              <td>
-                {t.start_year}–{t.end_year}
-              </td>
-              <td>{formatTurnDate(t.starts_at, timeZone)}</td>
-              <td>{formatTurnDate(t.ends_at, timeZone)}</td>
-              <td>
-                {t.completed_at
-                  ? formatTurnDate(t.completed_at, timeZone)
-                  : "—"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </DataTable>
   );
 }
 

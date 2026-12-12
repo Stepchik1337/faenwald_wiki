@@ -11,5 +11,5 @@ export default async function Page({
   const actor = await requirePageAccount();
   const data = await listOrders(actor.id, null, await searchParams);
   if (!data) notFound();
-  return <OrderRegister data={data} />;
+  return <OrderRegister data={data} account={actor.id} />;
 }

@@ -129,9 +129,12 @@ test("configures reform rules, previews the result on mobile and publishes an ef
   await page.getByRole("link", { name: "Вердикт", exact: true }).click();
   await expect(page.locator(".reform-result")).toContainText("+4,5%");
   await page.goto("/manage/effects");
-  await page.getByText("Назначить эффект", { exact: true }).click();
+  await page
+    .locator("summary:visible")
+    .getByText("Назначить эффект", { exact: true })
+    .click();
   const assignment = page
-    .locator("details.effect-action")
+    .locator("details.effect-action:visible")
     .filter({ has: page.getByText("Назначить эффект", { exact: true }) });
   await assignment
     .getByRole("combobox", { name: "Государство", exact: true })

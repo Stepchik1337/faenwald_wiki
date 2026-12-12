@@ -1,3 +1,4 @@
+import { EmptyState, StatusBadge } from "./ui/Workspace";
 import Link from "next/link";
 import { stateStatusNames } from "@/domain/game-states";
 import type { GameState } from "@/server/game-states";
@@ -6,23 +7,7 @@ export function pageNumber(raw?: string) {
   return /^\d{1,5}$/.test(raw ?? "") ? Math.max(1, Number(raw)) : 1;
 }
 
-export function ListPages({
-  page,
-  hasNext,
-  href,
-}: {
-  page: number;
-  hasNext: boolean;
-  href: (page: number) => string;
-}) {
-  if (!hasNext && page === 1) return null;
-  return (
-    <nav className="game-actions" aria-label="Страницы">
-      {page > 1 && <Link href={href(page - 1)}>← Назад</Link>}
-      {hasNext && <Link href={href(page + 1)}>Далее →</Link>}
-    </nav>
-  );
-}
+export { Pagination as ListPages } from "./ui/Workspace";
 
 export function GameStateList({
   states,
@@ -32,7 +17,7 @@ export function GameStateList({
   manage?: boolean;
 }) {
   if (!states.length)
-    return <p className="muted">В этом списке пока нет государств.</p>;
+    return <EmptyState>В этом списке пока нет государств.</EmptyState>;
   return (
     <ul className="game-state-list">
       {states.map((state) => (
@@ -51,13 +36,21 @@ export function GameStateList({
               {state.capital} · {state.government}
             </p>
           </div>
-          <span>
+          <StatusBadge
+            tone={
+              state.status === "ACTIVE"
+                ? "positive"
+                : state.status === "DRAFT"
+                  ? "warning"
+                  : "neutral"
+            }
+          >
             {stateStatusNames[state.status]}
             {state.membership
               ? " · " +
                 (state.membership === "OWNER" ? "Владелец" : "Управляющий")
               : ""}
-          </span>
+          </StatusBadge>
         </li>
       ))}
     </ul>

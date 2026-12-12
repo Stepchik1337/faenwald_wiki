@@ -30,7 +30,12 @@ export default async function StatePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ module?: string; turn?: string; metric?: string }>;
+  searchParams: Promise<{
+    module?: string;
+    turn?: string;
+    metric?: string;
+    created?: string;
+  }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -73,6 +78,11 @@ export default async function StatePage({
           {state.short_name} · {stateStatusNames[state.status]}
         </p>
       </header>
+      {query.created === "1" &&
+        state.status === "DRAFT" &&
+        state.membership === "OWNER" && (
+          <p role="status">Черновик государства создан.</p>
+        )}
       <GameTurnBanner />
       <Link
         href={`/states/analytics?${new URLSearchParams({ history: id, focus: id, ...(analyticsTurn ? { turn: analyticsTurn } : {}), ...(typeof query.metric === "string" ? { metric: query.metric } : {}) })}#history`}

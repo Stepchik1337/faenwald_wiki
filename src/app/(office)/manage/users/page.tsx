@@ -1,3 +1,11 @@
+import {
+  DataTable,
+  FilterBar,
+  PageHeading,
+  SearchField,
+  StatusBadge,
+  EmptyState,
+} from "@/components/ui/Workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allows } from "@/domain/accounts";
@@ -31,15 +39,22 @@ export default async function Users({
     listAccounts(actor, q, (page - 1) * 40, { role, status, sort }),
     listRoles(actor),
   ]);
+  const back =
+    "/manage/users?" +
+    new URLSearchParams({ q, role, status, sort, page: String(page) });
   return (
     <section className="game-office">
       <Link href="/manage">← Управление</Link>
-      <h1>Пользователи</h1>
-      <form action="/manage/users" className="game-actions">
-        <label>
-          Логин
-          <input name="q" defaultValue={q} maxLength={254} />
-        </label>
+      <PageHeading title="Пользователи" />
+      <FilterBar
+        action="/manage/users"
+        reset="/manage/users"
+        account={actor.id}
+        key={JSON.stringify([q, role, status, sort])}
+        filters={{ q, role, status, sort: sort === "handle" ? "" : sort }}
+        count={{ shown: Math.min(40, users.length), more: users.length > 40 }}
+      >
+        <SearchField label="Логин" name="q" defaultValue={q} maxLength={254} />
         <label>
           Роль
           <select name="role" defaultValue={role}>
@@ -67,42 +82,52 @@ export default async function Users({
           </select>
         </label>
         <button>Найти</button>
-      </form>
+      </FilterBar>
       {!users.length ? (
-        <p>Пользователи не найдены.</p>
+        <EmptyState>Пользователи не найдены.</EmptyState>
       ) : (
-        <div className="rbac-table">
-          <table>
-            <thead>
-              <tr>
-                <th>Логин и ID</th>
-                <th>Роли</th>
-                <th>Регистрация</th>
-                <th>Статус</th>
+        <DataTable label="Пользователи">
+          <thead>
+            <tr>
+              <th>Логин и ID</th>
+              <th>Роли</th>
+              <th>Регистрация</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.slice(0, 40).map((user) => (
+              <tr key={user.id}>
+                <td>
+                  <Link
+                    href={
+                      "/manage/users/" +
+                      user.id +
+                      "?" +
+                      new URLSearchParams({ registryFrom: back })
+                    }
+                  >
+                    {user.handle}
+                  </Link>
+                  <small>{user.id}</small>
+                </td>
+                <td>
+                  {user.roles.map((r) => user.role_labels[r]).join(", ") || "—"}
+                </td>
+                <td>
+                  {new Date(user.created_at).toLocaleDateString("ru-RU", {
+                    timeZone: "UTC",
+                  })}
+                </td>
+                <td>
+                  <StatusBadge tone={user.suspended ? "neutral" : "positive"}>
+                    {user.suspended ? "Приостановлен" : "Активный"}
+                  </StatusBadge>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {users.slice(0, 40).map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <Link href={"/manage/users/" + user.id}>{user.handle}</Link>
-                    <small>{user.id}</small>
-                  </td>
-                  <td>
-                    {user.roles.map((r) => user.role_labels[r]).join(", ") ||
-                      "—"}
-                  </td>
-                  <td>
-                    {new Date(user.created_at).toLocaleDateString("ru-RU", {
-                      timeZone: "UTC",
-                    })}
-                  </td>
-                  <td>{user.suspended ? "Приостановлен" : "Активный"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </DataTable>
       )}
       <ListPages
         page={page}

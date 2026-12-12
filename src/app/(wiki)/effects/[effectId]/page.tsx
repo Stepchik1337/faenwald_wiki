@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { registryReturn } from "@/domain/registry-navigation";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requirePageAccount } from "@/server/auth";
@@ -7,16 +9,23 @@ import "@/components/effects/effects.css";
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ effectId: string }>;
+  searchParams: Promise<{ registryFrom?: string }>;
 }) {
   const actor = await requirePageAccount();
   const { effectId } = await params;
   if (!z.uuid().safeParse(effectId).success) notFound();
   const history = await readEffectHistory(actor.id, effectId);
   if (!history?.length) notFound();
+  const from = (await searchParams).registryFrom;
+  const back =
+    registryReturn(from, "/manage/effects") ??
+    registryReturn(from, `/states/${history[0].state_id}/effects`);
   return (
     <section className="game-office effect-workspace">
+      {back && <Link href={back}>← К реестру модификаторов</Link>}
       <h1>История модификатора</h1>
       <p>{history[0].name}</p>
       <ol className="effect-history">

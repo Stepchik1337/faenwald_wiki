@@ -1,3 +1,4 @@
+import { MetricStrip } from "@/components/ui/Workspace";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allows, canManagePlatform } from "@/domain/accounts";
@@ -80,7 +81,7 @@ export default async function ManagePage({
       {audit && <LegacyAuditLink />}
       <div className="admin-work">
         <h1>Административный центр</h1>
-        <dl className="admin-campaign" aria-label="Состояние кампании">
+        <MetricStrip className="admin-campaign" label="Состояние кампании">
           <div>
             <dt>
               {allows(actor, "turns.manage") ? (
@@ -140,7 +141,7 @@ export default async function ManagePage({
               </div>
             </>
           )}
-        </dl>
+        </MetricStrip>
         <WorkQueue queue={queue} />
         {playerCount !== null && (
           <p className="admin-secondary">

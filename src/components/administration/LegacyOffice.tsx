@@ -1,3 +1,4 @@
+import { DataTable, FilterBar, EmptyState } from "@/components/ui/Workspace";
 import { type OfficeQuery } from "@/domain/administration";
 import { GameTurnBanner } from "@/components/GameTurnBanner";
 import Link from "next/link";
@@ -157,7 +158,63 @@ export async function LegacyOffice({
       {flags.audit && (
         <section className="game-panel" id="audit">
           <h2>Журнал действий</h2>
-          <form action={base + "#audit"} className="game-actions">
+          <FilterBar
+            action={base + "#audit"}
+            account={user.id}
+            key={href("audit", auditPage)}
+            filters={{
+              user: filter.user,
+              mode: filter.user && filter.mode,
+              source: filter.source,
+              action: filter.action,
+              stateFilter: filter.state,
+              turn: filter.turn,
+              date: filter.date,
+              since: filter.since,
+              until: filter.until,
+            }}
+            count={{ shown: Math.min(40, log.length), more: log.length > 40 }}
+            extra={
+              <>
+                <label>
+                  Инициатор
+                  <select name="source" defaultValue={filter.source ?? ""}>
+                    <option value="">Все</option>
+                    <option value="user">Пользователь</option>
+                    <option value="system">Система</option>
+                  </select>
+                </label>
+                <label>
+                  Государство
+                  <select name="stateFilter" defaultValue={filter.state ?? ""}>
+                    <option value="">Все государства</option>
+                    {stateChoices.map((state) => (
+                      <option key={state.id} value={state.id}>
+                        {state.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Ход{" "}
+                  <input
+                    name="turn"
+                    type="number"
+                    min="1"
+                    defaultValue={filter.turn}
+                  />
+                </label>
+                <label>
+                  Дата с{" "}
+                  <input name="since" type="date" defaultValue={filter.since} />
+                </label>
+                <label>
+                  Дата по{" "}
+                  <input name="until" type="date" defaultValue={filter.until} />
+                </label>
+              </>
+            }
+          >
             {typeof query.states === "string" && (
               <input type="hidden" name="states" value={query.states} />
             )}
@@ -170,24 +227,6 @@ export async function LegacyOffice({
               selected={filter.user ?? ""}
             />
             <label>
-              Связь с пользователем
-              <select name="mode" defaultValue={filter.mode}>
-                {Object.entries(auditModes).map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Инициатор
-              <select name="source" defaultValue={filter.source ?? ""}>
-                <option value="">Все</option>
-                <option value="user">Пользователь</option>
-                <option value="system">Система</option>
-              </select>
-            </label>
-            <label>
               Тип события
               <select name="action" defaultValue={filter.action ?? ""}>
                 <option value="">Все события</option>
@@ -199,113 +238,111 @@ export async function LegacyOffice({
               </select>
             </label>
             <label>
-              Дата (UTC)
-              <input type="date" name="date" defaultValue={filter.date} />
-            </label>
-            <label>
-              Государство
-              <select name="stateFilter" defaultValue={filter.state ?? ""}>
-                <option value="">Все государства</option>
-                {stateChoices.map((state) => (
-                  <option key={state.id} value={state.id}>
-                    {state.name}
+              Связь с пользователем
+              <select name="mode" defaultValue={filter.mode}>
+                {Object.entries(auditModes).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Ход{" "}
-              <input
-                name="turn"
-                type="number"
-                min="1"
-                defaultValue={filter.turn}
-              />
+              Дата (UTC)
+              <input type="date" name="date" defaultValue={filter.date} />
             </label>
-            <label>
-              Дата с{" "}
-              <input name="since" type="date" defaultValue={filter.since} />
-            </label>
-            <label>
-              Дата по{" "}
-              <input name="until" type="date" defaultValue={filter.until} />
-            </label>
-            <button type="submit">Найти</button>
-            <Link
-              href={
-                base +
-                "?" +
-                new URLSearchParams([
-                  ...(typeof query.states === "string"
-                    ? [["states", query.states]]
-                    : []),
-                  ...(typeof query.state === "string"
-                    ? [["state", query.state]]
-                    : []),
-                ]) +
-                "#audit"
-              }
-            >
-              Сбросить фильтры
-            </Link>
-          </form>
-          {!log.length && <p>Действий пока нет.</p>}
-          <ul className="game-role-list">
-            {log.slice(0, 40).map((event) => (
-              <li key={event.id}>
-                <strong>
-                  {auditEventName(event.action)} ·{" "}
-                  {!event.actor_id ? (
-                    "Система"
-                  ) : flags.users ? (
-                    <Link href={"/manage/users/" + event.actor_id}>
-                      {event.actor ?? "Без игрового логина"}
-                    </Link>
-                  ) : (
-                    (event.actor ?? "Без игрового логина")
-                  )}
-                </strong>
-                <p>
-                  {new Date(event.created_at).toLocaleString("ru-RU", {
-                    timeZone: "UTC",
-                  })}{" "}
-                  UTC ·{" "}
-                  {event.state_name ? (
-                    <Link href={"/states/" + event.object_id}>
-                      {event.state_name}
-                    </Link>
-                  ) : event.target_id ? (
-                    flags.users ? (
-                      <Link href={"/manage/users/" + event.target_id}>
-                        {event.target_login ?? "Без игрового логина"}
-                      </Link>
-                    ) : (
-                      (event.target_login ?? "Без игрового логина")
-                    )
-                  ) : (
-                    event.object_id
-                  )}
-                </p>
-                {event.report_turn_id && (
-                  <Link
-                    href={
-                      event.report_id
-                        ? `/manage/review/${event.report_id}`
-                        : `/states/${event.object_id}/reports/${event.report_turn_id}`
-                    }
-                  >
-                    Отчёт за ход {event.report_turn}
-                  </Link>
-                )}
-                <details>
-                  <summary>Изменения</summary>
-                  <p className="game-description">
-                    {JSON.stringify(event.changes, null, 2)}
-                  </p>
-                </details>
-              </li>
-            ))}
-          </ul>
+            <div className="game-actions">
+              <button type="submit">Найти</button>
+              <Link
+                href={
+                  base +
+                  "?" +
+                  new URLSearchParams([
+                    ...(typeof query.states === "string"
+                      ? [["states", query.states]]
+                      : []),
+                    ...(typeof query.state === "string"
+                      ? [["state", query.state]]
+                      : []),
+                  ]) +
+                  "#audit"
+                }
+              >
+                Сбросить фильтры
+              </Link>
+            </div>
+          </FilterBar>
+          {!log.length ? (
+            <EmptyState>Действий пока нет.</EmptyState>
+          ) : (
+            <DataTable label="События журнала">
+              <thead>
+                <tr>
+                  <th>Событие и инициатор</th>
+                  <th>Время и объект</th>
+                  <th>Сведения</th>
+                </tr>
+              </thead>
+              <tbody>
+                {log.slice(0, 40).map((event) => (
+                  <tr key={event.id}>
+                    <th scope="row">
+                      {auditEventName(event.action)} ·{" "}
+                      {!event.actor_id ? (
+                        "Система"
+                      ) : flags.users ? (
+                        <Link href={"/manage/users/" + event.actor_id}>
+                          {event.actor ?? "Без игрового логина"}
+                        </Link>
+                      ) : (
+                        (event.actor ?? "Без игрового логина")
+                      )}
+                    </th>
+                    <td>
+                      {new Date(event.created_at).toLocaleString("ru-RU", {
+                        timeZone: "UTC",
+                      })}{" "}
+                      UTC ·{" "}
+                      {event.state_name ? (
+                        <Link href={"/states/" + event.object_id}>
+                          {event.state_name}
+                        </Link>
+                      ) : event.target_id ? (
+                        flags.users ? (
+                          <Link href={"/manage/users/" + event.target_id}>
+                            {event.target_login ?? "Без игрового логина"}
+                          </Link>
+                        ) : (
+                          (event.target_login ?? "Без игрового логина")
+                        )
+                      ) : (
+                        event.object_id
+                      )}
+                    </td>
+                    <td>
+                      {event.report_turn_id && (
+                        <Link
+                          href={
+                            event.report_id
+                              ? `/manage/review/${event.report_id}`
+                              : `/states/${event.object_id}/reports/${event.report_turn_id}`
+                          }
+                        >
+                          Отчёт за ход {event.report_turn}
+                        </Link>
+                      )}
+                      <details>
+                        <summary>Изменения</summary>
+                        <p className="game-description">
+                          {JSON.stringify(event.changes, null, 2)}
+                        </p>
+                      </details>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          )}
           <ListPages
             page={auditPage}
             hasNext={log.length > 40}

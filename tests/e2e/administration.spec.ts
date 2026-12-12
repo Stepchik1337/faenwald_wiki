@@ -27,10 +27,16 @@ test("the office links the registry, historical turn and private review", async 
     name: "Создать календарь и начать первый ход",
   });
   if (await start.isVisible()) {
-    await page.getByLabel("Начальный игровой год").fill("1220");
-    await page.getByLabel("Реальных часов между сменами").fill("48");
+    await page
+      .getByRole("spinbutton", { name: "Начальный игровой год" })
+      .fill("1220");
+    await page
+      .getByLabel("Реальных часов между сменами")
+      .filter({ visible: true })
+      .fill("48");
     await page
       .getByLabel("Окончание первого хода (UTC)")
+      .filter({ visible: true })
       .fill(new Date(Date.now() + 48 * 3600000).toISOString().slice(0, 16));
     await start.click();
     await expect(
@@ -211,6 +217,31 @@ test("the office links the registry, historical turn and private review", async 
   await page.getByRole("button", { name: "Применить фильтры" }).click();
   const row = page.getByRole("row").filter({ hasText: name });
   await expect(row).toHaveCount(1);
+  await page.getByText("Дополнительные фильтры", { exact: true }).click();
+  await page
+    .getByRole("combobox", { name: "Сортировка", exact: true })
+    .selectOption("activity");
+  await page.getByRole("button", { name: "Применить фильтры" }).click();
+  await expect(page).toHaveURL(/sort=activity/);
+  const compact = page.getByRole("button", { name: "Компактная таблица" });
+  await compact.click();
+  await page.reload();
+  await expect(compact).toHaveAttribute("aria-pressed", "true");
+  await compact.click();
+  await page.locator(".fw-saved summary:visible").click();
+  await page
+    .getByRole("textbox", { name: "Название представления" })
+    .fill("Северные марки");
+  await page.getByRole("button", { name: "Сохранить представление" }).click();
+  await expect(
+    page.getByRole("link", { name: "Северные марки", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Сбросить фильтры" }).click();
+  await expect(page).toHaveURL("/manage/states");
+  await page.locator(".fw-saved summary:visible").click();
+  await page.getByRole("link", { name: "Северные марки", exact: true }).click();
+  await expect(page).toHaveURL(/sort=activity/);
+  await expect(row).toHaveCount(1);
   await layouts("registry");
   await row.getByRole("link", { name, exact: true }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
@@ -223,7 +254,10 @@ test("the office links the registry, historical turn and private review", async 
     page.getByRole("heading", { name: "Отчёт за ход 1" }),
   ).toBeVisible();
   await layouts("review");
-  await page.getByLabel("Внутренний комментарий").fill("Показатели сверены.");
+  await page
+    .getByLabel("Внутренний комментарий")
+    .filter({ visible: true })
+    .fill("Показатели сверены.");
   await page.getByRole("button", { name: "Отметить ознакомление" }).click();
   await expect(page.getByText("Отметка сохранена.")).toBeVisible();
   await expect(
@@ -233,6 +267,40 @@ test("the office links the registry, historical turn and private review", async 
   await expect(page.getByRole("row").filter({ hasText: name })).toContainText(
     "Просмотрен",
   );
+
+  if (info.project.name === "chromium") {
+    const routes = [
+      ["orders", "Игровые приказы"],
+      ["reports", "Государственная отчётность"],
+      ["users", "Пользователи"],
+      ["roles", "Роли и разрешения"],
+      ["effects", "Игровые модификаторы"],
+      ["audit", "Журнал действий"],
+    ];
+    for (const [route, heading] of routes) {
+      await page.goto("/manage/" + route);
+      await expect(
+        page.getByRole("heading", { level: 1, name: heading }),
+      ).toBeVisible();
+      for (const [width, height] of [
+        [360, 800],
+        [768, 1024],
+        [1024, 768],
+        [1440, 900],
+        [1920, 1080],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(width);
+        if (width === 360 || width === 1440)
+          await page.screenshot({
+            path: info.outputPath(`ux03-${route}-${width}.png`),
+            fullPage: true,
+          });
+      }
+    }
+  }
 
   const handle = "office_" + randomUUID().slice(0, 8);
   const password = "isolated-office-test-password";
@@ -257,7 +325,7 @@ test("the office links the registry, historical turn and private review", async 
           headers: { origin },
           data: {
             kind: "direct",
-            userId: userLink!.split("/").at(-1),
+            userId: new URL(userLink!, origin).pathname.split("/").at(-1),
             permission: "users.read",
             grant: true,
           },

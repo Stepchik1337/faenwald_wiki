@@ -9,13 +9,20 @@ export class RequestError extends Error {
   }
 }
 
-function failureResponse(status: number, error: string) {
+function failureResponse(
+  status: number,
+  error: string,
+  fields?: Record<string, string>,
+) {
   const headers = new Headers({ "Cache-Control": "private, no-store" });
   if (status === 429) headers.set("Retry-After", "900");
-  return Response.json({ error }, { status, headers });
+  return Response.json(
+    { error, ...(fields && { fields }) },
+    { status, headers },
+  );
 }
 
-export function apiError(error: unknown) {
+export function apiError(error: unknown, includeFieldErrors = false) {
   if (error instanceof RequestError)
     return failureResponse(error.status, error.message);
   if (error instanceof ZodError)
@@ -27,6 +34,13 @@ export function apiError(error: unknown) {
           return path ? `${path}: ${issue.message}` : issue.message;
         })
         .join("; "),
+      includeFieldErrors
+        ? Object.fromEntries(
+            error.issues
+              .filter(({ path }) => path.length === 1)
+              .map(({ path, message }) => [String(path[0]), message]),
+          )
+        : undefined,
     );
   const failure = error as { code?: string; cause?: { code?: string } } | null;
   const code = failure?.cause?.code ?? failure?.code;

@@ -9,6 +9,6 @@ export async function POST(request: Request) {
     const id = await createState(account.id, await boundedJson(request, 8192));
     return Response.json({ id }, { status: 201 });
   } catch (error) {
-    return apiError(error);
+    return apiError(error, true);
   }
 }
