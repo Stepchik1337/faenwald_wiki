@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="UX-05"';
+const marker = 'data-release="UX-05.1"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -48,7 +48,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       console.log(
         "Production management, profile and creation pages require authentication.",
       );
-      console.log("Production /states is serving UX-05.");
+      console.log("Production /states is serving UX-05.1.");
       console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;

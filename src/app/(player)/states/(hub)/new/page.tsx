@@ -9,7 +9,7 @@ export default async function NewState() {
   if (!allows(await requirePageAccount(), "state.create")) notFound();
   return (
     <section className="game-office fw-create-state">
-      <Link href="/states?view=mine">← Мои государства</Link>
+      <Link href="/profile#my-states">← Мои государства</Link>
       <PageHeading title="Создать государство">
         <p>
           Заполните сведения, чтобы создать черновик. Все поля, кроме описания,

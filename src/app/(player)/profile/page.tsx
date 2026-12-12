@@ -42,40 +42,42 @@ export default async function Profile() {
             })}
           </p>
         </PageHeading>
-        <SectionPanel title="Мои государства">
-          {choices.length ? (
-            <ul className="player-lines">
-              {choices.map((s) => (
-                <li key={s.id}>
-                  <Link prefetch={false} href={"/states/" + s.id}>
-                    {s.name}
-                  </Link>
-                  <span>
-                    {s.membership === "OWNER" ? "Владелец" : "Управляющий"} ·{" "}
-                    <StatusBadge
-                      tone={
-                        s.status === "ACTIVE"
-                          ? "positive"
-                          : s.status === "DRAFT"
-                            ? "warning"
-                            : "neutral"
-                      }
-                    >
-                      {stateStatusNames[s.status]}
-                    </StatusBadge>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState>
-              Нет доступных государств.{" "}
-              {allows(account, "state.create")
-                ? "Создайте черновик, чтобы указать правителя, столицу и форму правления."
-                : "После назначения управляющим здесь появится ваше государство."}
-            </EmptyState>
-          )}
-        </SectionPanel>
+        <div id="my-states">
+          <SectionPanel title="Мои государства">
+            {choices.length ? (
+              <ul className="player-lines">
+                {choices.map((s) => (
+                  <li key={s.id}>
+                    <Link prefetch={false} href={"/states/" + s.id}>
+                      {s.name}
+                    </Link>
+                    <span>
+                      {s.membership === "OWNER" ? "Владелец" : "Управляющий"} ·{" "}
+                      <StatusBadge
+                        tone={
+                          s.status === "ACTIVE"
+                            ? "positive"
+                            : s.status === "DRAFT"
+                              ? "warning"
+                              : "neutral"
+                        }
+                      >
+                        {stateStatusNames[s.status]}
+                      </StatusBadge>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState>
+                Нет доступных государств.{" "}
+                {allows(account, "state.create")
+                  ? "Создайте черновик, чтобы указать правителя, столицу и форму правления."
+                  : "После назначения управляющим здесь появится ваше государство."}
+              </EmptyState>
+            )}
+          </SectionPanel>
+        </div>
         {choices.length > 0 && <PlayerBrief data={data} />}
         {allows(account, "wiki.article.edit") && (
           <Link href="/admin">Редакция</Link>

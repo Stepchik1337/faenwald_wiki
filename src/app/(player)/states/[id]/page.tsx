@@ -128,7 +128,7 @@ export default async function StatePage({
         <Link
           href={`/states/analytics?${new URLSearchParams({ history: id, focus: id, ...(analyticsTurn ? { turn: analyticsTurn } : {}), ...(typeof query.metric === "string" ? { metric: query.metric } : {}) })}#history`}
         >
-          Мировая статистика
+          История позиции в рейтинге
         </Link>
         {module !== "settings" && (
           <ReportProgress reporting={reporting} reportPath={reportPath} />

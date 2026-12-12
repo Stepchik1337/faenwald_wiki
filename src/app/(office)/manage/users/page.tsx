@@ -10,7 +10,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allows } from "@/domain/accounts";
 import { requirePageAccount } from "@/server/auth";
-import { listAccounts, listRoles } from "@/server/game-admin";
+import { listAccounts, userRoleOptions } from "@/server/game-admin";
 import { ListPages, pageNumber } from "@/components/GameStateList";
 
 export default async function Users({
@@ -37,7 +37,7 @@ export default async function Users({
   const page = pageNumber(raw.page);
   const [users, roles] = await Promise.all([
     listAccounts(actor, q, (page - 1) * 40, { role, status, sort }),
-    listRoles(actor),
+    userRoleOptions(actor),
   ]);
   const back =
     "/manage/users?" +

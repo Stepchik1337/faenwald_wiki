@@ -69,7 +69,7 @@ export function GlobalHeader({
         >
           <WorkspaceIcon name={nav ? "close" : "menu"} />
         </button>
-        <PlatformNavigation open={nav} />
+        <PlatformNavigation open={nav} profile={!!name} />
         <div role="search">
           <button
             className="search-trigger"

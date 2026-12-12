@@ -52,6 +52,14 @@ function requireUserRead(account: Account) {
     throw new RequestError(403, "Доступ запрещён");
 }
 
+export function userRoleOptions(actor: Account) {
+  requireUserRead(actor);
+  return rows<{ id: string; label: string }>(
+    db,
+    sql`SELECT id,label FROM game_roles ORDER BY system DESC,rank,label,id`,
+  );
+}
+
 export async function listAccounts(
   actor: Account,
   filter: string,

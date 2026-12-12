@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import WikiLayout from "@/app/(wiki)/layout";
+
 import { stateStatusNames } from "@/domain/game-states";
 import { currentAccount } from "@/server/auth";
 import { readPlayer } from "@/server/player-workspace";
@@ -20,7 +20,19 @@ export async function PlayerShell({
 }) {
   const user = await currentAccount();
   const data = user && (await readPlayer(user.id, id, section === "overview"));
-  if (!data) return <WikiLayout>{children}</WikiLayout>;
+  if (!data)
+    return (
+      <main id="content" className="state-hub">
+        {children}
+      </main>
+    );
+  if (!id)
+    return (
+      <main id="content" className="state-hub player-space player-profile">
+        <GameTurnBanner />
+        {children}
+      </main>
+    );
   const { choices, cycles } = data;
   const state = choices.find((s) => s.id === id);
   const cycle = cycles.find((c) => c.state_id === id);
@@ -29,7 +41,7 @@ export async function PlayerShell({
     <div
       className="player-space"
       data-state-id={id ?? undefined}
-      data-release="UX-05"
+      data-release="UX-05.1"
     >
       <div className="player-grid">
         <div className="player-rail">
@@ -69,8 +81,8 @@ export async function PlayerShell({
               </small>
             </div>
           )}
-          <nav aria-label={state ? "Разделы государства" : "Кабинет игрока"}>
-            {state ? (
+          <nav aria-label="Разделы государства">
+            {state &&
               navigation(data, state).map(([key, title, path, icon]) => (
                 <Link
                   key={key}
@@ -81,23 +93,7 @@ export async function PlayerShell({
                   <WorkspaceIcon name={icon} />
                   {title}
                 </Link>
-              ))
-            ) : (
-              <>
-                <Link href="/profile" aria-current="page">
-                  <WorkspaceIcon name="home" />
-                  Профиль игрока
-                </Link>
-                <Link href="/states?view=mine">
-                  <WorkspaceIcon name="flag" />
-                  Мои государства
-                </Link>
-                <Link href="/states/analytics">
-                  <WorkspaceIcon name="chart" />
-                  Мировая статистика
-                </Link>
-              </>
-            )}
+              ))}{" "}
           </nav>
           <div className="player-clock">
             <GameTurnBanner />

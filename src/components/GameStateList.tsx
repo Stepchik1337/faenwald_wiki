@@ -19,9 +19,14 @@ export function GameStateList({
   if (!states.length)
     return <EmptyState>В этом списке пока нет государств.</EmptyState>;
   return (
-    <ul className="game-state-list">
+    <ul className={manage ? "game-state-list" : "state-records"}>
       {states.map((state) => (
         <li key={state.id}>
+          {!manage && (
+            <span className="state-seal" aria-hidden>
+              {state.name.slice(0, 1)}
+            </span>
+          )}
           <div>
             <Link
               href={
@@ -51,6 +56,11 @@ export function GameStateList({
                 (state.membership === "OWNER" ? "Владелец" : "Управляющий")
               : ""}
           </StatusBadge>
+          {!manage && (
+            <span aria-hidden className="state-go">
+              →
+            </span>
+          )}
         </li>
       ))}
     </ul>

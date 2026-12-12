@@ -17,7 +17,7 @@ export function AccountMenu({
       <summary>{name}</summary>
       <div>
         <Link href="/profile">Профиль</Link>
-        <Link href="/states?view=mine">Мои государства</Link>
+        <Link href="/profile#my-states">Мои государства</Link>
         {wiki && <Link href="/admin">Мои статьи</Link>}
         {administration && <Link href="/manage">Управление</Link>}
         <button type="button" onClick={() => signOut({ callbackUrl: "/" })}>

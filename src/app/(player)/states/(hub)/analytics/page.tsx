@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/ui/Workspace";
 import Link from "next/link";
 import { z } from "zod";
 import { currentAccount } from "@/server/auth";
@@ -98,6 +99,10 @@ export default async function Analytics({
     for (const state of choices) params.append("compare", state);
     return "/states/analytics?" + params.toString() + hash;
   }
+  const peak = Math.max(
+    0,
+    ...list.slice(0, 25).map((row) => Math.abs(row.value ?? 0)),
+  );
   const accessLabel = !visible.length
     ? "Показатели недоступны"
     : !selected
@@ -108,28 +113,14 @@ export default async function Analytics({
       className="game-office atlas"
       data-schema="010_world_analytics.sql"
     >
-      <nav className="game-actions" aria-label="Раздел государства">
-        <Link href="/states">← Государства</Link>
-      </nav>
-      <header className="atlas-masthead">
-        <div>
-          <p className="atlas-kicker">Хроники Фенвальда</p>
-          <h1>Мировая статистика</h1>
-        </div>
-        <div className="atlas-period">
-          {selected ? (
-            <>
-              <strong>
-                Ход {selected.number} · {selected.start_year}–
-                {selected.end_year} гг.
-              </strong>
-              <span>Завершённые государственные отчёты</span>
-            </>
-          ) : (
-            <strong>Игровой период не выбран</strong>
-          )}
-        </div>
-      </header>
+      <PageHeading title="Мировая статистика">
+        {selected && (
+          <p>
+            Ход {selected.number} · {selected.start_year}–{selected.end_year}{" "}
+            гг. · Завершённые государственные отчёты
+          </p>
+        )}
+      </PageHeading>
       {accessLabel ? (
         <p className="atlas-empty">
           {accessLabel}.{" "}
@@ -147,20 +138,35 @@ export default async function Analytics({
               <a href="#compare">Сравнение</a>
             </nav>
             <section id="world" className="atlas-ledger">
-              <h2>Сводка доступных данных</h2>
+              <h2>Сводка за ход {selected.number}</h2>
               <dl className="atlas-totals">
                 <div>
-                  <dt>Действующие государства в выборке</dt>
+                  <dt>Государств в выборке</dt>
                   <dd>{data.eligible}</dd>
                 </div>
                 {showSummary.map((key) => (
                   <div key={key}>
                     <dt>
                       {key === "population"
-                        ? "Сумма населения по отчётам"
+                        ? "Население по отчётам"
                         : metrics[key].title}
                     </dt>
-                    <dd>{formatMetric(key, data.totals[key])}</dd>
+                    <dd>
+                      <Link
+                        href={link({ metric: key }, "#ranking")}
+                        prefetch={false}
+                        aria-current={key === id ? "true" : undefined}
+                        aria-label={
+                          "Рейтинг · " +
+                          metrics[key].title +
+                          " · " +
+                          formatMetric(key, data.totals[key])
+                        }
+                      >
+                        {formatMetric(key, data.totals[key])}{" "}
+                        <span aria-hidden>→</span>
+                      </Link>
+                    </dd>
                   </div>
                 ))}
               </dl>
@@ -219,7 +225,8 @@ export default async function Analytics({
                   <div className="atlas-section-head">
                     <p>
                       {data.sample} из {data.eligible} с доступным значением.
-                      Поздние отчёты дополняют выборку.
+                      Полоса показывает величину по модулю относительно
+                      максимума на странице.
                     </p>
                     <details>
                       <summary>Как читается показатель</summary>
@@ -278,6 +285,20 @@ export default async function Analytics({
                                 </Link>
                               </th>
                               <td data-label="Значение">
+                                {row.value !== null && peak > 0 && (
+                                  <span
+                                    className="rank-meter"
+                                    aria-hidden="true"
+                                  >
+                                    <i
+                                      style={{
+                                        width:
+                                          (Math.abs(row.value) / peak) * 100 +
+                                          "%",
+                                      }}
+                                    />
+                                  </span>
+                                )}
                                 {row.value === null
                                   ? "Нет данных"
                                   : formatMetric(id, row.value)}

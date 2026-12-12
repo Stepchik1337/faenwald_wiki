@@ -1,5 +1,6 @@
 "use client";
 
+import { RouteHint } from "../ui/RouteHint";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -50,6 +51,7 @@ export function AdminShell({
                   >
                     <AdminIcon name={icon} />
                     <span>{label}</span>
+                    <RouteHint />
                   </Link>
                 </li>
               );

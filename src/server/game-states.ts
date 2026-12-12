@@ -1,3 +1,4 @@
+import { containsFolded } from "./folded-search";
 import { RequestError } from "@/server/http";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
@@ -54,6 +55,7 @@ export async function listStates(
   account: Account | null,
   mine = false,
   offset = 0,
+  filters?: { q: string; status: string },
 ) {
   if (
     mine &&
@@ -72,7 +74,10 @@ export async function listStates(
     db,
     sql`
     SELECT ${stateColumns} FROM game_states s LEFT JOIN game_state_members m ON m.state_id=s.id AND m.user_id=${account?.id ?? null}
-    WHERE ${where} ORDER BY s.name,s.id LIMIT 41 OFFSET ${offset}`,
+    WHERE (${where})
+    ${filters?.status ? sql`AND s.status=${filters.status}` : sql``}
+    ${filters?.q ? sql`AND ${containsFolded(sql`s.name || ' ' || s.short_name || ' ' || s.capital`, filters.q)}` : sql``}
+    ORDER BY s.name,s.id LIMIT 41 OFFSET ${offset}`,
   );
 }
 

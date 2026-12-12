@@ -4,7 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { platformSections } from "@/domain/platform";
 
-export function PlatformNavigation({ open }: { open: boolean }) {
+export function PlatformNavigation({
+  open,
+  profile,
+}: {
+  open: boolean;
+  profile: boolean;
+}) {
   const pathname = usePathname();
 
   return (
@@ -33,6 +39,14 @@ export function PlatformNavigation({ open }: { open: boolean }) {
           {title}
         </Link>
       ))}
+      {profile && (
+        <Link
+          href="/profile"
+          aria-current={pathname === "/profile" ? "page" : undefined}
+        >
+          Профиль
+        </Link>
+      )}
     </nav>
   );
 }
