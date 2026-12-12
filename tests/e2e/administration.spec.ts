@@ -109,6 +109,11 @@ test("the office links the registry, historical turn and private review", async 
 
   async function layouts(tag: string) {
     if (info.project.name !== "chromium") return;
+    if (tag === "overview")
+      await expect(
+        page.getByRole("heading", { name: "Рабочая очередь" }),
+      ).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     for (const [width, height] of [
       [1920, 1080],
       [1440, 900],
@@ -123,7 +128,7 @@ test("the office links the registry, historical turn and private review", async 
       await page.screenshot({
         path: info.outputPath(`office-${tag}-${width}x${height}.png`),
         animations: "disabled",
-        fullPage: false,
+        fullPage: tag === "overview" && width <= 768,
       });
     }
   }
