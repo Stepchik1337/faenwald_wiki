@@ -30,9 +30,13 @@ test("the office links the registry, historical turn and private review", async 
     await page
       .getByRole("spinbutton", { name: "Начальный игровой год" })
       .fill("1220");
-    await page.getByLabel("Реальных часов между сменами").fill("48");
+    await page
+      .getByLabel("Реальных часов между сменами")
+      .filter({ visible: true })
+      .fill("48");
     await page
       .getByLabel("Окончание первого хода (UTC)")
+      .filter({ visible: true })
       .fill(new Date(Date.now() + 48 * 3600000).toISOString().slice(0, 16));
     await start.click();
     await expect(
@@ -225,7 +229,9 @@ test("the office links the registry, historical turn and private review", async 
   await expect(compact).toHaveAttribute("aria-pressed", "true");
   await compact.click();
   await page.locator(".fw-saved summary:visible").click();
-  await page.getByLabel("Название представления").fill("Северные марки");
+  await page
+    .getByRole("textbox", { name: "Название представления" })
+    .fill("Северные марки");
   await page.getByRole("button", { name: "Сохранить представление" }).click();
   await expect(
     page.getByRole("link", { name: "Северные марки", exact: true }),
@@ -248,7 +254,10 @@ test("the office links the registry, historical turn and private review", async 
     page.getByRole("heading", { name: "Отчёт за ход 1" }),
   ).toBeVisible();
   await layouts("review");
-  await page.getByLabel("Внутренний комментарий").fill("Показатели сверены.");
+  await page
+    .getByLabel("Внутренний комментарий")
+    .filter({ visible: true })
+    .fill("Показатели сверены.");
   await page.getByRole("button", { name: "Отметить ознакомление" }).click();
   await expect(page.getByText("Отметка сохранена.")).toBeVisible();
   await expect(
