@@ -164,7 +164,7 @@ export default async function Analytics({
                         }
                       >
                         {formatMetric(key, data.totals[key])}{" "}
-                        <span aria-hidden>↘</span>
+                        <span aria-hidden>→</span>
                       </Link>
                     </dd>
                   </div>
