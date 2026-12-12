@@ -1,4 +1,5 @@
 export const auditEvents = {
+  "effect.economy.rule": "Настройка влияния на экономику",
   "effect.grant": "Выдача модификатора",
   "effect.configure": "Настройка условий модификатора",
   "effect.extend": "Изменение срока модификатора",

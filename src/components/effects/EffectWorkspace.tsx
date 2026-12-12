@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { effectStatuses, sourceNames } from "@/domain/game-effects";
 import { effectText } from "@/domain/reforms";
@@ -7,8 +8,10 @@ import "./effects.css";
 
 export function EffectWorkspace({
   data,
+  rules,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof listEffects>>>;
+  rules?: ReactNode;
 }) {
   const { state, filter, turn, at, entries } = data;
   const path = state ? `/states/${state.id}/effects` : "/manage/effects";
@@ -43,9 +46,10 @@ export function EffectWorkspace({
         {filter.turn && ` · Просмотр на ход ${at}`}
       </p>
       <p>
-        Статус показывает, когда действует модификатор. В денежных и других
-        игровых расчётах эти воздействия пока не учитываются.
+        Экономика учитывает действующие эффекты с включённой привязкой для
+        выбранного хода.
       </p>
+      {rules}
       {data.canGrant && <EffectEditor action="grant" {...editorProps} />}
       <nav
         className="game-actions effect-tabs"

@@ -195,3 +195,118 @@ it("carries population and deficit into the next turn and preserves saved histor
     }),
   ).toHaveLength(2);
 });
+
+it("recomputes stale drafts and freezes turn-specific effects without repeating them in statistics", async () => {
+  const { changeEffect } = await import("@/server/game-effects");
+  const { modifierContext, saveModifierRule } =
+    await import("@/server/economy-modifiers");
+  const { readWorldAnalytics } = await import("@/server/world-analytics");
+  const { transaction } = await import("@/server/db");
+  const { changeReformSettings } = await import("@/server/reforms");
+  const metricId = randomUUID();
+  await changeReformSettings(admin, {
+    action: "metric",
+    id: metricId,
+    version: 0,
+    name: "Темп роста",
+    dimension: "",
+    group: "Демография",
+    units: "POINTS",
+    direction: "INCREASE",
+    position: 0,
+    description: "",
+    binding: null,
+    active: true,
+    ranges: { small: null, medium: null, large: null },
+  });
+  const thirdTime = clock + 3 * hour;
+  await advanceDueTurns(thirdTime);
+  const third = await turn();
+  const draft = await create(third);
+  if (!("id" in draft)) throw new Error();
+  const binding = {
+    metricId,
+    expectedVersion: 0,
+    enabled: true,
+    target: "domain",
+    field: "growth",
+    operation: "POINTS",
+    min: null,
+    max: null,
+  };
+  await expect(saveModifierRule(player, binding)).rejects.toMatchObject({
+    status: 403,
+  });
+  await saveModifierRule(admin, binding);
+  const id = randomUUID();
+  await changeEffect(admin, {
+    action: "grant",
+    id,
+    stateId: state,
+    metricId,
+    name: "Плодородный год",
+    description: "",
+    magnitude: 5,
+    direction: "INCREASE",
+    timing: { kind: "temporary", start: 3, duration: 1 },
+    reason: "Тест",
+  });
+  const live = (await readReport(player, state, third))!.modifiers;
+  expect(live.effects).toMatchObject([{ id, signed: 5, rule: { version: 1 } }]);
+  expect(draft.modifier_revision).toBeNull();
+  const submit = {
+    action: "submit",
+    turnId: third,
+    version: draft.version,
+    input: draft.report_input,
+    confirmed: true,
+  };
+  await expect(changeReport(player, state, submit)).rejects.toMatchObject({
+    status: 409,
+  });
+  await expect(
+    changeReport(player, state, { ...submit, effects: live.effects }),
+  ).rejects.toThrow();
+  await expect(
+    changeReport(player, state, {
+      ...submit,
+      modifierRevision: "0".repeat(64),
+    }),
+  ).rejects.toMatchObject({ status: 409 });
+  await advanceDueTurns(thirdTime + 2 * hour);
+  await saveModifierRule(admin, {
+    ...binding,
+    expectedVersion: 1,
+    enabled: false,
+  });
+  const load = (number: number) =>
+    transaction((tx) => modifierContext(tx, state, number), "read");
+  expect((await load(2)).effects).toEqual([]);
+  expect((await load(4)).effects).toEqual([]);
+  expect((await load(3)).revision).toBe(live.revision);
+  const done = await changeReport(player, state, {
+    ...submit,
+    modifierRevision: live.revision,
+  });
+  expect(done).toMatchObject({
+    report_final: { domain: { population: 139, growth: 0.1 } },
+    report_result: {
+      modifiers: {
+        context: { turn: 3 },
+        changes: [{ field: "growth", base: 0.1 }],
+      },
+    },
+  });
+  const saved = (await readReport(player, state, third))!.report;
+  expect(saved).toEqual(done);
+  const ranking = await readWorldAnalytics(admin, {
+    metric: "population",
+    turn: third,
+  });
+  expect(ranking.list).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: state, value: 139 }),
+    ]),
+  );
+  expect(JSON.stringify(ranking)).not.toContain("Плодородный год");
+});

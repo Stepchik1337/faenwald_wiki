@@ -27,7 +27,7 @@ export default async function States({
     <section
       className="game-office"
       data-schema="010_world_analytics.sql"
-      data-release="F-12.03"
+      data-release="F-12.04"
     >
       <h1>{mine ? "Мои государства" : "Данные о государстве"}</h1>
       <GameTurnBanner />

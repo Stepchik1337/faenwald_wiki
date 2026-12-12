@@ -4,6 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { gameRequest } from "@/components/GameForms";
+import {
+  applyModifiers,
+  type ModifierContext,
+} from "@/domain/economy/modifiers";
+import { ModifierImpact } from "@/components/reports/ModifierImpact";
 import type { StateEconomyInput } from "@/domain/economy/types";
 import {
   calculateState,
@@ -220,9 +225,11 @@ export function StateEconomy({
   title,
   links,
   saved,
+  modifiers,
 }: {
   title: string;
   links: Record<string, string>;
+  modifiers?: ModifierContext;
   saved?: {
     id: string;
     input: StateEconomyInput;
@@ -245,7 +252,19 @@ export function StateEconomy({
       : value,
   );
   const dirty = Boolean(baseline && draft !== JSON.stringify(baseline.input));
-  const result = calculateState(input, Boolean(saved && !saved.editable));
+  const allowDeficit = Boolean(saved && !saved.editable);
+  const baseResult = calculateState(input, allowDeficit);
+  const impact = modifiers && applyModifiers(input, modifiers);
+  const applied = impact?.changes.length
+    ? calculateState(impact.effective, allowDeficit)
+    : baseResult;
+  const result = impact?.issues.length
+    ? {
+        ...applied,
+        issues: [...applied.issues, ...impact.issues],
+        totals: null,
+      }
+    : applied;
   const endpoint = baseline ? "/api/states/" + baseline.id + "/economy" : null;
 
   useEffect(() => {
@@ -369,7 +388,7 @@ export function StateEconomy({
                   <button
                     className="primary"
                     type="button"
-                    disabled={!dirty || !result.totals || state === "busy"}
+                    disabled={!dirty || !baseResult.totals || state === "busy"}
                     onClick={() => void persist(false)}
                   >
                     Сохранить показатели
@@ -395,6 +414,20 @@ export function StateEconomy({
           )}
         </div>
       </div>
+      {modifiers && impact && modifiers.effects.length > 0 && (
+        <div className="economy-card">
+          <p>
+            Предпросмотр на ход {modifiers.turn}. Сохранение обновляет базовые
+            значения.
+          </p>
+          <ModifierImpact
+            context={modifiers}
+            changes={impact.changes}
+            baseline={baseResult.totals}
+            actual={result.totals}
+          />
+        </div>
+      )}
       <nav
         className="economy-navigation"
         aria-label="Разделы государственной канцелярии"

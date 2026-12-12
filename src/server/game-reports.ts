@@ -5,10 +5,16 @@ import { allows, type Account } from "@/domain/accounts";
 import { modelVersion } from "@/domain/game-states";
 import {
   previewReport,
+  previewModifiedReport,
   reportInput,
   reportOutcome,
   withReportBaseline,
 } from "@/domain/game-reports";
+import {
+  emptyModifiers,
+  type ModifierContext,
+} from "@/domain/economy/modifiers";
+import { modifierContext, visibleModifiers } from "./economy-modifiers";
 import type { StateEconomyInput } from "@/domain/economy/types";
 import type { GameTurn } from "@/domain/game-turns";
 import { audit, loadAccount, requirePermission } from "./accounts";
@@ -28,11 +34,31 @@ export type GameReport = {
   submitted_at: string | null;
   report_baseline: StateEconomyInput;
   report_input: StateEconomyInput;
-  report_result: ReturnType<typeof previewReport> | null;
+  modifier_revision: string | null;
+  report_result:
+    | (ReturnType<typeof previewReport> & {
+        modifiers?: {
+          context: ModifierContext;
+          effective: Pick<StateEconomyInput, "domain" | "vassals">;
+          baselineTotals: ReturnType<typeof previewReport>["totals"];
+          changes: Omit<
+            ReturnType<
+              typeof previewModifiedReport
+            >["impact"]["changes"][number],
+            "effects"
+          >[];
+        };
+      })
+    | null;
   report_final: StateEconomyInput | null;
 };
 
 const expectedVersion = z.number().int().positive();
+const revision = z
+  .string()
+  .regex(/^[a-f0-9]{64}$/)
+  .nullable()
+  .optional();
 export const reportCommand = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("create"), turnId: z.uuid() }),
   z.strictObject({
@@ -40,12 +66,14 @@ export const reportCommand = z.discriminatedUnion("action", [
     turnId: z.uuid(),
     version: expectedVersion,
     input: z.unknown(),
+    modifierRevision: revision,
   }),
   z.strictObject({
     action: z.literal("submit"),
     turnId: z.uuid(),
     version: expectedVersion,
     input: z.unknown(),
+    modifierRevision: revision,
     confirmed: z.literal(true),
   }),
   z.strictObject({ action: z.literal("enroll"), turnId: z.uuid() }),
@@ -114,6 +142,25 @@ export async function readReportSummary(
   }, "read");
 }
 
+function redactReport(
+  report: GameReport,
+  actor: Account | null,
+  member: boolean,
+): GameReport {
+  const snapshot = report.report_result?.modifiers;
+  if (!snapshot) return report;
+  return {
+    ...report,
+    report_result: {
+      ...report.report_result!,
+      modifiers: {
+        ...snapshot,
+        context: visibleModifiers(snapshot.context, actor, member),
+      },
+    },
+  };
+}
+
 export async function readReport(
   actorId: string,
   stateId: string,
@@ -138,7 +185,22 @@ export async function readReport(
       canWriteReport(actor, state) &&
       (!report || report.model_version === modelVersion);
     if (!report && !editable) return null;
-    return { state, turn, report, editable, cycle: status };
+    const modifiers =
+      report?.status === "COMPLETED"
+        ? emptyModifiers
+        : visibleModifiers(
+            await modifierContext(tx, stateId, turn.number),
+            actor,
+            Boolean(state.membership),
+          );
+    return {
+      state,
+      turn,
+      report: report && redactReport(report, actor, Boolean(state.membership)),
+      editable,
+      cycle: status,
+      modifiers,
+    };
   }, "read");
 }
 
@@ -192,7 +254,7 @@ export async function changeReport(
           ),
         ) === JSON.stringify(existing.report_input)
       )
-        return existing;
+        return redactReport(existing, actor, Boolean(state.membership));
       throw new RequestError(409, "Конфликт: отчёт уже завершён.");
     }
     const progress = await cycle(tx, stateId);
@@ -208,6 +270,7 @@ export async function changeReport(
     if (!economy || economy.model_version !== modelVersion)
       throw new RequestError(400, "Версия экономики требует обновления.");
 
+    const modifiers = await modifierContext(tx, stateId, progress.next_number);
     if (cmd.action === "create") {
       if (existing) return existing;
       const id = randomUUID();
@@ -219,8 +282,8 @@ export async function changeReport(
       const [created] = await rows<GameReport>(
         tx,
         sql`
-        INSERT INTO game_reports(id,state_id,turn_id,author_id,economy_version,model_version,report_baseline,report_input)
-        VALUES(${id},${stateId},${cmd.turnId},${actorId},${economy.version},${modelVersion},${baseline},${baseline}) RETURNING *
+        INSERT INTO game_reports(id,state_id,turn_id,author_id,economy_version,model_version,report_baseline,report_input,modifier_revision)
+        VALUES(${id},${stateId},${cmd.turnId},${actorId},${economy.version},${modelVersion},${baseline},${baseline},${modifiers.revision}) RETURNING *
       `,
       );
       await audit(tx, actorId, "report.create", stateId, {
@@ -241,22 +304,34 @@ export async function changeReport(
         409,
         "Конфликт версий. Загрузите последнее сохранение.",
       );
+    if ((cmd.modifierRevision ?? null) !== modifiers.revision)
+      throw new RequestError(
+        409,
+        "Игровые модификаторы или правила изменились. Проверьте обновлённый расчёт.",
+      );
     const input = withReportBaseline(
       reportInput.parse(cmd.input),
       existing.report_baseline,
     );
     const serialized = JSON.stringify(input);
     if (cmd.action === "save") {
-      if (serialized === JSON.stringify(existing.report_input)) return existing;
+      if (
+        serialized === JSON.stringify(existing.report_input) &&
+        existing.modifier_revision === modifiers.revision
+      )
+        return existing;
       const [saved] = await rows<GameReport>(
         tx,
-        sql`UPDATE game_reports SET report_input=${serialized},
+        sql`UPDATE game_reports SET report_input=${serialized},modifier_revision=${modifiers.revision},
         version=version+1,updated_at=${now} WHERE id=${existing.id} RETURNING *`,
       );
       return saved;
     }
 
-    const result = previewReport(input);
+    const { result, impact, baselineTotals } = previewModifiedReport(
+      input,
+      modifiers,
+    );
     const final = reportOutcome(input, result);
     if (!final)
       throw new RequestError(
@@ -281,10 +356,24 @@ export async function changeReport(
     );
     await tx.execute(sql`INSERT INTO game_state_turn_progress(state_id,last_completed_turn_id) VALUES(${stateId},${cmd.turnId})
       ON CONFLICT(state_id) DO UPDATE SET last_completed_turn_id=excluded.last_completed_turn_id`);
+    const reportResult = {
+      ...result,
+      modifiers: {
+        context: modifiers,
+        baselineTotals,
+        effective: {
+          domain: impact.effective.domain,
+          vassals: impact.effective.vassals,
+        },
+        changes: impact.changes.map(
+          ({ effects: _effects, ...change }) => change,
+        ),
+      },
+    };
     const [submitted] = await rows<GameReport>(
       tx,
       sql`UPDATE game_reports SET report_input=${serialized},
-      report_result=${JSON.stringify(result)},report_final=${JSON.stringify(final)},status='COMPLETED',
+      report_result=${JSON.stringify(reportResult)},modifier_revision=${modifiers.revision},report_final=${JSON.stringify(final)},status='COMPLETED',
       version=version+1,updated_at=${now},submitted_at=${now}
       WHERE id=${existing.id} RETURNING *`,
     );
@@ -293,7 +382,7 @@ export async function changeReport(
       turnId: cmd.turnId,
       turn: progress.next_number,
     });
-    return submitted;
+    return redactReport(submitted, actor, Boolean(state.membership));
   });
 }
 
@@ -331,9 +420,9 @@ export async function readReportHistory(
       json_extract(r.report_final,'$.treasury.opening') AS treasury,
       json_extract(r.report_result,'$.domain.result.tax')+json_extract(r.report_result,'$.vassals.result.tax') AS taxes,
       json_extract(r.report_result,'$.totals.expenses') AS expenses,
-      json_extract(r.report_final,'$.domain.productivity') AS productivity,
-      json_extract(r.report_final,'$.domain.exploitation') AS exploitation,
-      json_extract(r.report_final,'$.domain.technology') AS technology,
+      coalesce(json_extract(r.report_result,'$.modifiers.effective.domain.productivity'),json_extract(r.report_final,'$.domain.productivity')) AS productivity,
+      coalesce(json_extract(r.report_result,'$.modifiers.effective.domain.exploitation'),json_extract(r.report_final,'$.domain.exploitation')) AS exploitation,
+      coalesce(json_extract(r.report_result,'$.modifiers.effective.domain.technology'),json_extract(r.report_final,'$.domain.technology')) AS technology,
       json_extract(r.report_result,'$.totals.net') AS net
       FROM game_reports r JOIN game_turns t ON t.id=r.turn_id WHERE r.state_id=${stateId} AND r.status='COMPLETED'`;
     return {

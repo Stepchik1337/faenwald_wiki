@@ -1,3 +1,4 @@
+import { applyModifiers, type ModifierContext } from "./economy/modifiers";
 import { z } from "zod";
 import { calculateState } from "./economy/calculate";
 import type { StateEconomyInput } from "./economy/types";
@@ -76,6 +77,26 @@ export function previewReport(input: StateEconomyInput) {
     ...result,
     issues: [...result.issues, ...financialIssues],
     totals: financialIssues.length ? null : result.totals,
+  };
+}
+
+export function previewModifiedReport(
+  input: StateEconomyInput,
+  context: ModifierContext,
+) {
+  const impact = applyModifiers(input, context);
+  const baseline = previewReport(input);
+  const actual = impact.changes.length
+    ? previewReport(impact.effective)
+    : baseline;
+  return {
+    result: {
+      ...actual,
+      issues: [...actual.issues, ...impact.issues],
+      totals: impact.issues.length ? null : actual.totals,
+    },
+    impact,
+    baselineTotals: baseline.totals,
   };
 }
 

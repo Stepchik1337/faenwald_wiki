@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -71,6 +72,65 @@ test("the state office restores a draft, lays out the ledger and submits one his
       })
     ).ok(),
   ).toBe(true);
+  const metricId = randomUUID();
+  const suffix = metricId.slice(0, 6);
+  const title = "Прирост " + suffix;
+  const createMetric = await page.request.post("/api/manage/reforms", {
+    headers: { origin },
+    data: {
+      action: "metric",
+      id: metricId,
+      version: 0,
+      name: title,
+      group: "Демография",
+      units: "POINTS",
+      direction: "INCREASE",
+      position: 0,
+      description: "",
+      dimension: "",
+      binding: null,
+      active: true,
+      ranges: { small: null, medium: null, large: null },
+    },
+  });
+  expect(createMetric.ok()).toBe(true);
+  await page.goto("/manage/effects");
+  await page
+    .getByText("Применение в экономике и симулятор", { exact: true })
+    .click();
+  await page
+    .getByRole("combobox", { name: "Игровой показатель" })
+    .selectOption(metricId);
+  await page.getByText("Симулятор без записи", { exact: true }).click();
+  await expect(
+    page.getByText("В допустимых пределах выбранного поля.", { exact: false }),
+  ).toBeVisible();
+  await page.getByRole("checkbox", { name: /Применять автоматически/ }).check();
+  await page.getByRole("button", { name: "Сохранить привязку" }).click();
+  await expect(
+    page.getByText("Редакция 1 · с хода", { exact: false }),
+  ).toBeVisible();
+  const turnText = await page
+    .locator(".effect-workspace > p")
+    .first()
+    .innerText();
+  const currentTurn = Number(/Текущий ход · (\d+)/.exec(turnText)?.[1]);
+  const effect = await page.request.post("/api/manage/effects", {
+    headers: { origin },
+    data: {
+      action: "grant",
+      id: randomUUID(),
+      stateId: id,
+      metricId,
+      name: "Плодородие " + suffix,
+      description: "",
+      magnitude: 0.5,
+      direction: "INCREASE",
+      reason: "Браузерная проверка",
+      timing: { kind: "temporary", start: currentTurn, duration: 1 },
+    },
+  });
+  expect(effect.ok()).toBe(true);
   await page.goto(`/states/${id}`);
   await page.getByRole("link", { name: "Открыть отчёт текущего хода" }).click();
   await page.getByRole("button", { name: "Начать отчёт" }).click();
@@ -115,6 +175,13 @@ test("the state office restores a draft, lays out the ledger and submits one his
   await navigation
     .getByRole("button", { name: "Итоговая проверка", exact: true })
     .click();
+  await page
+    .getByText("Влияние игровых модификаторов", { exact: false })
+    .click();
+  await expect(
+    page.getByText("Плодородие " + suffix, { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText(/4\s*% → 4,5\s*%/)).toBeVisible();
   await page.getByRole("button", { name: "Проверить и сдать" }).click();
   await page.getByRole("button", { name: "Подтвердить сдачу" }).click();
   await expect(
