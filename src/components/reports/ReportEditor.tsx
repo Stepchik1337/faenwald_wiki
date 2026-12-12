@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { gameRequest } from "@/components/GameForms";
 import { EconomyPanel } from "@/components/economy/EconomyPanel";
 import { TreasuryPanel } from "@/components/economy/TreasuryPanel";
 import { number } from "@/components/economy/Fields";
 import {
   previewReport,
+  previewModifiedReport,
   reportInput,
   withReportBaseline,
 } from "@/domain/game-reports";
 import type { StateEconomyInput } from "@/domain/economy/types";
+import { ModifierImpact } from "./ModifierImpact";
+import type { ModifierContext } from "@/domain/economy/modifiers";
 import type { GameReport } from "@/server/game-reports";
 import "@/components/economy/economy.css";
 import "./reports.css";
@@ -198,14 +201,24 @@ export function ReportEditor({
   actorId,
   editable,
   historyPath,
+  modifiers,
 }: {
   initial: GameReport;
   actorId: string;
   editable: boolean;
   historyPath: string;
+  modifiers: ModifierContext;
 }) {
   const router = useRouter();
   const [report, setReport] = useState(initial);
+  const [context, setContext] = useState(modifiers);
+  const contextRef = useRef(modifiers);
+  const [modifierNotice, setModifierNotice] = useState(
+    initial.status === "DRAFT" &&
+      initial.modifier_revision !== modifiers.revision
+      ? "С момента сохранения набор модификаторов или правил изменился. Проверьте расчёт."
+      : "",
+  );
   const [input, setInput] = useState(() => normal(initial.report_input));
   const [section, setSection] = useState<Section>("overview");
   const [hydrated, setHydrated] = useState(false);
@@ -226,7 +239,76 @@ export function ReportEditor({
   const cache = `faenwald:report:${actorId}:${report.state_id}:${report.turn_id}:${report.version}`;
   const editing = editable && report.status === "DRAFT";
   const dirty = encode(input) !== encode(report.report_input);
-  const forecast = report.report_result ?? previewReport(input);
+  const preview = useMemo(
+    () => previewModifiedReport(input, context),
+    [input, context],
+  );
+  const forecast = report.report_result ?? preview.result;
+  const snapshot = report.report_result?.modifiers;
+  const impact = (
+    <ModifierImpact
+      context={snapshot?.context ?? context}
+      changes={snapshot?.changes ?? preview.impact.changes}
+      baseline={snapshot?.baselineTotals ?? preview.baselineTotals}
+      actual={forecast.totals}
+    />
+  );
+  const endpoint = `/api/states/${report.state_id}/reports`;
+  const contextPath = endpoint + "?turn=" + report.turn_id;
+
+  function acceptContext(next: ModifierContext) {
+    const current = contextRef.current;
+    if (next.revision === current.revision) return;
+    const previous = new Map(
+      current.effects.map((effect) => [effect.id, effect]),
+    );
+    const names = new Set<string>();
+    for (const effect of next.effects) {
+      const earlier = previous.get(effect.id);
+      if (
+        !earlier ||
+        earlier.version !== effect.version ||
+        earlier.rule?.version !== effect.rule?.version
+      )
+        names.add(effect.name ?? effect.metric);
+      previous.delete(effect.id);
+    }
+    for (const effect of previous.values())
+      names.add(effect.name ?? effect.metric);
+    contextRef.current = next;
+    setConfirm(false);
+    setContext(next);
+    setModifierNotice(
+      "Модификаторы или правила обновились. Проверьте итог и подтвердите сдачу снова." +
+        (names.size ? " Изменения: " + [...names].join(", ") + "." : ""),
+    );
+  }
+
+  useEffect(() => {
+    if (!editing) return;
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const response = await fetch(contextPath, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (response.ok && !controller.signal.aborted)
+          acceptContext(await response.json());
+      } catch {
+        // A network failure leaves the current preview; the server checks on write.
+      }
+    }
+    const timer = window.setInterval(() => {
+      if (!document.hidden && !submitting.current) void refresh();
+    }, 20_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [contextPath, editing]);
   const pending =
     forecast.issues.length +
     forecast.domain.issues.length +
@@ -286,17 +368,14 @@ export function ReportEditor({
     setError("");
     setMessage("");
     try {
-      const updated: GameReport = await gameRequest(
-        `/api/states/${report.state_id}/reports`,
-        "POST",
-        {
-          action,
-          turnId: report.turn_id,
-          version: report.version,
-          input,
-          ...(action === "submit" ? { confirmed: true } : {}),
-        },
-      );
+      const updated: GameReport = await gameRequest(endpoint, "POST", {
+        action,
+        turnId: report.turn_id,
+        version: report.version,
+        modifierRevision: context.revision,
+        input,
+        ...(action === "submit" ? { confirmed: true } : {}),
+      });
       try {
         localStorage.removeItem(cache);
       } catch {
@@ -305,6 +384,7 @@ export function ReportEditor({
       setReport(updated);
       setInput(normal(updated.report_input));
       setConfirm(false);
+      setModifierNotice("");
       setMessage(
         action === "submit"
           ? "Отчёт завершён. Итоги зафиксированы."
@@ -315,6 +395,20 @@ export function ReportEditor({
         router.refresh();
       }
     } catch (failure) {
+      if (
+        failure instanceof Error &&
+        failure.message.startsWith(
+          "Игровые модификаторы или правила изменились",
+        )
+      ) {
+        setConfirm(false);
+        try {
+          const response = await fetch(contextPath, { cache: "no-store" });
+          if (response.ok) acceptContext(await response.json());
+        } catch {
+          /* The warning below remains visible. */
+        }
+      }
       setError(
         failure instanceof Error
           ? failure.message
@@ -334,9 +428,10 @@ export function ReportEditor({
         result={forecast.domain}
         share={1}
         lockedPopulation
-        change={(patch) =>
-          setInput({ ...input, domain: { ...input.domain, ...patch } })
-        }
+        change={(patch) => {
+          setConfirm(false);
+          setInput({ ...input, domain: { ...input.domain, ...patch } });
+        }}
       />
     ),
     vassals: (
@@ -346,12 +441,14 @@ export function ReportEditor({
         result={forecast.vassals}
         share={input.vassals.share}
         lockedPopulation
-        change={(patch) =>
-          setInput({ ...input, vassals: { ...input.vassals, ...patch } })
-        }
-        changeShare={(share) =>
-          setInput({ ...input, vassals: { ...input.vassals, share } })
-        }
+        change={(patch) => {
+          setConfirm(false);
+          setInput({ ...input, vassals: { ...input.vassals, ...patch } });
+        }}
+        changeShare={(share) => {
+          setConfirm(false);
+          setInput({ ...input, vassals: { ...input.vassals, share } });
+        }}
       />
     ),
   };
@@ -382,7 +479,10 @@ export function ReportEditor({
           {editing && (
             <button
               type="button"
-              disabled={busy || !dirty}
+              disabled={
+                busy ||
+                (!dirty && report.modifier_revision === context.revision)
+              }
               onClick={() => void persist("save")}
             >
               Сохранить черновик
@@ -392,6 +492,11 @@ export function ReportEditor({
         {error && (
           <p role="alert" className="report-error">
             {error}
+          </p>
+        )}
+        {modifierNotice && (
+          <p role="status" className="report-error">
+            {modifierNotice}
           </p>
         )}
         <fieldset disabled={!editing || busy} className="report-fields">
@@ -411,6 +516,7 @@ export function ReportEditor({
                 baseline={report.report_baseline}
                 fixed={report.status === "COMPLETED"}
               />
+              {(editing || snapshot) && impact}
               {report.status === "COMPLETED" && (
                 <details className="report-explainer">
                   <summary>Операции и приказы</summary>
@@ -449,12 +555,13 @@ export function ReportEditor({
               view={section}
               input={input.treasury}
               result={forecast}
-              change={(patch) =>
+              change={(patch) => {
+                setConfirm(false);
                 setInput({
                   ...input,
                   treasury: { ...input.treasury, ...patch },
-                })
-              }
+                });
+              }}
             />
           )}
         </fieldset>
@@ -466,6 +573,7 @@ export function ReportEditor({
               baseline={report.report_baseline}
               fixed={!editing}
             />
+            {(editing || snapshot) && impact}
             {(["domain", "vassals", "finance"] as const).map((key) => {
               const issues =
                 key === "finance" ? forecast.issues : forecast[key].issues;

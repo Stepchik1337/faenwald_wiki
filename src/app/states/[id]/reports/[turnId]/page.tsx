@@ -16,7 +16,7 @@ export default async function ReportPage({
   const actor = await requirePageAccount();
   const data = await readReport(actor.id, id, turnId);
   if (!data) notFound();
-  const { state, turn, report, editable, cycle } = data;
+  const { state, turn, report, editable, cycle, modifiers } = data;
   const base = `/states/${id}`;
   return (
     <section className="game-office report-office">
@@ -49,6 +49,7 @@ export default async function ReportPage({
           initial={report}
           actorId={actor.id}
           editable={editable}
+          modifiers={modifiers}
           historyPath={base + "/reports"}
         />
       ) : (

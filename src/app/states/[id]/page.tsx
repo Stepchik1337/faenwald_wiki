@@ -13,6 +13,7 @@ import { calculateState } from "@/domain/economy/calculate";
 import { SOCIAL_ORDERS, TIERS } from "@/domain/economy/constants";
 import { modelVersion, stateStatusNames } from "@/domain/game-states";
 import { currentAccount } from "@/server/auth";
+import { readCalculatorModifiers } from "@/server/economy-modifiers";
 import { readState } from "@/server/game-states";
 
 const sections = [
@@ -57,6 +58,11 @@ export default async function StatePage({
       : null;
   const result =
     input && module === "overview" ? calculateState(input, reportLocked) : null;
+
+  const modifiers =
+    module === "economy" && input && account
+      ? await readCalculatorModifiers(account.id, id)
+      : undefined;
 
   return (
     <section className="game-office">
@@ -239,6 +245,7 @@ export default async function StatePage({
           <StateEconomy
             key={id}
             title="Экономика государства"
+            modifiers={modifiers}
             links={{
               "Экономическая система": "/catalog?q=Экономическая%20система",
             }}

@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { requirePageAccount } from "@/server/auth";
 import { listEffects } from "@/server/game-effects";
+import { EconomyRules } from "@/components/effects/EconomyRules";
+import { readModifierRules } from "@/server/economy-modifiers";
 import { EffectWorkspace } from "@/components/effects/EffectWorkspace";
 
 export default async function Page({
@@ -11,5 +13,11 @@ export default async function Page({
   const actor = await requirePageAccount();
   const data = await listEffects(actor.id, null, await searchParams);
   if (!data) notFound();
-  return <EffectWorkspace data={data} />;
+  const rules = await readModifierRules(actor.id);
+  return (
+    <EffectWorkspace
+      data={data}
+      rules={rules && <EconomyRules data={rules} />}
+    />
+  );
 }

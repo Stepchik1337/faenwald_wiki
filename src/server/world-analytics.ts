@@ -120,7 +120,15 @@ async function visibleMetrics(tx: Executor, actor: Account | null) {
 function expression(id: MetricId) {
   const { formula } = metrics[id];
   function field(column: string, path: string) {
-    return sql`json_extract(r.${sql.identifier(column)},${path})`;
+    const saved = sql`json_extract(r.${sql.identifier(column)},${path})`;
+    if (
+      column === "report_final" &&
+      /^\$\.(domain|vassals)\.(productivity|exploitation|technology)$/.test(
+        path,
+      )
+    )
+      return sql`coalesce(json_extract(r.report_result,${"$.modifiers.effective" + path.slice(1)}),${saved})`;
+    return saved;
   }
   if ("sum" in formula) {
     return sql.join(
