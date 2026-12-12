@@ -22,8 +22,26 @@ export function EconomyRules({ data }: { data: Data }) {
   const metric = data.metrics.find(({ id }) => id === metricId);
   const rule = data.rules.find((item) => item.metricId === metricId);
   return (
-    <details className="game-panel">
+    <details className="game-panel game-economy-rules">
       <summary>Применение в экономике и симулятор</summary>
+      {data.rules.some(
+        (rule) =>
+          rule.enabled &&
+          data.rules.some(
+            (other) =>
+              other.enabled &&
+              other.target === rule.target &&
+              other.field === rule.field &&
+              (other.operation !== rule.operation ||
+                (["ABSOLUTE", "COEFFICIENT"].includes(rule.operation) &&
+                  other.dimension !== rule.dimension)),
+          ),
+      ) && (
+        <p role="status">
+          Для одной привязки настроены несовместимые правила. Если эффекты
+          совпадут в одном ходе, итог отчёта будет заблокирован.
+        </p>
+      )}
       {!data.turn && <p>Настройки доступны после запуска календаря.</p>}
       {metric ? (
         <>
@@ -90,7 +108,10 @@ function RuleEditor({
   const lower = min === "" ? null : Number(min);
   const upper = max === "" ? null : Number(max);
   const bounds = configuredBounds(field, lower, upper);
-  const result = combineValue(Number(base), deltas.map(Number), operation);
+  const result =
+    base.trim() && deltas.every((value) => value.trim())
+      ? combineValue(Number(base), deltas.map(Number), operation)
+      : NaN;
   const valid =
     bounds.valid &&
     Number.isFinite(result) &&

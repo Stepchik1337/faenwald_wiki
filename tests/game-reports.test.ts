@@ -297,6 +297,18 @@ it("recomputes stale drafts and freezes turn-specific effects without repeating 
       },
     },
   });
+  await changeEffect(admin, {
+    action: "correct",
+    id,
+    version: 1,
+    metricId,
+    name: "Исправленное плодородие",
+    description: "",
+    magnitude: 7,
+    direction: "INCREASE",
+    reason: "Поздняя правка",
+    confirmed: true,
+  });
   const saved = (await readReport(player, state, third))!.report;
   expect(saved).toEqual(done);
   const ranking = await readWorldAnalytics(admin, {

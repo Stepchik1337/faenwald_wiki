@@ -99,6 +99,7 @@ test("the state office restores a draft, lays out the ledger and submits one his
     .getByText("Применение в экономике и симулятор", { exact: true })
     .click();
   await page
+    .locator(".game-economy-rules")
     .getByRole("combobox", { name: "Игровой показатель" })
     .selectOption(metricId);
   await page.getByText("Симулятор без записи", { exact: true }).click();
