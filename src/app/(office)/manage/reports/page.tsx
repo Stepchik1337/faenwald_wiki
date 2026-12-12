@@ -1,3 +1,4 @@
+import { queueReturn } from "@/domain/office-queue";
 import Link from "next/link";
 import Form from "next/form";
 import { notFound } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function ReportingOffice({
 }) {
   const actor = await requirePageAccount();
   const query = await searchParams;
+  const back = queueReturn(query.officeFrom);
   const page = pageNumber(value(query.page));
   const data = await readOfficeRegistry(actor.id, query, (page - 1) * 40, true);
   if (!data) notFound();
@@ -31,6 +33,7 @@ export default async function ReportingOffice({
       : value(query.status);
   return (
     <section className="game-office office-page">
+      {back && <Link href={back}>← К рабочей очереди</Link>}
       <header className="office-masthead">
         <div>
           <p className="office-kicker">Судейство</p>

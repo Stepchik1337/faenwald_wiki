@@ -12,6 +12,13 @@ import {
   type ReviewStatus,
 } from "@/domain/administration";
 import { audit, loadAccount, requirePermission } from "./accounts";
+import { containsFolded } from "./folded-search";
+import {
+  queueFilters,
+  type QueueItem,
+  type QueueQuery,
+  type QueueType,
+} from "@/domain/office-queue";
 import { rows, sql, now, transaction, type Executor } from "./db";
 import { findState } from "./game-states";
 import type { GameReport } from "./game-reports";
@@ -280,7 +287,114 @@ export async function readOfficeRegistry(
   }, "read");
 }
 
-export async function readOfficeOverview(actorId: string) {
+const queuePageSize = 10;
+
+async function readWorkQueue(
+  tx: Executor,
+  actor: Account,
+  turn: Period | null,
+  query: QueueQuery,
+) {
+  const sections: QueueType[] = [];
+  const sources: ReturnType<typeof sql>[] = [];
+  if (allows(actor, "orders.read.all")) {
+    sections.push("order");
+    sources.push(sql`SELECT 'order' AS kind,o.status,o.id AS item_id,s.id AS state_id,s.name AS state_name,
+      r.title,t.id AS turn_id,t.number AS turn,coalesce(u.login,u.name) AS assignee,o.submitted_at AS occurred
+      FROM game_orders o
+      JOIN game_order_revisions r ON r.order_id=o.id AND r.revision=o.revision
+      JOIN game_states s ON s.id=o.state_id JOIN game_turns t ON t.id=o.turn_id
+      LEFT JOIN users u ON u.id=o.assignee_id WHERE o.status IN ('SUBMITTED','REVIEW')`);
+  }
+  if (canReviewReports(actor)) {
+    sections.push("report");
+    sources.push(sql`SELECT 'report' AS kind,CASE WHEN n.id IS NULL THEN 'unreviewed' ELSE 'attention' END AS status,
+      r.id AS item_id,s.id AS state_id,s.name AS state_name,'Отчёт за ход ' || t.number AS title,
+      t.id AS turn_id,t.number AS turn,NULL AS assignee,coalesce(n.created_at,r.submitted_at) AS occurred
+      FROM game_reports r JOIN game_states s ON s.id=r.state_id JOIN game_turns t ON t.id=r.turn_id
+      LEFT JOIN game_report_reviews n ON n.id=(SELECT id FROM game_report_reviews WHERE report_id=r.id ORDER BY created_at DESC,rowid DESC LIMIT 1)
+      WHERE r.status='COMPLETED' AND (n.id IS NULL OR n.status='ATTENTION')`);
+    if (turn)
+      sources.push(sql`SELECT 'report','overdue',s.id,s.id,s.name,
+      'Задолженность по отчётности',t.id,t.number,NULL,t.ends_at
+      FROM (${officeItems(actor, turn, true)}) s JOIN game_turns t ON t.number=s.next_number
+      WHERE s.status='ACTIVE' AND s.overdue>0`);
+  }
+  if (allows(actor, "state.read.all")) {
+    sections.push("state");
+    sources.push(sql`SELECT 'state','DRAFT',id,id,name,'Активация государства',NULL,NULL,NULL,updated_at
+      FROM game_states WHERE status='DRAFT'`);
+  }
+  const filters = {
+    ...query,
+    queueType:
+      query.queueType && sections.includes(query.queueType)
+        ? query.queueType
+        : undefined,
+  };
+  if (!sources.length)
+    return {
+      sections,
+      filters,
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: queuePageSize,
+      turns: [],
+      counts: {} as Partial<Record<QueueItem["status"], number>>,
+    };
+  const source = sql.join(sources, sql` UNION ALL `);
+  const chosen = sql`SELECT * FROM work WHERE
+    ${filters.queueType ? sql`kind=${filters.queueType}` : sql`1`}
+    AND ${filters.queueStatus ? sql`status=${filters.queueStatus}` : sql`1`}
+    AND ${filters.queueTurn ? sql`turn_id=${filters.queueTurn}` : sql`1`}
+    AND ${containsFolded(sql`state_name`, filters.queueState ?? "")}`;
+  const totals = await rows<{
+    status: QueueItem["status"];
+    count: number;
+    filtered: number;
+  }>(
+    tx,
+    sql`
+    WITH work AS (${source}), filtered AS (${chosen})
+    SELECT status,count(*) AS count,(SELECT count(*) FROM filtered) AS filtered FROM work GROUP BY status`,
+  );
+  const total = totals[0]?.filtered ?? 0;
+  const page = Math.min(
+    filters.queuePage,
+    Math.max(1, Math.ceil(total / queuePageSize)),
+  );
+  const items = total
+    ? await rows<QueueItem>(
+        tx,
+        sql`
+    WITH work AS (${source}) ${chosen}
+    ORDER BY occurred DESC,kind,status,item_id LIMIT ${queuePageSize} OFFSET ${(page - 1) * queuePageSize}`,
+      )
+    : [];
+  const turns =
+    sections.includes("report") || sections.includes("order")
+      ? await periods(tx)
+      : [];
+  if (filters.queueTurn && !turns.some(({ id }) => id === filters.queueTurn)) {
+    const chosenTurn = await periodById(tx, filters.queueTurn, turns);
+    if (chosenTurn) turns.push(chosenTurn);
+  }
+  return {
+    sections,
+    filters,
+    items,
+    total,
+    page,
+    pageSize: queuePageSize,
+    turns,
+    counts: Object.fromEntries(
+      totals.map(({ status, count }) => [status, count]),
+    ) as Partial<Record<QueueItem["status"], number>>,
+  };
+}
+
+export async function readOfficeOverview(actorId: string, query?: OfficeQuery) {
   return transaction(async (tx) => {
     const actor = await loadAccount(actorId, tx);
     if (!actor) return null;
@@ -361,6 +475,9 @@ export async function readOfficeOverview(actorId: string) {
       turn,
       unread: counts?.unread ?? null,
       openDrafts: counts?.openDrafts ?? null,
+      queue:
+        query &&
+        (await readWorkQueue(tx, actor, turn, queueFilters.parse(query))),
     };
   }, "read");
 }

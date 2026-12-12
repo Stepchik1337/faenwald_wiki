@@ -1,3 +1,4 @@
+import { queueReturn } from "@/domain/office-queue";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -22,8 +23,10 @@ const date = (value: string) =>
   new Date(value).toLocaleString("ru-RU", { timeZone: "UTC" }) + " UTC";
 export default async function ReviewPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ officeFrom?: string }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -31,6 +34,7 @@ export default async function ReviewPage({
   const data = await readAdjudication(actor.id, id);
   if (!data) notFound();
   const { report, notes } = data;
+  const back = queueReturn((await searchParams).officeFrom);
   const last = notes[0];
   const baseline = report.report_baseline;
   const input = report.report_input;
@@ -53,7 +57,9 @@ export default async function ReviewPage({
   return (
     <section className="game-office office-page">
       <nav className="game-actions" aria-label="Связанные отчёты">
-        <Link href="/manage/reports">← Контроль отчётности</Link>
+        <Link href={back ?? "/manage/reports"}>
+          {back ? "← К рабочей очереди" : "← Контроль отчётности"}
+        </Link>
         {actor.permissions.includes("state.read.all") && (
           <Link href={`/manage/states/${report.state_id}`}>
             {report.state_name}

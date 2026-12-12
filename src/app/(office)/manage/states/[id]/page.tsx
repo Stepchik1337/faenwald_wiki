@@ -1,3 +1,4 @@
+import { queueReturn } from "@/domain/office-queue";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -34,6 +35,7 @@ export default async function StateOfficePage({
   if (!z.uuid().safeParse(id).success) notFound();
   const session = await requirePageAccount();
   const query = await searchParams;
+  const back = queueReturn(query.officeFrom);
   const hp = pageNumber(value(query.historyPage));
   const tab = value(query.section) || "overview";
   const data = await readStateOffice(
@@ -107,13 +109,16 @@ export default async function StateOfficePage({
     <section className="game-office office-page">
       <div className="game-actions">
         <Link
-          href={officeHref("/manage/states", query, {
-            section: undefined,
-            pos: undefined,
-            historyPage: undefined,
-          })}
+          href={
+            back ??
+            officeHref("/manage/states", query, {
+              section: undefined,
+              pos: undefined,
+              historyPage: undefined,
+            })
+          }
         >
-          ← К реестру
+          {back ? "← К рабочей очереди" : "← К реестру"}
         </Link>
         {previous && (
           <Link

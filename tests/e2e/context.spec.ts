@@ -151,8 +151,7 @@ test("immersive reading preferences and interactive administration guide", async
   await login(page);
   await page.goto("/admin");
   await page
-    .getByRole("navigation", { name: "Навигация редакции" })
-    .getByRole("link", { name: "? Руководство", exact: true })
+    .getByRole("link", { name: "Руководство администратора", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Ваша вики. Всё под рукой." }),

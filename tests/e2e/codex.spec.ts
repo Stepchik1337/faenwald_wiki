@@ -83,12 +83,16 @@ test("editor publishes, saves isolated drafts, restores and archives", async ({
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL("/profile");
   await page.goto("/admin");
+  const drawer = page.getByRole("button", {
+    name: "Открыть административную навигацию",
+  });
+  if (await drawer.isVisible()) await drawer.click();
   for (const name of ["Статьи", "Создать статью", "Категории и теги"])
     await expect(
       page
-        .getByRole("navigation", { name: "Навигация редакции" })
+        .getByRole("navigation", { name: "Административная навигация" })
         .getByRole("link", { name, exact: true }),
-    ).toHaveCSS("border-top-style", "solid");
+    ).toBeVisible();
   await page
     .getByRole("link", { name: "Категории и теги", exact: true })
     .click();
@@ -102,6 +106,7 @@ test("editor publishes, saves isolated drafts, restores and archives", async ({
   expect(await (await page.request.get("/llms-full.txt")).text()).not.toContain(
     "PRIVATE_SENTINEL",
   );
+  if (await drawer.isVisible()) await drawer.click();
   await page.getByRole("link", { name: "Создать статью", exact: true }).click();
   await expect(page).toHaveURL("/admin/new");
   await expect(

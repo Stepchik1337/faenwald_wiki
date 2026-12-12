@@ -507,6 +507,7 @@ export async function recentAudit(
     report_turn_id: string | null;
     report_turn: number | null;
     report_id: string | null;
+    order_id: string | null;
     changes: object;
     created_at: string;
   }>(
@@ -516,7 +517,8 @@ export async function recentAudit(
       target.id AS target_id,target.login AS target_login,
       CASE WHEN r.id IS NOT NULL THEN r.turn_id END AS report_turn_id,
       CASE WHEN r.id IS NOT NULL THEN rt.number END AS report_turn,
-      CASE WHEN ${canReview}=1 THEN r.id END AS report_id
+      CASE WHEN ${canReview}=1 THEN r.id END AS report_id,
+      CASE WHEN ${orderEvent} AND ${orderAccess}=1 THEN o.id END AS order_id
     FROM game_audit_events a LEFT JOIN users u ON u.id=a.actor_id
     LEFT JOIN users target ON target.id=CASE WHEN ${directTarget} THEN a.object_id
       ELSE coalesce(json_extract(a.changes,'$.userId'), json_extract(a.changes,'$.ownerId'))
@@ -535,6 +537,7 @@ export async function recentAudit(
         )))
     LEFT JOIN game_turns rt ON rt.id=r.turn_id
     LEFT JOIN game_turns at ON a.action LIKE 'turn.%' AND at.id=a.object_id
+    LEFT JOIN game_orders o ON ${orderEvent} AND ${orderAccess}=1 AND o.id=json_extract(a.changes,'$.orderId')
     LEFT JOIN game_turns ot ON ${orderEvent} AND ot.id=json_extract(a.changes,'$.turnId')
     WHERE ${userMatch}
       AND (NOT ${orderEvent} OR ${orderAccess}=1)

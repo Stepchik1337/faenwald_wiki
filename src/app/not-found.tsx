@@ -1,18 +1,10 @@
-import Link from "next/link";
+import WikiLayout from "./(wiki)/layout";
+import WikiNotFound from "./(wiki)/not-found";
+
 export default function NotFound() {
   return (
-    <>
-      <p className="eyebrow">404</p>
-      <h1>Статья не найдена</h1>
-      <p>Возможно, адрес изменился или материал недоступен.</p>
-      <form action="/catalog">
-        <label>
-          Найти подходящую статью
-          <input name="q" placeholder="Название или термин" />
-        </label>
-        <button>Искать</button>
-      </form>
-      <Link href="/catalog">Перейти к каталогу →</Link>
-    </>
+    <WikiLayout>
+      <WikiNotFound />
+    </WikiLayout>
   );
 }

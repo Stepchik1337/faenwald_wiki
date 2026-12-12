@@ -4,12 +4,10 @@
   --office-paper: #211d18;
   --office-ink: #ecdcc1;
 }
-.office-shell > .office-nav,
 .game-office.office-page {
   max-width: 1330px;
   margin-inline: auto;
 }
-.office-nav,
 .office-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -17,18 +15,12 @@
   border-block: 1px solid var(--office-edge);
   align-items: center;
 }
-.office-nav {
-  margin-block: 0 1.15rem;
-  padding: 0.15rem 0.65rem;
-}
-.office-nav a,
 .office-tabs a {
   padding: 0.65rem 0.12rem;
   border-bottom: 2px solid transparent;
   color: #d5be96;
   text-decoration: none;
 }
-.office-nav a[aria-current="page"],
 .office-tabs a[aria-current="page"] {
   color: #f3e5c7;
   border-color: var(--office-bronze);
@@ -315,7 +307,6 @@
   .office-ledgers {
     grid-template-columns: minmax(0, 1fr);
   }
-  .office-nav,
   .office-tabs {
     gap: 0.15rem 0.7rem;
   }
@@ -324,12 +315,6 @@
   }
 }
 @media (max-width: 600px) {
-  .office-nav {
-    padding-inline: 0.25rem;
-  }
-  .office-nav a {
-    padding-block: 0.45rem;
-  }
   .office-tablebox:has(.office-responsive) {
     overflow: visible;
     max-height: none;
