@@ -23,7 +23,7 @@
 .player-grid {
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
-  min-height: calc(100dvh - var(--platform-height));
+  min-height: calc(100dvh - var(--state-offset));
 }
 .player-rail {
   background: var(--rail);
@@ -31,9 +31,9 @@
   padding: 12px;
   min-width: 0;
   position: sticky;
-  top: var(--platform-height);
+  top: var(--state-offset);
   align-self: start;
-  height: calc(100dvh - var(--platform-height));
+  height: calc(100dvh - var(--state-offset));
   overflow: auto;
 }
 .player-context,
@@ -347,7 +347,7 @@
   }
   .player-rail nav {
     position: sticky;
-    top: var(--platform-height);
+    top: var(--state-offset);
     z-index: 15;
     background: var(--rail);
     padding: 4px 8px;

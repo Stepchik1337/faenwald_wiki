@@ -200,7 +200,7 @@ export function commandsFor(player: Player | null, context: string): Command[] {
       "личный кабинет аккаунт",
     );
     add(
-      "/states?view=mine",
+      "/profile#my-states",
       "Мои государства",
       "Государства под вашим управлением",
       "flag",

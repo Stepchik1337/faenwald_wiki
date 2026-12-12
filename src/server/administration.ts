@@ -401,33 +401,47 @@ export async function readOfficeOverview(actorId: string, query?: OfficeQuery) {
     const registry = canUseRegistry(actor);
     const reports = canReviewReports(actor);
     const users = allows(actor, "users.read") || allows(actor, "users.manage");
-    const turn =
-      (
-        await rows<Period & { paused_at: string | null }>(
-          tx,
-          sql`SELECT t.id,t.number,t.status,t.starts_at,t.ends_at,c.paused_at
-      FROM game_turns t LEFT JOIN game_calendar c ON c.id=1 WHERE t.status='ACTIVE'`,
-        )
-      )[0] ?? null;
-    const states = registry
-      ? (
-          await rows<{ active: number; pending: number | null }>(
-            tx,
-            sql`
-      SELECT count(*) FILTER(WHERE status='ACTIVE') AS active,
-        CASE WHEN ${Number(allows(actor, "state.read.all"))}=1 THEN count(*) FILTER(WHERE status='DRAFT') END AS pending
-      FROM game_states`,
-          )
-        )[0]
-      : null;
-    const playerCount = users
-      ? (
-          await rows<{ total: number }>(
-            tx,
-            sql`SELECT count(*) AS total FROM game_user_roles WHERE role_id='PLAYER'`,
-          )
-        )[0].total
-      : null;
+    // One snapshot and one round trip for independent dashboard counters.
+    const [summary] = await rows<
+      Period & {
+        paused_at: string | null;
+        active: number;
+        pending: number | null;
+        players: number | null;
+        unread: number | null;
+        openDrafts: number | null;
+      }
+    >(
+      tx,
+      sql`
+      SELECT t.id,t.number,t.status,t.starts_at,t.ends_at,c.paused_at,
+      ${registry ? sql`(SELECT count(*) FROM game_states WHERE status='ACTIVE')` : sql`NULL`} AS active,
+      ${registry && allows(actor, "state.read.all") ? sql`(SELECT count(*) FROM game_states WHERE status='DRAFT')` : sql`NULL`} AS pending,
+      ${users ? sql`(SELECT count(*) FROM game_user_roles WHERE role_id='PLAYER')` : sql`NULL`} AS players,
+      ${
+        reports
+          ? sql`(SELECT count(*) FROM game_reports r WHERE r.status='COMPLETED'
+          AND NOT EXISTS (SELECT 1 FROM game_report_reviews n WHERE n.report_id=r.id))`
+          : sql`NULL`
+      } AS unread,
+      ${
+        reports
+          ? sql`(SELECT count(*) FROM game_reports r JOIN game_states s ON s.id=r.state_id
+          WHERE r.status='DRAFT' AND s.status='ACTIVE')`
+          : sql`NULL`
+      } AS openDrafts
+      FROM (SELECT 1) LEFT JOIN game_turns t ON t.status='ACTIVE' LEFT JOIN game_calendar c ON c.id=1`,
+    );
+    const {
+      active,
+      pending,
+      players: playerCount,
+      unread,
+      openDrafts,
+      ...period
+    } = summary;
+    const turn = period.id ? period : null;
+    const states = registry ? { active, pending } : null;
     const reporting =
       reports && turn
         ? (
@@ -452,29 +466,13 @@ export async function readOfficeOverview(actorId: string, query?: OfficeQuery) {
             )
           )[0]
         : null;
-    const counts = reports
-      ? (
-          await rows<{ unread: number; openDrafts: number }>(
-            tx,
-            sql`
-          SELECT (
-            SELECT count(*) FROM game_reports r WHERE r.status='COMPLETED'
-            AND NOT EXISTS (SELECT 1 FROM game_report_reviews n WHERE n.report_id=r.id)
-          ) AS unread, (
-            SELECT count(*) FROM game_reports r JOIN game_states s ON s.id=r.state_id
-            WHERE r.status='DRAFT' AND s.status='ACTIVE'
-          ) AS openDrafts
-        `,
-          )
-        )[0]
-      : null;
     return {
       states,
       playerCount,
       reporting,
       turn,
-      unread: counts?.unread ?? null,
-      openDrafts: counts?.openDrafts ?? null,
+      unread,
+      openDrafts,
       queue:
         query &&
         (await readWorkQueue(tx, actor, turn, queueFilters.parse(query))),

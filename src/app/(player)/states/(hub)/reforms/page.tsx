@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePageAccount } from "@/server/auth";
 import { readReformGuide } from "@/server/reforms";
@@ -12,7 +11,6 @@ export default async function Page() {
   if (!data) notFound();
   return (
     <section className="game-office reform-office">
-      <Link href="/states">← Государства</Link>
       <h1>Справочник реформ</h1>
       <p>
         Эффект равен доле от максимума по оценке вердера с учётом установленного

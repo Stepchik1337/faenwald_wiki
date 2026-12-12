@@ -445,6 +445,35 @@ test("player keeps the section across states and can cancel a dirty switch", asy
     page.getByRole("link", { name: "Княжество Северных Марок", exact: true }),
   ).toBeVisible();
   await layouts("profile");
+  const hub = page.getByRole("navigation", { name: "Каталог государств" });
+  await hub.getByRole("link", { name: "Каталог", exact: true }).click();
+  await expect(page).toHaveURL("/states");
+  await expect(page.locator(".state-records")).toContainText(
+    "Княжество Северных Марок",
+  );
+  await layouts("catalog");
+  await page.getByLabel("Название или столица").fill("сЕВерных");
+  await page.getByLabel("Статус государства").selectOption("DRAFT");
+  await page.getByRole("button", { name: "Найти", exact: true }).click();
+  await expect(page).toHaveURL(/status=DRAFT/);
+  await expect(page.locator(".state-records")).not.toContainText(
+    "Вольный город Арден",
+  );
+  await expect(page.locator(".state-records")).toContainText(
+    "Княжество Северных Марок",
+  );
+  await hub.getByRole("link", { name: "Мировая статистика" }).click();
+  await expect(page).toHaveURL("/states/analytics");
+  await hub.getByRole("link", { name: "Мои государства" }).click();
+  await expect(page).toHaveURL("/profile#my-states");
+  await expect(page.locator("#my-states")).toContainText("Вольный город Арден");
+  if (await page.locator(".platform-toggle").isVisible())
+    await page.locator(".platform-toggle").click();
+  await page
+    .locator(".platform-nav")
+    .getByRole("link", { name: "Профиль", exact: true })
+    .click();
+  await expect(page).toHaveURL("/profile");
   await page.getByRole("button", { name: "Поиск по платформе" }).click();
   await page.locator("#global-search").fill("Написать приказ");
   await expect(page.locator("#command-0")).toContainText(
