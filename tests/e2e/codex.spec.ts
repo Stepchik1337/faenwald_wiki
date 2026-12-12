@@ -106,6 +106,7 @@ test("editor publishes, saves isolated drafts, restores and archives", async ({
   expect(await (await page.request.get("/llms-full.txt")).text()).not.toContain(
     "PRIVATE_SENTINEL",
   );
+  if (await drawer.isVisible()) await drawer.click();
   await page.getByRole("link", { name: "Создать статью", exact: true }).click();
   await expect(page).toHaveURL("/admin/new");
   await expect(
