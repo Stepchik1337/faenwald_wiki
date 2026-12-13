@@ -1,5 +1,7 @@
 # FAENWALD WPG
 
+Для изменений каталога проверяйте docs/battle-catalog.md, тесты battle-catalog и миграцию 017. CATALOG_LOCAL=1 использовать только с отдельной локальной БД. Для сетевой части см. docs/battle-lobby.md.
+
 ## [BTL-RELEASE-01 · ход работ](docs/BTL-RELEASE-01-progress.md)
 
 Перед изменениями Battle проверьте актуальные origin/main, открытые PR, PROJECT_STATUS.md, docs/PROJECT_CONTEXT.md, docs/ROADMAP.md и журнал релиза. Сохраняйте закреплённые редакции, приватность расстановки и отдельную тестовую БД.

@@ -1,3 +1,4 @@
+import { neighbours } from "../../state/grid-state";
 import { launchCatalog } from "../../state/battle-state";
 import { useEffect, useRef, useState, useMemo, useId } from "react";
 import {
@@ -75,12 +76,34 @@ export function Preview({
       })),
     [field],
   );
+  const roads = useMemo(() => {
+    const path = new Map(
+      cells.filter((c) => c.t === "path").map((c) => [c.key, c]),
+    );
+    return new Map(
+      Array.from(path.values()).map((c) => [
+        c.key,
+        neighbours(c.col, c.row)
+          .map((k) => {
+            const other = path.get(k);
+            return other
+              ? "M0 0L" + (other.x - c.x) / 2 + " " + (other.y - c.y) / 2
+              : "";
+          })
+          .join(""),
+      ]),
+    );
+  }, [cells]);
   const b = boundsOf(cells);
   return (
     <svg
       aria-label="Миниатюра поля"
       viewBox={[b.x, b.y, b.width, b.height].join(" ")}
-      style={{ cursor: place ? "crosshair" : "default" }}
+      style={{
+        width: "100%",
+        maxHeight: "60dvh",
+        cursor: place ? "crosshair" : "default",
+      }}
     >
       <defs>
         {Array.from(new Set(cells.map((c) => c.tile))).map((t) => (
@@ -93,6 +116,13 @@ export function Preview({
             width={80}
             height={80}
           >
+            <rect
+              width={80}
+              height={80}
+              fill={
+                "var(--map-" + cells.find((c) => c.tile === t)!.t + ",#615737)"
+              }
+            />
             <image
               href={root + "textures/" + t + ".webp"}
               width={80}
@@ -123,7 +153,18 @@ export function Preview({
               }
               strokeWidth={mark ? 5 : 1}
             />
-            {c.t === "path" && <circle r={10} fill="#dfb880" />}
+            {c.t === "path" &&
+              (roads.get(c.key) ? (
+                <path
+                  d={roads.get(c.key)}
+                  stroke="#d3a877"
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                  fill="none"
+                />
+              ) : (
+                <circle r={8} fill="#dfb880" />
+              ))}
             {u && (
               <path
                 d="M0 -34 L24 20 L0 11 L-24 20Z"

@@ -104,6 +104,15 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   const gc = c.frameLocator("iframe");
   await gc.getByText("Наблюдать", { exact: true }).click();
   await expect(gc.getByText(/Наблюдение · Раунд/)).toBeVisible();
+  await gc.locator("pattern image").evaluateAll(async (nodes) => {
+    await Promise.all(
+      nodes.map((el) => {
+        const img = new Image();
+        img.src = el.getAttribute("href")!;
+        return img.decode();
+      }),
+    );
+  });
   await c.screenshot({ path: info.outputPath("watch.png") });
   expect(
     (await api(c, "command", { op: randomUUID(), command: {} })).code,
