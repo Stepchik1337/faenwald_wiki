@@ -1,4 +1,4 @@
-name: BTL-04 live smoke
+name: BTL-RULES live smoke
 on:
   push:
     branches: [ops/f08-preflight]
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ce8c80ea916e01677b9604a2a1f0a0c398169e17
+          ref: dc91d5343de43487310a9affd6cd7c191e9e6d42
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -24,6 +24,13 @@ jobs:
       - run: npm run battle:build
       - run: npx playwright install chromium
       - run: node --input-type=module -e 'import { checkBattle } from "./scripts/check-battle.mjs"; await checkBattle(process.env.E2E_BASE_URL)'
+      - name: Check public guide and access restrictions
+        run: |
+          curl -fsS "$E2E_BASE_URL/battle/rules" -o /tmp/guide
+          grep -q "Боевая конституция" /tmp/guide
+          curl -fsS "$E2E_BASE_URL/api/battle-rules" -o /tmp/publication
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$E2E_BASE_URL/api/battle-rules?version=1")
+          test "$code" = 401 || test "$code" = 403
       - run: npm run test:e2e -- tests/e2e/battle.spec.ts --reporter=github,list
       - if: always()
         uses: actions/upload-artifact@v6
