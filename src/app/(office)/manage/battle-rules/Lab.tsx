@@ -1,3 +1,9 @@
+import {
+  compareTrials,
+  csv,
+  readTrials,
+  type Trial,
+} from "@/domain/battle-trials";
 import { useState } from "react";
 import {
   faces,
@@ -30,6 +36,24 @@ export function Lab({
   });
   const [victim, set] = useState({ count: 100, health: 90, morale: 85 }),
     [rank, train] = useState(0);
+  const [list, queue] = useState<Trial[]>([]),
+    [note, tell] = useState("");
+  const batch = compareTrials(list, rules, current);
+  function download(ext: string) {
+    const content =
+      ext === "csv"
+        ? csv(batch)
+        : JSON.stringify({ format: "fw-lab-1", list, results: batch }, null, 2);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(
+      new Blob([content], {
+        type: ext === "csv" ? "text/csv;charset=utf-8" : "application/json",
+      }),
+    );
+    link.download = "faenwald-lab." + ext;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   const [matrix, toggle] = useState(false);
   const roster = Object.fromEntries(rules.troops.map((t) => [t.id, t.name]));
   const choices = (
@@ -167,6 +191,92 @@ export function Lab({
           </div>
         ))}
       </div>
+      <details>
+        <summary>Серия испытаний · {list.length} из 24</summary>
+        <p>
+          Один контакт на пробу. Урон пересчитывается по условиям пробы и
+          текущим редакциям без проверки достижимости. Для сохранения параметров
+          скачайте JSON. Файл содержит результаты черновика.
+        </p>
+        <button
+          type="button"
+          disabled={!valid || list.length >= 24}
+          onClick={() => queue([...list, { a, b, c, rank, victim }])}
+        >
+          Добавить пробу
+        </button>
+        <button
+          type="button"
+          disabled={!list.length}
+          onClick={() => download("json")}
+        >
+          Скачать JSON
+        </button>
+        <button
+          type="button"
+          disabled={!list.length}
+          onClick={() => download("csv")}
+        >
+          Скачать CSV
+        </button>
+        <label>
+          Открыть серию
+          <input
+            type="file"
+            accept=".json"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              try {
+                if (file.size > 150000) throw Error();
+                const loaded = readTrials(await file.text());
+                if (!list.length || confirm("Заменить текущую серию?"))
+                  queue(loaded);
+                tell("");
+              } catch {
+                tell("Проверьте файл серии и число проб");
+              }
+            }}
+          />
+        </label>
+        <p role="status">{note}</p>
+        {list.map((t, i) => (
+          <div key={i}>
+            <strong>
+              № {i + 1} · {roster[t.a] ?? t.a} → {roster[t.b] ?? t.b} ·{" "}
+              {faces[t.c.face]} · {land[t.c.target]}
+            </strong>
+            {batch
+              .filter((row) => row.проба === i + 1)
+              .map((row) => (
+                <p key={row.редакция}>
+                  {row.редакция} · здоровье {row.урон} · мораль {row.мораль} ·
+                  за 10 000 зол. {row.за10000}
+                </p>
+              ))}
+            <button
+              type="button"
+              disabled={!get(rules, t.a) || !get(rules, t.b)}
+              onClick={() => {
+                attack(t.a);
+                defend(t.b);
+                change(t.c);
+                set(t.victim);
+                train(t.rank);
+              }}
+            >
+              Применить условия
+            </button>
+            <button
+              type="button"
+              onClick={() => queue(list.filter((_, k) => k !== i))}
+            >
+              Убрать пробу
+            </button>
+          </div>
+        ))}
+      </details>
       {valid ? (
         <>
           <div className="br-grid">
