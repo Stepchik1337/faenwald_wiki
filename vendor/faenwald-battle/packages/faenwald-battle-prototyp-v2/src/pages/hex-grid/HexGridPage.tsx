@@ -1,4 +1,5 @@
-import {Swatch} from "../../hex/Landscape";
+import { paintField, tools } from "../../state/field-tools";
+import { Swatch } from "../../hex/Landscape";
 import { hexPoints, HEX_SIZE } from "../../hex/hex-layout";
 import { changeField } from "../../state/battle-state";
 import { useRef, useState, useMemo } from "react";
@@ -43,6 +44,7 @@ export function HexGridPage() {
   const camera = useRef<HexCanvasHandle>(null);
   const file = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState(library);
+  const [tool, setTool] = useState<keyof typeof tools>("single");
   const [brush, setBrush] = useState<Terrain>("path");
   const [status, setStatus] = useState("");
   const [name, setName] = useState(draft.name);
@@ -144,6 +146,20 @@ export function HexGridPage() {
         >
           Исходное
         </button>
+        <select
+          aria-label="Инструмент поля"
+          value={tool}
+          onChange={(e) => {
+            setExpand(false);
+            setTool(e.target.value as keyof typeof tools);
+          }}
+        >
+          {Object.entries(tools).map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
         <button onClick={save}>Сохранить</button>
         <button onClick={download}>Скачать</button>
         <button onClick={() => file.current?.click()}>Открыть файл</button>
@@ -175,6 +191,7 @@ export function HexGridPage() {
         <button
           aria-pressed={expand}
           onClick={() => {
+            setTool("single");
             setExpand(!expand);
             setStatus("");
             requestAnimationFrame(() => camera.current?.fit());
@@ -188,7 +205,7 @@ export function HexGridPage() {
             aria-pressed={brush === t}
             onClick={() => setBrush(t)}
           >
-            <Swatch terrain={t}/>
+            <Swatch terrain={t} />
             {terrainNames[t]}
           </button>
         ))}
@@ -234,11 +251,18 @@ export function HexGridPage() {
               });
               return;
             }
-            const cells = palette.value.map((t, i) =>
-              grid.cells[i].key === key ? brush : t,
-            );
-            if (cells.some((t, i) => t !== palette.value[i]))
-              change({ ...draft, name, cells });
+            const i = grid.cells.findIndex((c) => c.key === key);
+            if (i < 0) return;
+            if (tool === "inspect") {
+              setStatus(key + " · " + terrainNames[draft.cells[i]]);
+              return;
+            }
+            try {
+              const next = paintField(draft, key, brush, tool);
+              if (next !== draft) change(next);
+            } catch (e) {
+              setStatus((e as Error).message);
+            }
           }}
         >
           <HexGridLayer>
