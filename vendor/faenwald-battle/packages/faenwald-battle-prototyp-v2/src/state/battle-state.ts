@@ -1,3 +1,4 @@
+import {fromCatalog,type Pinned} from "./muster"
 import { horizon, marchOrders, type Route } from "./horizon";
 import { allowed, network, send, snapshot, type Snapshot } from "./network";
 import {
@@ -62,7 +63,7 @@ const LOCAL_SIDE: UnitSide = "blue";
 // the board has done to them since is written in the signals below, and
 // `selectScenario` is what puts those back to the opening numbers.
 const army = computed<BattleUnit[]>(() =>
-  view.value.system || view.value.scenarioId === "muster"
+  view.value.origin || view.value.system || view.value.scenarioId === "muster"
     ? view.value.units
     : selectedScenario.value.deployment.map((entry) => entry.unit),
 );
@@ -1059,7 +1060,7 @@ export function saveTraining() {
   return encodeBattle(
     game,
     commands,
-    field.value.extra?.length
+    game.origin || field.value.extra?.length
       ? { ...field.value, name: field.value.name.trim() || "Поле" }
       : undefined,
   );
@@ -1203,7 +1204,21 @@ export {
 };
 export type { BattleUnit, MoveTarget, Opportunity, OpportunityTrigger, Strike };
 
+export function launchCatalog(pin:Pinned,map:Field,edition:Edition|null){
+ if(network)throw Error("Только локальная тренировка")
+ const state=fromCatalog(pin,map,edition,newBattleId())
+ field.value=structuredClone(map)
+ install(state,[])
+}
 export function changeField(next: Field) {
+ if(game.origin){
+ if(!confirm("Выйти из сценария и начать обычную тренировку на изменённой карте?"))return false
+ const base=initialBattle("line-clash",newBattleId())
+ if(game.system)configure(base,game.system.edition,next)
+ field.value=next
+ install(base,[])
+ return true
+ }
   if (game.system) {
     if (
       commands.length &&

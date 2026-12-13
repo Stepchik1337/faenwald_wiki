@@ -19,6 +19,7 @@ type Fighter = BattleUnit & {
   total: number;
 };
 export interface BattleState {
+  origin?:import("./muster").Pinned;
   system?: System;
   battleId: string;
   scenarioId: string;

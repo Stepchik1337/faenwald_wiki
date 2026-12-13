@@ -1,3 +1,5 @@
+import { Catalog } from "./Catalog";
+import type { Mark } from "../../state/grid-state";
 import { paintField, tools } from "../../state/field-tools";
 import { Swatch } from "../../hex/Landscape";
 import { hexPoints, HEX_SIZE } from "../../hex/hex-layout";
@@ -44,6 +46,10 @@ export function HexGridPage() {
   const camera = useRef<HexCanvasHandle>(null);
   const file = useRef<HTMLInputElement>(null);
   const [fields, setFields] = useState(library);
+  const [mode, mark] = useState<Mark["kind"] | "erase" | "select" | "">("");
+  const [caption, label] = useState("");
+  const [visible, toggle] = useState(true);
+  const [selected, select] = useState<string[]>([]);
   const [tool, setTool] = useState<keyof typeof tools>("single");
   const [brush, setBrush] = useState<Terrain>("path");
   const [status, setStatus] = useState("");
@@ -58,15 +64,17 @@ export function HexGridPage() {
   function show(next: Field) {
     updateHistory({ back: undo.length, forward: redo.length });
     draft = next;
+    select([]);
 
     setName(next.name);
     setStatus("Поле применено к тренировке");
   }
   function change(next: Field) {
-    if (!changeField(next)) return;
+    if (!changeField(next)) return false;
     undo = [...undo.slice(-99), draft];
     redo = [];
     show(next);
+    return true;
   }
   function save() {
     const field = { ...draft, name: name.trim() };
@@ -97,6 +105,7 @@ export function HexGridPage() {
             name: draft.name.trim() || "Поле",
             cells: palette.value,
             extra: draft.extra,
+            marks: draft.marks,
           }),
         ],
         { type: "application/json" },
@@ -111,6 +120,70 @@ export function HexGridPage() {
   return (
     <div className={styles.page}>
       <div className={styles.tools}>
+        <Catalog field={draft} open={change} />
+        <select
+          aria-label="Слой редактора"
+          value={mode}
+          onChange={(e) => {
+            mark(e.target.value as typeof mode);
+            setExpand(false);
+            select([]);
+            toggle(true);
+          }}
+        >
+          <option value="">Местность</option>
+          <option value="select">Выделение</option>
+          <option value="blue">Синяя зона</option>
+          <option value="red">Красная зона</option>
+          <option value="exit">Выход</option>
+          <option value="wagon">Обоз</option>
+          <option value="label">Подпись</option>
+          <option value="erase">Стереть метку</option>
+        </select>
+        {mode === "label" && (
+          <input
+            aria-label="Подпись"
+            maxLength={32}
+            value={caption}
+            onChange={(e) => label(e.target.value)}
+          />
+        )}
+        {mode === "select" && (
+          <button
+            disabled={!selected.length}
+            onClick={() =>
+              change({
+                ...draft,
+                cells: draft.cells.map((t, i) =>
+                  selected.includes(cells[i].key) ? brush : t,
+                ),
+              })
+            }
+          >
+            Закрасить ({selected.length})
+          </button>
+        )}
+        <button aria-pressed={visible} onClick={() => toggle(!visible)}>
+          Метки
+        </button>
+        <button
+          onClick={() => {
+            const m = Object.values(draft.marks ?? {});
+            const b = m.filter((x) => x.kind === "blue").length,
+              r = m.filter((x) => x.kind === "red").length;
+            setStatus(
+              !valid(draft)
+                ? "Проверьте геометрию или название"
+                : "Геометрия верна · Синие " +
+                    b +
+                    " · Красные " +
+                    r +
+                    (!b || !r ? " · Разметьте обе зоны" : ""),
+            );
+          }}
+        >
+          Проверить
+        </button>
         <input
           aria-label="Название поля"
           maxLength={40}
@@ -151,6 +224,8 @@ export function HexGridPage() {
           value={tool}
           onChange={(e) => {
             setExpand(false);
+            mark("");
+            select([]);
             setTool(e.target.value as keyof typeof tools);
           }}
         >
@@ -173,13 +248,14 @@ export function HexGridPage() {
             e.target.value = "";
             if (!f) return;
             try {
-              if (f.size > 65536) throw Error();
+              if (f.size > 300000) throw Error();
               const field = JSON.parse(await f.text());
               if (!valid(field)) throw Error();
               change({
                 name: field.name,
                 cells: field.cells,
                 extra: field.extra,
+                marks: field.marks,
               });
             } catch {
               setStatus("Проверьте файл поля и связность гексов");
@@ -191,6 +267,8 @@ export function HexGridPage() {
         <button
           aria-pressed={expand}
           onClick={() => {
+            mark("");
+            select([]);
             setTool("single");
             setExpand(!expand);
             setStatus("");
@@ -245,6 +323,7 @@ export function HexGridPage() {
                 return;
               }
               change({
+                ...draft,
                 name,
                 cells: [...draft.cells, brush],
                 extra: [...extra, key],
@@ -253,6 +332,26 @@ export function HexGridPage() {
             }
             const i = grid.cells.findIndex((c) => c.key === key);
             if (i < 0) return;
+            if (mode === "select") {
+              select((a) =>
+                a.includes(key) ? a.filter((k) => k !== key) : [...a, key],
+              );
+              return;
+            }
+            if (mode) {
+              const marks = { ...draft.marks };
+              if (mode === "erase") delete marks[key];
+              else {
+                if (mode === "label" && !caption.trim())
+                  return setStatus("Введите подпись");
+                marks[key] = {
+                  kind: mode,
+                  text: mode === "label" ? caption.trim() : "",
+                };
+              }
+              change({ ...draft, marks });
+              return;
+            }
             if (tool === "inspect") {
               setStatus(key + " · " + terrainNames[draft.cells[i]]);
               return;
@@ -266,6 +365,50 @@ export function HexGridPage() {
           }}
         >
           <HexGridLayer>
+            {cells.map((c) => {
+              const m = visible ? draft.marks?.[c.key] : undefined;
+              const chosen = selected.includes(c.key);
+              if (!m && !chosen) return null;
+              const color = chosen
+                ? "#f5d399"
+                : m?.kind === "red"
+                  ? "#ff7167"
+                  : m?.kind === "blue"
+                    ? "#6da9ff"
+                    : "#e7be74";
+              return (
+                <g
+                  pointerEvents="none"
+                  key={"mark" + c.key}
+                  transform={"translate(" + c.x + " " + c.y + ")"}
+                  data-mark={m?.kind}
+                >
+                  <polygon
+                    points={hexPoints(37)}
+                    fill={color}
+                    fillOpacity={0.3}
+                    stroke={color}
+                    strokeWidth={3}
+                  />
+                  <text
+                    textAnchor="middle"
+                    fill="white"
+                    y={5}
+                    fontSize={13}
+                    stroke="#161616"
+                    strokeWidth={3}
+                    paintOrder="stroke"
+                  >
+                    {m?.kind === "exit"
+                      ? "Выход"
+                      : m?.kind === "wagon"
+                        ? "Обоз"
+                        : m?.text.slice(0, 8)}
+                  </text>
+                  <title>{m?.text}</title>
+                </g>
+              );
+            })}
             {edge.map((c) => (
               <g key={c.key} transform={`translate(${c.x} ${c.y})`}>
                 <polygon

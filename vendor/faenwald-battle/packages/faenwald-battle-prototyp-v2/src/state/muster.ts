@@ -1,3 +1,4 @@
+import { standardBoard } from "./grid-state";
 import {
   defaults,
   type Edition,
@@ -174,19 +175,7 @@ export function musterBattle(m: Muster, battleId: string) {
       const t = rules.troops[type],
         id = side + "-" + i;
       types[id] = t.id;
-      return {
-        id,
-        side,
-        cell: (i % 13) + "," + Math.floor(i / 13),
-        facing,
-        code: (t.base || t.id) as AvatarCode,
-        title: t.name,
-        kind: t.group === "horse" ? ("sword" as const) : t.group,
-        initiative: t.speed,
-        left: MOVE_ALLOWANCE,
-        total: MOVE_ALLOWANCE,
-        stats: { health: t.health, attack: t.attack, morale: t.morale },
-      };
+      return fighter(id, side, (i % 13) + "," + Math.floor(i / 13), facing, t);
     });
   });
   s.order = [...s.units]
@@ -225,4 +214,91 @@ export function compose(
   ]);
   price(m, side, army);
   return army;
+}
+
+function fighter(
+  id: string,
+  side: Side,
+  cell: string,
+  facing: number,
+  t: import("./constitution").Troop,
+) {
+  return {
+    id,
+    side,
+    cell,
+    facing,
+    code: (t.base || t.id) as AvatarCode,
+    title: t.name,
+    kind: t.group === "horse" ? ("sword" as const) : t.group,
+    initiative: t.speed,
+    left: MOVE_ALLOWANCE,
+    total: MOVE_ALLOWANCE,
+    stats: { health: t.health, attack: t.attack, morale: t.morale },
+  };
+}
+export type Pinned = {
+  id: string;
+  version: number;
+  name: string;
+  fieldId: string;
+  fieldVersion: number;
+  units: { cell: string; side: Side; troop: string; facing: number }[];
+};
+export function fromCatalog(
+  source: Pinned,
+  field: Field,
+  edition: Edition | null,
+  battleId: string,
+) {
+  const bad = (): never => {
+    throw Error("Несовместимый снимок сценария");
+  };
+  if (
+    !source ||
+    ![source.id, source.fieldId].every(
+      (v) => typeof v === "string" && /^[a-f0-9-]{36}$/.test(v),
+    ) ||
+    ![source.version, source.fieldVersion].every(
+      (v) => Number.isSafeInteger(v) && v > 0,
+    ) ||
+    typeof source.name !== "string" ||
+    !source.name.trim() ||
+    source.name.length > 64 ||
+    !Array.isArray(source.units) ||
+    source.units.length > 160 ||
+    !validField(field) ||
+    !["blue", "red"].every((side) => source.units.some((u) => u?.side === side))
+  )
+    return bad();
+  const cells = new Map(
+    [...standardBoard, ...(field.extra ?? [])].map((k, i) => [k, i]),
+  );
+  const rules = edition?.rules ?? defaults;
+  const types: Record<string, string> = {};
+  const s = initialBattle("line-clash", battleId);
+  s.scenarioId = "catalog";
+  s.origin = structuredClone(source);
+  s.units = source.units.map(({ side, cell, facing, troop }) => {
+    const i = cells.get(cell),
+      t = rules.troops.find((v) => v.id === troop);
+    if (
+      !t ||
+      t.cost === null ||
+      i === undefined ||
+      !openTile(field, rules, i) ||
+      !["red", "blue"].includes(side) ||
+      ![0, 60, 120, 180, 240, 300].includes(facing)
+    )
+      return bad();
+    cells.delete(cell);
+    const id = side + "-" + i;
+    types[id] = t.id;
+    return fighter(id, side, cell, facing, t);
+  });
+  s.order = [...s.units]
+    .sort((a, b) => b.initiative - a.initiative)
+    .map((u) => u.id);
+  if (edition) configure(s, edition, field, [], types);
+  return s;
 }

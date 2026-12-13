@@ -609,7 +609,7 @@ function ScenariosDrawer() {
   useSignals();
 
   const [open, setOpen] = useState(false);
-  const current = selectedScenario.value;
+  const current = view.value.origin ?? selectedScenario.value;
 
   return (
     <Drawer.Root onOpenChange={setOpen} open={open} swipeDirection="right">

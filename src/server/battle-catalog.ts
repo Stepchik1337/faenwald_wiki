@@ -81,11 +81,19 @@ async function prepare(
   const field: Field = JSON.parse(row.payload);
   const edition = await publishedRules(tx);
   const rules = edition?.rules ?? defaults;
-  const cells = new Set([...standardBoard, ...(field.extra ?? [])]);
+  const cells = new Map(
+    [...standardBoard, ...(field.extra ?? [])].map((k, i) => [k, i]),
+  );
   const cost = { red: 0, blue: 0 };
   for (const u of s.units) {
     const t = rules.troops.find((v) => v.id === u.troop);
-    if (!t || t.cost === null || !cells.delete(u.cell))
+    const land = field.cells[cells.get(u.cell) ?? -1];
+    if (
+      !t ||
+      t.cost === null ||
+      !cells.delete(u.cell) ||
+      !rules.terrain[land === "water" && rules.winter ? "plain" : land].pass
+    )
       throw new RequestError(400, "Проверьте типы и позиции отрядов");
     cost[u.side] += t.cost;
   }

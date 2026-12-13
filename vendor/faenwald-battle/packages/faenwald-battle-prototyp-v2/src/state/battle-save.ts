@@ -1,3 +1,4 @@
+import { fromCatalog } from "./muster";
 import { configure } from "./campaign";
 import { validField, standardBoard, type Field } from "./grid-state";
 import {
@@ -80,7 +81,16 @@ export function decodeBattle(json: string): BattleSave {
   const cells = expanded
     ? new Set<string>([...standardBoard, ...(data.field.extra ?? [])])
     : standardBoard;
-  let state = initialBattle(data.state.scenarioId, data.state.battleId);
+  const custom = data.state.scenarioId === "catalog";
+  if (custom) check(expanded || data.version === 3);
+  let state = custom
+    ? fromCatalog(
+        data.state.origin,
+        expanded ? data.field : data.state.system?.field,
+        expanded ? null : data.state.system?.edition,
+        data.state.battleId,
+      )
+    : initialBattle(data.state.scenarioId, data.state.battleId);
   if (data.version === 3) {
     const sys = data.state.system;
     check(
@@ -92,7 +102,7 @@ export function decodeBattle(json: string): BattleSave {
         Array.isArray(sys.leaders) &&
         validField(sys.field),
     );
-    configure(state, sys.edition, sys.field, sys.leaders);
+    if (!custom) configure(state, sys.edition, sys.field, sys.leaders);
   }
   for (const cmd of data.commands) {
     const a = cmd?.action;

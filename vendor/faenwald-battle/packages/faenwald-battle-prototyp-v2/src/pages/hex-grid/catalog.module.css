@@ -1,0 +1,119 @@
+.book {
+  background: #17191c;
+  color: #e3ddcf;
+  border: 1px solid #786145;
+  border-radius: 8px;
+  width: min(1120px, 96vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: 14px;
+  overflow: auto;
+  box-shadow: 0 20px 70px #000b;
+  font: 14px/1.4 system-ui;
+}
+.book::backdrop {
+  background: #08090bc9;
+}
+.book fieldset {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.book header,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.book header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.book strong {
+  color: #e2c99a;
+  font:
+    18px Georgia,
+    serif;
+}
+.book header strong {
+  font-size: 23px;
+}
+.book button,
+.book select,
+.book input,
+.book textarea {
+  color: inherit;
+  border: 1px solid #524a3d;
+  border-radius: 4px;
+  background: #242528;
+  padding: 8px;
+  min-height: 38px;
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.book button,
+.book summary {
+  cursor: pointer;
+}
+.book button:hover,
+.book button[aria-pressed="true"] {
+  background: #423728;
+  border-color: #cda571;
+}
+.book button:disabled {
+  opacity: 0.55;
+}
+.book small {
+  display: block;
+  color: #b9ae9d;
+  font-size: 12px;
+}
+.book p {
+  margin: 6px 0;
+  color: #ebc58a;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.columns section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.columns section:first-child {
+  max-height: 60dvh;
+  overflow: auto;
+}
+.columns section:first-child button {
+  text-align: left;
+}
+.columns svg {
+  width: 100%;
+  height: min(53dvh, 480px);
+  background: #101113;
+}
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .columns section:first-child {
+    max-height: 23dvh;
+  }
+  .book {
+    padding: 9px;
+  }
+  .columns svg {
+    height: 40dvh;
+  }
+}
