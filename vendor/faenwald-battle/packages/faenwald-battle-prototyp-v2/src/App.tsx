@@ -1,3 +1,5 @@
+import { Training } from "./Training";
+import { useState } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
 import { PAGES, pageFor } from "./pages/pages";
 import { hrefFor, route } from "./router/route-state";
@@ -10,6 +12,7 @@ function App() {
   // each component that reads `.value` opts in by hand.
   useSignals();
 
+  const [epoch, reset] = useState(0);
   const page = pageFor(route.value);
   const Current = page.Component;
 
@@ -20,19 +23,26 @@ function App() {
         <nav className={styles.nav}>
           {PAGES.map((entry) => (
             <a
-              className={entry.id === page.id ? `${styles.tab} ${styles.tabActive}` : styles.tab}
+              className={
+                entry.id === page.id
+                  ? `${styles.tab} ${styles.tabActive}`
+                  : styles.tab
+              }
               href={hrefFor(entry.id)}
               key={entry.id}
             >
               {entry.title}
             </a>
           ))}
+          {page.id === "active-battle" && (
+            <Training onRestore={() => reset((x) => x + 1)} />
+          )}
         </nav>
         <ThemeSwitch />
       </header>
 
       <main className={styles.main}>
-        <Current />
+        <Current key={epoch} />
       </main>
     </div>
   );

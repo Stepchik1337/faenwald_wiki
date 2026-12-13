@@ -1,5 +1,20 @@
-import { computed, signal } from "@preact/signals-react";
-import { cellKey, frontDirections, neighborCell } from "../hex/hex-layout";
+import {
+  initialBattle,
+  actor,
+  applyCommand,
+  targetsForUnit,
+  destinations,
+  ACCELERATE_MORALE_COST,
+  MOVE_ALLOWANCE,
+  type BattleCommand,
+  type BattleState,
+  type Action,
+  type Opportunity,
+  type OpportunityTrigger,
+} from "./battle-engine";
+import { encodeBattle, decodeBattle } from "./battle-save";
+import { batch, computed, signal } from "@preact/signals-react";
+import { cellKey } from "../hex/hex-layout";
 import {
   attackStrategyFor,
   canopyCone,
@@ -16,12 +31,11 @@ import {
   type FormationUnit,
   type UnitModifier,
 } from "./formations";
-import { cellOf, focusCell, selectedKey } from "./grid-state";
+import { cellOf, hoverCell, focusCell, selectedKey } from "./grid-state";
 import {
   selectedScenario,
   selectedScenarioId,
   type BattleUnit,
-  type Deployment,
 } from "./scenario-state";
 import type { Movement, Unit, UnitSide, UnitStats } from "./units-state";
 
@@ -47,68 +61,27 @@ const localArmy = computed<BattleUnit[]>(() =>
   army.value.filter((unit) => unit.side === LOCAL_SIDE),
 );
 
-// The round, as a list of unit ids. Derived from initiative rather than written
-// out by hand, so it cannot drift away from the army above.
-const turnOrder = computed<string[]>(() =>
-  [...army.value]
-    .sort((first, second) => second.initiative - first.initiative)
-    .map((unit) => unit.id),
-);
-
-// Whose turn it is, as an index into `turnOrder`. Wraps back to the start of
-// the queue at the end of a round.
-const turnIndex = signal(0);
-
-// Which round the battle is on. A round is one pass down the queue: every unit
-// of both armies has had its turn, and the unit with the highest initiative is
-// up again. Counted up on that wrap and nowhere else, so a turn handed on
-// mid-round leaves the number alone.
-const roundNumber = signal(1);
-
-// Cell key per unit. Every unit has one: this page opens with both armies on
-// the board.
-const cellByUnitId = signal<Record<string, string>>(
-  openingCells(selectedScenario.value.deployment),
-);
-
-// Clockwise degrees each unit is turned by.
-const facingByUnitId = signal<Record<string, number>>(
-  openingFacings(selectedScenario.value.deployment),
-);
-
-// Health and morale as they stand now. The scenario carries the opening
-// numbers, and everything the battle does to them is written here — so a unit's
-// marker, its roster row and its card all read one place. A unit worn down to
-// nothing stays on the board: routing and removal are not in the prototype yet.
-const statsByUnitId = signal<Record<string, UnitStats>>(
-  openingStats(selectedScenario.value.deployment),
-);
-
-// How much a unit may do on the board in one turn. A step onto a neighbouring
-// hex and a turn on the spot cost one each, so this is the whole of what the
-// board takes from a unit before its turn is over. Every unit is given the same
-// allowance for now; a unit that has spent it can still be looked at, and can
-// still be told to do the things that do not move it.
-const MOVE_ALLOWANCE = 3;
-
-// What each unit has left of that allowance. Refilled when the unit's turn
-// comes round again, so the count is per turn rather than per battle.
-const movesLeftByUnitId = signal<Record<string, number>>(
-  openingMoves(selectedScenario.value.deployment),
-);
-
-// The allowance the count on a unit's card is read against. `MOVE_ALLOWANCE` on
-// a unit left to its own pace, and more on one that has been driven on: an
-// accelerated unit is handed moves it never started the turn with, and the card
-// has to say so rather than report more left than it was ever given.
-const movesTotalByUnitId = signal<Record<string, number>>(
-  openingMoves(selectedScenario.value.deployment),
-);
-
-// What one Accelerate order takes off the unit's morale. The order doubles what
-// the unit has left to spend this turn, and morale is what it is bought with — a
-// unit driven on past its pace is a unit closer to breaking.
-const ACCELERATE_MORALE_COST = 20;
+function newBattleId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) =>
+    x.toString(16).padStart(8, "0"),
+  ).join("");
+}
+let game = initialBattle(selectedScenarioId.value, newBattleId());
+let commands: BattleCommand[] = [];
+const view = signal(game);
+const turnOrder = computed(() => view.value.order);
+const turnIndex = computed(() => view.value.turnIndex);
+const roundNumber = computed(() => view.value.round);
+function byUnit<K extends keyof BattleState["units"][number]>(field: K) {
+  return computed(() =>
+    Object.fromEntries(view.value.units.map((u) => [u.id, u[field]])),
+  );
+}
+const cellByUnitId = byUnit("cell");
+const facingByUnitId = byUnit("facing");
+const statsByUnitId = byUnit("stats");
+const movesLeftByUnitId = byUnit("left");
+const movesTotalByUnitId = byUnit("total");
 
 // The unit waiting for a hex click to move to, if any.
 const movingUnitId = signal<string | null>(null);
@@ -211,44 +184,11 @@ let movementTimer = 0;
 //               hex answers at once.
 //  "turn-end" — the same landing, answered by hand: a melee enemy waits until
 //               the unit's whole turn is over and swings then.
-type OpportunityTrigger = "leave" | "arrive" | "turn-end";
-
-type Opportunity = {
-  // The enemy holding the swing.
-  attackerId: string;
-  // The unit that provoked it, and the only one the swing may land on.
-  victimId: string;
-  trigger: OpportunityTrigger;
-};
-
-// The swings still to be answered, the one at the head first. Empty means no
-// window is open and the board is the local player's again.
-const opportunities = signal<Opportunity[]>([]);
-
-// One swing per enemy per turn of the unit that provoked it. Without this a
-// unit walking three hexes past the same spearman would be swung at three
-// times, and the board would spend the turn asking rather than playing. Emptied
-// whenever the turn is handed on.
-const spentOpportunities = signal<Record<string, true>>({});
-
-// The step a "leave" window is holding back. The swing lands first and the unit
-// walks after it, which is the whole point of that trigger — so the step is
-// parked here and taken from `closeOpportunities`.
-const heldMove = signal<{ unitId: string; key: string } | null>(null);
-
-// Whether the end of the turn is being held back the same way, by a "turn-end"
-// window.
-const heldTurnEnd = signal(false);
-
-// Whether the unit whose turn it is has stepped at all. Only a unit that moved
-// provokes the melee swing at the end of its turn: standing still all turn is
-// not what the trigger answers.
-const movedThisTurn = signal(false);
-
-let opportunityTimer = 0;
-
+const opportunities = computed(() => view.value.opportunities);
 // The swing being answered now.
-const currentOpportunity = computed<Opportunity | null>(() => opportunities.value[0] ?? null);
+const currentOpportunity = computed<Opportunity | null>(
+  () => opportunities.value[0] ?? null,
+);
 
 // Whether a window is open. The board is the enemy's until it closes: every
 // order the local player has is muted, and the only things that answer are the
@@ -336,38 +276,8 @@ type MoveTarget = {
 // hex off the board or with somebody on it is dropped: units in a battle do not
 // trade places the way they do while the armies are being laid out.
 const moveTargets = computed<MoveTarget[]>(() => {
-  const unitId = movingUnitId.value;
-  if (unitId === null) {
-    return [];
-  }
-
-  const from = cellOfUnit(unitId);
-  if (from === null) {
-    return [];
-  }
-
-  const cell = cellOf(from);
-  if (cell === null) {
-    return [];
-  }
-
-  const targets: MoveTarget[] = [];
-
-  for (const direction of frontDirections(facingByUnitId.value[unitId] ?? 0)) {
-    const step = neighborCell(cell.col, cell.row, direction);
-    if (step === null) {
-      continue;
-    }
-
-    const key = cellKey(step.col, step.row);
-    if (cellOf(key) === null || unitIdAt(key) !== null) {
-      continue;
-    }
-
-    targets.push({ key, direction });
-  }
-
-  return targets;
+  const id = movingUnitId.value;
+  return id === null ? [] : destinations(view.value, id);
 });
 
 // Where the rotation handles go: the hex of the unit being turned. Empty unless
@@ -386,33 +296,8 @@ const rotateCellKey = computed<string | null>(() => {
 // questions ask it: what the armed attack is offering, and whether the command
 // has anything to offer at all.
 function targetsFor(unitId: string): AttackTarget[] {
-  const unit = unitsById.value.get(unitId);
-  if (unit === undefined) {
-    return [];
-  }
-
-  const from = cellOfUnit(unitId);
-  if (from === null) {
-    return [];
-  }
-
-  const cell = cellOf(from);
-  if (cell === null) {
-    return [];
-  }
-
-  return attackStrategyFor(unit.kind).targets({
-    col: cell.col,
-    row: cell.row,
-    facing: facingByUnitId.value[unitId] ?? 0,
-    side: unit.side,
-    unitIdAt,
-    sideOf: (id) => unitsById.value.get(id)?.side ?? null,
-  });
+  return targetsForUnit(view.value, unitId);
 }
-
-// What the armed attack may land on. Empty unless a unit has its attack armed,
-// the way the move targets are.
 //
 // An Оппортун is the exception: the swing is one blow at the unit that provoked
 // it, so everybody else the enemy could reach from where it stands is dropped.
@@ -489,28 +374,33 @@ const canAccelerate = computed<boolean>(() => {
 
 // What the target under the pointer is about to lose. Its marker blinks these
 // slices of its bars, so the blow can be read before it is struck.
-const pendingDamage = computed<{ unitId: string; damage: AttackDamage } | null>(() => {
-  const attackerId = attackingUnitId.value;
-  const targetId = hoveredTargetId.value;
-  if (attackerId === null || targetId === null) {
-    return null;
-  }
+const pendingDamage = computed<{ unitId: string; damage: AttackDamage } | null>(
+  () => {
+    const attackerId = attackingUnitId.value;
+    const targetId = hoveredTargetId.value;
+    if (attackerId === null || targetId === null) {
+      return null;
+    }
 
-  const attacker = unitsById.value.get(attackerId);
-  if (attacker === undefined) {
-    return null;
-  }
+    const attacker = unitsById.value.get(attackerId);
+    if (attacker === undefined) {
+      return null;
+    }
 
-  // The pointer may still be resting where a target stood a moment ago.
-  if (!attackTargets.value.some((target) => target.unitId === targetId)) {
-    return null;
-  }
+    // The pointer may still be resting where a target stood a moment ago.
+    if (!attackTargets.value.some((target) => target.unitId === targetId)) {
+      return null;
+    }
 
-  return {
-    unitId: targetId,
-    damage: attackStrategyFor(attacker.kind).damage(statsOf(attackerId), statsOf(targetId)),
-  };
-});
+    return {
+      unitId: targetId,
+      damage: attackStrategyFor(attacker.kind).damage(
+        statsOf(attackerId),
+        statsOf(targetId),
+      ),
+    };
+  },
+);
 
 // The hex the target under the pointer stands on. The board lights that hex up
 // in the attack colour, in place of the hover ring it would otherwise wear.
@@ -524,7 +414,10 @@ const hoveredTargetKey = computed<string | null>(() => {
     return null;
   }
 
-  return attackTargets.value.find((target) => target.unitId === targetId)?.key ?? null;
+  return (
+    attackTargets.value.find((target) => target.unitId === targetId)?.key ??
+    null
+  );
 });
 
 // The unit standing on the selected hex, if there is one. Its stats are the
@@ -707,44 +600,6 @@ function movesTotalOf(unitId: string): number {
   return movesTotalByUnitId.value[unitId] ?? MOVE_ALLOWANCE;
 }
 
-// Takes one off the allowance, for an order the unit has actually carried out.
-// Arming a command costs nothing: a move called off leaves the unit where it
-// was, and so leaves its allowance where it was too.
-function spendMove(unitId: string): void {
-  movesLeftByUnitId.value = {
-    ...movesLeftByUnitId.value,
-    [unitId]: Math.max(0, movesLeftOf(unitId) - 1),
-  };
-}
-
-// Both halves of the count: a turn opens on the plain allowance, whatever the
-// last one was stretched to.
-function refillMoves(unitId: string): void {
-  movesLeftByUnitId.value = { ...movesLeftByUnitId.value, [unitId]: MOVE_ALLOWANCE };
-  movesTotalByUnitId.value = { ...movesTotalByUnitId.value, [unitId]: MOVE_ALLOWANCE };
-}
-
-// The four maps a deployment opens on. The signals above are built from these
-// at import and written from them again whenever a scenario is picked, so the
-// opening position is read out of the scenario in one place rather than two.
-function openingCells(deployment: Deployment[]): Record<string, string> {
-  return Object.fromEntries(
-    deployment.map((entry) => [entry.unit.id, cellKey(entry.col, entry.row)]),
-  );
-}
-
-function openingFacings(deployment: Deployment[]): Record<string, number> {
-  return Object.fromEntries(deployment.map((entry) => [entry.unit.id, entry.facing]));
-}
-
-function openingStats(deployment: Deployment[]): Record<string, UnitStats> {
-  return Object.fromEntries(deployment.map((entry) => [entry.unit.id, entry.unit.stats]));
-}
-
-function openingMoves(deployment: Deployment[]): Record<string, number> {
-  return Object.fromEntries(deployment.map((entry) => [entry.unit.id, MOVE_ALLOWANCE]));
-}
-
 function unitIdAt(key: string): string | null {
   for (const [unitId, cell] of Object.entries(cellByUnitId.value)) {
     if (cell === key) {
@@ -839,293 +694,160 @@ function hoverFacing(facing: number | null): void {
   hoveredFacing.value = facing;
 }
 
-// Commits the facing a handle stands for and puts the handles away.
-function rotateUnit(facing: number): void {
-  const unitId = rotatingUnitId.value;
-  if (unitId === null) {
-    return;
-  }
-
+function rotateUnit(facing: number) {
+  if (rotatingUnitId.value === null) return;
   cancelRotate();
-
-  // The handle the unit already faces is not a turn, so it costs nothing.
-  if (facingByUnitId.value[unitId] === facing) {
-    return;
-  }
-
-  facingByUnitId.value = { ...facingByUnitId.value, [unitId]: facing };
-  spendMove(unitId);
+  issue({ type: "rotate", facing });
+}
+function moveUnit(key: string) {
+  if (movingUnitId.value === null) return;
+  cancelMove();
+  issue({ type: "move", key });
+}
+function endTurn() {
+  issue({ type: opportunityOpen.value ? "pass" : "endTurn" });
+}
+function accelerateUnit() {
+  issue({ type: "accelerate" });
+}
+function strikeUnit(targetId: string) {
+  if (!attackTargets.value.some((t) => t.unitId === targetId)) return;
+  issue(
+    opportunityOpen.value
+      ? { type: "opportunity" }
+      : { type: "attack", targetId },
+  );
 }
 
-// Sends the unit being moved to `key`, which has to be one of the highlighted
-// hexes in front of it. A click anywhere else on the board is not a step the
-// unit can take, so it reads as calling the move off. Either way the move ends.
-function moveUnit(key: string): void {
-  const unitId = movingUnitId.value;
-  if (unitId === null) {
-    return;
+function showResult(before: BattleState, next: BattleState) {
+  view.value = next;
+  const mover = next.units.find((u, i) => u.cell !== before.units[i].cell);
+  if (mover) {
+    focusCell(mover.cell);
+    movement.value = {
+      unitId: mover.id,
+      fromKey: before.units.find((u) => u.id === mover.id)!.cell,
+      seq: ++movementSeq,
+    };
+    window.clearTimeout(movementTimer);
+    movementTimer = window.setTimeout(() => {
+      movement.value = null;
+    }, STEP_MS + STEP_TAIL_MS);
   }
-
-  const reachable = moveTargets.value.some((target) => target.key === key);
-  movingUnitId.value = null;
-
-  if (!reachable) {
-    return;
-  }
-
-  // The first trigger. The unit is still on the hex it is leaving, so everybody
-  // who can reach it there is asked before it goes — a swing at a unit turning
-  // its back. The step is parked until the last of them has answered.
-  if (openOpportunities(unitId, ATTACK_KINDS, "leave")) {
-    heldMove.value = { unitId, key };
-    return;
-  }
-
-  stepUnit(unitId, key);
-}
-
-// Puts the unit on `key` and plays the step out. Split off `moveUnit` because
-// a step held back by an Оппортун is taken from `closeOpportunities` instead,
-// once the swings it provoked are done with.
-function stepUnit(unitId: string, key: string): void {
-  const from = cellOfUnit(unitId);
-
-  // The hex was free when the step was armed. Nothing that happens inside a
-  // window moves anybody onto it, but the step is now written from two places
-  // and the guard is a line.
-  if (from === null || unitIdAt(key) !== null) {
-    return;
-  }
-
-  cellByUnitId.value = { ...cellByUnitId.value, [unitId]: key };
-  spendMove(unitId);
-  focusCell(key);
-  movedThisTurn.value = true;
-
-  // The unit stands on the new hex from here on, and the hex it left is handed
-  // to the layer so the marker can be slid in from it. A step taken while the
-  // one before it is still playing drops that one's timer and plays out on its
-  // own — the same bargain a second strike makes.
-  movementSeq += 1;
-  movement.value = { unitId, fromKey: from, seq: movementSeq };
-
-  window.clearTimeout(movementTimer);
-  movementTimer = window.setTimeout(() => {
-    movement.value = null;
-  }, STEP_MS + STEP_TAIL_MS);
-
-  // The third trigger. A shooter covering the hex the unit has walked onto does
-  // not wait for anything: the volley is loosed the moment the unit lands.
-  openOpportunities(unitId, ["canopy"], "arrive");
-}
-
-// Ends the turn, or answers whatever is standing in the way of ending it.
-//
-// Three things can come of one press. With an Оппортун open the button belongs
-// to the enemy holding the swing, and pressing it is that enemy passing the
-// swing up. With a unit that has walked into somebody's reach, the press opens
-// the last window of the turn instead of ending it. Otherwise the round is
-// handed on.
-function endTurn(): void {
-  if (opportunityOpen.value) {
-    passOpportunity();
-    return;
-  }
-
-  // The second trigger. A melee enemy covering the hex the unit walked onto has
-  // waited the whole turn out, and swings as the turn closes. Only a unit that
-  // moved provoked one — standing still provokes nobody.
-  if (movedThisTurn.value && openOpportunities(activeUnit.value.id, ["melee"], "turn-end")) {
-    heldTurnEnd.value = true;
-    return;
-  }
-
-  handTurnOn();
-}
-
-// Hands the round on to the next unit in the queue and selects it, so the
-// board says who is up without a click. The unit coming up starts its turn on
-// a full allowance, whatever it had left at the end of its last one.
-function handTurnOn(): void {
-  cancelActions();
-
-  // The wrap back to the head of the queue is the end of a round, and the only
-  // thing that moves the round count on.
-  const next = (turnIndex.value + 1) % turnOrder.value.length;
-  if (next === 0) {
-    roundNumber.value += 1;
-  }
-
-  turnIndex.value = next;
-  refillMoves(activeUnit.value.id);
-
-  // A new unit is up, so the Оппортун bookkeeping starts over: nobody has
-  // moved yet this turn, and every enemy has its swing back.
-  movedThisTurn.value = false;
-  spentOpportunities.value = {};
-
-  selectUnit(activeUnit.value.id);
-}
-
-// Both kinds of attack, for the trigger that asks everybody rather than one
-// sort of enemy.
-const ATTACK_KINDS: AttackKind[] = ["melee", "canopy"];
-
-// Everybody on the other side who could strike `victimId` where it stands right
-// now, through an attack of one of the given kinds. The reach is the enemy's
-// own attack, read off the same strategy its turn would use — so an Оппортун is
-// a blow the unit could have landed anyway, taken out of turn.
-//
-// In initiative order, the way the round itself runs, so two enemies swinging
-// at the same unit are asked in the order the turn order bar would have asked
-// them.
-function opportunityAttackers(victimId: string, kinds: AttackKind[]): string[] {
-  const victim = unitsById.value.get(victimId);
-  if (victim === undefined) {
-    return [];
-  }
-
-  return [...army.value]
-    .sort((first, second) => second.initiative - first.initiative)
-    .filter((unit) => unit.side !== victim.side)
-    .filter((unit) => kinds.includes(attackStrategyOf(unit.id).kind))
-    .filter((unit) => spentOpportunities.value[unit.id] === undefined)
-    .filter((unit) => targetsFor(unit.id).some((target) => target.unitId === victimId))
-    .map((unit) => unit.id);
-}
-
-// Opens a window on everybody the trigger has handed a swing to, and says
-// whether it opened one at all — a trigger nobody answers leaves the board
-// alone, and the caller carries on as if it had never fired.
-//
-// Whatever the local player had armed goes: the board is the enemy's from here
-// until the last swing has been answered.
-function openOpportunities(
-  victimId: string,
-  kinds: AttackKind[],
-  trigger: OpportunityTrigger,
-): boolean {
-  const attackers = opportunityAttackers(victimId, kinds);
-  if (attackers.length === 0) {
-    return false;
-  }
-
-  cancelActions();
-  opportunities.value = attackers.map((attackerId) => ({ attackerId, trigger, victimId }));
-  armOpportunity();
-
-  return true;
-}
-
-// Arms the swing at the head of the queue on the board, so the enemy holding it
-// has an arrow pointing at the unit it may hit and a click to land it with. The
-// target list is cut down to that one unit — see `attackTargets`.
-function armOpportunity(): void {
-  const current = currentOpportunity.value;
-  if (current === null) {
-    return;
-  }
-
-  attackingUnitId.value = current.attackerId;
-  hoveredTargetId.value = null;
-}
-
-// The enemy holding the swing lets it go. Nothing is struck, and the swing is
-// still spent: an Оппортун offered and turned down does not come round again.
-function passOpportunity(): void {
-  advanceOpportunity();
-}
-
-// Drops the swing at the head of the queue, taken or passed, and asks the next
-// enemy. The window closes when there is nobody left to ask.
-function advanceOpportunity(): void {
-  const current = currentOpportunity.value;
-  if (current === null) {
-    return;
-  }
-
-  spentOpportunities.value = { ...spentOpportunities.value, [current.attackerId]: true };
-
-  const rest = opportunities.value.slice(1);
-  opportunities.value = rest;
-
-  if (rest.length > 0) {
-    armOpportunity();
-    return;
-  }
-
-  closeOpportunities();
-}
-
-// The last swing has been answered, so whatever the window was holding back
-// happens now: the step the unit was interrupted on, or the end of its turn.
-// A step taken here can provoke a window of its own — a shooter covering the
-// hex it lands on — and that one opens on top of this one closing.
-function closeOpportunities(): void {
-  cancelAttack();
-
-  const held = heldMove.value;
-  if (held !== null) {
-    heldMove.value = null;
-    stepUnit(held.unitId, held.key);
-    return;
-  }
-
-  if (heldTurnEnd.value) {
-    heldTurnEnd.value = false;
-    handTurnOn();
+  if (before.turnIndex !== next.turnIndex) selectUnit(activeUnit.value.id);
+  if (next.opportunities.length) {
+    cancelActions();
+    attackingUnitId.value = actor(next);
   }
 }
 
-// Drops every window and everything one was holding back. For a position being
-// left behind: the swings belonged to units the next scenario does not have.
-function clearOpportunities(): void {
-  window.clearTimeout(opportunityTimer);
-  opportunities.value = [];
-  spentOpportunities.value = {};
-  heldMove.value = null;
-  heldTurnEnd.value = false;
-  movedThisTurn.value = false;
-}
-
-// Fights the battle on another scenario: the armies the derivations above read
-// come from the picked one, and everything the board has written since — where
-// the units stand, what they face, what they have left — is put back to that
-// scenario's opening position. A battle in progress is dropped rather than
-// stored, which is what makes a scenario a starting position and not a save.
-//
-// The round opens on the unit with the highest initiative, and the board is
-// left with that unit selected, so the new position says who is up.
-function selectScenario(scenarioId: string): void {
-  if (scenarioId === selectedScenarioId.value) {
+// Only the projection waits for impact. Replacing a visual cannot cancel damage.
+function issue(action: Action) {
+  if (
+    strike.value &&
+    opportunityOpen.value &&
+    view.value.revision !== game.revision
+  )
+    return;
+  const before = game;
+  const actorId = actor(before);
+  const command = {
+    battleId: before.battleId,
+    revision: before.revision,
+    actorId,
+    action,
+  };
+  const next = applyCommand(before, command);
+  if (next === before) return;
+  game = next;
+  commands.push(command);
+  if (action.type !== "accelerate") cancelActions();
+  if (action.type !== "attack" && action.type !== "opportunity") {
+    showResult(before, next);
     return;
   }
-
-  selectedScenarioId.value = scenarioId;
-
-  // Whatever was playing out belonged to the position being left. Its timers
-  // would otherwise write a blow or a step onto units that are no longer here.
+  const counter = action.type === "opportunity";
+  const targetId =
+    action.type === "attack"
+      ? action.targetId
+      : before.opportunities[0].victimId;
+  const target = targetsForUnit(before, actorId).find(
+    (t) => t.unitId === targetId,
+  )!;
+  const attacker = before.units.find((u) => u.id === actorId)!;
+  const kind = attackStrategyFor(attacker.kind).kind;
+  const flying = kind === "canopy";
+  const seq = ++strikeSeq;
+  strike.value = {
+    attackerId: actorId,
+    targetId,
+    kind,
+    fromKey: attacker.cell,
+    toKey: target.key,
+    direction: target.direction,
+    phase: flying ? "flight" : "impact",
+    seq,
+  };
+  const overMs = flying ? SHOT_MS + PUNCH_MS - PUNCH_IMPACT_MS : PUNCH_MS;
   window.clearTimeout(impactTimer);
   window.clearTimeout(strikeTimer);
-  window.clearTimeout(movementTimer);
-  strike.value = null;
-  movement.value = null;
-  clearOpportunities();
-
-  const { deployment } = selectedScenario.value;
-  cellByUnitId.value = openingCells(deployment);
-  facingByUnitId.value = openingFacings(deployment);
-  statsByUnitId.value = openingStats(deployment);
-  movesLeftByUnitId.value = openingMoves(deployment);
-  movesTotalByUnitId.value = openingMoves(deployment);
-  turnIndex.value = 0;
-  roundNumber.value = 1;
-
-  // Disarms every command on the way, the same as any other selection from
-  // outside the board.
-  selectUnit(activeUnit.value.id);
+  const previous = before.units.find((u) => u.id === targetId)!;
+  if (!counter)
+    view.value = {
+      ...next,
+      units: next.units.map((u) => (u.id === targetId ? previous : u)),
+    };
+  impactTimer = window.setTimeout(
+    () => {
+      if (strike.value?.seq !== seq) return;
+      if (flying) strike.value = { ...strike.value, phase: "impact" };
+      if (counter) {
+        const stats = next.units.find((u) => u.id === targetId)!.stats;
+        view.value = {
+          ...before,
+          units: before.units.map((u) =>
+            u.id === targetId ? { ...u, stats } : u,
+          ),
+        };
+      } else if (game === next) view.value = next;
+    },
+    flying ? SHOT_MS : PUNCH_IMPACT_MS,
+  );
+  strikeTimer = window.setTimeout(() => {
+    if (strike.value?.seq !== seq) return;
+    strike.value = null;
+    if (counter) showResult(before, next);
+  }, overMs);
 }
 
+function install(state: BattleState, history: BattleCommand[]) {
+  batch(() => {
+    window.clearTimeout(impactTimer);
+    window.clearTimeout(strikeTimer);
+    window.clearTimeout(movementTimer);
+    movement.value = null;
+    strike.value = null;
+    cancelActions();
+    hoverCell(null);
+    showCanopyCone.value = false;
+    game = state;
+    commands = history;
+    selectedScenarioId.value = state.scenarioId;
+    view.value = state;
+    selectUnit(activeUnit.value.id);
+    if (state.opportunities.length) attackingUnitId.value = actor(state);
+  });
+}
+function selectScenario(id: string) {
+  if (id !== game.scenarioId) install(initialBattle(id, newBattleId()), []);
+}
+export function saveTraining() {
+  return encodeBattle(game, commands);
+}
+export function restoreTraining(json: string) {
+  const { state, commands: history } = decodeBattle(json);
+  install(state, history);
+}
 // Arms the active unit for an attack, or calls the attack off if it is already
 // armed. Gated the way a move is — the enemy's units are watched, not played,
 // and a spent unit swings at nothing. On top of that an attack needs somebody to
@@ -1172,161 +894,6 @@ function hoverAttackTarget(unitId: string | null): void {
 // reading whoever the shooter is.
 function setCanopyCone(shown: boolean): void {
   showCanopyCone.value = shown;
-}
-
-// Strikes `targetUnitId`, which has to be one of the units the armed attack
-// reaches. A click on anything else is not a blow the unit can land, so it reads
-// as calling the attack off — the same bargain a move click makes.
-//
-// The blow is committed here and lands a moment later: the attacker lunges or
-// looses its arrow from the click, and the damage is written when the blow
-// arrives, so the bars come down on the impact rather than ahead of it. A lunge
-// connects part of the way into its own animation; an arrow connects when it
-// finishes crossing the board.
-function strikeUnit(targetUnitId: string): void {
-  const attackerId = attackingUnitId.value;
-  if (attackerId === null) {
-    return;
-  }
-
-  const target = attackTargets.value.find((entry) => entry.unitId === targetUnitId);
-  const attacker = unitsById.value.get(attackerId);
-  const from = cellOfUnit(attackerId);
-  if (target === undefined || attacker === undefined || from === null) {
-    cancelAttack();
-    return;
-  }
-
-  const strategy = attackStrategyFor(attacker.kind);
-  const damage = strategy.damage(statsOf(attackerId), statsOf(targetUnitId));
-  const flying = strategy.kind === "canopy";
-
-  // Whether this is the swing an open Оппортун is offering. One is taken out of
-  // the unit's own turn and costs it nothing of that turn's allowance — and the
-  // window it belongs to moves on once the blow has played out.
-  const counter = currentOpportunity.value?.attackerId === attackerId;
-
-  cancelAttack();
-  if (!counter) {
-    spendMove(attackerId);
-  }
-
-  strikeSeq += 1;
-  const seq = strikeSeq;
-  strike.value = {
-    attackerId,
-    targetId: targetUnitId,
-    kind: strategy.kind,
-    fromKey: from,
-    toKey: target.key,
-    direction: target.direction,
-    phase: flying ? "flight" : "impact",
-    seq,
-  };
-
-  // Timers rather than animation callbacks: the markers are drawn from this
-  // state, so this state is what has to say when the blow lands and when the
-  // animation is over. A second strike started mid-animation drops the first
-  // one's timers and plays out on its own.
-  //
-  // A shot is the two waits one after the other: the flight, and then the same
-  // reaction a lunge ends on, less the wind-up the lunge spends before landing.
-  const overMs = flying ? SHOT_MS + PUNCH_MS - PUNCH_IMPACT_MS : PUNCH_MS;
-
-  window.clearTimeout(impactTimer);
-  window.clearTimeout(strikeTimer);
-  impactTimer = window.setTimeout(
-    () => {
-      applyDamage(targetUnitId, damage);
-      if (flying) {
-        landStrike(seq);
-      }
-    },
-    flying ? SHOT_MS : PUNCH_IMPACT_MS,
-  );
-  strikeTimer = window.setTimeout(() => {
-    strike.value = null;
-  }, overMs);
-
-  // The next enemy is asked once this blow is off the board, not the moment the
-  // click lands: two swings answered back to back would otherwise play over the
-  // top of each other.
-  //
-  // Read against the enemy the wait belongs to. The button under the roster
-  // still answers while the blow is in the air, and a press of it moves the
-  // queue on by itself — so a timer arriving after that must find its own swing
-  // still at the head, or it would take a second one nobody answered.
-  if (counter) {
-    window.clearTimeout(opportunityTimer);
-    opportunityTimer = window.setTimeout(() => {
-      if (currentOpportunity.value?.attackerId !== attackerId) {
-        return;
-      }
-
-      advanceOpportunity();
-    }, overMs);
-  }
-}
-
-// Says the arrow has arrived: it comes off the board, and the unit it came down
-// on is thrown and flashed. Read against the sequence number the shot was
-// written with, so a shot whose state has been replaced — by the next blow, or
-// by a scenario being picked — lands on nothing.
-function landStrike(seq: number): void {
-  const current = strike.value;
-  if (current === null || current.seq !== seq) {
-    return;
-  }
-
-  strike.value = { ...current, phase: "impact" };
-}
-
-// Takes a blow off a unit's health and morale. Neither goes below nothing.
-function applyDamage(unitId: string, damage: AttackDamage): void {
-  const current = statsOf(unitId);
-
-  statsByUnitId.value = {
-    ...statsByUnitId.value,
-    [unitId]: {
-      ...current,
-      health: Math.max(0, current.health - damage.health),
-      morale: Math.max(0, current.morale - damage.morale),
-    },
-  };
-}
-
-// Drives the active unit on: everything it has left to spend this turn is
-// doubled, and the morale it is bought with comes off its bars. The order is
-// confirmed before it gets here — the page asks, and this is what the answer
-// runs — so the guard below is the last word rather than the only one.
-//
-// The allowance grows by exactly what the order gave, so a unit accelerated
-// halfway through its turn still reads as having part of the turn behind it.
-function accelerateUnit(): void {
-  if (!canAccelerate.value) {
-    return;
-  }
-
-  const unitId = activeUnit.value.id;
-  const gained = movesLeftOf(unitId);
-
-  movesLeftByUnitId.value = {
-    ...movesLeftByUnitId.value,
-    [unitId]: movesLeftOf(unitId) + gained,
-  };
-  movesTotalByUnitId.value = {
-    ...movesTotalByUnitId.value,
-    [unitId]: movesTotalOf(unitId) + gained,
-  };
-
-  const current = statsOf(unitId);
-  statsByUnitId.value = {
-    ...statsByUnitId.value,
-    [unitId]: {
-      ...current,
-      morale: Math.max(0, current.morale - ACCELERATE_MORALE_COST),
-    },
-  };
 }
 
 // Selects a unit on the board from a control outside the canvas — a roster row

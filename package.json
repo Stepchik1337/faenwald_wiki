@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "battle:build": "node scripts/build-battle.mjs",
-    "battle:check": "node scripts/build-battle.mjs --check",
+    "battle:check": "node scripts/build-battle.mjs --check && node --import tsx scripts/compare-battle.mjs && node --import tsx scripts/battle-regression.mjs",
     "dev": "node scripts/build-battle.mjs && next dev --webpack --hostname 127.0.0.1",
     "build": "node scripts/build-battle.mjs && next build --webpack",
     "start": "next start --hostname 127.0.0.1",

@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 // Standalone comparison process. Advance timers deterministically without playing UI animations.
 let tick = 0;
@@ -122,19 +123,26 @@ async function sample(root) {
   }
   return JSON.parse(JSON.stringify(result));
 }
-if (!process.argv[2])
-  throw Error("Supply a separately installed upstream workspace");
-const original = await sample(process.argv[2]),
-  actual = await sample("vendor/faenwald-battle");
-assert.deepEqual(actual, original);
+const actual = await sample("vendor/faenwald-battle");
+if (process.argv[2]) {
+  const original = await sample(process.argv[2]);
+  assert.deepEqual(actual, original);
+}
+// BTL-01 fixture digest from upstream 3ac4e24 with the same deterministic clock.
+assert.equal(
+  createHash("sha256")
+    .update(JSON.stringify(actual, null, 1))
+    .digest("hex"),
+  "e63c7561eec2b2ca9bf02ff89b8baef03f32394a01dafa8b34267e654b36c6d2",
+);
 if (process.argv[3])
   writeFileSync(process.argv[3], JSON.stringify(actual, null, 1));
 console.log(
   "identical",
-  original.length,
-  original.filter((s) => s.strike).length,
-  original.filter((s) => s.start.formation.length).length,
-  original
+  actual.length,
+  actual.filter((s) => s.strike).length,
+  actual.filter((s) => s.start.formation.length).length,
+  actual
     .flatMap((s) => s.steps)
     .filter(
       (x) => x.interrupt.op.length || x.arrived.op.length || x.final.op.length,

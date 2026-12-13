@@ -88,3 +88,45 @@ test("Тренировка загружается локально и сохра
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("Тренировка восстанавливается после перезагрузки и из JSON", async ({
+  page,
+}) => {
+  await page.goto("/battle");
+  const game = page.frameLocator('iframe[title="Тактические сражения"]');
+  const click = (name: string) =>
+    game.getByRole("button", { name, exact: true }).click();
+  const enter = () => game.getByText("Active battle", { exact: true }).click();
+  const drawer = game.getByRole("button", { name: /^Сценарии/ });
+  await enter();
+  await drawer.click();
+  await game.getByRole("button", { name: /Сшибка/ }).click();
+  await click("Сохранения");
+  await click("Сохранить");
+  await expect(game.getByRole("dialog")).toContainText("сохранена в браузере");
+  const download = page.waitForEvent("download");
+  await click("Экспорт JSON");
+  const file = await (await download).path();
+  await page.reload();
+  await enter();
+  await expect(drawer).toContainText("Встречный бой");
+  await click("Сохранения");
+  await click("Загрузить");
+  await click("Восстановить");
+  await expect(drawer).toContainText("Сшибка");
+  await game.getByRole("button", { name: /End turn/ }).click();
+  await click("Сохранения");
+  const input = game.locator("input[type=file]");
+  await input.setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
+  await expect(game.getByRole("dialog")).toContainText(
+    "Некорректное сохранение",
+  );
+  await input.setInputFiles(file);
+  await expect(game.getByRole("dialog")).toContainText("команд 0");
+  await click("Восстановить");
+  await expect(drawer).toContainText("Сшибка");
+});

@@ -54,3 +54,54 @@
   flex-direction: column;
   min-height: 0;
 }
+
+button.tab {
+  background: transparent;
+  border-color: var(--uk-border);
+  cursor: pointer;
+}
+.training {
+  margin: auto;
+  padding: 24px;
+  width: min(440px, 90vw);
+  border-radius: var(--uk-radius);
+  background: #202125;
+  color: #e1ddd4;
+  border: 1px solid #ac966d;
+}
+.training::backdrop {
+  background: #08090bc4;
+}
+.training h2 {
+  margin: 0;
+  color: #d4be95;
+}
+.training p {
+  margin: 16px 0;
+  line-height: 1.5;
+}
+.training div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.training button {
+  background: #323337;
+  color: inherit;
+  padding: 10px;
+  border: 1px solid #706758;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.training button:hover,
+button.tab:hover {
+  border-color: #d4be95;
+}
+.training button:first-child {
+  background: #792931;
+}
+@media (max-width: 1200px) {
+  .title {
+    max-width: 185px;
+  }
+}

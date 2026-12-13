@@ -1,0 +1,90 @@
+import {
+  applyCommand,
+  initialBattle,
+  type BattleState,
+  type BattleCommand,
+} from "./battle-engine";
+export const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_COMMANDS = 10000;
+export type BattleSave = {
+  version: 1;
+  state: BattleState;
+  commands: BattleCommand[];
+};
+function check(ok: unknown): asserts ok {
+  if (!ok) throw Error("Некорректное сохранение или несовместимая версия");
+}
+export function encodeBattle(state: BattleState, commands: BattleCommand[]) {
+  const save: BattleSave = { version: 1, state, commands };
+  const json = JSON.stringify(save);
+  if (
+    commands.length > MAX_COMMANDS ||
+    new TextEncoder().encode(json).length > MAX_BYTES
+  )
+    throw Error("Сохранение превышает лимит в 10 000 команд или 2 МиБ");
+  return json;
+}
+// Recurse only into known fields of the trusted reconstruction.
+function matches(expected: unknown, input: unknown): boolean {
+  if (expected === null || typeof expected !== "object")
+    return expected === input;
+  if (
+    input === null ||
+    typeof input !== "object" ||
+    Array.isArray(expected) !== Array.isArray(input)
+  )
+    return false;
+  return (
+    Object.keys(expected).length === Object.keys(input).length &&
+    Object.entries(expected).every(
+      ([k, v]) =>
+        Object.hasOwn(input, k) &&
+        matches(v, (input as Record<string, unknown>)[k]),
+    )
+  );
+}
+export function decodeBattle(json: string): BattleSave {
+  if (
+    json.length > MAX_BYTES ||
+    new TextEncoder().encode(json).length > MAX_BYTES
+  )
+    throw Error("Файл больше 2 МиБ");
+  let data;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    throw Error("Не удалось прочитать JSON");
+  }
+  check(
+    data?.version === 1 &&
+      Array.isArray(data.commands) &&
+      data.commands.length <= MAX_COMMANDS,
+  );
+  check(
+    typeof data.state?.scenarioId === "string" &&
+      typeof data.state.battleId === "string",
+  );
+  let state = initialBattle(data.state.scenarioId, data.state.battleId);
+  for (const cmd of data.commands) {
+    const a = cmd?.action;
+    check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
+    const extra =
+      a.type === "move"
+        ? "key"
+        : a.type === "rotate"
+          ? "facing"
+          : a.type === "attack"
+            ? "targetId"
+            : null;
+    check(
+      Object.keys(cmd).length === 4 &&
+        Object.keys(a).length === (extra ? 2 : 1) &&
+        (!extra || Object.hasOwn(a, extra)),
+    );
+    const next = applyCommand(state, cmd);
+    check(next !== state);
+    state = next;
+  }
+  check(Object.keys(data).length === 3 && matches(state, data.state));
+  return { version: 1, state, commands: data.commands };
+}
