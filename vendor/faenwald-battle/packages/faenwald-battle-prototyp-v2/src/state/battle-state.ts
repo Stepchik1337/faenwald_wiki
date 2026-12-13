@@ -1,3 +1,4 @@
+import {network,send,snapshot,type Snapshot} from "./network";
 import {
   initialBattle,
   actor,
@@ -58,7 +59,7 @@ const unitsById = computed<Map<string, BattleUnit>>(
 
 // The local player's units, in the order the left panel lists them.
 const localArmy = computed<BattleUnit[]>(() =>
-  army.value.filter((unit) => unit.side === LOCAL_SIDE),
+  army.value.filter((unit) => unit.side === (snapshot.value?.side??LOCAL_SIDE)),
 );
 
 function newBattleId() {
@@ -757,10 +758,20 @@ function issue(action: Action) {
     actorId,
     action,
   };
+  if(network){send(command);return}
   const next = applyCommand(before, command);
   if (next === before) return;
-  game = next;
   commands.push(command);
+  project(next,command);
+}
+export function receiveBattle({state,last}:Snapshot){
+ if(last&&state.battleId===game.battleId&&state.revision===game.revision+1&&!strike.value)project(state,last);
+ else install(state,[]);
+}
+function project(next:BattleState,command:BattleCommand){
+  const before=game;
+  const {action,actorId}=command;
+  game = next;
   if (action.type !== "accelerate") cancelActions();
   if (action.type !== "attack" && action.type !== "opportunity") {
     showResult(before, next);

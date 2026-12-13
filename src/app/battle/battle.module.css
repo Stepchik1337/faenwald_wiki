@@ -112,3 +112,8 @@
       env(safe-area-inset-left);
   }
 }
+
+.bar a[aria-current]{color:#e4c28e;text-decoration:underline}
+.bar a{white-space:nowrap}
+@media(max-width:700px){.bar h1{display:none}.bar a{font-size:12px}}
+.room[data-full="true"] .bar a{display:none}

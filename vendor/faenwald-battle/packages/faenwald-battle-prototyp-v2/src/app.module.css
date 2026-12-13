@@ -115,3 +115,16 @@ button.tab:hover {
 .training{max-height:94dvh;overflow:auto;padding:12px}
 .training button{min-height:44px}
 }
+
+.lobby{margin:auto;max-width:460px;padding:20px;display:grid;gap:12px;max-height:100dvh;overflow:auto;overflow-wrap:anywhere}
+.lobby button,.lobby input,.lobby select,.online button{min-height:44px;background:var(--uk-panel);border:1px solid var(--uk-border-strong);color:var(--uk-fg);border-radius:6px;padding:6px;min-width:0}
+.lobby button{background:#762c36;color:white}
+.lobby a{color:inherit}
+.online{display:flex;align-items:center;gap:8px;overflow:auto;font-size:13px;flex-shrink:0}
+.online>*{flex-shrink:0}
+.online button{margin-left:auto}
+
+.online{display:grid;grid-template-columns: minmax(0,1fr) auto;gap:2px 6px;overflow:visible}
+.online button{grid-area:1/2/3/3}
+.online span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.online [role=status]{grid-column:1/-1}

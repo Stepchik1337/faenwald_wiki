@@ -1,0 +1,12 @@
+{
+  "name": "battle-local",
+  "main": "scripts/battle-local.mjs",
+  "compatibility_date": "2026-12-03",
+  "vars": { "NEXTAUTH_URL": "http://127.0.0.1:8787" },
+  "durable_objects": {
+    "bindings": [{ "name": "BATTLES", "class_name": "BattleRoomDO" }],
+  },
+  "migrations": [
+    { "tag": "battle-v1", "new_sqlite_classes": ["BattleRoomDO"] },
+  ],
+}

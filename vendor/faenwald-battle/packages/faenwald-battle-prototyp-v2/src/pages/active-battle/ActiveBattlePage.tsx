@@ -1,3 +1,4 @@
+import {allowed,network} from "../../state/network";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
@@ -145,7 +146,7 @@ function ActiveBattlePage() {
   // while the window stands is reading the unit that is about to be hit.
   const selected = selectedUnit.value;
   const commandable =
-    selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
+    allowed.value && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
 
   // Accelerate is the one order that is asked about before it is carried out: it
   // spends morale, and morale does not come back the way an armed move does. The
@@ -214,11 +215,11 @@ function ActiveBattlePage() {
   }, [commandable]);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-online={!!network}>
       <ArmyPanel onUnitClick={selectFromRoster} />
 
       <div className={styles.center}>
-        <BattleHeader />
+        {!network && <BattleHeader />}
 
         <div className={styles.canvas} style={CANVAS_TIMINGS}>
           <HexCanvas
@@ -302,8 +303,8 @@ function ActiveBattlePage() {
       </div>
 
       <div className={styles.right}>
-        <PlayersPanel />
-        <ChatPanel />
+        {!network && <PlayersPanel />}
+        {!network && <ChatPanel />}
       </div>
 
       {/* Portalled out of here, so it does not matter that the board is drawn in
@@ -456,7 +457,7 @@ function CompactOrders({
         </button>
       )}
       <div>
-        {victim ? (
+        {!allowed.value ? null : victim ? (
           <>
             <button onClick={() => strikeUnit(victim)}>Оппортун</button>
             <button onClick={endTurn}>Пропустить</button>
@@ -777,7 +778,7 @@ function TurnButton() {
     .join(" ");
 
   return (
-    <button className={className} onClick={handOn} style={FILL_TIMING} type="button">
+    <button disabled={!allowed.value} className={className} onClick={handOn} style={FILL_TIMING} type="button">
       {/* Under the label, which is why the label is positioned too: the bar is
           positioned and would otherwise be painted over the words it runs
           behind. */}
@@ -790,6 +791,7 @@ function TurnButton() {
 // What the one button under the roster is for at this moment. Read during a
 // render that tracks signals, so it follows the board.
 function turnButtonLabel(): string {
+ if(network)return opportunityOpen.value?"Пропустить оппортун":"Завершить ход";
   if (opportunityOpen.value) {
     return "Отказаться от оппортуна (Space)";
   }
