@@ -1,3 +1,7 @@
+import { Muster, choices, roomTitle } from "./Muster";
+import { budgets, encodeField, zone, openTile } from "./state/muster";
+import { defaults } from "./state/constitution";
+import { field } from "./state/grid-state";
 import { ConstitutionLog } from "./ConstitutionLog";
 import { useEffect, useState, useRef } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
@@ -21,8 +25,15 @@ export function Online() {
   useSignals();
 
   const [code, setCode] = useState(network === "new" ? "" : network!);
-  const [scenario, setScenario] = useState(SCENARIOS[0].id);
+  const [scenario, setScenario] = useState(
+    new URLSearchParams(location.search).get("mode") === "muster"
+      ? "muster"
+      : SCENARIOS[0].id,
+  );
   const [side, setSide] = useState<"blue" | "red">("blue");
+  const [gold, budget] = useState(300000);
+  const [maps] = useState(choices);
+  const [map, pick] = useState(0);
   const [joined, setJoined] = useState(false);
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -33,7 +44,8 @@ export function Online() {
       request({ type: "sync", room: network! })
         .then((data) => {
           if (data.status === "closed") {
-            receiveBattle(data);
+            if (data.mode) field.value = data.mode.field;
+            if (!data.draft) receiveBattle(data);
             snapshot.value = data;
           } else setJoined(true);
         })
@@ -49,7 +61,14 @@ export function Online() {
     try {
       const data = await request(
         create
-          ? { type: "create", scenario, side }
+          ? {
+              type: "create",
+              scenario,
+              side,
+              ...(scenario === "muster"
+                ? { gold, map: encodeField(maps[map]) }
+                : {}),
+            }
           : {
               type: "join",
               room: code.trim().split("room=").pop()!.split(/[&#]/)[0],
@@ -63,6 +82,12 @@ export function Online() {
       setBusy(false);
     }
   }
+  const slots = (["blue", "red"] as const).map(
+    (s) =>
+      maps[map].cells.filter(
+        (_, i) => zone(s, i) && openTile(maps[map], defaults, i),
+      ).length,
+  );
   if (!r)
     return (
       <div className={styles.hall}>
@@ -75,16 +100,67 @@ export function Online() {
               {network === "new" && (
                 <>
                   <select
-                    aria-label="Сценарий"
-                    value={scenario}
-                    onChange={(e) => setScenario(e.target.value)}
+                    aria-label="Режим"
+                    value={scenario === "muster" ? "muster" : "classic"}
+                    onChange={(e) =>
+                      setScenario(
+                        e.target.value === "muster"
+                          ? "muster"
+                          : SCENARIOS[0].id,
+                      )
+                    }
                   >
-                    {SCENARIOS.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
+                    <option value="classic">Готовый сценарий</option>
+                    <option value="muster">Сбор войска</option>
                   </select>
+                  {scenario === "muster" ? (
+                    <>
+                      <select
+                        aria-label="Бюджет на игрока"
+                        value={gold}
+                        onChange={(e) => budget(Number(e.target.value))}
+                      >
+                        {budgets.map((b) => (
+                          <option key={b.gold} value={b.gold}>
+                            {roomTitle(b.gold)}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="Поле сражения"
+                        value={map}
+                        onChange={(e) => pick(Number(e.target.value))}
+                      >
+                        {maps.map((m, i) => (
+                          <option key={i} value={i}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                      <p>
+                        Пример за этот бюджет ·{" "}
+                        {budgets.find((b) => b.gold === gold)?.example}. Мест по
+                        базовым правилам (синие / красные) · {slots.join(" / ")}
+                        . До начала боя состав скрыт.
+                        {Math.min(...slots) <
+                          (budgets.find((b) => b.gold === gold)?.count ?? 0) &&
+                          " На этом поле пример может не поместиться."}{" "}
+                        Можно выбрать свои сохранённые поля 13×15.
+                      </p>
+                    </>
+                  ) : (
+                    <select
+                      aria-label="Сценарий"
+                      value={scenario}
+                      onChange={(e) => setScenario(e.target.value)}
+                    >
+                      {SCENARIOS.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                   <select
                     aria-label="Сторона"
                     value={side}
@@ -130,15 +206,19 @@ export function Online() {
         ? "Соединение потеряно"
         : !enemy
           ? "Ожидание соперника"
-          : pending.value
-            ? "Отправка…"
-            : r.state.opportunities.length
-              ? allowed.value
-                ? "Ваш оппортун"
-                : "Ожидание решения об оппортуне"
-              : allowed.value
-                ? "Ваш ход"
-                : "Ход противника";
+          : r.draft
+            ? r.draft.opponentReady
+              ? "Соперник готов"
+              : "Расстановка"
+            : pending.value
+              ? "Отправка…"
+              : r.state.opportunities.length
+                ? allowed.value
+                  ? "Ваш оппортун"
+                  : "Ожидание решения об оппортуне"
+                : allowed.value
+                  ? "Ваш ход"
+                  : "Ход противника";
   return (
     <div className={styles.app}>
       <div className={styles.online}>
@@ -154,7 +234,7 @@ export function Online() {
         {message.value && <span role="status">{message.value}</span>}
       </div>
       <dialog id="room" className={styles.training} ref={dialog}>
-        <h2>{selectedScenario.value.name}</h2>
+        <h2>{r.mode ? roomTitle(r.mode.gold) : selectedScenario.value.name}</h2>
         <ConstitutionLog />
         <p>
           {connected.value ? "Сражение синхронизировано" : status} · №{" "}
@@ -207,7 +287,7 @@ export function Online() {
         </form>
       </dialog>
       <main className={styles.main}>
-        <ActiveBattlePage />
+        {r.draft ? <Muster room={r} /> : <ActiveBattlePage />}
       </main>
     </div>
   );

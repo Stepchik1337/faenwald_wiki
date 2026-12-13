@@ -5,6 +5,8 @@ import styles from "./app.module.css";
 
 type Summary = Pick<Snapshot, "room" | "side" | "status" | "updated"> & {
   scenario: string;
+  gold?: number;
+  mapName?: string;
   opponent: string | null;
   round: number;
   turn: boolean;
@@ -13,9 +15,14 @@ type Summary = Pick<Snapshot, "room" | "side" | "status" | "updated"> & {
 const titles = {
   waiting: "Ожидание соперника",
   active: "В бою",
+  deploying: "Расстановка",
   closed: "Закрыта",
 };
 function scenario(r: Summary) {
+  if (r.gold)
+    return (
+      "Сбор войска · " + r.gold.toLocaleString("ru-RU") + " · " + r.mapName
+    );
   return SCENARIOS.find((s) => s.id === r.scenario)?.name ?? r.scenario;
 }
 export function RecentRooms() {
@@ -127,7 +134,7 @@ export function RecentRooms() {
                   : "Ваш ход"
                 : titles[r.status]}
             </b>
-            <span>Раунд {r.round}</span>
+            {r.round > 0 && <span>Раунд {r.round}</span>}
             <small>{r.status === "closed" ? "Посмотреть" : "Открыть"} →</small>
           </div>
         </a>

@@ -1,4 +1,9 @@
 import {
+  newMuster,
+  revise,
+  musterBattle,
+} from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/muster";
+import {
   actor,
   applyCommand,
   initialBattle,
@@ -80,9 +85,16 @@ export async function battleGateway(request, env, identity) {
     }
     if (
       input?.v !== 1 ||
-      !["create", "join", "sync", "command", "close", "list", "lobby"].includes(
-        input.type,
-      )
+      ![
+        "create",
+        "draft",
+        "join",
+        "sync",
+        "command",
+        "close",
+        "list",
+        "lobby",
+      ].includes(input.type)
     )
       return fail("Версия протокола");
   }
@@ -129,9 +141,13 @@ export async function battleGateway(request, env, identity) {
   if (input.type === "list") return call(account, { type: "list" });
   if (input.type === "create") {
     if (
-      !keys(input, "scenario side type v") ||
+      !(input.scenario === "muster"
+        ? keys(input, "gold map scenario side type v") &&
+          keys(input.map, "name terrain")
+        : keys(input, "scenario side type v")) ||
       !["red", "blue"].includes(input.side) ||
-      !SCENARIOS.some((s) => s.id === input.scenario)
+      (input.scenario !== "muster" &&
+        !SCENARIOS.some((s) => s.id === input.scenario))
     )
       return fail("Проверьте сценарий и сторону");
     const quota = await call(account, { type: "reserve" });
@@ -154,7 +170,11 @@ export async function battleGateway(request, env, identity) {
     input.type !== "create" &&
     !keys(
       input,
-      input.type === "command" ? "command op room type v" : "room type v",
+      input.type === "draft"
+        ? "army ready revision room type v"
+        : input.type === "command"
+          ? "command op room type v"
+          : "room type v",
     )
   )
     return fail("Лишние поля");
@@ -179,8 +199,10 @@ export class BattleRoomDO {
     }
     return ++bucket.count > max;
   }
-  notify(message) {
-    for (const socket of this.ctx.getWebSockets()) {
+  notify(message, player) {
+    for (const socket of player
+      ? this.ctx.getWebSockets(player)
+      : this.ctx.getWebSockets()) {
       try {
         socket.send(JSON.stringify({ v: 1, ...message }));
       } catch {
@@ -220,7 +242,10 @@ export class BattleRoomDO {
       this.process(input, user),
     );
     if (result.changed)
-      this.notify({ type: "changed", revision: result.state.revision });
+      this.notify(
+        { type: "changed", revision: result.state.revision },
+        result.privateEdit ? user.id : undefined,
+      );
 
     return reply(result, result.code || 200);
   }
@@ -255,9 +280,22 @@ export class BattleRoomDO {
         players: { [input.side]: user },
         status: "waiting",
         created: Date.now(),
-        state: initialBattle(input.scenario, crypto.randomUUID()),
+        state: initialBattle(
+          input.scenario === "muster" ? "line-clash" : input.scenario,
+          crypto.randomUUID(),
+        ),
       };
-      if (input.edition) configure(r.state, input.edition);
+      if (input.scenario === "muster") {
+        try {
+          r.muster = newMuster(input.gold, input.map, input.edition);
+        } catch (e) {
+          return { code: 400, error: e.message };
+        }
+        r.state.units = [];
+        r.state.order = [];
+        r.state.scenarioId = "muster";
+        r.rules = 1;
+      } else if (input.edition) configure(r.state, input.edition);
       changed = true;
     }
     if (!r) return { code: 404, error: "Комната не найдена" };
@@ -265,21 +303,23 @@ export class BattleRoomDO {
     if (!side && type === "join" && r.status === "waiting") {
       side = r.players.blue ? "red" : "blue";
       r.players[side] = user;
-      r.status = "active";
+      r.status = r.muster ? "deploying" : "active";
       changed = true;
     }
     if (!side)
       return { code: 403, error: "Свободного места нет или доступ закрыт" };
     if (type === "summary") {
-      const acting = r.state.units.find((u) => u.id === actor(r.state)).side;
+      const acting = r.state.units.find((u) => u.id === actor(r.state))?.side;
       return {
         room,
         side,
         status: r.status,
         updated: r.updated,
         scenario: r.state.scenarioId,
+        gold: r.muster?.gold,
+        mapName: r.muster?.field.name,
         opponent: r.players[side === "blue" ? "red" : "blue"]?.name ?? null,
-        round: r.state.round,
+        round: r.state.units.length ? r.state.round : 0,
         turn:
           !r.state.system?.result && r.status === "active" && acting === side,
         interrupt: r.state.opportunities.length > 0,
@@ -287,7 +327,27 @@ export class BattleRoomDO {
     }
     if (type !== "sync" && this.limited(side, 35))
       return { code: 429, error: "Слишком частые запросы" };
-    let error;
+    let error,
+      privateEdit = false;
+    if (type === "draft") {
+      if (!r.muster || !["waiting", "deploying"].includes(r.status))
+        return { code: 409, error: "Расстановка закрыта" };
+      const m = r.muster,
+        old = m.teams[side];
+      try {
+        revise(m, side, input);
+        privateEdit = old.ready === input.ready;
+        if (m.teams.red.ready && m.teams.blue.ready) {
+          r.state = musterBattle(m, r.state.battleId);
+          r.rules = r.state.system ? 2 : 1;
+          r.status = "active";
+        }
+        changed = true;
+      } catch (e) {
+        m.teams[side] = old;
+        error = e.message;
+      }
+    }
     if (type === "close" && r.owner === user.id) {
       r.status = "closed";
       changed = true;
@@ -326,7 +386,7 @@ export class BattleRoomDO {
       }
     }
     if (changed) {
-      r.updated = Date.now();
+      r.updated = Math.max(Date.now(), (r.updated || 0) + 1);
       this.db.put("room", r);
     }
     const players = Object.fromEntries(
@@ -349,6 +409,19 @@ export class BattleRoomDO {
       owner: r.owner === user.id,
       status: r.status,
       state: r.state,
+      privateEdit,
+      mode: r.muster
+        ? { gold: r.muster.gold, field: r.muster.field }
+        : undefined,
+      draft:
+        r.muster && r.status !== "active" && !r.state.units.length
+          ? {
+              ...r.muster.teams[side],
+              edition: r.muster.edition,
+              opponentReady:
+                r.muster.teams[side === "blue" ? "red" : "blue"].ready,
+            }
+          : undefined,
       last: r.last,
       updated: r.updated,
       changed,

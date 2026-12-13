@@ -160,3 +160,99 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   expect((await outsider.json()).rooms).toEqual([]);
   for (const p of [a, b, c]) await p.close();
 });
+
+test("Сбор войска · частные составы, возврат, переподключение и старт", async ({
+  browser,
+}, info) => {
+  test.skip(
+    process.env.BATTLE_LOCAL !== "1" || info.project.name !== "chromium",
+    "Нужны локальные Next и Wrangler",
+  );
+  test.setTimeout(120000);
+  const a = await browser.newPage({ viewport: { width: 1440, height: 940 } });
+  const b = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+  });
+  const errors: string[] = [];
+  for (const p of [a, b]) {
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.routeWebSocket(/webpack-hmr/, () => {});
+    await account(p);
+  }
+  const blue = a.frameLocator("iframe"),
+    red = b.frameLocator("iframe");
+  await a.goto(origin + "/battle?room=new");
+  await blue.getByLabel("Режим", { exact: true }).selectOption("muster");
+  await blue.getByLabel("Бюджет на игрока").selectOption("150000");
+  await blue.getByLabel("Поле сражения").selectOption("1");
+  await blue.getByText("Создать комнату").click();
+  await expect(blue.getByText("Наём войска")).toBeVisible();
+  const room = new URL(a.url()).searchParams.get("room");
+  const api = async (p: Page, type = "sync", extra = {}) =>
+    (
+      await p.request.post(origin + "/api/battle-room", {
+        headers: { origin },
+        data: { v: 1, type, room, ...extra },
+      })
+    ).json();
+  await expect(
+    blue.getByRole("button", { name: /Тяжёлая кавалерия/ }),
+  ).toBeDisabled();
+  await blue.getByRole("button", { name: /Средний копейщик/ }).click();
+  await a.screenshot({ path: info.outputPath("battle-muster-first.png") });
+  const hex = (key: string) =>
+    blue.locator(`[data-cell-key="${key}"][data-terrain]`);
+  await hex("6,12").click();
+  await expect(blue.locator("[data-hired]")).toHaveCount(1);
+  await hex("6,12").click();
+  await blue.getByRole("button", { name: /↻/ }).click();
+  await expect.poll(async () => (await api(a)).draft.army[0][2]).toBe(60);
+  await hex("7,12").click();
+  await expect(blue.locator('[data-hired="7,12"]')).toHaveCount(1);
+  await blue.getByRole("button", { name: /Вернуть/ }).click();
+  await expect(blue.locator("[data-hired]")).toHaveCount(0);
+  await hex("5,12").click();
+  await expect(blue.locator("[data-hired]")).toHaveCount(1);
+  await blue.getByRole("button", { name: /Лёгкая кавалерия/ }).click();
+  await hex("6,12").click();
+  await expect(blue.locator("[data-hired]")).toHaveCount(2);
+  await a.reload();
+  await expect(blue.locator("[data-hired]")).toHaveCount(2);
+  await b.goto(a.url());
+  await red.getByRole("button", { name: "Занять свободную сторону" }).click();
+  await expect(red.getByText("Расстановка", { exact: true })).toBeVisible();
+  const hidden = await api(b);
+  expect(hidden.state.units).toEqual([]);
+  expect(hidden.draft.army).toEqual([]);
+  expect(hidden.draft.teams).toBeUndefined();
+  expect(
+    (await api(b, "draft", { army: [[0, 156, 0]], ready: true, revision: 0 }))
+      .code,
+  ).toBe(409);
+  await red.getByRole("button", { name: "Нанять на свободный гекс" }).tap();
+  await expect(red.locator("[data-hired]")).toHaveCount(1);
+  await a.screenshot({ path: info.outputPath("battle-muster.png") });
+  await b.screenshot({ path: info.outputPath("battle-muster-mobile.png") });
+  await blue.getByText("Готов к бою").click();
+  await expect(red.getByText("Соперник готов")).toBeVisible();
+  await blue.getByText("Снять готовность").click();
+  await expect(red.getByText("Расстановка", { exact: true })).toBeVisible();
+  await red.getByText("Готов к бою").tap();
+  await expect(blue.getByText("Соперник готов")).toBeVisible();
+  await blue.getByText("Готов к бою").click();
+  await expect(blue.getByText("Ваш ход")).toBeVisible();
+  await expect(red.getByText("Ход противника")).toBeVisible();
+  const active = await api(a);
+  expect(active.state.units).toHaveLength(3);
+  expect(active.state.order[0]).toBe("blue-162");
+  await blue.getByText("Завершить ход", { exact: true }).click();
+  await expect.poll(async () => (await api(b)).state.revision).toBe(1);
+  await b.reload();
+  await expect(red.getByText("Текущий ход", { exact: true })).toBeVisible();
+  expect((await api(b)).state).toEqual((await api(a)).state);
+  await api(a, "close");
+  expect(errors).toEqual([]);
+  await a.close();
+  await b.close();
+});

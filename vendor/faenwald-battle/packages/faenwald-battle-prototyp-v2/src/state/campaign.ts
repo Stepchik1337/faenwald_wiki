@@ -84,6 +84,7 @@ export function configure(
   edition: Edition,
   field: Field = { name: "Исходное поле", cells: standard },
   leaders: string[] = [],
+  hired?: Record<string,string>,
 ) {
   if (
     !validRules(edition.rules) ||
@@ -125,7 +126,7 @@ export function configure(
   const st = s as State,
     r = rules(st);
   for (const u of s.units) {
-    const t = troop(st, u);
+    const t = hired ? r.troops.find(v=>v.id===hired[u.id]) : troop(st, u);
     if (!t || !landAt(st, u.cell)?.pass)
       throw Error("Недоступная стартовая позиция " + u.cell);
     u.stats = {

@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import styles from "./battle.module.css";
 
-export function BattleRoom({ room }: { room: string | null }) {
+export function BattleRoom({
+  room,
+  muster,
+}: {
+  room: string | null;
+  muster: boolean;
+}) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -64,7 +70,9 @@ export function BattleRoom({ room }: { room: string | null }) {
             title="Тактические сражения"
             src={
               room
-                ? "/battle-runtime/index.html?room=" + encodeURIComponent(room)
+                ? "/battle-runtime/index.html?room=" +
+                  encodeURIComponent(room) +
+                  (muster ? "&mode=muster" : "")
                 : "/battle-runtime/index.html"
             }
             onLoad={(e) => {
