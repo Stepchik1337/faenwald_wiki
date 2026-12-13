@@ -1,4 +1,4 @@
-name: Quick march live smoke
+name: Muster live smoke
 on:
   push:
     branches: [ops/f08-preflight]
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 6212fce476b5226ed722ec35cbc1da7a3ef6bda3
+          ref: c6af49bdda42d81b9a77ef6d88d6e6a0c1d1b183
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
