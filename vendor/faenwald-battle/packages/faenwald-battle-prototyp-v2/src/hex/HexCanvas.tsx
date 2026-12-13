@@ -1,3 +1,4 @@
+import { GridControl } from "./GridControl";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -661,6 +662,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world,overvi
           {children}
         </g>
       </svg>
+      <GridControl />
       <div className={styles.camera}>
         <button aria-label="Приблизить" onClick={() => zoomCenter(1.35)}>
           +
