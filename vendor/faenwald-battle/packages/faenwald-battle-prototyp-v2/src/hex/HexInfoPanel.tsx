@@ -7,7 +7,8 @@ import { InfoPanel } from "../ui/InfoPanel";
 import { ModifierList } from "../ui/ModifierList";
 import type { HexCell } from "./hex-layout";
 
-const TERRAIN_LABELS: Record<Terrain, string> = {
+import {land} from "../state/constitution"
+const TERRAIN_LABELS: Record<Terrain, string> = { ...land,
   plain: "Равнина",
   path: "Дорога",
   arcane: "Поселение",

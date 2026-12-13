@@ -1,3 +1,4 @@
+import {ConstitutionLog} from "./ConstitutionLog";import {fresh,view} from "./state/battle-state";import {useEffect} from "react";
 import { network } from "./state/network";
 import { Online } from "./Online";
 import { Training } from "./Training";
@@ -15,6 +16,7 @@ function App() {
   useSignals();
 
   const [epoch, reset] = useState(0);
+  const [ready,start]=useState("");useEffect(()=>{if(network)return;const preview=new URLSearchParams(location.search).has("draft");Promise.resolve().then(()=>fresh(view.value.scenarioId,[],preview?{id:0,hash:"draft",rules:JSON.parse(sessionStorage.getItem("fw-draft")||"null")}:undefined)).then(()=>start("ok")).catch(e=>start(String(e)))},[]);if(!network&&ready!=="ok")return <p>{ready||"Загрузка устава…"}</p>;
   if (network) return <Online />;
   const page = pageFor(route.value);
   const Current = page.Component;
@@ -42,7 +44,8 @@ function App() {
             </a>
           ))}
           {page.id === "active-battle" && (
-            <Training onRestore={() => reset((x) => x + 1)} />
+            <><ConstitutionLog/>
+            <Training onRestore={() => reset((x) => x + 1)} /></>
           )}
         </nav>
       </header>

@@ -1,3 +1,4 @@
+import {land,type Land} from "./constitution"
 import { computed, signal } from "@preact/signals-react";
 import {
   buildGrid,
@@ -8,7 +9,7 @@ import {
   type HexCell,
 } from "../hex/hex-layout";
 
-type Terrain = "plain" | "path" | "arcane" | "hills" | "crag";
+type Terrain = Land;
 
 const COLS = 13;
 const ROWS = 15;
@@ -98,13 +99,7 @@ const CRAG: Array<[number, number]> = [
 ];
 
 const terrainByKey = buildTerrainMap();
-export const terrainNames = {
-  plain: "Равнина",
-  path: "Дорога",
-  arcane: "Поселение",
-  hills: "Предгорье",
-  crag: "Холм",
-};
+export const terrainNames=land;
 export const standard = base.cells.map(
   (cell) => terrainByKey.get(cell.key) ?? "plain",
 );

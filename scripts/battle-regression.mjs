@@ -145,3 +145,43 @@ console.log(
   assert.equal(next.units.find((u) => u.id === unit.id).cell, "0,-1");
   assert.equal(applyCommand(state, move), state);
 }
+
+import {configure} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign.ts"
+import {defaults} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/constitution.ts"
+{
+ const edition={id:1,hash:"test",rules:structuredClone(defaults)}
+ edition.rules.params.ratio=60
+ edition.rules.inclusive=false
+ const start=()=>configure(initialBattle("melee-lock","rule-test"),edition)
+ const state=start()
+ assert.equal(actor(state),"blue-lpo")
+ const boost=cmd(state,{type:"accelerate"})
+ const next=applyCommand(state,boost)
+ assert.equal(next.units.find(u=>u.id===actor(state)).left,6)
+ assert.equal(applyCommand(next,cmd(next,{type:"accelerate"})),next)
+ assert.deepEqual(decodeBattle(encodeBattle(next,[boost])).state,next)
+ const forged=JSON.parse(encodeBattle(next,[boost]))
+ forged.state.system.edition.rules.algorithm=3
+ assert.throws(()=>decodeBattle(JSON.stringify(forged)))
+ const duel=start(),attacker=duel.units.find(u=>u.id===actor(duel)),enemy=duel.units.find(u=>u.side==="red")
+ attacker.cell="0,1";attacker.facing=0;enemy.cell="0,0";enemy.facing=180
+ attacker.left=0
+ const attack=cmd(duel,{type:"attack",targetId:enemy.id})
+ const hit=applyCommand(duel,attack)
+ assert.notEqual(hit,duel)
+ assert.equal(applyCommand(hit,cmd(hit,attack.action)),hit)
+ attacker.left=3
+ const wait=applyCommand(duel,cmd(duel,{type:"rotate",facing:60}))
+ assert.equal(actor(wait),enemy.id)
+ assert.equal(wait.units.find(u=>u.id===attacker.id).facing,0)
+ const resumed=applyCommand(wait,cmd(wait,{type:"opportunity"}))
+ assert.equal(resumed.units.find(u=>u.id===attacker.id).facing,60)
+ assert.ok(resumed.spent.includes(enemy.id))
+ assert.ok(applyCommand(resumed,cmd(resumed,{type:"endTurn"})).spent.includes(enemy.id))
+ const lose=applyCommand(duel,cmd(duel,{type:"surrender"}))
+ assert.ok(lose.system.result)
+ assert.equal(applyCommand(lose,cmd(lose,{type:"endTurn"})),lose)
+ edition.rules.params.boost=100
+ assert.equal(next.system.edition.rules.params.boost,10)
+ console.log("Rules: activation, interrupts, edition pinning and v3 replay passed")
+}

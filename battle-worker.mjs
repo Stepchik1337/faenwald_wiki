@@ -3,6 +3,7 @@ import {
   applyCommand,
   initialBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine";
+import {configure} from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign";
 import { SCENARIOS } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/scenario-state";
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -33,7 +34,7 @@ function valid(c) {
     default:
       return (
         keys(a, "type") &&
-        ["pass", "opportunity", "accelerate", "endTurn"].includes(a.type)
+        ["pass", "opportunity", "accelerate", "endTurn","agree","retreat","surrender"].includes(a.type)
       );
   }
 }
@@ -125,6 +126,9 @@ export async function battleGateway(request, env, identity) {
       return fail("Проверьте сценарий и сторону");
     const quota = await call(account, { type: "reserve" });
     if (!quota.ok) return quota;
+    const publication=await identity(new Request(new URL("/api/battle-rules",url)))
+    if(!publication.ok)return fail("Не удалось получить боевую конституцию",503)
+    input.edition=await publication.json()
     input.room = crypto.randomUUID();
   }
   if (typeof input.room !== "string" || !uuid.test(input.room))
@@ -233,13 +237,14 @@ export class BattleRoomDO {
       r = {
         room,
         v: 1,
-        rules: 1,
+        rules: input.edition?2:1,
         owner: user.id,
         players: { [input.side]: user },
         status: "waiting",
         created: Date.now(),
         state: initialBattle(input.scenario, crypto.randomUUID()),
       };
+      if(input.edition)configure(r.state,input.edition);
       changed = true;
     }
     if (!r) return { code: 404, error: "Комната не найдена" };
@@ -262,7 +267,7 @@ export class BattleRoomDO {
         scenario: r.state.scenarioId,
         opponent: r.players[side === "blue" ? "red" : "blue"]?.name ?? null,
         round: r.state.round,
-        turn: r.status === "active" && acting === side,
+        turn: !r.state.system?.result && r.status === "active" && acting === side,
         interrupt: r.state.opportunities.length > 0,
       };
     }

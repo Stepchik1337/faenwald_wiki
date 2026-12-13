@@ -1,0 +1,30 @@
+import {useSignals} from "@preact/signals-react/runtime"
+import {useRef,useState} from "react"
+import {view,issue,fresh} from "./state/battle-state"
+import {network,allowed} from "./state/network"
+import styles from "./app.module.css"
+export function ConstitutionLog(){
+ useSignals()
+ const dialog=useRef<HTMLDialogElement>(null)
+ const [leaders,assign]=useState<Record<string,string>>({})
+ const s=view.value,x=s.system
+ if(!x)return null
+ const side=s.units.find(u=>u.id===s.order[s.turnIndex])!.side
+ return <>
+ <button className={styles.tab} onClick={()=>dialog.current?.showModal()}>{x.result||"Устав "+(x.edition.id?"№ "+x.edition.id:"· тест")+" · Журнал"}</button>
+ <dialog ref={dialog} className={styles.training} aria-label="Журнал боя">
+ <button onClick={()=>dialog.current?.close()}>Закрыть</button>
+ <h2>{x.result||"Ход "+s.round}</h2>
+ <p>Редакция {x.edition.id||"для испытаний"} · {x.edition.hash.slice(0,10)} · {x.field.name}</p>
+ {!x.result&&allowed.value&&!s.opportunities.length&&<div>{(["retreat","surrender","agree"] as const).map((type,i)=>{
+ const text=["Отступить","Капитулировать",x.offers.length?"Подтвердить мир":"Предложить мир"][i]
+ return <button key={type} disabled={type==="agree"&&x.offers.includes(side)} onClick={()=>{if(confirm((side==="blue"?"Синие":"Красные")+" · "+text+"?")){issue({type});dialog.current?.close()}}}>{text}</button>
+ })}</div>}
+ <h3>Последние события · здоровье / мораль</h3>
+ {x.log.length?x.log.map((v,i)=><p key={i}>{v}</p>):<p>Пока нет событий</p>}
+ {s.units.map(u=>{const k=x.flags[u.id];return <p key={u.id}>{u.side==="blue"?"Синие":"Красные"} · {u.title} · {k.status==="dead"?"Уничтожен":k.status==="flee"?"Бегство":u.stats.health+" / "+u.stats.morale+" · ОД "+u.left+(u.kind==="bow"?" · стрел "+k.arrows:"")}</p>})}
+ {!network&&<><h3>Правители новой тренировки</h3>{["blue","red"].map(key=><label key={key}>{key==="blue"?"Синие":"Красные"}<select value={leaders[key]??""} onChange={e=>assign({...leaders,[key]:e.target.value})}><option value="">Без правителя</option>{s.units.filter(u=>u.side===key).map(u=><option key={u.id} value={u.id}>{u.title} · {u.cell}</option>)}</select></label>)}
+ <button onClick={()=>{if(confirm("Заменить тренировку?"))void fresh(s.scenarioId,Object.values(leaders).filter(Boolean),x.edition).then(()=>dialog.current?.close()).catch(e=>alert(String(e)))}}>Начать заново</button></>}
+ </dialog>
+ </>
+}
