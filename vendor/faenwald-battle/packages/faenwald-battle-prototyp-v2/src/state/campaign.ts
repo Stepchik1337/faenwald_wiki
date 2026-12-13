@@ -72,7 +72,7 @@ const occupied = (s: State, key: string) =>
 const note = (s: State, text: string) => {
   s.system.log = [text, ...s.system.log.slice(0, 19)];
 };
-const ticks = (n: number) => Math.round(n * 1e6);
+export const ticks = (n: number) => Math.round(n * 1e6);
 const amount = (n: number) => ticks(n) / 1e6;
 const nextTo = (key: string, d: number) => {
   const { col, row } = geometry(key),

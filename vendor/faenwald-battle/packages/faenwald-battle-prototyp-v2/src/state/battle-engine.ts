@@ -87,11 +87,12 @@ export function actor(s: BattleState) {
 function fighter(s: BattleState, id: string) {
   return s.units.find((u) => u.id === id)!;
 }
+export type MoveTarget = { key: string; direction: number; cost?: number };
 export function destinations(
   s: BattleState,
   id: string,
   cells = standardBoard,
-) {
+): MoveTarget[] {
   if (s.system) return moves({ ...s, system: s.system }, id);
   const u = fighter(s, id);
   const { col, row } = geometry(u.cell);

@@ -112,6 +112,8 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await gb.getByText("Ускорить отряд", { exact: true }).tap();
   await expect.poll(async () => (await api(a, "sync")).state.revision).toBe(4);
   await gb.getByText("Идти", { exact: true }).tap();
+  await expect(gb.locator("[data-reachable]").first()).toBeVisible();
+  await expect(ga.locator("[data-reachable]")).toHaveCount(0);
   await gb
     .locator(
       "g:has(> g[transform^=rotate]) > polygon[data-cell-key]:not([transform])",

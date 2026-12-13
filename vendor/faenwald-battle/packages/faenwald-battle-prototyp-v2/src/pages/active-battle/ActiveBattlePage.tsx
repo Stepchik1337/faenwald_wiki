@@ -16,7 +16,7 @@ import { FormationLayer } from "../../hex/FormationLayer";
 import { HexCanvas, type HexCanvasHandle } from "../../hex/HexCanvas";
 import { HexGridLayer } from "../../hex/HexGridLayer";
 import { HexInfoPanel } from "../../hex/HexInfoPanel";
-import { MoveTargetLayer } from "../../hex/MoveTargetLayer";
+import { MoveTargetLayer, MoveHint } from "../../hex/MoveTargetLayer";
 import { ProjectileLayer } from "../../hex/ProjectileLayer";
 import { ChatPanel } from "../../session/ChatPanel";
 import {
@@ -272,6 +272,7 @@ function ActiveBattlePage() {
               <ProjectileLayer strike={strike.value} />
             </HexGridLayer>
           </HexCanvas>
+          <MoveHint />
           {selected === null ? null : (
             <UnitActionsPanel
               accelerateDisabled={!canAccelerate.value}
@@ -529,6 +530,7 @@ function onCellClick(key: string): void {
   }
 
   if (movingUnitId.value !== null) {
+    hoverCell(key);
     moveUnit(key);
     return;
   }

@@ -7,6 +7,7 @@
   height: 100%;
   /* The pointer drives panning, so the browser must not claim the gesture. */
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
   width: 100%;
 }

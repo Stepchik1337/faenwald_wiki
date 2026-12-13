@@ -25,3 +25,56 @@
 .target:hover .arrow {
   transform: scale(1.15);
 }
+
+.range,
+.route,
+.partial {
+  fill: #20494e8c;
+  stroke: #97dad1;
+  stroke-width: 1.6;
+}
+.route {
+  fill: #9a6b22af;
+  stroke: #ffe294;
+  stroke-width: 3;
+}
+.partial {
+  fill: #683d20b0;
+  stroke: #ffce86;
+  stroke-dasharray: 6 4;
+}
+.price {
+  font:
+    bold 16px system-ui,
+    sans-serif;
+  text-anchor: middle;
+  fill: #fff6db;
+  stroke: #172027;
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.hint {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #191c1efa;
+  border: 1px solid #ac966d;
+  border-radius: 4px;
+  color: #ffe5b6;
+  padding: 5px 9px;
+  font:
+    13px/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  width: max-content;
+  max-width: calc(100% - 126px);
+}
+@media (max-width: 600px) {
+  .hint {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+}

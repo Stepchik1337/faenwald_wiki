@@ -326,3 +326,35 @@ test("Расширение поля, отмена и повторная загр
   await game.getByText("К бою →").click();
   await expect(tile("0,-1")).toHaveAttribute("data-terrain", "path");
 });
+
+test("Горизонт хода · просмотр пути не отдаёт приказ", async ({
+  page,
+}, info) => {
+  const mobile = info.project.name === "mobile";
+  await page.setViewportSize(
+    mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 },
+  );
+  await page.goto("/battle");
+  const game = page.frameLocator("iframe");
+  await game.getByText("Сражение", { exact: true }).click();
+  if (mobile)
+    await game.getByRole("button", { name: "Идти", exact: true }).tap();
+  else {
+    await game.getByRole("button", { name: "Движение", exact: true }).click();
+  }
+  const route = game.locator('[data-reachable][data-cost="2"]').first();
+  await expect(route).toBeVisible();
+  const key = await route.getAttribute("data-reachable");
+  const cell = game.locator(
+    'polygon[data-cell-key="' + key + '"][data-terrain]',
+  );
+  if (mobile) await cell.tap();
+  else await cell.click();
+  await expect(game.getByText(/Путь 2 ОД · останется 1/)).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("battle-horizon.png"),
+    scale: "css",
+  });
+  await game.locator("[data-step]").first().click();
+  await expect(route).toHaveCount(0);
+});
