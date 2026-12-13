@@ -30,10 +30,10 @@ export function BattleRoom({ room }: { room: string | null }) {
           Тактические сражения
         </h1>
         <a href="/battle" aria-current={!room ? "page" : undefined}>
-          Тренировка
+          <ActionIcon name="flag" /> Тренировка
         </a>
         <a href="/battle?room=new" aria-current={room ? "page" : undefined}>
-          Сетевая игра
+          <ActionIcon name="users" /> Сетевая игра
         </a>
         <button
           type="button"

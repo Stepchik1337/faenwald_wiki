@@ -14,15 +14,15 @@ type ChatMessage = {
   text: string;
 };
 
-const LOCAL_PLAYER = "Player 1";
+const LOCAL_PLAYER = "Игрок 1";
 
 const players: Player[] = [
   { id: "p1", name: LOCAL_PLAYER, isLocal: true },
-  { id: "p2", name: "Player 2", isLocal: false },
+  { id: "p2", name: "Игрок 2", isLocal: false },
 ];
 
 const messages = signal<ChatMessage[]>([
-  { id: "m0", author: "Player 2", text: "Hello world" },
+  { id: "m0", author: "Игрок 2", text: "Локальная тренировка" },
 ]);
 
 let nextMessageId = 1;

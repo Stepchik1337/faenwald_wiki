@@ -91,7 +91,7 @@ import { UnitActionsPanel } from "../../units/UnitActionsPanel";
 import { UnitLayer } from "../../units/UnitLayer";
 import styles from "./active-battle-page.module.css";
 
-const ARMY_HINT = "Click a unit to find it on the board";
+const ARMY_HINT = "Выберите отряд, чтобы найти его на поле";
 
 const SCENARIOS_HINT = "Сценарий задаёт готовую расстановку обеих армий на поле.";
 
@@ -347,21 +347,20 @@ function AccelerateDialog({
         <AlertDialog.Backdrop />
         <AlertDialog.Viewport>
           <AlertDialog.Popup>
-            <AlertDialog.Title>Accelerate {unit.title}?</AlertDialog.Title>
+            <AlertDialog.Title>Ускорить отряд «{unit.title}»?</AlertDialog.Title>
             <AlertDialog.Description>
-              The unit is driven on past its own pace: everything it has left to spend this turn is
-              doubled, and the drive is paid for in morale.
+              Отряд удвоит оставшиеся очки действия за счёт морали.
             </AlertDialog.Description>
 
             <dl className={styles.trade}>
               <div className={styles.tradeRow}>
-                <dt className={styles.tradeLabel}>Moves left</dt>
+                <dt className={styles.tradeLabel}>Осталось ОД</dt>
                 <dd className={styles.tradeValue}>
                   {movesLeft} <span className={styles.tradeArrow}>→</span> {movesLeft * 2}
                 </dd>
               </div>
               <div className={styles.tradeRow}>
-                <dt className={styles.tradeLabel}>Morale 🎺</dt>
+                <dt className={styles.tradeLabel}>Мораль 🎺</dt>
                 <dd className={styles.tradeValue}>
                   {morale} <span className={styles.tradeArrow}>→</span>{" "}
                   {Math.max(0, morale - ACCELERATE_MORALE_COST)}
@@ -370,12 +369,12 @@ function AccelerateDialog({
             </dl>
 
             <div className={styles.dialogActions}>
-              <AlertDialog.Close>Cancel</AlertDialog.Close>
+              <AlertDialog.Close>Отмена</AlertDialog.Close>
               {/* `Close` shuts the dialog itself; the order is what this adds to
                   it. Both the button and the state behind it are answered, so a
                   second Accelerate opens the question again. */}
               <AlertDialog.Close className={styles.dialogConfirm} onClick={onConfirm}>
-                Accelerate
+                Ускорить отряд
               </AlertDialog.Close>
             </div>
           </AlertDialog.Popup>
@@ -492,7 +491,7 @@ function CompactOrders({
             >
               Ускорить
             </button>
-            <button aria-label="End turn" onClick={() => order(endTurn)}>
+            <button aria-label="Завершить ход" onClick={() => order(endTurn)}>
               Конец
             </button>
           </>
@@ -793,10 +792,10 @@ function TurnButton() {
 function turnButtonLabel(): string {
  if(network)return opportunityOpen.value?"Пропустить оппортун":"Завершить ход";
   if (opportunityOpen.value) {
-    return "Отказаться от оппортуна (Space)";
+    return "Отказаться от оппортуна (пробел)";
   }
 
-  return localTurn.value ? "End turn (Space)" : "End enemy turn (Space)";
+  return localTurn.value ? "Завершить ход (пробел)" : "Завершить ход соперника (пробел)";
 }
 
 function ArmyRow({ onClick, unit }: { onClick: (unitId: string) => void; unit: BattleUnit }) {
@@ -1277,7 +1276,7 @@ function PlayersPanel() {
                   moving ? `${styles.playerState} ${styles.playerMoving}` : styles.playerState
                 }
               >
-                {moving ? "to move" : "waiting"}
+                {moving ? "ходит" : "ожидает"}
               </span>
             </li>
           );

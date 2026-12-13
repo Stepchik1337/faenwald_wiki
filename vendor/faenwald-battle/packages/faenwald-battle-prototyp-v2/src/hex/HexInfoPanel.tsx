@@ -11,7 +11,7 @@ const TERRAIN_LABELS: Record<Terrain, string> = {
   plain: "Равнина",
   path: "Дорога",
   arcane: "Поселение",
-  hills: "Предхольме",
+  hills: "Предгорье",
   crag: "Холм",
 };
 

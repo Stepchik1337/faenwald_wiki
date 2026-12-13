@@ -1,0 +1,132 @@
+.guide {
+  overflow: auto;
+  min-height: 0;
+  padding: clamp(10px, 3vw, 48px) max(12px, calc((100% - 940px) / 2));
+  background:
+    radial-gradient(ellipse at top, #352929, transparent 65%), #151619;
+  color: #e8e1d4;
+}
+.guide section,
+.guide nav,
+.board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guide section {
+  padding: clamp(12px, 3vw, 38px);
+  border: 1px solid #66523e;
+  background: #211e20;
+  border-radius: 12px;
+}
+.guide h1 {
+  font:
+    normal clamp(30px, 5vw, 56px) Georgia,
+    serif;
+  color: #e6c997;
+  margin: 0 0 16px;
+}
+.guide h2 {
+  font-size: 19px;
+  margin: 0;
+}
+.guide p {
+  max-width: 65ch;
+  line-height: 1.55;
+  color: #cac2b8;
+  margin: 10px 0;
+}
+.guide button,
+.guide a,
+.guide summary {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.guide button {
+  border: 0;
+  background: transparent;
+  color: #e6c997;
+  min-height: 44px;
+}
+.board {
+  gap: 4px;
+}
+.board button {
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  width: clamp(62px, 10vw, 125px);
+  aspect-ratio: 0.87;
+  background: #514844;
+  font-size: 30px;
+  padding: 5px;
+}
+.board button:disabled {
+  cursor: default;
+}
+.board button:first-child {
+  background: #43699e;
+}
+.board button:last-child {
+  background: #a53a40;
+}
+.board img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: inherit;
+}
+.board button:enabled {
+  background: #e8b960;
+  animation: cue 1.6s ease infinite;
+  color: #36251a;
+}
+@keyframes cue {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board button:enabled {
+    animation: none;
+  }
+}
+.guide nav {
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.guide a {
+  padding: 13px;
+  border: 1px solid #75614c;
+  border-radius: 6px;
+  flex: auto;
+  text-align: center;
+  text-decoration: none;
+}
+.guide a:first-child {
+  background: #792931;
+}
+.guide a:hover,
+.guide summary:hover {
+  color: #e6c997;
+}
+.guide details {
+  border-bottom: 1px solid #49433e;
+}
+.guide summary {
+  padding: 14px 0;
+}
+@media (max-width: 680px) {
+  .guide section {
+    flex-direction: column;
+  }
+  .guide nav {
+    gap: 5px;
+  }
+  .guide a {
+    font-size: 13px;
+    padding: 12px 5px;
+  }
+}

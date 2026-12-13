@@ -65,7 +65,7 @@ const MELEE_MORALE_SHARE = 0.5;
 // go to.
 const melee: AttackStrategy = {
   kind: "melee",
-  label: "Attack",
+  label: "Атака",
 
   targets(board) {
     const targets: AttackTarget[] = [];
@@ -122,7 +122,7 @@ const CANOPY_MORALE_SHARE = 0.9;
 // open as the ones beside it.
 const canopy: AttackStrategy = {
   kind: "canopy",
-  label: "Canopy",
+  label: "Навесная стрельба",
 
   targets(board) {
     const targets: AttackTarget[] = [];

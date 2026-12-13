@@ -109,7 +109,7 @@ button.tab:hover {
 @media(max-width:1100px),(max-height:550px){
 .app{padding:3px;gap:3px}
 .header{gap:0}
-.title,.header> :last-child{display:none}
+.title{display:none}
 .nav{gap:1px;min-width:0}
 .tab{display:grid;place-items:center;min-height:44px;text-align:center;padding:2px;flex:1;font-size:12px}
 .training{max-height:94dvh;overflow:auto;padding:12px}
@@ -128,3 +128,5 @@ button.tab:hover {
 .online button{grid-area:1/2/3/3}
 .online span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .online [role=status]{grid-column:1/-1}
+
+.header .nav{display:flex}.main{min-width:0}.nav{overflow-x:auto}.tab{align-content:center}.tabActive{background:var(--uk-panel);color:#e6c997}@media(max-width:600px){.tab{min-width:fit-content;padding:0 6px}.nav{flex-wrap:wrap}.tab{min-height:34px}}

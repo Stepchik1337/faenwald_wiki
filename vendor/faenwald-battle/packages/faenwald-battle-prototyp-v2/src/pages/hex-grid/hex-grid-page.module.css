@@ -1,37 +1,73 @@
 .page {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: var(--uk-space-3);
-  /* `min-height: 0` lets the canvas row shrink instead of pushing the page
-     past the viewport. */
   min-height: 0;
-}
-
-.toolbar {
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  gap: var(--uk-space-4);
-}
-
-.status {
-  color: var(--uk-fg-muted);
   flex: 1;
-  font-variant-numeric: tabular-nums;
+  gap: 5px;
 }
-
-.hint {
-  color: var(--uk-fg-subtle);
-  font-size: 12px;
-}
-
 .canvas {
-  flex: 1;
-  min-height: 0;
-  /* Anchors the terrain panel, which overlays the canvas rather than sitting
-     inside the SVG. */
   position: relative;
+  min-height: 0;
+  flex: 1;
 }
-
-@media(max-width:1100px),(max-height:550px){.hint{display:none}.toolbar{gap:3px;font-size:12px}}
+.tools {
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.tools button,
+.tools input,
+.tools select,
+.tools a {
+  padding: 8px;
+  min-height: 44px;
+  border: 1px solid var(--uk-border-strong);
+  background: var(--uk-panel);
+  color: var(--uk-fg);
+  border-radius: 5px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.tools input {
+  width: 150px;
+}
+.tools input[hidden] {
+  display: none;
+}
+.tools select {
+  max-width: 180px;
+}
+.tools button:disabled {
+  opacity: 0.5;
+}
+.tools button[aria-pressed="true"],
+.tools a {
+  border-color: #e4c28e;
+  color: #e4c28e;
+  background: #48352a;
+}
+.tools i {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+.page small {
+  color: var(--uk-fg-muted);
+  padding: 3px;
+}
+@media (max-height: 420px) {
+  .page small {
+    display: none;
+  }
+  .tools button,
+  .tools input,
+  .tools select,
+  .tools a {
+    min-height: 34px;
+    padding: 4px;
+  }
+}

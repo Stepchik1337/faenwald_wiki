@@ -93,7 +93,7 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await ga.getByText("Завершить ход", { exact: true }).click();
   await expect(gb.getByText("Ваш ход", { exact: true })).toBeVisible();
   await gb.getByText("Ускорить", { exact: true }).tap();
-  await gb.getByText("Accelerate", { exact: true }).tap();
+  await gb.getByText("Ускорить отряд", { exact: true }).tap();
   await expect.poll(async () => (await api(a, "sync")).state.revision).toBe(4);
   await gb.getByText("Идти", { exact: true }).tap();
   await gb

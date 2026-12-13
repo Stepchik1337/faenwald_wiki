@@ -49,7 +49,7 @@ import { UnitActionsPanel } from "../../units/UnitActionsPanel";
 import { UnitLayer } from "../../units/UnitLayer";
 import styles from "./units-disposition-page.module.css";
 
-const ROSTER_HINT = "Pick a unit from the list, then click a hex";
+const ROSTER_HINT = "Выберите отряд из списка и нажмите на гекс";
 
 // The length of every animation played out on the board, handed to the canvas
 // the markers are drawn in. The state clears a step on its own timer, so the
@@ -191,7 +191,7 @@ function RosterPanel() {
           onClick={toggleReady}
           variant={ready.value ? "secondary" : "primary"}
         >
-          {ready.value ? "Not ready" : "Ready"}
+          {ready.value ? "Отменить готовность" : "Готов"}
         </Button.Root>
       </div>
     </aside>
@@ -211,7 +211,7 @@ function RosterRow({ unit }: { unit: RosterUnit }) {
     <button className={className} onClick={() => onRosterClick(unit.id)} type="button">
       <span className={styles.unitName}>
         {unit.title}
-        {placed ? <span className={styles.unitBadge}>on grid</span> : null}
+        {placed ? <span className={styles.unitBadge}>на поле</span> : null}
       </span>
       <span className={styles.unitStats}>
         {unit.stats.health} ❤️ {unit.stats.attack} ⚔️ {unit.stats.morale} 🎺
@@ -256,7 +256,7 @@ function PlayersPanel() {
                   isReady ? `${styles.playerState} ${styles.playerReady}` : styles.playerState
                 }
               >
-                {isReady ? "ready" : "placing"}
+                {isReady ? "готов" : "расставляет отряды"}
               </span>
             </li>
           );

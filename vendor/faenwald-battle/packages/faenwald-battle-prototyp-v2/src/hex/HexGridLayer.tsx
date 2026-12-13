@@ -109,10 +109,12 @@ function stateClass(
 }
 
 function Hex({ cell, stateClass }: { cell: HexCell; stateClass: string }) {
+ useSignals();
   return (
     <polygon
       className={`${styles.hex} ${styles[terrainOf(cell.key)]} ${stateClass}`}
       data-cell-key={cell.key}
+      data-terrain={terrainOf(cell.key)}
       points={POINTS}
       transform={translate(cell)}
     />
