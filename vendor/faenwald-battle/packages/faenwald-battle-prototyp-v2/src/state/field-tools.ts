@@ -46,7 +46,11 @@ export function paintField(
       }
     if (seen.size !== keys.length - 1)
       throw Error("Этот гекс соединяет части поля");
-    const next = { name: f.name, cells, extra };
+    const next: Field = { name: f.name, cells, extra };
+    if (f.marks) {
+      next.marks = { ...f.marks };
+      delete next.marks[key];
+    }
     if (!validField(next)) throw Error("Проверьте название и границы поля");
     return next;
   }
