@@ -3,8 +3,9 @@
      inherits and the deepest element under the pointer wins, so the canvas can
      only swap to `grabbing` for the whole grid while nothing inside overrides
      it — a `pointer` on the hex would show through mid-pan. */
-  stroke: var(--map-line);
-  stroke-width: 2;
+  fill: transparent;
+  pointer-events: all;
+  stroke-width: 0.9;
   transition: fill var(--uk-duration) var(--uk-ease);
 }
 
@@ -23,6 +24,7 @@
    is, so the later one wins the `stroke` between them. */
 .hoverLine {
   stroke: var(--map-line-hover);
+  stroke-width: 2.5;
 }
 
 /* A unit the armed attack is pointed at, lit up on the hex it stands on. It
@@ -32,6 +34,7 @@
    ring drawn inside the marker paints over them. */
 .attackLine {
   stroke: var(--map-attack-ring);
+  stroke-width: 3;
 }
 
 .selectedLine {
@@ -45,7 +48,7 @@
    would fade in from the SVG default of black. */
 @keyframes tick {
   0% {
-    stroke: var(--map-line);
+    stroke: #ffcd5c;
   }
 
   80% {

@@ -1,10 +1,24 @@
+import { Landscape } from "./Landscape";
+import { useGridColor } from "./GridControl";
 import { useSignals } from "@preact/signals-react/runtime";
 import type { ReactNode } from "react";
-import { HEX_GAP, HEX_INSET, HEX_SIZE, type HexCell, hexPoints, hexRingPoints } from "./hex-layout";
-import { cellOf, grid, hoveredKey, selectedKey, terrainOf } from "../state/grid-state";
+import {
+  HEX_GAP,
+  HEX_SIZE,
+  type HexCell,
+  hexPoints,
+  hexRingPoints,
+} from "./hex-layout";
+import {
+  cellOf,
+  grid,
+  hoveredKey,
+  selectedKey,
+  terrainOf,
+} from "../state/grid-state";
 import styles from "./hex-grid.module.css";
 
-const POINTS = hexPoints(HEX_SIZE - HEX_INSET);
+const POINTS = hexPoints(HEX_SIZE);
 
 // Half the hex's own outline, which is `stroke-width: 2` straddling the edge.
 const OUTLINE_HALF = 1;
@@ -62,10 +76,12 @@ function HexGridLayer({
   // Skipping is what keeps a target down to one ring: the pointer rests on the
   // target's hex, and a gold ring outside the red one is a second answer to it.
   const hoveredCell = hoveredKey.value;
-  const hovered = hoveredCell === selected || hoveredCell === attackKey ? null : hoveredCell;
+  const hovered =
+    hoveredCell === selected || hoveredCell === attackKey ? null : hoveredCell;
 
   return (
     <>
+      <Landscape />
       {/* Every band comes before every hex, so each one is trimmed by the hexes
           around it instead of running over them. The bands are drawn weakest
           first, so the stronger state wins in a gap two of them share. `key`
@@ -75,6 +91,23 @@ function HexGridLayer({
       <Band cellKey={hovered} className={styles.hoverLine} />
       <Band cellKey={attackKey} className={styles.attackLine} />
       <Band cellKey={selected} className={styles.selectedLine} key={selected} />
+      <Outlines hovered={hovered} selected={selected} attackKey={attackKey} />
+      {children}
+    </>
+  );
+}
+function Outlines({
+  hovered,
+  selected,
+  attackKey,
+}: {
+  hovered: string | null;
+  selected: string | null;
+  attackKey: string | null;
+}) {
+  const color = useGridColor();
+  return (
+    <g stroke={color} data-grid-lines="">
       {grid.cells.map((cell) => (
         <Hex
           key={cell.key}
@@ -82,8 +115,7 @@ function HexGridLayer({
           stateClass={stateClass(cell.key, hovered, selected, attackKey)}
         />
       ))}
-      {children}
-    </>
+    </g>
   );
 }
 
@@ -109,10 +141,10 @@ function stateClass(
 }
 
 function Hex({ cell, stateClass }: { cell: HexCell; stateClass: string }) {
- useSignals();
+  useSignals();
   return (
     <polygon
-      className={`${styles.hex} ${styles[terrainOf(cell.key)]} ${stateClass}`}
+      className={`${styles.hex} ${stateClass}`}
       data-cell-key={cell.key}
       data-terrain={terrainOf(cell.key)}
       points={POINTS}
@@ -121,7 +153,13 @@ function Hex({ cell, stateClass }: { cell: HexCell; stateClass: string }) {
   );
 }
 
-function Band({ cellKey, className }: { cellKey: string | null; className: string }) {
+function Band({
+  cellKey,
+  className,
+}: {
+  cellKey: string | null;
+  className: string;
+}) {
   const cell = cellKey === null ? null : cellOf(cellKey);
   if (cell === null) {
     return null;

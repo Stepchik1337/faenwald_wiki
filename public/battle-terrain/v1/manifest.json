@@ -1,0 +1,866 @@
+{
+  "schemaVersion": 1,
+  "style": "FAENWALD / 05 Topographic",
+  "tileSize": 512,
+  "note": "Textures are full-bleed square source images; clip at render time. No baked grid.",
+  "atlas": {
+    "file": "atlas.webp",
+    "width": 3640,
+    "height": 3120,
+    "gutter": 4
+  },
+  "hex": {
+    "orientation": "pointy-top",
+    "center": [
+      256,
+      256
+    ],
+    "radius": 256,
+    "vertices": [
+      [
+        256,
+        0
+      ],
+      [
+        477.7025033688163,
+        128.0
+      ],
+      [
+        477.7025033688163,
+        384.0
+      ],
+      [
+        256,
+        512
+      ],
+      [
+        34.29749663118372,
+        384.0
+      ],
+      [
+        34.29749663118372,
+        128.0
+      ]
+    ],
+    "edgeMidpoints": [
+      [
+        366.8512516844081,
+        64.0
+      ],
+      [
+        477.7025033688163,
+        256.0
+      ],
+      [
+        366.8512516844081,
+        448.0
+      ],
+      [
+        145.14874831559186,
+        448.0
+      ],
+      [
+        34.29749663118372,
+        256.0
+      ],
+      [
+        145.14874831559186,
+        64.0
+      ]
+    ],
+    "directionOrder": [
+      "NE",
+      "E",
+      "SE",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "oppositeDirectionFormula": "(i+3)%6"
+  },
+  "variants": {
+    "plain": [
+      "plain_01",
+      "plain_02",
+      "plain_03",
+      "plain_04",
+      "plain_05",
+      "plain_06"
+    ],
+    "foothill": [
+      "foothill_01",
+      "foothill_02",
+      "foothill_03",
+      "foothill_04"
+    ],
+    "hill": [
+      "hill_01",
+      "hill_02",
+      "hill_03",
+      "hill_04"
+    ],
+    "mountain": [
+      "mountain_01",
+      "mountain_02",
+      "mountain_03",
+      "mountain_04"
+    ],
+    "mud": [
+      "mud_01",
+      "mud_02",
+      "mud_03"
+    ],
+    "scrub": [
+      "scrub_01",
+      "scrub_02",
+      "scrub_03",
+      "scrub_04"
+    ],
+    "forest": [
+      "forest_01",
+      "forest_02",
+      "forest_03",
+      "forest_04",
+      "forest_05"
+    ],
+    "water": [
+      "water_01",
+      "water_02",
+      "water_03"
+    ],
+    "swamp": [
+      "swamp_01",
+      "swamp_02",
+      "swamp_03",
+      "swamp_04"
+    ],
+    "settlement": [
+      "settlement_01"
+    ],
+    "road_material": [
+      "road_material_01"
+    ]
+  },
+  "assets": {
+    "plain_01": {
+      "type": "plain",
+      "file": "textures/plain_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        5,
+        413,
+        413
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "plain_02": {
+      "type": "plain",
+      "file": "textures/plain_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        423,
+        5,
+        831,
+        413
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "plain_03": {
+      "type": "plain",
+      "file": "textures/plain_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        841,
+        5,
+        1249,
+        413
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "plain_04": {
+      "type": "plain",
+      "file": "textures/plain_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        423,
+        413,
+        831
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "plain_05": {
+      "type": "plain",
+      "file": "textures/plain_05.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        423,
+        423,
+        831,
+        831
+      ],
+      "atlas": {
+        "x": 2084,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "plain_06": {
+      "type": "plain",
+      "file": "textures/plain_06.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        841,
+        423,
+        1249,
+        831
+      ],
+      "atlas": {
+        "x": 2604,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "foothill_01": {
+      "type": "foothill",
+      "file": "textures/foothill_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        5,
+        357,
+        357
+      ],
+      "atlas": {
+        "x": 3124,
+        "y": 4,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "foothill_02": {
+      "type": "foothill",
+      "file": "textures/foothill_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        5,
+        719,
+        357
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "foothill_03": {
+      "type": "foothill",
+      "file": "textures/foothill_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        5,
+        1081,
+        357
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "foothill_04": {
+      "type": "foothill",
+      "file": "textures/foothill_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        5,
+        1443,
+        357
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "hill_01": {
+      "type": "hill",
+      "file": "textures/hill_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        367,
+        357,
+        719
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "hill_02": {
+      "type": "hill",
+      "file": "textures/hill_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        367,
+        719,
+        719
+      ],
+      "atlas": {
+        "x": 2084,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "hill_03": {
+      "type": "hill",
+      "file": "textures/hill_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        367,
+        1081,
+        719
+      ],
+      "atlas": {
+        "x": 2604,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "hill_04": {
+      "type": "hill",
+      "file": "textures/hill_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        367,
+        1443,
+        719
+      ],
+      "atlas": {
+        "x": 3124,
+        "y": 524,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mountain_01": {
+      "type": "mountain",
+      "file": "textures/mountain_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        729,
+        357,
+        1081
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mountain_02": {
+      "type": "mountain",
+      "file": "textures/mountain_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        729,
+        719,
+        1081
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mountain_03": {
+      "type": "mountain",
+      "file": "textures/mountain_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        729,
+        1081,
+        1081
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mountain_04": {
+      "type": "mountain",
+      "file": "textures/mountain_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        729,
+        1443,
+        1081
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mud_01": {
+      "type": "mud",
+      "file": "textures/mud_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        841,
+        413,
+        1249
+      ],
+      "atlas": {
+        "x": 2084,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mud_02": {
+      "type": "mud",
+      "file": "textures/mud_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        423,
+        841,
+        831,
+        1249
+      ],
+      "atlas": {
+        "x": 2604,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "mud_03": {
+      "type": "mud",
+      "file": "textures/mud_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        841,
+        841,
+        1249,
+        1249
+      ],
+      "atlas": {
+        "x": 3124,
+        "y": 1044,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "scrub_01": {
+      "type": "scrub",
+      "file": "textures/scrub_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        5,
+        357,
+        357
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "scrub_02": {
+      "type": "scrub",
+      "file": "textures/scrub_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        5,
+        719,
+        357
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "scrub_03": {
+      "type": "scrub",
+      "file": "textures/scrub_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        5,
+        1081,
+        357
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "scrub_04": {
+      "type": "scrub",
+      "file": "textures/scrub_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        5,
+        1443,
+        357
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "forest_01": {
+      "type": "forest",
+      "file": "textures/forest_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        367,
+        357,
+        719
+      ],
+      "atlas": {
+        "x": 2084,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "forest_02": {
+      "type": "forest",
+      "file": "textures/forest_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        367,
+        719,
+        719
+      ],
+      "atlas": {
+        "x": 2604,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "forest_03": {
+      "type": "forest",
+      "file": "textures/forest_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        367,
+        1081,
+        719
+      ],
+      "atlas": {
+        "x": 3124,
+        "y": 1564,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "forest_04": {
+      "type": "forest",
+      "file": "textures/forest_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        367,
+        1443,
+        719
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "forest_05": {
+      "type": "forest",
+      "file": "textures/forest_05.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        517,
+        507,
+        1019
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "water_01": {
+      "type": "water",
+      "file": "textures/water_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        5,
+        507,
+        507
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "water_02": {
+      "type": "water",
+      "file": "textures/water_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        517,
+        5,
+        1019,
+        507
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "water_03": {
+      "type": "water",
+      "file": "textures/water_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1029,
+        5,
+        1531,
+        507
+      ],
+      "atlas": {
+        "x": 2084,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "swamp_01": {
+      "type": "swamp",
+      "file": "textures/swamp_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        5,
+        729,
+        357,
+        1081
+      ],
+      "atlas": {
+        "x": 2604,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "swamp_02": {
+      "type": "swamp",
+      "file": "textures/swamp_02.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        367,
+        729,
+        719,
+        1081
+      ],
+      "atlas": {
+        "x": 3124,
+        "y": 2084,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "swamp_03": {
+      "type": "swamp",
+      "file": "textures/swamp_03.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        729,
+        729,
+        1081,
+        1081
+      ],
+      "atlas": {
+        "x": 4,
+        "y": 2604,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "swamp_04": {
+      "type": "swamp",
+      "file": "textures/swamp_04.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1091,
+        729,
+        1443,
+        1081
+      ],
+      "atlas": {
+        "x": 524,
+        "y": 2604,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "settlement_01": {
+      "type": "settlement",
+      "file": "textures/settlement_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        517,
+        517,
+        1019,
+        1019
+      ],
+      "atlas": {
+        "x": 1044,
+        "y": 2604,
+        "w": 512,
+        "h": 512
+      }
+    },
+    "road_material_01": {
+      "type": "road_material",
+      "file": "textures/road_material_01.webp",
+      "width": 512,
+      "height": 512,
+      "sourceCrop": [
+        1029,
+        517,
+        1531,
+        1019
+      ],
+      "atlas": {
+        "x": 1564,
+        "y": 2604,
+        "w": 512,
+        "h": 512
+      }
+    }
+  },
+  "roads": {
+    "material": "road_material_01",
+    "maskFileTemplate": "roads/mask_{mask:02}.svg",
+    "bitOrder": [
+      "NE",
+      "E",
+      "SE",
+      "SW",
+      "W",
+      "NW"
+    ],
+    "maskCount": 64,
+    "zeroMask": "empty road overlay; render fallback marker only if game requires it"
+  },
+  "settlement": {
+    "status": "temporary art placeholder",
+    "asset": "settlement_01"
+  }
+}

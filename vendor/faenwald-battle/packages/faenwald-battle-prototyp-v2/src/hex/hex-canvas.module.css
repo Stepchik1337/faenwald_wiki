@@ -1,5 +1,5 @@
 .canvas {
-  background: var(--uk-panel);
+  background: #222426;
   border: 1px solid var(--uk-border-strong);
   border-radius: var(--uk-radius);
   cursor: pointer;
@@ -25,3 +25,12 @@
 .camera button {width:44px;height:44px;background:var(--uk-panel);border:1px solid var(--uk-border-strong);color:var(--uk-fg);border-radius:var(--uk-radius);font-size:22px}
 }
 @media(max-height:400px){.camera{flex-direction:row}}
+
+.gridControl {position:absolute;top:6px;left:6px;z-index:3;color:var(--uk-fg);font-size:13px}
+.gridControl summary,.gridControl div {background:#202124ed;border:1px solid #736654;border-radius:6px}
+.gridControl summary {display:grid;place-items:center;list-style:none;width:40px;height:40px;cursor:pointer;color:#dbc294}
+.gridControl summary::-webkit-details-marker {display:none}
+.gridControl div {position:absolute;top:44px;left:0;padding:10px;width:185px}
+.gridControl input{accent-color:#d6b378;cursor:pointer}
+.gridControl input[type=range]{width:100%;margin:8px 0;height:22px}
+.gridControl label{display:block;cursor:pointer;line-height:24px}

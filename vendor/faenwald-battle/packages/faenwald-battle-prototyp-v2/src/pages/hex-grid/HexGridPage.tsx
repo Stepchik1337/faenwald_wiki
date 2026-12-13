@@ -1,3 +1,4 @@
+import {Swatch} from "../../hex/Landscape";
 import { hexPoints, HEX_SIZE } from "../../hex/hex-layout";
 import { changeField } from "../../state/battle-state";
 import { useRef, useState, useMemo } from "react";
@@ -187,7 +188,7 @@ export function HexGridPage() {
             aria-pressed={brush === t}
             onClick={() => setBrush(t)}
           >
-            <i style={{ background: "var(--map-" + t + ")" }} />
+            <Swatch terrain={t}/>
             {terrainNames[t]}
           </button>
         ))}
