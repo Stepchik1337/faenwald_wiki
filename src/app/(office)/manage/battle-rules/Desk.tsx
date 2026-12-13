@@ -63,6 +63,7 @@ export function Desk({data}:{data:Awaited<ReturnType<typeof ruleDesk>>}){
  {(["name","requirement","state","reform"] as const).map((k,j)=><label key={k}>{["Название","Условия найма","Государство","Реформа"][j]}<input value={u[k]} onChange={e=>edit(x=>x.troops[i][k]=e.target.value)}/></label>)}
  {keys(abilities).map((a:Ability)=><label key={a}><input type="checkbox" checked={u.abilities.includes(a)} onChange={e=>edit(x=>x.troops[i].abilities=e.target.checked?[...u.abilities,a]:u.abilities.filter(v=>v!==a))}/>{abilities[a]}</label>)}</details></td>
  {keys(stats).map(k=><td key={k}>{u[k]===null?"Не нанимается":number(u.name+" · "+stats[k],u[k],v=>edit(x=>x.troops[i][k]=v),source.troops[i]?.[k]??undefined)}</td>)}</tr>})}</tbody></table></div>
+ <details><summary>Состав сценариев · замена типов во всех стартовых позициях</summary><div className="br-grid">{keys(r.lineup).map(k=><label key={k}>{k}<select value={r.lineup[k]} onChange={e=>edit(x=>x.lineup[k]=e.target.value)}>{r.troops.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>)}</div></details>
  <select aria-label="Основа шаблона" value={base} onChange={e=>choose(e.target.value)}>{r.troops.filter(t=>!t.base).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
  <button onClick={()=>{edit(x=>{const t=x.troops.find(v=>v.id===base)!;x.troops.push({...t,id:crypto.randomUUID(),base,name:t.name+" · копия"})});group("");query("")}}>＋ Создать шаблон</button></>}
  {tab===3&&<><p>Меньший приоритет срабатывает раньше. Условия в строке действуют совместно.</p>

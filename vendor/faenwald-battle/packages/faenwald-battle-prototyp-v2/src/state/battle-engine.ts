@@ -34,7 +34,7 @@ export interface BattleState {
   movedThisTurn: boolean;
 }
 export type Action =
-  | {type:"surrender"|"retreat"|"agree"}
+  | {type:"dismount"|"remount"|"surrender"|"retreat"|"agree"}
   | { type: "move"; key: string }
   | { type: "rotate"; facing: number }
   | { type: "attack"; targetId: string }

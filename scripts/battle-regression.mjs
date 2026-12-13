@@ -185,3 +185,15 @@ import {defaults} from "../vendor/faenwald-battle/packages/faenwald-battle-proto
  assert.equal(next.system.edition.rules.params.boost,10)
  console.log("Rules: activation, interrupts, edition pinning and v3 replay passed")
 }
+{
+ const rules=structuredClone(defaults)
+ rules.params.ratio=50;rules.inclusive=true;rules.lineup.ЛПо="ЛКа"
+ const s=configure(initialBattle("line-clash","cavalry"),{rules,id:7,hash:"test"})
+ const id=actor(s),u=s.units.find(v=>v.id===id)
+ assert.equal(u.initiative,5)
+ const off=applyCommand(s,cmd(s,{type:"dismount"}))
+ assert.equal(off.units.find(v=>v.id===id).stats.health,80)
+ assert.equal(off.system.horses[u.cell],"ЛКа")
+ const on=applyCommand(off,cmd(off,{type:"remount"}))
+ assert.equal(on.units.find(v=>v.id===id).stats.health,70)
+}

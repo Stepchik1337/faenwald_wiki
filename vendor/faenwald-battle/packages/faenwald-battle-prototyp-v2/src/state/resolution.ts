@@ -23,7 +23,7 @@ export function resolve(r:BattleRuleset,c:Contact){
  if(health*100<full.health*p.threshold||(r.inclusive&&health*100===full.health*p.threshold))scale("Ослабление",p.weak)
  if(a.group==="bow"){
  if(mode==="direct"&&(a.base||a.id)!=="Арб")scale("Прямая наводка",p.direct)
- if(!shot&&(a.base||a.id)!=="КЛуч"&&origin!=="forest")scale("Ближний бой",(a.base||a.id)==="Арб"?.75:p.melee)
+ if(!shot&&(a.base||a.id)!=="КЛуч"&&origin!=="forest")scale("Ближний бой",(a.base||a.id)==="Арб"?p.crossMelee:p.melee)
  }
  scale("Направление",p[face],"morale")
  scale("Разбег",1+charge)

@@ -4,13 +4,13 @@ import {geometry,neighbours,standard,standardBoard,validField,type Field} from "
 import {bearingBetween,frontDirections,neighborCell,forwardCone,flankDirections} from "../hex/hex-layout"
 import {resolve,mounted,type Contact} from "./resolution"
 type Unit=BattleState["units"][number]
-function flags(){return {attacks:0,boost:false,turns:0,done:false,reacted:false,run:0,steps:0,start:"",arrows:0,cooldown:0,progress:0,toward:"",status:"active" as "active"|"flee"|"dead"}}
-export type System={edition:Edition,mapVersion:1,field:Field,tiles:Record<string,Land>,flags:Record<string,ReturnType<typeof flags>>,rotation:number|null,log:string[],seed:number,offers:string[],result:string,leaders:string[]}
+function flags(){return {type:"",attacks:0,boost:false,turns:0,done:false,reacted:false,run:0,steps:0,start:"",arrows:0,cooldown:0,progress:0,toward:"",status:"active" as "active"|"flee"|"dead"}}
+export type System={edition:Edition,mapVersion:1,field:Field,tiles:Record<string,Land>,flags:Record<string,ReturnType<typeof flags>>,rotation:number|null,log:string[],seed:number,horses:Record<string,string>,offers:string[],result:string,leaders:string[]}
 type State=BattleState&{system:System}
 const at=(s:State,id:string)=>s.units.find(u=>u.id===id)!
 const f=(s:State,u:Unit)=>s.system.flags[u.id]
 const rules=(s:State)=>s.system.edition.rules
-const troop=(s:State,u:Unit)=>rules(s).troops.find(t=>t.id===u.code)!
+const troop=(s:State,u:Unit)=>rules(s).troops.find(t=>t.id===(s.system.flags[u.id]?.type||rules(s).lineup[u.code]))!
 const alive=(s:State,u:Unit)=>f(s,u).status==="active"
 const tile=(s:State,key:string)=>s.system.tiles[key]
 const landAt=(s:State,key:string)=>rules(s).terrain[tile(s,key)==="water"&&rules(s).winter?"plain":tile(s,key)]
@@ -24,16 +24,18 @@ export function configure(s:BattleState,edition:Edition,field:Field={name:"Ис�
  if(!validRules(edition.rules)||!validField(field)||edition.rules.params.ratio<0||edition.rules.inclusive===null||!Number.isSafeInteger(edition.id)||typeof edition.hash!=="string"||edition.hash.length>64)throw Error("Несовместимая редакция правил или карты")
  if(!Array.isArray(leaders)||leaders.length>2||leaders.some(id=>!s.units.some(u=>u.id===id))||new Set(leaders.map(id=>at(s as State,id).side)).size!==leaders.length)throw Error("Проверьте назначение правителей")
  const keys=[...standardBoard,...(field.extra??[])]
- const sys:System={edition:structuredClone(edition),mapVersion:1,field:structuredClone(field),tiles:Object.fromEntries(keys.map((k,i)=>[k,field.cells[i]])),flags:{},rotation:null,log:[],seed:[...s.battleId].reduce((x,c)=>Math.imul(x^c.charCodeAt(0),16777619)>>>0,2166136261),offers:[],result:"",leaders}
+ const sys:System={edition:structuredClone(edition),mapVersion:1,field:structuredClone(field),tiles:Object.fromEntries(keys.map((k,i)=>[k,field.cells[i]])),flags:{},rotation:null,log:[],seed:[...s.battleId].reduce((x,c)=>Math.imul(x^c.charCodeAt(0),16777619)>>>0,2166136261),horses:{},offers:[],result:"",leaders}
  s.system=sys
  const st=s as State,r=rules(st)
  for(const u of s.units){
  const t=troop(st,u)
  if(!t||!landAt(st,u.cell)?.pass)throw Error("Недоступная стартовая позиция "+u.cell)
  u.stats={health:t.health,attack:t.attack,morale:t.morale+(leaders.some(id=>at(st,id).side===u.side)?r.params.leader:0)}
+ u.kind=t.group==="horse"?"sword":t.group
+ u.code=(t.group==="horse"?"КЛуч":t.base||t.id) as Unit["code"]
  u.title=(leaders.includes(u.id)?"♛ ":"")+t.name
  u.initiative=u.total=u.left=t.speed
- sys.flags[u.id]={...flags(),arrows:t.group==="bow"?r.params.arrows:0,start:u.cell}
+ sys.flags[u.id]={...flags(),type:t.id,arrows:t.group==="bow"?r.params.arrows:0,start:u.cell}
  }
  s.order=[...s.units].sort((a,b)=>b.initiative-a.initiative||r.priority.indexOf(troop(st,a).group)-r.priority.indexOf(troop(st,b).group)||Number(b.side===(r.blueFirst?"blue":"red"))-Number(a.side===(r.blueFirst?"blue":"red"))).map(u=>u.id)
  return s
@@ -162,6 +164,24 @@ export function perform(before:State,c:BattleCommand):BattleState{
  const s=structuredClone(before),u=at(s,c.actorId),k=f(s,u),p=rules(s).params,a:Action=c.action
  const active=at(s,s.order[s.turnIndex])
  switch(a.type){
+ case "dismount":
+ case "remount":{
+ const t=troop(s,u),off=a.type==="dismount",horse=s.system.horses[u.cell]
+ const foot=(id:string)=>({ЛКа:"ЛКо",СКа:"СКо",ТКа:"ТКо",КЛуч:"Луч"} as Record<string,string>)[id]
+ const code=t.base||t.id
+ if(k.reacted||k.attacks||off&&(!t.abilities.includes("mount")||horse||u.left<p.dismount)||!off&&(!horse||foot(horse)!==code))return before
+ const dest=rules(s).troops.find(v=>v.id===(off?foot(code):horse))
+ if(!dest)return before
+ if(off){s.system.horses[u.cell]=code;u.left=amount(u.left-p.dismount)}else delete s.system.horses[u.cell]
+ k.type=dest.id;k.run=0;k.progress=0
+ u.stats.health=amount(dest.health*u.stats.health/t.health)
+ u.stats.attack=dest.attack
+ u.title=(s.system.leaders.includes(u.id)?"♛ ":"")+dest.name
+ u.code=(dest.group==="horse"?"КЛуч":dest.id) as Unit["code"]
+ u.kind=dest.group==="horse"?"sword":dest.group
+ note(s,t.name+" → "+u.title)
+ break
+ }
  case "agree":if(s.system.offers.includes(u.side))return before;s.system.offers.push(u.side);if(s.system.offers.length===2)s.system.result="Прекращено по соглашению";note(s,"Предложение мира · "+(u.side==="red"?"красные":"синие"));break
  case "retreat":case "surrender":s.system.result=(a.type==="retreat"?"Отступление":"Капитуляция")+(u.side==="red"?" красных":" синих");break
  case "move":{
@@ -188,6 +208,7 @@ export function perform(before:State,c:BattleCommand):BattleState{
  if(a.type!=="pass"){
  const v=at(s,id),hit=impact(s,u,v,target.mode)
  if(hit.morale===null)return before
+ delete s.system.horses[v.cell];delete s.system.horses[u.cell]
  k.attacks++
  if(target.mode!=="melee")k.arrows--
  if(troop(s,u).id==="Арб")k.cooldown=s.round+2

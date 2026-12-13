@@ -9,7 +9,7 @@ export function ConstitutionLog(){
  const [leaders,assign]=useState<Record<string,string>>({})
  const s=view.value,x=s.system
  if(!x)return null
- const side=s.units.find(u=>u.id===s.order[s.turnIndex])!.side
+ const unit=s.units.find(u=>u.id===s.order[s.turnIndex])!,side=unit.side
  return <>
  <button className={styles.tab} onClick={()=>dialog.current?.showModal()}>{x.result||"Устав "+(x.edition.id?"№ "+x.edition.id:"· тест")+" · Журнал"}</button>
  <dialog ref={dialog} className={styles.training} aria-label="Журнал боя">
@@ -20,6 +20,8 @@ export function ConstitutionLog(){
  const text=["Отступить","Капитулировать",x.offers.length?"Подтвердить мир":"Предложить мир"][i]
  return <button key={type} disabled={type==="agree"&&x.offers.includes(side)} onClick={()=>{if(confirm((side==="blue"?"Синие":"Красные")+" · "+text+"?")){issue({type});dialog.current?.close()}}}>{text}</button>
  })}</div>}
+ {!x.result&&allowed.value&&!s.opportunities.length&&<div>{x.edition.rules.troops.find(v=>v.id===x.flags[unit.id].type)?.abilities.includes("mount")&&<button onClick={()=>{issue({type:"dismount"});dialog.current?.close()}}>Спешиться · {x.edition.rules.params.dismount} ОД</button>}{x.horses[unit.cell]&&<button onClick={()=>{issue({type:"remount"});dialog.current?.close()}}>Оседлать</button>}</div>}
+ {Object.keys(x.horses).map(k=><p key={k}>Кони · {k}</p>)}
  <h3>Последние события · здоровье / мораль</h3>
  {x.log.length?x.log.map((v,i)=><p key={i}>{v}</p>):<p>Пока нет событий</p>}
  {s.units.map(u=>{const k=x.flags[u.id];return <p key={u.id}>{u.side==="blue"?"Синие":"Красные"} · {u.title} · {k.status==="dead"?"Уничтожен":k.status==="flee"?"Бегство":u.stats.health+" / "+u.stats.morale+" · ОД "+u.left+(u.kind==="bow"?" · стрел "+k.arrows:"")}</p>})}

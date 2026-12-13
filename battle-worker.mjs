@@ -34,7 +34,7 @@ function valid(c) {
     default:
       return (
         keys(a, "type") &&
-        ["pass", "opportunity", "accelerate", "endTurn","agree","retreat","surrender"].includes(a.type)
+        ["pass", "opportunity", "accelerate", "endTurn","agree","retreat","surrender","dismount","remount"].includes(a.type)
       );
   }
 }
