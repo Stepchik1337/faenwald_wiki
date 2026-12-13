@@ -1,0 +1,32 @@
+name: BTL-01 live smoke
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/battle-live.yml]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      E2E_BASE_URL: https://faenwald-wiki.stepadmitriev18.workers.dev
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 201e5252e5b945f408e74fe0739bb0a142432839
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run battle:build
+      - run: npx playwright install chromium
+      - run: node --input-type=module -e 'import { checkBattle } from "./scripts/check-battle.mjs"; await checkBattle(process.env.E2E_BASE_URL)'
+      - run: npm run test:e2e -- tests/e2e/battle.spec.ts
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: public-battle-screenshots
+          path: test-results/**/*.png
