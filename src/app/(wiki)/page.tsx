@@ -1,5 +1,9 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { visibleArticles } from "@/server/reading";
-import { actor } from "@/server/auth";
+import { allows } from "@/domain/accounts";
+import { readFeatured, selectFeatured } from "@/server/featured";
+import { FeaturedEditor } from "@/components/FeaturedEditor";
+import { actor, currentAccount } from "@/server/auth";
 import Link from "next/link";
 import { articleUrl, categories } from "@/server/articles";
 import { label } from "@/domain/i18n";
@@ -8,20 +12,26 @@ import { LocalLibrary } from "@/components/Controls";
 import { DecorativePlate } from "@/components/DecorativePlate";
 import { Monogram } from "@/components/Monogram";
 export default async function Home() {
-  const [articles, cats, editor] = await Promise.all([
+  const [articles, cats, editor, account, selection] = await Promise.all([
     visibleArticles(),
     categories(),
     actor(),
+    currentAccount(),
+    readFeatured(),
   ]);
   const recent = [...articles]
     .sort((a, b) =>
       String(b.published_at).localeCompare(String(a.published_at)),
     )
     .slice(0, 6);
-  const introductory = articles.slice(0, 3);
+  const {
+    available,
+    pins,
+    featured: introductory,
+  } = selectFeatured(articles, selection.ids);
   const roots = cats.filter((c) => c.space === "Lore" && !c.parent_id);
   return (
-    <div className="landing-page">
+    <div className="landing-page" data-selection="featured">
       <section className="landing-hero" aria-labelledby="landing-title">
         <p className="landing-kicker">ВСЕЛЕННАЯ ФЕНВАЛЬДА</p>
         <h1 id="landing-title" className="landing-title">
@@ -45,7 +55,18 @@ export default async function Home() {
             href={section.href}
             key={section.href}
           >
-            <span className="landing-number">{section.number}</span>
+            <span className="landing-number">
+              <ActionIcon
+                name={
+                  section.href === "/map"
+                    ? "map"
+                    : section.href === "/states"
+                      ? "flag"
+                      : "book"
+                }
+              />
+              {section.number}
+            </span>
             <h2>{section.title}</h2>
             <p>{section.description}</p>
             <span className="landing-space-action">
@@ -67,6 +88,7 @@ export default async function Home() {
             между понятиями. Всё, что собрано в вики, — в одном каталоге.
           </p>
           <Link href="/catalog" className="landing-text-link">
+            <ActionIcon name="book" />
             Все статьи →
           </Link>
         </div>
@@ -92,10 +114,12 @@ export default async function Home() {
             </p>
           </div>
           <Link className="button" href="/admin">
+            <ActionIcon name="book" />
             Мои статьи
           </Link>
           <Link className="button" href="/admin/guide">
-            ? Руководство
+            <ActionIcon name="help" />
+            Руководство
           </Link>
         </section>
       )}
@@ -103,6 +127,18 @@ export default async function Home() {
         <section id="articles" className="landing-featured">
           <div className="landing-section-header">
             <h2>Статьи энциклопедии</h2>
+            {allows(account, "wiki.article.publish") && (
+              <FeaturedEditor
+                key={selection.version}
+                version={selection.version}
+                pinned={pins.map((a) => a.public_id)}
+                options={available.map((a) => ({
+                  id: a.public_id,
+                  title: a.content.title,
+                  space: label(a.content.space),
+                }))}
+              />
+            )}
             <Link href="/catalog">Смотреть все →</Link>
           </div>
           <div className="landing-featured-layout">

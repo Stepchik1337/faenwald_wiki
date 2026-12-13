@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import {
   useEffect,
@@ -49,6 +50,7 @@ export function TableViewport({
             }
           }}
         >
+          <ActionIcon name="list" />
           Компактная таблица
         </button>
       </div>
@@ -123,6 +125,7 @@ export function SavedViews({
                 write(saved.filter((item) => item.name !== entry.name))
               }
             >
+              <ActionIcon name="trash" />
               Удалить
             </button>
           </li>
@@ -154,7 +157,10 @@ export function SavedViews({
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <button type="submit">Сохранить представление</button>
+        <button type="submit">
+          <ActionIcon name="save" />
+          Сохранить представление
+        </button>
       </form>
       {error && <small role="alert">{error}</small>}
     </details>

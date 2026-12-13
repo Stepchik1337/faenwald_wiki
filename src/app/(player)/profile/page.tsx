@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { allows, roleNames } from "@/domain/accounts";
@@ -26,6 +27,7 @@ export default async function Profile() {
           actions={
             allows(account, "state.create") && (
               <Link className="button primary" href="/states/new">
+                <ActionIcon name="plus" />
                 Создать государство
               </Link>
             )

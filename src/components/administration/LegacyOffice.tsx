@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { DataTable, FilterBar, EmptyState } from "@/components/ui/Workspace";
 import { type OfficeQuery } from "@/domain/administration";
 import { GameTurnBanner } from "@/components/GameTurnBanner";
@@ -252,7 +253,10 @@ export async function LegacyOffice({
               <input type="date" name="date" defaultValue={filter.date} />
             </label>
             <div className="game-actions">
-              <button type="submit">Найти</button>
+              <button type="submit">
+                <ActionIcon name="search" />
+                Найти
+              </button>
               <Link
                 href={
                   base +
@@ -268,6 +272,7 @@ export async function LegacyOffice({
                   "#audit"
                 }
               >
+                <ActionIcon name="reset" />
                 Сбросить фильтры
               </Link>
             </div>

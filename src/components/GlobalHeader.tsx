@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { WorkspaceIcon } from "./ui/WorkspaceIcon";
+import { ActionIcon, WorkspaceIcon } from "./ui/WorkspaceIcon";
 import { WorkspaceMode } from "./WorkspaceMode";
 import { Monogram } from "./Monogram";
 import { AccountMenu } from "./AccountMenu";
@@ -101,8 +101,12 @@ export function GlobalHeader({
           />
         ) : (
           <>
-            <Link href="/login">Войти</Link>
+            <Link href="/login">
+              <ActionIcon name="login" />
+              Войти
+            </Link>
             <Link className="register-link" href="/register">
+              <ActionIcon name="profile" />
               Регистрация
             </Link>
           </>

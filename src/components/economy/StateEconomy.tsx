@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import { MetricStrip } from "../ui/Workspace";
 import { stateEconomySchema } from "@/domain/game-states";
@@ -437,6 +438,7 @@ export function StateEconomy({
                     disabled={!dirty || !baseResult.totals || state === "busy"}
                     onClick={() => void persist(false)}
                   >
+                    <ActionIcon name="save" />
                     Сохранить показатели
                   </button>
                 )}
@@ -445,6 +447,7 @@ export function StateEconomy({
                   disabled={state === "busy"}
                   onClick={() => void persist(true)}
                 >
+                  <ActionIcon name="reset" />
                   Загрузить сохранение
                 </button>
               </div>
@@ -461,6 +464,7 @@ export function StateEconomy({
             <>
               <small>Пробный расчёт в этой вкладке браузера</small>
               <button type="button" onClick={() => setInput(INITIAL_ECONOMY)}>
+                <ActionIcon name="reset" />
                 Сбросить параметры
               </button>
             </>
@@ -493,6 +497,17 @@ export function StateEconomy({
             aria-controls={`economy-${key}`}
             onClick={() => setSection(key)}
           >
+            <ActionIcon
+              name={
+                key === "overview"
+                  ? "chart"
+                  : key === "economy"
+                    ? "scales"
+                    : key === "society"
+                      ? "users"
+                      : "scroll"
+              }
+            />
             {label}
           </button>
         ))}

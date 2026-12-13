@@ -33,7 +33,7 @@ test("create and edit directly in a category without the editorial dashboard", a
   try {
     await page.goto("/categories/" + category);
     await page
-      .getByRole("button", { name: "＋ Создать статью", exact: true })
+      .getByRole("button", { name: "Создать статью", exact: true })
       .click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Титулы");
@@ -173,4 +173,64 @@ test("immersive reading preferences and interactive administration guide", async
       .locator(".guide-nav")
       .getByRole("button", { name: /История, восстановление и архив/ }),
   ).toBeVisible();
+});
+
+test("publishers curate the public homepage, reorder pins and return to automatic selection", async ({
+  page,
+  request,
+  baseURL,
+}, info) => {
+  test.skip(!process.env.LOCAL_E2E, "Isolated database only");
+  const endpoint = "/api/admin/featured",
+    headers = { origin: new URL(baseURL!).origin };
+  const trigger = page.getByRole("button", { name: "Выбрать статьи" });
+  await page.goto("/");
+  await expect(trigger).toHaveCount(0);
+  expect(
+    (
+      await request.post(endpoint, { headers, data: { version: 0, ids: [] } })
+    ).status(),
+  ).toBe(403);
+  await login(page);
+  await page.goto("/#articles");
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "Статьи на главной" });
+  await expect(panel).not.toContainText("Секретный тестовый материал");
+  await panel.getByLabel("Поиск доступных статей").fill("провинц");
+  await panel.getByRole("button", { name: /^Провинция/ }).click();
+  await panel.getByRole("button", { name: /^Вассалитет/ }).click();
+  await panel.getByRole("button", { name: /Выше · Вассалитет/ }).click();
+  await page.screenshot({ path: info.outputPath("featured.png") });
+  await panel.getByRole("button", { name: "Сохранить" }).click();
+  const titles = page.locator(".landing-featured-list h3");
+  await expect(titles.first()).toHaveText("Вассалитет");
+  await expect(titles.nth(1)).toHaveText("Провинция");
+  await expect(titles).toHaveCount(3);
+  expect(
+    (
+      await page.request.post(endpoint, {
+        headers,
+        data: { ids: [], version: 0 },
+      })
+    ).status(),
+  ).toBe(409);
+  const guest = await page.context().browser()!.newPage({ baseURL });
+  try {
+    await guest.goto("/");
+    await expect(guest.locator(".landing-featured-list h3").first()).toHaveText(
+      "Вассалитет",
+    );
+  } finally {
+    await guest.close();
+  }
+  await page.reload();
+  await trigger.click();
+  await panel.getByRole("button", { name: "Снять все" }).click();
+  await panel.getByRole("button", { name: "Отмена" }).click();
+  await expect(titles.first()).toHaveText("Вассалитет");
+  await trigger.click();
+  await panel.getByRole("button", { name: "Снять все" }).click();
+  await panel.getByRole("button", { name: "Сохранить" }).click();
+  await expect(panel).not.toBeVisible();
+  await expect(titles.first()).not.toHaveText("Вассалитет");
 });

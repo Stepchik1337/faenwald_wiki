@@ -13,6 +13,7 @@ export function StatusForm({
     <GameForm
       url={"/api/states/" + id}
       method="PATCH"
+      icon={status === "ACTIVE" ? "check" : "archive"}
       label={status === "ACTIVE" ? "Активировать" : "Архивировать"}
       confirmMessage={
         status === "ARCHIVED" ? "Архивировать государство?" : undefined
@@ -49,6 +50,7 @@ export function MembershipForm({
       <GameForm
         url={"/api/states/" + id}
         method="PATCH"
+        icon="shield"
         label="Изменить доступ"
         confirmMessage="Применить выбранное изменение доступа?"
         data={(f) => ({ action: f.operation, handle: f.handle })}

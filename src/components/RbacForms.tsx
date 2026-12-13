@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,6 +26,7 @@ export function RoleAssignment({
     <GameForm
       url={url}
       method="PATCH"
+      icon="shield"
       label={grant ? "Назначить роль" : "Отозвать роль"}
       confirmMessage={!grant ? "Отозвать выбранную роль?" : undefined}
       data={(f) => ({ kind: "role", userId, role: f.role, grant })}
@@ -65,6 +67,7 @@ export function PermissionAssignment({
     <GameForm
       url={url}
       method="PATCH"
+      icon="check"
       label="Применить разрешение"
       confirmMessage="Изменить индивидуальное разрешение?"
       data={(fields) => ({
@@ -123,6 +126,7 @@ export function AccountStatusForm({
     <GameForm
       url={url}
       method="PATCH"
+      icon="shield"
       label={suspended ? "Восстановить доступ" : "Приостановить доступ"}
       confirmMessage="Изменить статус аккаунта? Текущие сессии будут отозваны."
       data={() => ({ kind: "suspend", userId, suspended: !suspended })}
@@ -138,6 +142,7 @@ export function RoleDetailsForm({
     <GameForm
       url={url}
       method="PATCH"
+      icon={role ? "save" : "plus"}
       label={role ? "Сохранить роль" : "Создать роль"}
       data={(details) =>
         role
@@ -171,6 +176,7 @@ export function DeleteRole({ id }: { id: string }) {
     <GameForm
       url={url}
       method="PATCH"
+      icon="trash"
       label="Удалить роль"
       confirmMessage="Удалить неиспользуемую роль?"
       data={() => ({ kind: "role-delete", role: id })}
@@ -320,6 +326,7 @@ export function RolePolicyEditor({
             disabled={!dirty || busy}
             onClick={save}
           >
+            <ActionIcon name="save" />
             Сохранить
           </button>
           <button

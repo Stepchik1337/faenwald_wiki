@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { FormattingToolbar } from "./FormattingToolbar";
 import { useMarkdownEditor } from "./useMarkdownEditor";
 import { label } from "@/domain/i18n";
@@ -43,7 +44,12 @@ const empty: Content = {
   relations: [],
 };
 export function Logout() {
-  return <button onClick={() => signOut({ callbackUrl: "/" })}>Выйти</button>;
+  return (
+    <button onClick={() => signOut({ callbackUrl: "/" })}>
+      <ActionIcon name="logout" />
+      Выйти
+    </button>
+  );
 }
 export function Editor({
   initial,
@@ -250,6 +256,7 @@ export function Editor({
             onClick={() => save("save")}
             title="Ctrl+S / ⌘S"
           >
+            <ActionIcon name="save" />
             Сохранить черновик
           </button>
           {canPublish && (
@@ -258,6 +265,7 @@ export function Editor({
               disabled={imagePanelOpen}
               onClick={() => save("publish")}
             >
+              <ActionIcon name="send" />
               Опубликовать
             </button>
           )}
@@ -601,7 +609,7 @@ export function Editor({
             )}
             {canArchive && (
               <button disabled={busy} onClick={() => save("Archived")}>
-                В архив
+                <ActionIcon name="archive" />В архив
               </button>
             )}
           </>

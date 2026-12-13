@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -91,6 +92,7 @@ export function LocalDrafts({
                   }
                 }}
               >
+                <ActionIcon name="trash" />
                 Удалить
               </button>
             </li>
@@ -328,6 +330,7 @@ export function PlayerDraft({
             className="button"
             disabled={!value.turn || !value.title.trim() || !value.body.trim()}
           >
+            <ActionIcon name="send" />
             {busy
               ? "Подаём приказ…"
               : initial

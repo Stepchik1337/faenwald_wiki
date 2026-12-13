@@ -8,7 +8,7 @@ import {
   pageNumber,
 } from "@/components/GameStateList";
 import { PageHeading } from "@/components/ui/Workspace";
-import { WorkspaceIcon } from "@/components/ui/WorkspaceIcon";
+import { ActionIcon, WorkspaceIcon } from "@/components/ui/WorkspaceIcon";
 import { allows } from "@/domain/accounts";
 import { stateStatusNames } from "@/domain/game-states";
 import { currentAccount } from "@/server/auth";
@@ -47,7 +47,7 @@ export default async function States({
     <section
       className="game-office state-directory"
       data-schema="010_world_analytics.sql"
-      data-release="UX-05.1"
+      data-release="UX-05.2"
     >
       <PageHeading
         title="Данные о государстве"
@@ -88,7 +88,10 @@ export default async function States({
                 ))}
               </select>
             )}
-            <button type="submit">Найти</button>
+            <button type="submit">
+              <ActionIcon name="search" />
+              Найти
+            </button>
             {(status || q || page > 1) && <Link href="/states">Сбросить</Link>}
           </Form>
         </div>

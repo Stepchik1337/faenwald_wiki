@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import Form from "next/form";
 import type { ComponentProps, ReactNode } from "react";
@@ -221,7 +222,12 @@ export function FilterBar({
           {count &&
             ` · На странице: ${count.shown}${count.more ? " · Есть следующая страница" : ""}`}
         </small>
-        {reset && <Link href={reset}>Сбросить фильтры</Link>}
+        {reset && (
+          <Link href={reset}>
+            <ActionIcon name="reset" />
+            Сбросить фильтры
+          </Link>
+        )}
       </div>
       {presets.length > 0 && (
         <Tabs label="Готовые представления">

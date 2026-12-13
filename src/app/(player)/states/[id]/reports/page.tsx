@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { PlayerShell } from "@/components/player/PlayerShell";
 import { ReportProgress } from "@/components/player/ReportProgress";
 import Link from "next/link";
@@ -68,7 +69,10 @@ export default async function HistoryPage({
                   required
                 />
               </label>
-              <button>Сравнить</button>
+              <button>
+                <ActionIcon name="compare" />
+                Сравнить
+              </button>
             </form>
             {before && after ? (
               <dl className="report-ledger">

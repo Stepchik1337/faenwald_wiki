@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "./Dialog";
@@ -52,6 +53,7 @@ export function CategoryTools({
           setOpen(true);
         }}
       >
+        <ActionIcon name="sliders" />
         Настроить раздел
       </button>
       {open && (

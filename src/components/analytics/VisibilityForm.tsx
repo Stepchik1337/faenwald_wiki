@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -67,7 +68,10 @@ export function VisibilityForm({
           </option>
         ))}
       </select>
-      <button disabled={busy || next === visibility}>Сохранить</button>
+      <button disabled={busy || next === visibility}>
+        <ActionIcon name="save" />
+        Сохранить
+      </button>
       {message && <span role="status">{message}</span>}
     </form>
   );

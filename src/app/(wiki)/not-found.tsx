@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 export default function NotFound() {
   return (
@@ -10,7 +11,10 @@ export default function NotFound() {
           Найти подходящую статью
           <input name="q" placeholder="Название или термин" />
         </label>
-        <button>Искать</button>
+        <button>
+          <ActionIcon name="search" />
+          Искать
+        </button>
       </form>
       <Link href="/catalog">Перейти к каталогу →</Link>
     </>

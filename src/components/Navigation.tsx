@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -68,11 +69,15 @@ export function Navigation({
   return (
     <nav aria-label="Дерево энциклопедии">
       <Link href="/catalog" className="catalog-link">
+        <ActionIcon name="book" />
         Все статьи →
       </Link>
       {["Lore", "Rules", "Archive"].map((space, i) => (
         <section key={space}>
-          <h3>{["Мир Фенвальда", "Игровой справочник", "Архив"][i]}</h3>
+          <h3>
+            <ActionIcon name={i === 0 ? "map" : i === 1 ? "book" : "archive"} />
+            {["Мир Фенвальда", "Игровой справочник", "Архив"][i]}
+          </h3>
           {categories
             .filter((c) => c.space === space && !c.parent_id)
             .map(node)}

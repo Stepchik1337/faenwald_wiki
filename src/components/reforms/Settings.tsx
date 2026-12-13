@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { gameRequest } from "@/components/GameForms";
@@ -361,6 +362,7 @@ export function MetricMatrix({
                             setMessage("");
                           }}
                         >
+                          <ActionIcon name="edit" />
                           Редактировать
                         </button>
                       </td>
@@ -546,6 +548,7 @@ export function CriteriaEditor({
             Добавить критерий
           </button>
           <button type="submit" value="save">
+            <ActionIcon name="save" />
             Сохранить черновик
           </button>
           <button

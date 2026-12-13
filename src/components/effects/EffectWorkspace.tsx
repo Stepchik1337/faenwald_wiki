@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   ActionMenu,
   DataTable,
@@ -161,7 +162,10 @@ export function EffectWorkspace({
           />
         </label>
         <div className="game-actions">
-          <button className="button">Применить фильтры</button>
+          <button className="button">
+            <ActionIcon name="filter" />
+            Применить фильтры
+          </button>
         </div>
       </FilterBar>
       {!groups.size && (

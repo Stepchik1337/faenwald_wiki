@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   DataTable,
   FilterBar,
@@ -81,7 +82,10 @@ export default async function Users({
             <option value="newest">Сначала новые</option>
           </select>
         </label>
-        <button>Найти</button>
+        <button>
+          <ActionIcon name="search" />
+          Найти
+        </button>
       </FilterBar>
       {!users.length ? (
         <EmptyState>Пользователи не найдены.</EmptyState>
