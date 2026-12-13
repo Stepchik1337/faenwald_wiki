@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -23,8 +24,8 @@ function drain() {
 }
 async function sample(root) {
   const dir = resolve(root, "packages/faenwald-battle-prototyp-v2/src/state");
-  const s = await import(dir + "/battle-state.ts"),
-    { SCENARIOS } = await import(dir + "/scenario-state.ts");
+  const s = await import(pathToFileURL(dir + "/battle-state.ts").href),
+    { SCENARIOS } = await import(pathToFileURL(dir + "/scenario-state.ts").href);
   const result = [];
   const state = () => ({
     order: s.turnQueue.value.map((u) => u.id),

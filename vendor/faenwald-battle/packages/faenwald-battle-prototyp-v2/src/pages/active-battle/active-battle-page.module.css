@@ -930,3 +930,36 @@
 .playerMoving {
   color: var(--uk-success);
 }
+
+.orders{display:none}
+@media(max-width:1100px),(max-height:550px){
+.page{display:flex}
+.left,.right,.canvas>div:not(:first-of-type),.opportunityBanner{display:none}
+.center{flex:1;gap:3px}
+.header,.turnOrder{padding:0 3px}
+.scenariosTrigger,.scenarioCard{min-height:44px}
+.turnOrder{flex-direction:row;align-items:center}
+.turnHeader{align-items:center;font-size:12px;flex-direction:column;max-width:70px;text-align:center}
+.turnCards{--turn-card-size:46px;--turn-inset:5px;overflow-x:auto;min-width:0}
+.turnCode{font-size:10px}
+.orders{display:grid;gap:3px;min-width:0}
+.orders>div{display:flex;gap:2px}
+.orders button{border:1px solid var(--uk-border-strong);background:var(--uk-panel);color:var(--uk-fg);border-radius:var(--uk-radius);min-height:44px;min-width:44px;font:600 13px system-ui;flex:auto;padding:2px;display:flex;align-items:center;justify-content:center;gap:8px}
+.orders>div button:last-child{background:#762c36;color:white}
+.orders dialog{background:var(--uk-panel);color:var(--uk-fg);border:1px solid var(--uk-border);border-radius:10px;width:min(380px,94vw);max-height:90dvh;overflow:auto;margin:auto;padding:16px}
+.orders dialog button{width:100%;margin-top:8px}
+.orders dialog::backdrop{background:#10101788}
+}
+@media(min-width:700px) and (max-width:1100px) and (min-height:551px){
+.left{display:flex;width:190px}
+.turnBar{display:none}
+.unit{min-height:54px}
+}
+@media(max-height:550px) and (min-width:600px){
+.center{display:grid;grid-template-columns:minmax(0,1fr) min(43vw,345px);grid-template-rows:auto minmax(0,1fr) auto;overflow:auto}
+.canvas{grid-area:1/1/4/2;position:sticky;top:0}
+.orders{display:flex;flex-direction:column;overflow:auto}
+.orders>div{flex-wrap:wrap}.orders button{font-size:12px}.orders>button{flex-shrink:0}
+.turnHeader{display:flex}
+.turnOrder{grid-row:3;grid-column:2}
+}

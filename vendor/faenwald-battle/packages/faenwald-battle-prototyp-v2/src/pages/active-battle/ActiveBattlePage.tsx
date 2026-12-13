@@ -1,6 +1,13 @@
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { playUnitSelect } from "../../audio/sounds";
 import { AttackTargetLayer } from "../../hex/AttackTargetLayer";
 import { CanopyConeLayer } from "../../hex/CanopyConeLayer";
@@ -291,6 +298,7 @@ function ActiveBattlePage() {
         </div>
 
         <TurnOrderBar />
+        <CompactOrders onFind={selectFromRoster} accelerate={() => setConfirmingAccelerate(true)} />
       </div>
 
       <div className={styles.right}>
@@ -387,8 +395,112 @@ function AccelerateDialog({
 // swing, and says the two ways the swing can end — because neither of them is
 // an order the local player gives.
 //
-// Nothing at all while no window is open: the board is the player's, and a
-// panel saying so would be in the way of it.
+function CompactOrders({
+  onFind,
+  accelerate,
+}: {
+  onFind: (id: string) => void;
+  accelerate: () => void;
+}) {
+  useSignals();
+  const details = useRef<HTMLDialogElement>(null);
+  const active = activeUnit.value;
+  const unit = opportunityAttacker.value ?? selectedUnit.value ?? active;
+  const stats = statsOf(unit.id);
+  const left = movesLeftOf(unit.id);
+  const mode = movingUnitId.value
+    ? "Движение"
+    : rotatingUnitId.value
+      ? "Поворот"
+      : attackingUnitId.value
+        ? "Атака"
+        : "";
+  const victim = opportunityVictimId.value;
+  const [hint, setHint] = useState("");
+  useEffect(() => setHint(""), [unit.id, mode]);
+  function order(fn: () => void, reason = "") {
+    setHint(reason);
+    if (reason) return;
+    if (!selectedUnit.value) selectUnit(active.id);
+    fn();
+  }
+  const spent = left === 0 ? "Очки действия исчерпаны" : "";
+  return (
+    <section className={styles.orders}>
+      <button onClick={() => details.current?.showModal()}>
+        <img width="34" height="34" alt="" src={UNIT_AVATARS[unit.code]} />
+        {unit.code} · ♥ {stats.health} · 📯 {stats.morale} · ОД {left}/{movesTotalOf(unit.id)} ▴
+      </button>
+      <dialog ref={details}>
+        <h3>{unit.title}</h3>
+        Здоровье {stats.health} · Мораль {stats.morale} · Атака {stats.attack} · Инициатива{" "}
+        {unit.initiative}
+        {modifiersOf(unit.id).map((m) => (
+          <p key={m.id}>
+            {m.label} · {m.hint}
+          </p>
+        ))}
+        <button
+          onClick={() => {
+            details.current?.close();
+            onFind(unit.id);
+          }}
+        >
+          Найти на поле
+        </button>
+        <button onClick={() => details.current?.close()}>Закрыть</button>
+      </dialog>
+      {hint && (
+        <button role="status" onClick={() => setHint("")}>
+          {hint} ×
+        </button>
+      )}
+      <div>
+        {victim ? (
+          <>
+            <button onClick={() => strikeUnit(victim)}>Оппортун</button>
+            <button onClick={endTurn}>Пропустить</button>
+          </>
+        ) : unit.id !== active.id ? (
+          <button onClick={() => onFind(active.id)}>К активному · {active.code}</button>
+        ) : mode ? (
+          <>
+            {rotatingUnitId.value &&
+              [0, 60, 120, 180, 240, 300].map((angle) => (
+                <button key={angle} onClick={() => rotateUnit(angle)}>
+                  {angle}°
+                </button>
+              ))}
+            <button onClick={cancelActions}>
+              {rotatingUnitId.value ? "×" : mode + " · Отмена"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button onClick={() => order(toggleMove, spent)}>Идти</button>
+            <button onClick={() => order(toggleRotate, spent)}>Поворот</button>
+            <button
+              onClick={() =>
+                order(attackUnit, canAttack.value ? "" : spent || "Нет доступных целей")
+              }
+            >
+              Атака
+            </button>
+            <button
+              onClick={() => order(accelerate, canAccelerate.value ? "" : "Ускорение недоступно")}
+            >
+              Ускорить
+            </button>
+            <button aria-label="End turn" onClick={() => order(endTurn)}>
+              Конец
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function OpportunityBanner() {
   useSignals();
 
@@ -399,12 +511,9 @@ function OpportunityBanner() {
 
   return (
     <div className={styles.opportunityBanner} role="status">
-      <span className={styles.opportunityTitle}>
-        Оппортун! Отряд в красной рамке под ударом
-      </span>
+      <span className={styles.opportunityTitle}>Оппортун! Отряд в красной рамке под ударом</span>
       <span className={styles.opportunityHint}>
-        <strong>{attacker.title}</strong> бьёт по отряду в красной рамке или отказывается от
-        удара.
+        <strong>{attacker.title}</strong> бьёт по отряду в красной рамке или отказывается от удара.
       </span>
     </div>
   );
@@ -688,13 +797,7 @@ function turnButtonLabel(): string {
   return localTurn.value ? "End turn (Space)" : "End enemy turn (Space)";
 }
 
-function ArmyRow({
-  onClick,
-  unit,
-}: {
-  onClick: (unitId: string) => void;
-  unit: BattleUnit;
-}) {
+function ArmyRow({ onClick, unit }: { onClick: (unitId: string) => void; unit: BattleUnit }) {
   useSignals();
 
   // The badge says whose turn it is; the frame says which unit the panels are
@@ -728,8 +831,7 @@ function ArmyRow({
 // A card in the turn order bar: a unit of either army, or the line the next
 // round begins on.
 type TurnEntry =
-  | { key: string; kind: "unit"; unit: BattleUnit }
-  | { key: string; kind: "round"; round: number };
+  { key: string; kind: "unit"; unit: BattleUnit } | { key: string; kind: "round"; round: number };
 
 // The key the round line is drawn under. Fixed rather than tied to the round it
 // stands for, so the line slides along the strip with the cards around it
@@ -827,9 +929,7 @@ function TurnOrderBar() {
     // How far along the strip the new head of the queue was standing. The first
     // render has nothing to play out, and neither does a re-render the queue
     // slept through — the head is where it was, so the shift is nothing.
-    const shift = previous.findIndex(
-      (entry) => entry.kind === "unit" && entry.unit.id === head.id,
-    );
+    const shift = previous.findIndex((entry) => entry.kind === "unit" && entry.unit.id === head.id);
     if (shift < 1) {
       return;
     }
@@ -1009,14 +1109,7 @@ function TurnEntryCard({
     return <RoundCard entering={entering} round={entry.round} />;
   }
 
-  return (
-    <TurnCard
-      acting={acting}
-      entering={entering}
-      threatened={threatened}
-      unit={entry.unit}
-    />
-  );
+  return <TurnCard acting={acting} entering={entering} threatened={threatened} unit={entry.unit} />;
 }
 
 function TurnCard({
@@ -1178,7 +1271,9 @@ function PlayersPanel() {
             <li className={styles.player} key={player.id}>
               <span>{player.name}</span>
               <span
-                className={moving ? `${styles.playerState} ${styles.playerMoving}` : styles.playerState}
+                className={
+                  moving ? `${styles.playerState} ${styles.playerMoving}` : styles.playerState
+                }
               >
                 {moving ? "to move" : "waiting"}
               </span>

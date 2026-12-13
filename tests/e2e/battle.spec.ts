@@ -21,11 +21,9 @@ test("Тренировка загружается локально и сохра
   for (const filename of readdirSync("public/battle-runtime")) {
     const response = await request.get("/battle-runtime/" + filename);
     expect(response.ok()).toBe(true);
-    expect(
-      (await response.body()).equals(
-        readFileSync("public/battle-runtime/" + filename),
-      ),
-    ).toBe(true);
+    expect((await response.body()).equals(readFileSync("public/battle-runtime/" + filename))).toBe(
+      true,
+    );
   }
   const mobile = info.project.name === "mobile";
   await game.getByText("Units disposition", { exact: true }).click();
@@ -79,23 +77,16 @@ test("Тренировка загружается локально и сохра
   }
   await game.getByRole("button", { name: /End turn/ }).click();
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("button", { name: "На весь экран" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "На весь экран" })).toBeVisible();
   await expect(drawer).toContainText("Сшибка");
-  await expect(
-    page.getByRole("link", { name: "FAENWALD WPG", exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "FAENWALD WPG", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("Тренировка восстанавливается после перезагрузки и из JSON", async ({
-  page,
-}) => {
+test("Тренировка восстанавливается после перезагрузки и из JSON", async ({ page }) => {
   await page.goto("/battle");
   const game = page.frameLocator('iframe[title="Тактические сражения"]');
-  const click = (name: string) =>
-    game.getByRole("button", { name, exact: true }).click();
+  const click = (name: string) => game.getByRole("button", { name, exact: true }).click();
   const enter = () => game.getByText("Active battle", { exact: true }).click();
   const drawer = game.getByRole("button", { name: /^Сценарии/ });
   await enter();
@@ -103,7 +94,9 @@ test("Тренировка восстанавливается после пер�
   await game.getByRole("button", { name: /Сшибка/ }).click();
   await click("Сохранения");
   await click("Сохранить");
-  await expect(game.getByRole("dialog")).toContainText("сохранена в браузере");
+  await expect(game.getByRole("dialog", { name: "Тренировка" })).toContainText(
+    "сохранена в браузере",
+  );
   const download = page.waitForEvent("download");
   await click("Экспорт JSON");
   const file = await (await download).path();
@@ -122,11 +115,118 @@ test("Тренировка восстанавливается после пер�
     mimeType: "application/json",
     buffer: Buffer.from("{}"),
   });
-  await expect(game.getByRole("dialog")).toContainText(
+  await expect(game.getByRole("dialog", { name: "Тренировка" })).toContainText(
     "Некорректное сохранение",
   );
   await input.setInputFiles(file);
-  await expect(game.getByRole("dialog")).toContainText("команд 0");
+  await expect(game.getByRole("dialog", { name: "Тренировка" })).toContainText("команд 0");
   await click("Восстановить");
   await expect(drawer).toContainText("Сшибка");
+});
+
+test("Сенсорные жесты не отдают приказов, команды переживают поворот экрана", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "mobile", "Сенсорный профиль Chromium");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/battle");
+  const game = page.frameLocator("iframe");
+  const button = (name: string) => game.getByRole("button", { name, exact: true });
+  await game.getByText("Active battle", { exact: true }).tap();
+  const field = game.locator("svg:has(polygon[data-cell-key])").first();
+  const transform = () => field.locator(":scope > g").first().getAttribute("transform");
+  await button("Идти").tap();
+  const bounds = (await field.boundingBox())!;
+  const x = bounds.x + bounds.width / 2,
+    y = bounds.y + bounds.height / 2;
+  const session = await page.context().newCDPSession(page);
+  const gesture = (
+    type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+    offsets: number[],
+  ) =>
+    session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: offsets.map((offset, id) => ({ x: x + offset, y, id })),
+    });
+  const initial = await transform();
+  await gesture("touchStart", [-35, 35]);
+  await gesture("touchMove", [-75, 75]);
+  await gesture("touchEnd", []);
+  await expect.poll(transform).not.toBe(initial);
+  const enlarged = await transform();
+  await gesture("touchStart", [0]);
+  await gesture("touchMove", [65]);
+  await gesture("touchEnd", []);
+  await expect.poll(transform).not.toBe(enlarged);
+  await gesture("touchStart", [0]);
+  await gesture("touchCancel", []);
+  await button("Центр поля").tap();
+  await button("Движение · Отмена").tap();
+  await button("Поворот").tap();
+  await button("60°").tap();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await button("Сохранения").tap();
+  await button("Сохранить").tap();
+  const commands = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("faenwald.training.v1")!).commands,
+  );
+  expect(commands.map((c: { action: { type: string } }) => c.action.type)).toEqual(["rotate"]);
+  await button("Закрыть").tap();
+  await button("Ускорить").tap();
+  await button("Accelerate").tap();
+  await page.setViewportSize({ width: 360, height: 800 });
+  await button("Центр поля").tap();
+  await button("Идти").tap();
+  const moves = game.locator(
+    "g:has(> g[transform^=rotate]) > polygon[data-cell-key]:not([transform])",
+  );
+  await moves.first().tap();
+  await button("Сохранения").tap();
+  await button("Сохранить").tap();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem("faenwald.training.v1")!).state.revision),
+    )
+    .toBe(3);
+});
+
+test("Старое сохранение BTL-02, удар и ответы на оппортун", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "Сенсорный профиль Chromium");
+  await page.goto("/battle");
+  const game = page.frameLocator("iframe");
+  const tap = (name: string) => game.getByRole("button", { name, exact: true }).tap();
+  await game.getByText("Active battle", { exact: true }).tap();
+  async function restore() {
+    await tap("Сохранения");
+    await game.locator("input[type=file]").setInputFiles("tests/e2e/fixtures/btl02.json");
+    await tap("Восстановить");
+  }
+  async function actions() {
+    await tap("Сохранения");
+    await tap("Сохранить");
+    const result = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("faenwald.training.v1")!).commands.map(
+        (c: { action: { type: string } }) => c.action.type,
+      ),
+    );
+    await tap("Закрыть");
+    return result;
+  }
+  await restore();
+  await tap("Атака");
+  await game.locator('polygon[data-cell-key="3,7"][transform]').last().tap();
+  expect(await actions()).toEqual(["attack"]);
+  for (const [choice, command] of [
+    ["Пропустить", "pass"],
+    ["Оппортун", "opportunity"],
+  ]) {
+    await restore();
+    await tap("Идти");
+    await game
+      .locator("g:has(> g[transform^=rotate]) > polygon[data-cell-key]:not([transform])")
+      .first()
+      .tap();
+    await tap(choice);
+    expect(await actions()).toEqual(["move", command]);
+  }
 });

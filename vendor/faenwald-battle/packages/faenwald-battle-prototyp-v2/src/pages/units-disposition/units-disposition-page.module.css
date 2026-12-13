@@ -191,3 +191,20 @@
   color: var(--uk-success);
 }
 
+
+@media(max-width:1100px),(max-height:550px){
+.page{grid-template-columns: min(32vw,200px) minmax(0,1fr);gap:3px}
+.left{padding:3px;overflow:auto}
+.leftHeader,.right{display:none}
+.unit,.readyButton{min-height:44px;padding:3px;white-space:normal}
+.unitName,.unitStats{font-size:12px;white-space:normal}
+.canvas>div:not(:first-of-type){display:none}
+}
+
+.compact{display:none}
+@media(max-width:1100px),(max-height:550px){
+.page{grid-template-rows:minmax(0,1fr) auto}
+.canvas{grid-area:1/2}
+.compact{grid-row:2;grid-column:1/-1;display:flex}
+.compact button{flex:1;min-height:44px;background:var(--uk-panel);color:var(--uk-fg);border:1px solid var(--uk-border)}
+}
