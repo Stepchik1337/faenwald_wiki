@@ -301,8 +301,17 @@ test("HT-02 · берег и опушка обновляются при рисо
     animations: "disabled",
     scale: "css",
   });
-  await button("Приблизить").click();
-  await button("Приблизить").click();
+  const center = cell("6,7");
+  const width = (await center.boundingBox())!.width;
+  if (await button("Приблизить").isVisible()) {
+    await button("Приблизить").click();
+    await button("Приблизить").click();
+  } else {
+    await center.hover();
+    await page.mouse.wheel(0, -480);
+  }
+  await expect.poll(async () => (await center.boundingBox())!.width).toBeGreaterThan(width);
+  await page.mouse.move(5, 5);
   await page.screenshot({
     path: info.outputPath("ht02-detail.png"),
     animations: "disabled",
