@@ -1,0 +1,58 @@
+name: BTL-RULES production migration
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/battle-rules-production.yml, scripts/battle-rules-verify.mjs]
+permissions:
+  contents: read
+  actions: read
+concurrency: faenwald-production-migration
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify backup recovery for configured production Turso
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node scripts/f1203-backup.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: faenwald-turso-before-battle-rules
+          path: ${{ runner.temp }}/faenwald-turso-before-f1203.bin
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require the successful BTL-RULES verification run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..24}; do
+            result=$(gh api repos/Stepchik1337/faenwald_wiki/actions/runs/49120059584 --jq '.conclusion // "pending"')
+            case "$result" in
+              success) exit 0 ;;
+              pending|"") sleep 15 ;;
+              *) echo "BTL-RULES verification did not pass."; exit 1 ;;
+            esac
+          done
+          echo "BTL-RULES verification did not finish in time."
+          exit 1
+      - uses: actions/checkout@v6
+        with:
+          ref: ac60504f1ee921d7565b87252e3d56437229e517
+          path: release
+          persist-credentials: false
+      - name: Apply migration and verify preservation
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+        run: |
+          node scripts/battle-rules-verify.mjs
