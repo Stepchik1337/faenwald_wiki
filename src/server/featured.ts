@@ -23,7 +23,9 @@ export async function readFeatured(ex: Executor = db) {
   return { version: row.version, ids: JSON.parse(row.article_ids) as string[] };
 }
 
-export function selectFeatured(articles: PublicArticle[], ids: string[]) {
+export function selectFeatured<
+  T extends Pick<PublicArticle, "public_id" | "status" | "access">,
+>(articles: T[], ids: string[]) {
   const available = articles.filter(
     (a) => a.status === "Published" && a.access === "Public",
   );

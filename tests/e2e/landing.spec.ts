@@ -111,7 +111,10 @@ test("platform cards, direct routes and shared navigation", async ({
     const toggle = page.locator(".platform-toggle");
     if (await toggle.isVisible()) await toggle.click();
     const nav = page.getByRole("navigation", { name: "Основные разделы" });
-    await expect(nav.getByRole("link")).toHaveCount(3);
+    await expect(nav.getByRole("link")).toHaveCount(4);
+    await expect(
+      nav.getByRole("link", { name: "Тактические сражения", exact: true }),
+    ).toHaveAttribute("href", "/battle");
     for (const destination of platformSections) {
       const link = nav.getByRole("link", {
         name: destination.title,

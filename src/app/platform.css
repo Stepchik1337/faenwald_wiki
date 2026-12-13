@@ -539,3 +539,11 @@ body:has(.featured-editor[open]) {
     gap: 3px;
   }
 }
+@media (min-width: 1191px) and (max-width: 1350px) {
+  .global-bar .platform-nav a[href="/battle"] > span:not(.action-icon) {
+    display: none;
+  }
+  .global-bar .platform-nav a[href="/battle"] .action-icon {
+    margin: 0;
+  }
+}

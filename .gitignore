@@ -26,3 +26,4 @@ Thumbs.db
 .dev.vars
 .dev.vars.*
 .neon
+/public/battle-runtime/

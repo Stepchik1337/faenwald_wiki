@@ -1,0 +1,15 @@
+{
+  "name": "faenwald-battle-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:uikit": "yarn workspace @hw/faenwald-uikit build",
+    "dev": "yarn build:uikit && yarn workspace @hw/faenwald-battle-prototyp-v2 dev",
+    "build": "yarn build:uikit && yarn workspace @hw/faenwald-battle-prototyp-v2 build",
+    "typecheck": "yarn build:uikit && yarn workspaces foreach -A run typecheck"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "packageManager": "yarn@4.1.1"
+}

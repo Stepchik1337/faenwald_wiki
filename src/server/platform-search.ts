@@ -183,6 +183,13 @@ export function commandsFor(player: Player | null, context: string): Command[] {
           ? "карта"
           : "государства",
     );
+  add(
+    "/battle",
+    "Тактические сражения",
+    "Локальная тренировка для двух сторон",
+    "shield",
+    "тактическая битва боевой прототип гексагональная игра тренировочное сражение",
+  );
   add("/", "Главная", "FAENWALD WPG", "home");
   add(
     "/states/analytics",

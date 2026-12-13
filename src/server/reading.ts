@@ -1,9 +1,9 @@
 import { cache } from "react";
 import { actor } from "./auth";
-import { accessibleArticles } from "./articles";
+import { articleIndex } from "./article-index";
 /** Request-scoped reader. Never call this from public llms endpoints. */
 export const visibleArticles = cache(async function visibleArticles() {
-  return accessibleArticles(undefined, await actor());
+  return articleIndex(await actor());
 });
 export async function editorLinkTargets() {
   return (await visibleArticles()).map((a) => ({

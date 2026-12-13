@@ -45,6 +45,15 @@ export function PlatformNavigation({
           {title}
         </Link>
       ))}
+      <Link
+        href="/battle"
+        title="Тактические сражения"
+        aria-label="Тактические сражения"
+        aria-current={pathname === "/battle" ? "page" : undefined}
+      >
+        <ActionIcon name="shield" />
+        <span>Сражения</span>
+      </Link>
       {profile && (
         <Link
           href="/profile"

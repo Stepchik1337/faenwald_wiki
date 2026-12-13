@@ -1,0 +1,90 @@
+import { test, expect } from "@playwright/test";
+import { readdirSync, readFileSync } from "node:fs";
+
+test("Тренировка загружается локально и сохраняет состояние при смене режима", async ({
+  page,
+  request,
+}, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => {
+    if (response.url().includes("/battle-runtime/") && response.status() >= 400)
+      errors.push(response.url());
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && /hydration|react error/i.test(msg.text()))
+      errors.push(msg.text());
+  });
+  await page.goto("/battle");
+  const game = page.frameLocator('iframe[title="Тактические сражения"]');
+  await expect(game.getByText("Hex grid", { exact: true })).toBeVisible();
+  for (const filename of readdirSync("public/battle-runtime")) {
+    const response = await request.get("/battle-runtime/" + filename);
+    expect(response.ok()).toBe(true);
+    expect(
+      (await response.body()).equals(
+        readFileSync("public/battle-runtime/" + filename),
+      ),
+    ).toBe(true);
+  }
+  const mobile = info.project.name === "mobile";
+  await game.getByText("Units disposition", { exact: true }).click();
+  await expect(game.getByText("Ready", { exact: true })).toBeVisible();
+  await game.getByText("Active battle", { exact: true }).click();
+  const queue = game.getByText("Текущий ход", { exact: true });
+  const sizeList = mobile
+    ? [
+        [390, 844],
+        [844, 390],
+      ]
+    : [
+        [1366, 768],
+        [1920, 1080],
+        [2560, 1440],
+        [1366, 768],
+      ];
+  for (const [width, height] of sizeList) {
+    await page.setViewportSize({ width, height });
+    await expect(queue).toBeInViewport();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            document.documentElement.scrollHeight <= innerHeight + 1,
+        ),
+      )
+      .toBe(true);
+    await page.screenshot({
+      path: info.outputPath("battle-" + width + ".png"),
+    });
+  }
+  await page.getByRole("button", { name: "На весь экран" }).click();
+  const drawer = game.getByRole("button", { name: /^Сценарии/ });
+  await expect(drawer).toContainText("Встречный бой");
+  for (const name of ["Перестрелка", "Стена копий", "Сшибка"]) {
+    await drawer.click();
+    await game.getByRole("button", { name: new RegExp(name) }).click();
+    await expect(drawer).toContainText(name);
+  }
+  if (!mobile) {
+    const attack = game.getByRole("button", { name: "Attack", exact: true });
+    await attack.click();
+    const target = game.locator('polygon[data-cell-key="3,7"][transform]');
+    await expect(target).toHaveCount(2);
+    await target.last().click();
+    await expect(game.locator("main")).toContainText("2 / 3");
+    await expect(game.locator("main")).toContainText("52 ❤️");
+    await expect(game.locator("main")).toContainText("61 📯");
+  }
+  await game.getByRole("button", { name: /End turn/ }).click();
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "На весь экран" }),
+  ).toBeVisible();
+  await expect(drawer).toContainText("Сшибка");
+  await expect(
+    page.getByRole("link", { name: "FAENWALD WPG", exact: true }),
+  ).toBeVisible();
+  expect(errors).toEqual([]);
+});
