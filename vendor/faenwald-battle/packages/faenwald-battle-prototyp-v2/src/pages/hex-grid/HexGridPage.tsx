@@ -1,8 +1,16 @@
-import { useRef, useState } from "react";
+import { hexPoints, HEX_SIZE } from "../../hex/hex-layout";
+import { changeField } from "../../state/battle-state";
+import { useRef, useState, useMemo } from "react";
 import { HexCanvas, type HexCanvasHandle } from "../../hex/HexCanvas";
 import { HexGridLayer } from "../../hex/HexGridLayer";
 import {
   grid,
+  field as current,
+  validField as valid,
+  type Field,
+  frontier,
+  boundsOf,
+  MAX_EXTRA,
   palette,
   standard,
   terrainNames,
@@ -10,20 +18,7 @@ import {
 } from "../../state/grid-state";
 import styles from "./hex-grid-page.module.css";
 
-type Field = { name: string; cells: Terrain[] };
 const storage = "faenwald.fields.v1";
-function valid(field: Field) {
-  return (
-    typeof field?.name === "string" &&
-    field.name.trim().length > 0 &&
-    field.name.length <= 40 &&
-    Array.isArray(field.cells) &&
-    field.cells.length === standard.length &&
-    field.cells.every(
-      (t) => typeof t === "string" && Object.hasOwn(terrainNames, t),
-    )
-  );
-}
 function library(): Field[] {
   try {
     const fields = JSON.parse(localStorage.getItem(storage) ?? "[]");
@@ -31,10 +26,15 @@ function library(): Field[] {
   } catch {}
   return [];
 }
-let draft: Field = { name: "Моё поле", cells: standard };
+let draft = current.value;
 let undo: Field[] = [];
 let redo: Field[] = [];
 export function HexGridPage() {
+  if (draft !== current.value) {
+    draft = current.value;
+    undo = [];
+    redo = [];
+  }
   const [history, updateHistory] = useState({
     back: undo.length,
     forward: redo.length,
@@ -45,20 +45,28 @@ export function HexGridPage() {
   const [brush, setBrush] = useState<Terrain>("path");
   const [status, setStatus] = useState("");
   const [name, setName] = useState(draft.name);
+  const [expand, setExpand] = useState(false);
+  const cells = grid.cells;
+  const edge = useMemo(() => (expand ? frontier(cells) : []), [expand, cells]);
+  const world = useMemo(
+    () => (expand ? boundsOf([...cells, ...edge]) : grid.bounds),
+    [expand, cells, edge],
+  );
   function show(next: Field) {
     updateHistory({ back: undo.length, forward: redo.length });
     draft = next;
-    palette.value = next.cells;
+
     setName(next.name);
     setStatus("Поле применено к тренировке");
   }
   function change(next: Field) {
+    if (!changeField(next)) return;
     undo = [...undo.slice(-99), draft];
     redo = [];
     show(next);
   }
   function save() {
-    const field = { name: name.trim(), cells: palette.value };
+    const field = { ...draft, name: name.trim() };
     if (!valid(field)) {
       setStatus("Введите название поля");
       return;
@@ -85,6 +93,7 @@ export function HexGridPage() {
           JSON.stringify({
             name: draft.name.trim() || "Поле",
             cells: palette.value,
+            extra: draft.extra,
           }),
         ],
         { type: "application/json" },
@@ -105,7 +114,7 @@ export function HexGridPage() {
           value={name}
           onChange={(e) => {
             setName(e.target.value);
-            draft = { ...draft, name: e.target.value };
+            current.value = draft = { ...draft, name: e.target.value };
           }}
         />
         <select
@@ -147,17 +156,31 @@ export function HexGridPage() {
             e.target.value = "";
             if (!f) return;
             try {
-              if (f.size > 10000) throw Error();
+              if (f.size > 65536) throw Error();
               const field = JSON.parse(await f.text());
               if (!valid(field)) throw Error();
-              change({ name: field.name, cells: field.cells });
+              change({
+                name: field.name,
+                cells: field.cells,
+                extra: field.extra,
+              });
             } catch {
-              setStatus("Нужен файл поля 13 × 15 из редактора");
+              setStatus("Проверьте файл поля и связность гексов");
             }
           }}
         />
       </div>
       <div className={styles.tools}>
+        <button
+          aria-pressed={expand}
+          onClick={() => {
+            setExpand(!expand);
+            setStatus("");
+            requestAnimationFrame(() => camera.current?.fit());
+          }}
+        >
+          ＋ Гексы
+        </button>
         {(Object.keys(terrainNames) as Terrain[]).map((t) => (
           <button
             key={t}
@@ -171,6 +194,7 @@ export function HexGridPage() {
         <button
           disabled={!history.back}
           onClick={() => {
+            if (!changeField(undo[undo.length - 1])) return;
             redo.push(draft);
             show(undo.pop()!);
           }}
@@ -180,6 +204,7 @@ export function HexGridPage() {
         <button
           disabled={!history.forward}
           onClick={() => {
+            if (!changeField(redo[redo.length - 1])) return;
             undo.push(draft);
             show(redo.pop()!);
           }}
@@ -192,21 +217,58 @@ export function HexGridPage() {
       <div className={styles.canvas}>
         <HexCanvas
           handleRef={camera}
-          world={grid.bounds}
+          world={world}
+          overview
           onCellClick={(key) => {
+            if (expand && edge.some((c) => c.key === key)) {
+              const extra = draft.extra ?? [];
+              if (extra.length >= MAX_EXTRA) {
+                setStatus("Лимит дополнительных гексов достигнут");
+                return;
+              }
+              change({
+                name,
+                cells: [...draft.cells, brush],
+                extra: [...extra, key],
+              });
+              return;
+            }
             const cells = palette.value.map((t, i) =>
               grid.cells[i].key === key ? brush : t,
             );
             if (cells.some((t, i) => t !== palette.value[i]))
-              change({ name, cells });
+              change({ ...draft, name, cells });
           }}
         >
-          <HexGridLayer />
+          <HexGridLayer>
+            {edge.map((c) => (
+              <g key={c.key} transform={`translate(${c.x} ${c.y})`}>
+                <polygon
+                  className={styles.edge}
+                  data-cell-key={c.key}
+                  data-add={c.key}
+                  points={hexPoints(HEX_SIZE - 3)}
+                />
+                <text
+                  pointerEvents="none"
+                  textAnchor="middle"
+                  y={10}
+                  fontSize={34}
+                  fill="#eed39a"
+                >
+                  +
+                </text>
+              </g>
+            ))}
+          </HexGridLayer>
         </HexCanvas>
       </div>
       <small role="status">
-        {status ||
-          "13 × 15 · Выберите местность и нажмите на гекс. Перетаскивайте поле для обзора."}
+        {cells.length} гекс. ·{" "}
+        {expand
+          ? "Нажмите + на краю поля. Новый гекс получит выбранную местность."
+          : "Выберите местность и нажмите на гекс."}{" "}
+        {status}
       </small>
     </div>
   );

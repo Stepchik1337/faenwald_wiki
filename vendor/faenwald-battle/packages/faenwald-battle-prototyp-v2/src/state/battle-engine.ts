@@ -1,5 +1,5 @@
 import { cellKey, frontDirections, neighborCell } from "../hex/hex-layout";
-import { cellOf } from "./grid-state";
+import { geometry, standardBoard } from "./grid-state";
 import { SCENARIOS, type BattleUnit } from "./scenario-state";
 import { attackStrategyFor, type AttackKind } from "./attack-strategies";
 
@@ -84,21 +84,25 @@ export function actor(s: BattleState) {
 function fighter(s: BattleState, id: string) {
   return s.units.find((u) => u.id === id)!;
 }
-export function destinations(s: BattleState, id: string) {
+export function destinations(
+  s: BattleState,
+  id: string,
+  cells = standardBoard,
+) {
   const u = fighter(s, id);
-  const { col, row } = cellOf(u.cell)!;
+  const { col, row } = geometry(u.cell);
   return frontDirections(u.facing).flatMap((direction) => {
     const step = neighborCell(col, row, direction);
     if (!step) return [];
     const key = cellKey(step.col, step.row);
-    return cellOf(key) && !s.units.some((v) => v.cell === key)
+    return cells.has(key) && !s.units.some((v) => v.cell === key)
       ? [{ key, direction }]
       : [];
   });
 }
 export function targetsForUnit(s: BattleState, id: string) {
   const u = fighter(s, id);
-  const { col, row } = cellOf(u.cell)!;
+  const { col, row } = geometry(u.cell);
   return attackStrategyFor(u.kind).targets({
     col,
     row,
@@ -159,6 +163,7 @@ function advance(s: BattleState) {
 export function applyCommand(
   before: BattleState,
   c: BattleCommand,
+  cells = standardBoard,
 ): BattleState {
   if (
     c.battleId !== before.battleId ||
@@ -175,7 +180,8 @@ export function applyCommand(
   if (!reaction && !u.left && a.type !== "endTurn") return before;
   switch (a.type) {
     case "move":
-      if (!destinations(s, u.id).some((t) => t.key === a.key)) return before;
+      if (!destinations(s, u.id, cells).some((t) => t.key === a.key))
+        return before;
       if (interrupt(s, "leave", ["melee", "canopy"])) s.heldMove = a.key;
       else step(s, a.key);
       break;

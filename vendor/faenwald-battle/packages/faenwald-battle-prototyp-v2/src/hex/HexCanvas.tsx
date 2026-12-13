@@ -85,12 +85,13 @@ type HexCanvasProps = {
   onCellClick?: (key: string) => void;
   onCellHover?: (key: string | null) => void;
   world: Bounds;
+  overview?:boolean;
 };
 
 // The SVG carries no `viewBox`, so one user unit is one CSS pixel and the whole
 // pan/zoom lives in a single group transform. Screen and world coordinates then
 // differ by nothing but that transform, which keeps the wheel math short.
-function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: HexCanvasProps) {
+function HexCanvas({ children, handleRef, onCellClick, onCellHover, world,overview=false }: HexCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   // `origin` is where the gesture started and never moves; `x`/`y` follow the
   // pointer so each move can apply its own delta. `vx`/`vy` are what the release
@@ -166,7 +167,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
     }
 
     const k = clamp(
-      Math.min(rect.width / world.width, rect.height / world.height) * FIT_PADDING * FIT_ZOOM,
+      Math.min(rect.width / world.width, rect.height / world.height) * FIT_PADDING * (overview?1:FIT_ZOOM),
       MIN_SCALE,
       MAX_SCALE,
     );
@@ -176,7 +177,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
       x: (rect.width - world.width * k) / 2 - world.x * k,
       y: (rect.height - world.height * k) / 2 - world.y * k,
     });
-  }, [stopTravel, world]);
+  }, [stopTravel, world,overview]);
 
   // Slides the view to a world point over `CENTER_MS`, on a curve that leaves
   // quickly and arrives gently. The travel runs on its own frames rather than a

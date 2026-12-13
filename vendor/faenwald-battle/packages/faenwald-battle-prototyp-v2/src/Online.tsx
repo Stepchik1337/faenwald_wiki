@@ -13,11 +13,12 @@ import {
 import { receiveBattle } from "./state/battle-state";
 import { SCENARIOS, selectedScenario } from "./state/scenario-state";
 import { ActiveBattlePage } from "./pages/active-battle/ActiveBattlePage";
+import { RecentRooms } from "./RecentRooms";
 import styles from "./app.module.css";
 
 export function Online() {
   useSignals();
-  const [rooms, setRooms] = useState<string[]>([]);
+
   const [code, setCode] = useState(network === "new" ? "" : network!);
   const [scenario, setScenario] = useState(SCENARIOS[0].id);
   const [side, setSide] = useState<"blue" | "red">("blue");
@@ -27,15 +28,13 @@ export function Online() {
   const r = snapshot.value;
   useEffect(() => {
     if (joined) return connect(network!, receiveBattle);
-    if (network === "new")
-      request({ type: "list" })
-        .then((d) => setRooms(d.rooms))
-        .catch((e) => (message.value = e.message));
-    else
+    if (network !== "new")
       request({ type: "sync", room: network! })
         .then((data) => {
-          if (data.status === "closed") message.value = "Комната закрыта";
-          else setJoined(true);
+          if (data.status === "closed") {
+            receiveBattle(data);
+            snapshot.value = data;
+          } else setJoined(true);
         })
         .catch(
           (e) =>
@@ -50,7 +49,10 @@ export function Online() {
       const data = await request(
         create
           ? { type: "create", scenario, side }
-          : { type: "join", room: code.trim() },
+          : {
+              type: "join",
+              room: code.trim().split("room=").pop()!.split(/[&#]/)[0],
+            },
       );
       if (data.room !== network)
         window.parent.location.href = "/battle?room=" + data.room;
@@ -62,61 +64,59 @@ export function Online() {
   }
   if (!r)
     return (
-      <div className={styles.lobby}>
-        <h2>Сетевая игра</h2>
-        {joined ? (
-          <p>{message.value || "Подключение…"}</p>
-        ) : (
-          <>
-            {network === "new" && (
-              <>
-                <select
-                  aria-label="Сценарий"
-                  value={scenario}
-                  onChange={(e) => setScenario(e.target.value)}
-                >
-                  {SCENARIOS.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="Сторона"
-                  value={side}
-                  onChange={(e) =>
-                    setSide(e.target.value === "red" ? "red" : "blue")
-                  }
-                >
-                  <option value="blue">Синие</option>
-                  <option value="red">Красные</option>
-                </select>
-                <button disabled={busy} onClick={() => enter(true)}>
-                  Создать комнату
-                </button>
-              </>
-            )}
-            <input
-              aria-label="Код комнаты"
-              placeholder="Код комнаты"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <button disabled={busy || !code} onClick={() => enter(false)}>
-              Занять свободную сторону
-            </button>
-            <p role="status">{message.value}</p>
-            <a href="/login" target="_blank" rel="noreferrer">
-              Войти в аккаунт в новой вкладке
-            </a>
-            {rooms.length > 0 && <h3>Недавние комнаты</h3>}
-            {rooms.map((id) => (
-              <a target="_parent" href={"/battle?room=" + id} key={id}>
-                {id}
+      <div className={styles.hall}>
+        <section className={styles.lobby}>
+          <h2>{network === "new" ? "Новая комната" : "Приглашение"}</h2>
+          {joined ? (
+            <p>{message.value || "Подключение…"}</p>
+          ) : (
+            <>
+              {network === "new" && (
+                <>
+                  <select
+                    aria-label="Сценарий"
+                    value={scenario}
+                    onChange={(e) => setScenario(e.target.value)}
+                  >
+                    {SCENARIOS.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Сторона"
+                    value={side}
+                    onChange={(e) =>
+                      setSide(e.target.value === "red" ? "red" : "blue")
+                    }
+                  >
+                    <option value="blue">Синие</option>
+                    <option value="red">Красные</option>
+                  </select>
+                  <button disabled={busy} onClick={() => enter(true)}>
+                    Создать комнату
+                  </button>
+                </>
+              )}
+              <h3>Войти по приглашению</h3>
+              <input
+                aria-label="Код комнаты"
+                placeholder="Код или ссылка на комнату"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+              <button disabled={busy || !code} onClick={() => enter(false)}>
+                Занять свободную сторону
+              </button>
+              <p role="status">{message.value}</p>
+              <a href="/login" target="_blank" rel="noreferrer">
+                Войти в аккаунт в новой вкладке
               </a>
-            ))}
-          </>
-        )}
+            </>
+          )}
+        </section>
+        {network === "new" && <RecentRooms />}
       </div>
     );
   const other = r.side === "blue" ? "red" : "blue";
@@ -196,6 +196,9 @@ export function Online() {
             Закрыть комнату
           </button>
         )}
+        <a href="/battle?room=new" target="_parent">
+          Лобби сражений
+        </a>
         <form method="dialog">
           <button>Вернуться</button>
         </form>

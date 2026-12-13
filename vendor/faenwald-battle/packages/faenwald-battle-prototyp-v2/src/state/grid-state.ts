@@ -1,12 +1,19 @@
 import { computed, signal } from "@preact/signals-react";
-import { buildGrid, cellKey, type HexCell } from "../hex/hex-layout";
+import {
+  buildGrid,
+  cellKey,
+  hexCenter,
+  HEX_SIZE,
+  neighborCell,
+  type HexCell,
+} from "../hex/hex-layout";
 
 type Terrain = "plain" | "path" | "arcane" | "hills" | "crag";
 
 const COLS = 13;
 const ROWS = 15;
 
-const grid = buildGrid(COLS, ROWS);
+const base = buildGrid(COLS, ROWS);
 
 // Hand-placed blobs. The example grid is static, so the terrain map is built
 // once instead of living in a signal.
@@ -98,13 +105,100 @@ export const terrainNames = {
   hills: "Предгорье",
   crag: "Холм",
 };
-export const standard = grid.cells.map(
+export const standard = base.cells.map(
   (cell) => terrainByKey.get(cell.key) ?? "plain",
 );
-export const palette = signal<Terrain[]>(standard);
-const index = new Map(grid.cells.map((cell, i) => [cell.key, i]));
-
-const cellByKey = new Map(grid.cells.map((cell) => [cell.key, cell]));
+export type Field = { name: string; cells: Terrain[]; extra?: string[] };
+export const field = signal<Field>({ name: "Моё поле", cells: standard });
+export const palette = computed(() => field.value.cells);
+export const MAX_EXTRA = 1000;
+const original = new Set(base.cells.map((c) => c.key));
+export function neighbours(col: number, row: number) {
+  return [30, 90, 150, 210, 270, 330].map((dir) => {
+    const pos = neighborCell(col, row, dir)!;
+    return cellKey(pos.col, pos.row);
+  });
+}
+export function geometry(key: string): HexCell {
+  const [col, row] = key.split(",").map(Number);
+  return { key, col, row, ...hexCenter(col, row, HEX_SIZE) };
+}
+export function validField(f: Field) {
+  if (
+    !f ||
+    Object.keys(f).some((k) => !["name", "cells", "extra"].includes(k)) ||
+    typeof f.name !== "string" ||
+    !f.name.trim() ||
+    f.name.length > 40 ||
+    (f.extra !== undefined && !Array.isArray(f.extra))
+  )
+    return false;
+  const added = f.extra ?? [];
+  if (
+    added.length > MAX_EXTRA ||
+    !Array.isArray(f.cells) ||
+    f.cells.length !== standard.length + added.length ||
+    !f.cells.every(
+      (t) => typeof t === "string" && Object.hasOwn(terrainNames, t),
+    )
+  )
+    return false;
+  const seen = new Set(original);
+  for (const key of added) {
+    if (typeof key !== "string" || key.length > 12 || seen.has(key))
+      return false;
+    const { col, row } = geometry(key);
+    if (
+      !Number.isInteger(col) ||
+      !Number.isInteger(row) ||
+      cellKey(col, row) !== key ||
+      !neighbours(col, row).some((k) => seen.has(k))
+    )
+      return false;
+    seen.add(key);
+  }
+  return true;
+}
+export function frontier(cells: HexCell[]) {
+  const keys = new Set(cells.map((c) => c.key)),
+    edge = new Set<string>();
+  for (const c of cells)
+    for (const k of neighbours(c.col, c.row)) if (!keys.has(k)) edge.add(k);
+  return [...edge].map(geometry);
+}
+export function boundsOf(cells: HexCell[]) {
+  const xs = cells.map((c) => c.x),
+    ys = cells.map((c) => c.y);
+  const x = Math.min(...xs) - HEX_SIZE,
+    y = Math.min(...ys) - HEX_SIZE;
+  return {
+    x,
+    y,
+    width: Math.max(...xs) + HEX_SIZE - x,
+    height: Math.max(...ys) + HEX_SIZE - y,
+  };
+}
+const extras = computed(() => field.value.extra);
+const layout = computed(() => {
+  const cells = extras.value?.length
+    ? [...base.cells, ...extras.value.map(geometry)]
+    : base.cells;
+  return {
+    cells,
+    bounds: cells === base.cells ? base.bounds : boundsOf(cells),
+    index: new Map(cells.map((c, i) => [c.key, i])),
+  };
+});
+export const board = computed(() => new Set(layout.value.index.keys()));
+export const standardBoard: ReadonlySet<string> = original;
+const grid = {
+  get cells() {
+    return layout.value.cells;
+  },
+  get bounds() {
+    return layout.value.bounds;
+  },
+};
 
 const selectedKey = signal<string | null>(null);
 
@@ -145,11 +239,11 @@ function buildTerrainMap(): Map<string, Terrain> {
 }
 
 function cellOf(key: string): HexCell | null {
-  return cellByKey.get(key) ?? null;
+  return grid.cells[layout.value.index.get(key) ?? -1] ?? null;
 }
 
 function terrainOf(key: string): Terrain {
-  return palette.value[index.get(key) ?? -1] ?? "plain";
+  return palette.value[layout.value.index.get(key) ?? -1] ?? "plain";
 }
 
 function selectCell(key: string): void {

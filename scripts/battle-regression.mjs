@@ -1,3 +1,8 @@
+import {
+  standard,
+  standardBoard,
+  validField,
+} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/grid-state.ts";
 import assert from "node:assert/strict";
 import {
   actor,
@@ -106,3 +111,37 @@ assert.throws(() => decodeBattle(" ".repeat(2097153)));
 console.log(
   "Battle replay, interruptions, stale timers and invalid imports passed",
 );
+
+{
+  const field = {
+    name: "Север",
+    extra: ["0,-1", "1,-2"],
+    cells: [...standard, "path", "plain"],
+  };
+  assert.ok(validField(field));
+  for (const extra of [
+    ["0,-1", "0,-1"],
+    ["0,-1", "9,-9"],
+    ["0,0", "0,-1"],
+  ])
+    assert.ok(!validField({ ...field, extra }));
+  const state = initialBattle("melee-lock", "field-test");
+  const json = encodeBattle(state, [], field);
+  assert.deepEqual(decodeBattle(json).field, field);
+  assert.throws(() => decodeBattle(json.replace("1,-2", "9,-9")));
+  assert.throws(() =>
+    decodeBattle(JSON.stringify({ version: 2, state, commands: [] })),
+  );
+  const unit = state.units.find((u) => u.id === actor(state));
+  unit.cell = "0,0";
+  unit.facing = 0;
+  const move = cmd(state, { type: "move", key: "0,-1" });
+  assert.equal(applyCommand(state, move), state);
+  const next = applyCommand(
+    state,
+    move,
+    new Set([...standardBoard, ...field.extra]),
+  );
+  assert.equal(next.units.find((u) => u.id === unit.id).cell, "0,-1");
+  assert.equal(applyCommand(state, move), state);
+}

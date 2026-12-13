@@ -288,3 +288,41 @@ test("Урок и собственное поле тренировки", async (
   await expect(game.getByText("Текущий ход")).toBeVisible();
   await expect.poll(terrain).toBe("arcane");
 });
+
+test("Расширение поля, отмена и повторная загрузка", async ({ page }, info) => {
+  await page.goto("/battle");
+  const game = page.frameLocator("iframe");
+  const button = (name: string) =>
+    game.getByRole("button", { name, exact: true });
+  await game.getByText("Поле", { exact: true }).click();
+  await button("Новое").click();
+  await button("Дорога").click();
+  await button("＋ Гексы").click();
+  const add = (key: string) => game.locator('[data-add="' + key + '"]');
+  const tile = (key: string) =>
+    game.locator('polygon[data-cell-key="' + key + '"][data-terrain]');
+  await expect(add("0,-1")).toBeInViewport();
+  await add("0,-1").click();
+  await expect(tile("0,-1")).toHaveAttribute("data-terrain", "path");
+  await add("1,-2").click();
+  await expect(tile("1,-2")).toHaveCount(1);
+  await button("Отменить").click();
+  await expect(tile("1,-2")).toHaveCount(0);
+  await button("Повторить").click();
+  await expect(tile("1,-2")).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath("battle-extended.png") });
+  await button("Сохранить").click();
+  const dl = page.waitForEvent("download");
+  await button("Скачать").click();
+  const file = await (await dl).path();
+  await page.reload();
+  await game.getByText("Поле", { exact: true }).click();
+  await game.getByLabel("Мои поля").selectOption("0");
+  await expect(tile("1,-2")).toHaveCount(1);
+  await button("Исходное").click();
+  await expect(tile("1,-2")).toHaveCount(0);
+  await game.locator("input[type=file]").setInputFiles(file);
+  await expect(tile("1,-2")).toHaveCount(1);
+  await game.getByText("К бою →").click();
+  await expect(tile("0,-1")).toHaveAttribute("data-terrain", "path");
+});
