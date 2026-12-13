@@ -98,6 +98,8 @@ export async function battleGateway(request, env, identity) {
         "lobby",
         "chat",
         "messages",
+        "watch",
+        "visibility",
       ].includes(input.type)
     )
       return fail("Версия протокола");
@@ -183,13 +185,15 @@ export async function battleGateway(request, env, identity) {
     input.type !== "create" &&
     !keys(
       input,
-      input.type === "chat"
-        ? "room text type v"
-        : input.type === "draft"
-          ? "army ready revision room type v"
-          : input.type === "command"
-            ? "command op room type v"
-            : "room type v",
+      input.type === "visibility"
+        ? "enabled room type v"
+        : input.type === "chat"
+          ? "room text type v"
+          : input.type === "draft"
+            ? "army ready revision room type v"
+            : input.type === "command"
+              ? "command op room type v"
+              : "room type v",
     )
   )
     return fail("Лишние поля");
@@ -337,6 +341,41 @@ export class BattleRoomDO {
       r.status = r.muster ? "deploying" : "active";
       changed = true;
     }
+    if (type === "watch") {
+      if (!r.watch || r.status !== "active" || !r.state.units.length)
+        return { code: 403, error: "Наблюдение недоступно" };
+      const s = r.state;
+      return {
+        round: s.round,
+        revision: s.revision,
+        field: r.muster?.field ?? s.system?.field ?? null,
+        units: s.units
+          .filter((u) => s.system?.flags[u.id]?.status !== "dead")
+          .map((u) => ({
+            cell: u.cell,
+            title: u.title,
+            side: u.side,
+            facing: u.facing,
+            health: u.stats.health,
+            morale: u.stats.morale,
+          })),
+        log: s.system?.log ?? this.db.get("watch-log") ?? [],
+      };
+    }
+    if (type === "visibility") {
+      if (
+        !side ||
+        user.id !== r.owner ||
+        typeof input.enabled !== "boolean" ||
+        r.status !== "active"
+      )
+        return {
+          code: 403,
+          error: "Изменять доступ может создатель активной комнаты",
+        };
+      r.watch = input.enabled;
+      changed = true;
+    }
     if (!side)
       return { code: 403, error: "Свободного места нет или доступ закрыт" };
     if (type === "chat" || type === "messages") {
@@ -443,6 +482,29 @@ export class BattleRoomDO {
             this.db.put("rev:" + next.revision, op);
             r.state = next;
             r.last = command;
+            if (!next.system) {
+              const labels = {
+                endTurn: "Конец хода",
+                rotate: "Поворот",
+                move: "Движение",
+                attack: "Атака",
+                opportunity: "Оппортун",
+                pass: "Пропуск",
+                accelerate: "Ускорение",
+              };
+              const who = state.units.find(
+                (u) => u.id === command.actorId,
+              )?.title;
+              this.db.put("watch-log", [
+                "№ " +
+                  next.revision +
+                  " · " +
+                  who +
+                  " · " +
+                  (labels[command.action.type] ?? "Приказ"),
+                ...(this.db.get("watch-log") ?? []).slice(0, 19),
+              ]);
+            }
             changed = true;
           }
         }
@@ -470,6 +532,7 @@ export class BattleRoomDO {
       side,
       players,
       owner: r.owner === user.id,
+      watch: !!r.watch,
       status: r.status,
       state: r.state,
       privateEdit,

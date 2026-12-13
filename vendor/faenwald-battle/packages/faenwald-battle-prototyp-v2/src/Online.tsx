@@ -1,3 +1,4 @@
+import { Watch, Permission } from "./Watch";
 import { RoomChat } from "./RoomChat";
 import { Muster, choices, roomTitle } from "./Muster";
 import { budgets, encodeField, zone, openTile } from "./state/muster";
@@ -187,6 +188,7 @@ export function Online() {
               <button disabled={busy || !code} onClick={() => enter(false)}>
                 Занять свободную сторону
               </button>
+              {network !== "new" && network && <Watch room={network} />}
               <p role="status">{message.value}</p>
               <a href="/login" target="_blank" rel="noreferrer">
                 Войти в аккаунт в новой вкладке
@@ -266,6 +268,9 @@ export function Online() {
         >
           Копировать приглашение
         </button>
+        {r.owner && r.status === "active" && (
+          <Permission room={r.room} enabled={!!r.watch} />
+        )}{" "}
         {r.owner && r.status !== "closed" && (
           <button
             onClick={async () => {

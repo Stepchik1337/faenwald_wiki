@@ -10,6 +10,7 @@ export type Snapshot = {
   rules: 1 | 2;
   side: Side;
   owner: boolean;
+  watch?: boolean;
   status: "waiting" | "deploying" | "active" | "closed";
   mode?: Pick<Personal, "field" | "gold">;
   draft?: Omit<Personal, "field" | "gold">;
@@ -20,6 +21,8 @@ export type Snapshot = {
   error?: string;
 };
 type RequestBody =
+  | { type: "watch"; room: string }
+  | { type: "visibility"; room: string; enabled: boolean }
   | {
       type: "create";
       scenario: string;

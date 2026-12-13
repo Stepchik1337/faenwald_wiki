@@ -80,6 +80,40 @@ test("BTL-03 · две стороны и атомарные приказы", asy
     expect((await api(a, "chat", { text: "тест" })).posted).toBe(true);
   expect((await api(a, "chat", { text: "предел" })).code).toBe(429);
   expect((await api(a, "sync")).state).toEqual(initial);
+
+  expect((await api(c, "watch")).code).toBe(403);
+  expect((await api(b, "visibility", { enabled: true })).code).toBe(403);
+  await ga.getByRole("button", { name: /^Комната / }).click();
+  a.once("dialog", (d) => d.accept());
+  await ga.getByText("Разрешить наблюдение", { exact: true }).click();
+  await expect(
+    ga.getByText("Закрыть наблюдение", { exact: true }),
+  ).toBeVisible();
+  await ga.getByText("Вернуться", { exact: true }).click();
+  const watch = await api(c, "watch");
+  expect(watch.units.length).toBe(initial.units.length);
+  expect(Object.keys(watch).sort()).toEqual([
+    "field",
+    "log",
+    "revision",
+    "round",
+    "units",
+  ]);
+  expect((await api(c, "messages")).code).toBe(403);
+  await c.goto(a.url());
+  const gc = c.frameLocator("iframe");
+  await gc.getByText("Наблюдать", { exact: true }).click();
+  await expect(gc.getByText(/Наблюдение · Раунд/)).toBeVisible();
+  await c.screenshot({ path: info.outputPath("watch.png") });
+  expect(
+    (await api(c, "command", { op: randomUUID(), command: {} })).code,
+  ).toBe(403);
+  await api(a, "visibility", { enabled: false });
+  await gc.getByText("Обновить наблюдение", { exact: true }).click();
+  await expect(
+    gc.getByText("Наблюдение недоступно", { exact: true }),
+  ).toBeVisible();
+  expect((await api(a, "sync")).state).toEqual(initial);
   const packet = (action: object, state = initial) => ({
     op: randomUUID(),
     command: {
@@ -219,6 +253,8 @@ test("Сбор войска · частные составы, возврат, п
   await expect(
     blue.getByRole("button", { name: /Тяжёлая кавалерия/ }),
   ).toBeDisabled();
+  expect((await api(a, "visibility", { enabled: true })).code).toBe(403);
+  expect((await api(b, "watch")).code).toBe(403);
   await blue.getByLabel("Поиск отряда").fill("копейщик");
   await blue.getByLabel("Род войск").selectOption("spear");
   await expect(
