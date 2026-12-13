@@ -206,13 +206,11 @@ test("HT-01 · альфа всех выходов дороги после рас
     cells: keys.map((k) => (roads.has(k) ? "path" : "plain")),
     extra: keys.slice(195),
   };
-  await game
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "masks.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(field)),
-    });
+  await game.locator("input[type=file]").setInputFiles({
+    name: "masks.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(field)),
+  });
   await expect(game.locator("[data-tile]")).toHaveCount(1024);
   const overlays = game.locator("[data-overlay]");
   await expect
@@ -255,4 +253,68 @@ test("HT-01 · альфа всех выходов дороги после рас
     return failed;
   });
   expect(bad).toEqual([]);
+});
+
+test("HT-02 · берег и опушка обновляются при рисовании без сетки", async ({
+  page,
+}, info) => {
+  await page.goto("/battle");
+  const game = page.frameLocator("iframe");
+  const button = (name: string) =>
+    game.getByRole("button", { name, exact: true });
+  const cell = (key: string) =>
+    game.locator('polygon[data-cell-key="' + key + '"][data-terrain]');
+  await game.getByText("Поле", { exact: true }).click();
+  await button("Новое").click();
+  const grid = game.getByLabel("Настройки сетки");
+  await grid.click();
+  await game.getByRole("checkbox", { name: "Сетка" }).uncheck();
+  await grid.click();
+  await button("Вода").click();
+  await cell("6,7").click();
+  const coast = game.locator("[data-shore]");
+  await expect(coast).toHaveAttribute("data-shore", "6");
+  const boundary = coast.locator("path").first();
+  const lake = await boundary.getAttribute("d");
+  await cell("7,7").click();
+  await expect(coast).toHaveAttribute("data-shore", "10");
+  await button("Отменить").click();
+  await expect(boundary).toHaveAttribute("d", lake!);
+  await button("Лес").click();
+  await cell("5,7").click();
+  await expect(game.locator("[data-fringe]")).toHaveCount(1);
+  await button("Отменить").click();
+  await expect(game.locator("[data-fringe]")).toHaveCount(0);
+  await game
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "valley.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ name: "Долина", cells: valley })),
+    });
+  await expect(game.locator('[data-ready="yes"]')).toHaveCount(195);
+  await expect(game.locator("[data-fringe]")).toHaveCount(1);
+  await expect(game.locator("[data-overlay]")).not.toHaveCount(0);
+  await page.mouse.move(5, 5);
+  await page.screenshot({
+    path: info.outputPath("ht02.png"),
+    animations: "disabled",
+    scale: "css",
+  });
+  const center = cell("6,7");
+  const width = (await center.boundingBox())!.width;
+  if (await button("Приблизить").isVisible()) {
+    await button("Приблизить").click();
+    await button("Приблизить").click();
+  } else {
+    await center.hover();
+    await page.mouse.wheel(0, -480);
+  }
+  await expect.poll(async () => (await center.boundingBox())!.width).toBeGreaterThan(width);
+  await page.mouse.move(5, 5);
+  await page.screenshot({
+    path: info.outputPath("ht02-detail.png"),
+    animations: "disabled",
+    scale: "css",
+  });
 });

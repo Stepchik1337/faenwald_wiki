@@ -49,3 +49,45 @@ it("HT-01 · 64 маски и симметрия на чётных, нечётн
     }
   }
 });
+
+import {
+  forestEdge,
+  shoreline,
+} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/hex/biomes";
+import { geometry } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/grid-state";
+
+it("HT-02 · берег замыкается вокруг острова даже при пересечении нуля", () => {
+  for (const y of [-3, -2, -1, 0, 1, 2]) {
+    const ring = neighbours(0, y),
+      center = "0," + y;
+    const cells = [center, ...ring].map(geometry);
+    const island = shoreline(cells, (k) => (k === center ? "plain" : "water"));
+    expect(island.edges).toBe(6);
+    expect(island.water.match(/Z/g)).toHaveLength(2);
+    expect(island.rim.match(/Q/g)).toHaveLength(6);
+    expect(shoreline(cells, () => "water").rim).toBe("");
+    expect(shoreline(cells, () => "plain").water).toBe("");
+    for (let mask = 0; mask < 64; mask++) {
+      const wet = new Set([center, ...ring.filter((_, i) => mask & (1 << i))]);
+      const result = shoreline(cells, (k) => (wet.has(k) ? "water" : "plain"));
+      const edges = ring.reduce(
+        (n, k, i) =>
+          n +
+          Number(!wet.has(k)) +
+          Number(wet.has(k) !== wet.has(ring[(i + 1) % 6])),
+        0,
+      );
+      expect(result.edges).toBe(edges);
+      expect(result.water.match(/Z/g)).toHaveLength(1);
+    }
+  }
+});
+it("HT-02 · опушка только на границе с открытой местностью", () => {
+  const cells = ["0,-1", "1,-1"].map(geometry);
+  for (const t of ["water", "path", "forest", "arcane"] as const)
+    expect(forestEdge(cells, (k) => (k === "0,-1" ? "forest" : t))).toBe("");
+  const draw = () =>
+    forestEdge(cells, (k) => (k === "0,-1" ? "forest" : "plain"));
+  expect(draw()).toContain("Q");
+  expect(draw()).toBe(draw());
+});

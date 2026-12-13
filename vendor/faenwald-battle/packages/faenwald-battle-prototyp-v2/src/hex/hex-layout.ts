@@ -150,7 +150,8 @@ function cornerOf(center: { x: number; y: number }, index: number): { x: number;
 // copies agree only up to floating-point noise. No two distinct corners are
 // closer than 20px, so the rounding cannot fuse two of them into one.
 function cornerKey(point: { x: number; y: number }): string {
-  return `${point.x.toFixed(1)},${point.y.toFixed(1)}`;
+  // Integer keys keep −0.0 and 0.0 on the same loop across the origin.
+  return `${Math.round(point.x * 10)},${Math.round(point.y * 10)}`;
 }
 
 type OutlineEdge = {
@@ -169,7 +170,10 @@ type OutlineEdge = {
 // Every edge is taken clockwise around its own hex, which is what makes the
 // chaining work — the corner one edge ends on is the corner the next one starts
 // from, and each corner on the outline has exactly one edge leaving it.
-function hexRegionOutline(cells: Array<{ col: number; row: number }>): string[] {
+function hexRegionOutline(
+  cells: Array<{ col: number; row: number }>,
+  format: (points: Point[]) => string = outlinePath,
+): string[] {
   const inside = new Set(cells.map((cell) => cellKey(cell.col, cell.row)));
   const leaving = new Map<string, OutlineEdge[]>();
 
@@ -214,7 +218,7 @@ function hexRegionOutline(cells: Array<{ col: number; row: number }>): string[] 
         edges = leaving.get(cornerKey(edge.to));
       }
 
-      loops.push(outlinePath(points));
+      loops.push(format(points));
     }
   }
 
