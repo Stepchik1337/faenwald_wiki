@@ -1,0 +1,77 @@
+name: Training diagnostics
+on:
+  push:
+    branches: [ops/f08-preflight]
+    paths: [.github/workflows/battle-debug.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile]
+    env:
+      TURSO_DATABASE_URL: file:./.local-db.sqlite
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: local-browser-test-fixture
+      LOCAL_E2E: '1'
+      E2E_ORDINARY: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: 8e62daf0ac8e920a6012da574639ed8e474e2206
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - if: matrix.project == 'chromium'
+        run: npm run battle:check && npm test && npm run typecheck
+      - run: npx playwright install chromium
+      - run: npm run db:migrate && npm run admin:local && npm run db:seed
+      - run: ORDINARY_LOGIN=admin@faenwald.local npm run admin:ordinary
+      - run: npm run build
+      - name: Run browser scenarios
+        run: |
+          echo "::add-mask::$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          export E2E_ADMIN_EMAIL="$(sed -n 's/^Email: //p' .local-credentials.txt)"
+          export E2E_ADMIN_PASSWORD="$(sed -n 's/^Password: //p' .local-credentials.txt)"
+          npm run start > /tmp/featured-server.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3000/states -o /dev/null; then break; fi
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import {chromium,devices} from 'playwright'
+          const b=await chromium.launch()
+          const p=await b.newPage(devices['Pixel 7'])
+          const log=x=>console.log("::warning::"+String(x).replaceAll("\n"," ").slice(0,600))
+          p.on("pageerror",e=>log(e.stack))
+          p.on("console",m=>{if(m.type()==="error")log(m.text())})
+          p.on("response",r=>{if(r.url().includes("battle-runtime"))log([r.url(),r.status()])})
+          await p.goto("http://localhost:3000/battle")
+          for(const ms of [500,4000]){
+            await p.waitForTimeout(ms)
+            for(const f of p.frames())log(await f.locator("body").innerText({timeout:2000}))
+          }
+          await b.close()
+          JS
+      - if: always() && matrix.project == 'chromium'
+        uses: actions/upload-artifact@v6
+        with:
+          name: battle-layouts
+          path: |
+            test-results/**/stability-*.png
+            test-results/**/orders-*.png
+            test-results/**/reforms-*.png
+            test-results/**/effects-*.png
+            test-results/**/reports-*.png
+            test-results/**/office-*.png
+            test-results/**/ux04-*.png
+            test-results/**/atlas-*.png
+            test-results/**/battle-*.png
+          if-no-files-found: warn
