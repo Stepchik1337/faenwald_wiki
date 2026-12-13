@@ -1,4 +1,6 @@
 export const auditEvents = {
+  "battle.draft": "Черновик боевой конституции",
+  "battle.publish": "Публикация боевой конституции",
   "wiki.featured": "Изменение подборки главной страницы",
   "effect.economy.rule": "Настройка влияния на экономику",
   "effect.grant": "Выдача модификатора",

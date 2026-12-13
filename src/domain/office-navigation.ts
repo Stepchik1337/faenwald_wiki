@@ -82,6 +82,12 @@ export function officeNavigation(actor: Account): OfficeGroup[] {
       label: "Игровые механики",
       links: [
         ...entry(
+          !actor.suspended && actor.roles.includes("SUPERADMIN"),
+          "/manage/battle-rules",
+          "Боевая конституция",
+          "shield",
+        ),
+        ...entry(
           can("reforms.manage"),
           "/manage/reforms",
           "Реформы и эффекты",

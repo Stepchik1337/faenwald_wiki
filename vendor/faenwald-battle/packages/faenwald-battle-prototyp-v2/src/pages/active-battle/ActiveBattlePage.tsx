@@ -20,7 +20,7 @@ import { MoveTargetLayer } from "../../hex/MoveTargetLayer";
 import { ProjectileLayer } from "../../hex/ProjectileLayer";
 import { ChatPanel } from "../../session/ChatPanel";
 import {
-  ACCELERATE_MORALE_COST,
+  ACCELERATE_MORALE_COST,view,canTurn,
   PUNCH_IMPACT_MS,
   PUNCH_MS,
   SHOT_MS,
@@ -146,7 +146,7 @@ function ActiveBattlePage() {
   // while the window stands is reading the unit that is about to be hit.
   const selected = selectedUnit.value;
   const commandable =
-    allowed.value && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
+    allowed.value && !view.value.system?.result && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
 
   // Accelerate is the one order that is asked about before it is carried out: it
   // spends morale, and morale does not come back the way an armed move does. The
@@ -277,7 +277,7 @@ function ActiveBattlePage() {
               accelerateDisabled={!canAccelerate.value}
               attackLabel={selectedAttack.value?.label}
               attacking={attackingUnitId.value === selected.id}
-              canAttack={canAttack.value}
+              canRotate={canTurn(selected.id)} canAttack={canAttack.value}
               coneShown={showCanopyCone.value}
               disabled={!commanding}
               modifiers={modifiersOf(selected.id)}
@@ -349,21 +349,21 @@ function AccelerateDialog({
           <AlertDialog.Popup>
             <AlertDialog.Title>Ускорить отряд «{unit.title}»?</AlertDialog.Title>
             <AlertDialog.Description>
-              Отряд удвоит оставшиеся очки действия за счёт морали.
+              Остаток ОД изменится за счёт морали.
             </AlertDialog.Description>
 
             <dl className={styles.trade}>
               <div className={styles.tradeRow}>
                 <dt className={styles.tradeLabel}>Осталось ОД</dt>
                 <dd className={styles.tradeValue}>
-                  {movesLeft} <span className={styles.tradeArrow}>→</span> {movesLeft * 2}
+                  {movesLeft} <span className={styles.tradeArrow}>→</span> {movesLeft * (view.value.system?.edition.rules.params.factor??2)}
                 </dd>
               </div>
               <div className={styles.tradeRow}>
                 <dt className={styles.tradeLabel}>Мораль 🎺</dt>
                 <dd className={styles.tradeValue}>
                   {morale} <span className={styles.tradeArrow}>→</span>{" "}
-                  {Math.max(0, morale - ACCELERATE_MORALE_COST)}
+                  {Math.max(0, morale - (view.value.system?.edition.rules.params.boost??ACCELERATE_MORALE_COST))}
                 </dd>
               </div>
             </dl>
@@ -478,7 +478,7 @@ function CompactOrders({
         ) : (
           <>
             <button onClick={() => order(toggleMove, spent)}>Идти</button>
-            <button onClick={() => order(toggleRotate, spent)}>Поворот</button>
+            <button onClick={() => order(toggleRotate,canTurn(unit.id)?"":"Поворот недоступен")}>Поворот</button>
             <button
               onClick={() =>
                 order(attackUnit, canAttack.value ? "" : spent || "Нет доступных целей")

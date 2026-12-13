@@ -121,6 +121,7 @@ it("adds the migration once and preserves existing data and foreign keys", async
     "013_game_effects.sql",
     "014_economy_modifiers.sql",
     "015_home_featured.sql",
+    "016_battle_rules.sql",
   ]);
   expect(await snapshot()).toEqual(beforeMigration);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);

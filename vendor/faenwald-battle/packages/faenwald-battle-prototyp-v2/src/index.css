@@ -107,3 +107,15 @@ body {
      colour twice over. */
   --unit-opportunity: #ff2d2d;
 }
+
+:root{--map-mud:#805331}
+
+:root{--map-forest:#245735}
+
+:root{--map-mountain:#524e51}
+
+:root{--map-water:#3b80a6}
+
+:root{--map-bush:#839a54}
+
+:root{--map-bog:#565b37}

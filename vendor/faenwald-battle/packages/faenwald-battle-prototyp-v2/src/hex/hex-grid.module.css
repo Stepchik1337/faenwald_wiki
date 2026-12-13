@@ -76,3 +76,15 @@
 .crag {
   fill: var(--map-crag);
 }
+
+.mud{fill:var(--map-mud)}
+
+.forest{fill:var(--map-forest)}
+
+.mountain{fill:var(--map-mountain)}
+
+.water{fill:var(--map-water)}
+
+.bush{fill:var(--map-bush)}
+
+.bog{fill:var(--map-bog)}

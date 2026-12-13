@@ -5,7 +5,7 @@ type Player = { name: string; online: boolean };
 export type Snapshot = {
   room: string;
   v: 1;
-  rules: 1;
+  rules: 1 | 2;
   side: Side;
   owner: boolean;
   status: "waiting" | "active" | "closed";
@@ -36,6 +36,7 @@ export const allowed = computed(() => {
     connected.value &&
     !pending.value &&
     r.status === "active" &&
+    !r.state.system?.result &&
     r.state.units.find((u) => u.id === actor(r.state))?.side === r.side
   );
 });
@@ -60,7 +61,12 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
     socket: WebSocket | undefined;
   function update(data: Snapshot) {
     if (stopped || data.room !== room) return;
-    if (data.v !== 1 || data.rules !== 1) throw Error("Обновите страницу");
+    if (
+      data.v !== 1 ||
+      data.rules !== (data.state.system ? 2 : 1) ||
+      (data.state.system && data.state.system.edition.rules.algorithm !== 2)
+    )
+      throw Error("Обновите страницу");
     const prev = snapshot.value;
     if (
       prev &&

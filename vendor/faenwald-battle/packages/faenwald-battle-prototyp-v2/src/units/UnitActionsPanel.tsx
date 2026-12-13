@@ -39,7 +39,7 @@ type UnitActionsPanelProps = {
   // Whether there is anyone in reach at all. An attack with nobody to swing at
   // stays silent, so the button goes quiet rather than arming an empty board.
   // Left out by a page whose attack is unconditional.
-  canAttack?: boolean;
+  canRotate?:boolean;canAttack?: boolean;
   onMove: () => void;
   onRotate: () => void;
   // Disarms whatever is armed, leaving the unit as it stands.
@@ -86,7 +86,7 @@ function UnitActionsPanel({
   moving,
   rotating,
   attacking = false,
-  canAttack = true,
+  canRotate,canAttack = true,
   onMove,
   onRotate,
   onCancel,
@@ -114,7 +114,7 @@ function UnitActionsPanel({
     // for it on the board is part of reading it.
     const handlers: Record<Action, (() => void) | undefined> = {
       move: disabled || spent ? undefined : onMove,
-      rotate: disabled || spent ? undefined : onRotate,
+      rotate: disabled || (canRotate===undefined?spent:!canRotate) ? undefined : onRotate,
       accelerate: disabled || accelerateDisabled ? undefined : onAccelerate,
       attack: !disabled && canAttack ? onAttack : undefined,
       // Live on a muted card, the way F is: the cone says what the board draws,
@@ -151,6 +151,7 @@ function UnitActionsPanel({
   }, [
     accelerateDisabled,
     canAttack,
+    canRotate,
     coneShown,
     disabled,
     onAccelerate,
@@ -207,7 +208,7 @@ function UnitActionsPanel({
 
           <ActionButton
             armed={rotating}
-            disabled={disabled || spent}
+            disabled={disabled || (canRotate===undefined?spent:!canRotate)}
             hint={spent ? SPENT_HINT : undefined}
             icon={<RotateIcon />}
             label="Поворот"
