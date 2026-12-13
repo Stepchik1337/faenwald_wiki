@@ -57,4 +57,21 @@ it("Только Ординарий, атомарность, откат и не�
   });
   expect((await publishedRules())?.hash).toBe(old?.hash);
   expect(await rows(db, sql`SELECT id FROM game_audit`)).toHaveLength(4);
+  const back = { ...body, revision: 4, publish: true, legacy: true };
+  await expect(writeRules("player", back)).rejects.toMatchObject({
+    status: 403,
+  });
+  await writeRules("owner", back);
+  expect(await publishedRules()).toBeNull();
+  expect((await ruleDesk("owner")).history[0].legacy).toBe(1);
+  await expect(writeRules("owner", back)).rejects.toMatchObject({
+    status: 409,
+  });
+  await writeRules("owner", {
+    ...body,
+    revision: 5,
+    publish: true,
+    rules: previous.draft,
+  });
+  expect((await publishedRules())?.hash).toBe(old?.hash);
 });

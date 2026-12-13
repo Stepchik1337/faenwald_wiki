@@ -83,7 +83,7 @@ function newBattleId() {
 }
 import { configure, canBoost, rotationCost, impact, targets } from "./campaign";
 import type { Edition } from "./constitution";
-let latest: Edition | null = null;
+let draftEdition: Edition | undefined;
 export async function fresh(
   id: string,
   leaders: string[] = [],
@@ -98,7 +98,7 @@ export async function fresh(
     throw Error("Не удалось получить редакцию правил");
   const edition: Edition | null = preview ?? (await response!.json());
   if (previous !== game || revision !== game.revision) return;
-  latest = edition;
+  if (preview?.id === 0) draftEdition = preview;
   const state = initialBattle(id, newBattleId());
   if (edition)
     configure(
@@ -899,13 +899,13 @@ function project(next: BattleState, command: BattleCommand) {
   const { action, actorId } = command;
   game = next;
   if (action.type !== "accelerate") cancelActions();
-  if (action.type !== "attack" && action.type !== "opportunity") {
+  if (action.type !== "attack" && action.type !== "volley" && action.type !== "opportunity") {
     showResult(before, next);
     return;
   }
   const counter = action.type === "opportunity";
   const targetId =
-    action.type === "attack"
+    action.type === "attack" || action.type === "volley"
       ? action.targetId
       : before.opportunities[0].victimId;
   const target = targetsForUnit(before, actorId).find(
@@ -977,13 +977,7 @@ function install(state: BattleState, history: BattleCommand[]) {
 }
 function selectScenario(id: string) {
   if (id !== game.scenarioId)
-    try {
-      const next = initialBattle(id, newBattleId());
-      if (latest) configure(next, latest, field.value);
-      install(next, []);
-    } catch (e) {
-      alert(String(e));
-    }
+    return fresh(id, [], draftEdition).catch((e) => alert(String(e)));
 }
 export function saveTraining() {
   return encodeBattle(

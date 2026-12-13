@@ -25,10 +25,12 @@ function valid(c) {
     return false;
   const a = c.action;
   switch (a.type) {
+    case "breakthrough":
     case "move":
       return keys(a, "key type") && typeof a.key === "string";
     case "rotate":
       return keys(a, "facing type") && Number.isInteger(a.facing);
+    case "volley":
     case "attack":
       return keys(a, "targetId type") && typeof a.targetId === "string";
     default:

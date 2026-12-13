@@ -90,6 +90,15 @@ export function resolve(r: BattleRuleset, c: Contact) {
   for (const m of [...r.mods].sort((x, y) => x.priority - y.priority)) {
     if (
       !m.enabled ||
+      (r.algorithm === 3 &&
+        shot &&
+        (a.base || a.id) === "Арб" &&
+        b.armor === "heavy" &&
+        (b.group === "spear" || b.group === "sword") &&
+        m.condition === "shot" &&
+        m.source === "§11–13" &&
+        m.op === "multiply" &&
+        m.value < 1) ||
       (m.from && m.from !== a.group) ||
       (m.to && m.to !== b.group) ||
       (m.unit && m.unit !== a.id && m.unit !== a.base) ||

@@ -4,6 +4,7 @@ import { writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 // Standalone comparison process. Advance timers deterministically without playing UI animations.
+globalThis.fetch = async () => Response.json(null);
 let tick = 0;
 const jobs = new Map();
 globalThis.window = {
@@ -35,14 +36,14 @@ async function sample(root) {
     movement: s.movement.value,
     op: s.opportunityUnits.value.map((u) => u.id),
   });
-  function reset(id, n) {
-    s.selectScenario(id === "line-clash" ? "melee-lock" : "line-clash");
-    s.selectScenario(id);
+  async function reset(id, n) {
+    await s.selectScenario(id === "line-clash" ? "melee-lock" : "line-clash");
+    await s.selectScenario(id);
     for (let i = 0; i < n; i++) s.endTurn();
   }
   for (const { id, deployment } of SCENARIOS) {
     for (let n = 0; n < deployment.length; n++) {
-      reset(id, n);
+      await reset(id, n);
       const start = state();
       s.attackUnit();
       const targets = s.attackTargets.value;
@@ -53,18 +54,18 @@ async function sample(root) {
         drain();
       }
       const hit = state();
-      reset(id, n);
+      await reset(id, n);
       s.accelerateUnit();
       const fast = state();
       s.toggleRotate();
       s.rotateUnit(60);
       const rotated = state();
-      reset(id, n);
+      await reset(id, n);
       s.toggleMove();
       const moves = s.moveTargets.value;
       const steps = [];
       for (const m of moves) {
-        reset(id, n);
+        await reset(id, n);
         s.toggleMove();
         s.moveUnit(m.key);
         const interrupt = state();
@@ -81,7 +82,7 @@ async function sample(root) {
       // Exercise additional legal paths including interrupts at turn end.
       const paths = [];
       for (let branch = 0; branch < 8; branch++) {
-        reset(id, n);
+        await reset(id, n);
         const events = [];
         for (let k = 0; k < 3; k++) {
           s.toggleMove();
