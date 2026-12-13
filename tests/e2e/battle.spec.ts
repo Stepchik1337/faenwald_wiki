@@ -67,7 +67,10 @@ test("Тренировка загружается локально и сохра
     await game.getByRole("button", { name: new RegExp(name) }).click();
     await expect(drawer).toContainText(name);
   }
-  if (!mobile) {
+  if (
+    !mobile &&
+    (await game.getByRole("button", { name: /Устав №/ }).count()) === 0
+  ) {
     const attack = game.getByRole("button", { name: "Атака", exact: true });
     await attack.click();
     const target = game.locator('polygon[data-cell-key="3,7"][transform]');

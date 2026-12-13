@@ -98,11 +98,11 @@ export function decodeBattle(json: string): BattleSave {
     const a = cmd?.action;
     check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
     const extra =
-      a.type === "move"
+      a.type === "move" || a.type === "breakthrough"
         ? "key"
         : a.type === "rotate"
           ? "facing"
-          : a.type === "attack"
+          : a.type === "attack" || a.type === "volley"
             ? "targetId"
             : null;
     check(

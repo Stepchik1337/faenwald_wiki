@@ -347,7 +347,7 @@ export function modifier(
 }
 export type BattleRuleset = {
   lineup: Record<string, string>;
-  algorithm: 2;
+  algorithm: 2 | 3;
   version: 1;
   params: Record<Param, number>;
   inclusive: boolean | null;
@@ -372,7 +372,7 @@ export const defaults: BattleRuleset = {
   lineup: Object.fromEntries(
     troops.filter((t) => t.group !== "horse").map((t) => [t.id, t.id]),
   ),
-  algorithm: 2,
+  algorithm: 3,
   version: 1,
   params: {
     dismount: 1,
@@ -429,7 +429,7 @@ export const defaults: BattleRuleset = {
     buildRank: 0.25,
     siege: 10,
   },
-  inclusive: null,
+  inclusive: true,
   priority: ["horse", "bow", "sword", "spear"],
   blueFirst: true,
   winter: false,
@@ -448,8 +448,8 @@ export const defaults: BattleRuleset = {
     ]),
   ) as BattleRuleset["terrain"],
   mods: [
-    modifier("Копейщики · удар в тыл", 1.5, {
-      from: "spear",
+    modifier("Копейщики · входящий удар в тыл", 1.5, {
+      to: "spear",
       face: "rear",
       stat: "health",
       source: "§11",
@@ -499,7 +499,7 @@ const str = (v: string) => typeof v === "string" && v.length <= 120;
 export function validRules(r: BattleRuleset): boolean {
   if (
     !shape(r, defaults) ||
-    r.algorithm !== 2 ||
+    (r.algorithm !== 2 && r.algorithm !== 3) ||
     r.version !== 1 ||
     typeof r.blueFirst !== "boolean" ||
     typeof r.winter !== "boolean" ||
