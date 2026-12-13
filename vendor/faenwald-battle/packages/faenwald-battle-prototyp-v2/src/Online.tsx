@@ -1,4 +1,4 @@
-import {ConstitutionLog} from "./ConstitutionLog";
+import { ConstitutionLog } from "./ConstitutionLog";
 import { useEffect, useState, useRef } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
@@ -122,8 +122,9 @@ export function Online() {
     );
   const other = r.side === "blue" ? "red" : "blue";
   const enemy = r.players[other];
-  const status =
-    r.status === "closed"
+  const status = r.state.system?.result
+    ? r.state.system.result
+    : r.status === "closed"
       ? "Комната закрыта"
       : !connected.value
         ? "Соединение потеряно"
@@ -154,7 +155,7 @@ export function Online() {
       </div>
       <dialog id="room" className={styles.training} ref={dialog}>
         <h2>{selectedScenario.value.name}</h2>
-        <ConstitutionLog/>
+        <ConstitutionLog />
         <p>
           {connected.value ? "Сражение синхронизировано" : status} · №{" "}
           {r.state.revision}

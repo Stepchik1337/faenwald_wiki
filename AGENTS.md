@@ -51,4 +51,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## BTL-03 · Сетевая тренировка
 
-[Комнаты двух игроков](docs/battle-multiplayer.md) используют NextAuth и SQLite Durable Objects через BATTLES. Сохраняйте общее ядро applyCommand и отдельный локальный режим. Перед выпуском проверяйте оба режима через Playwright. Следующий этап BTL-04 — лобби.
+[Комнаты двух игроков](docs/battle-multiplayer.md) используют NextAuth и SQLite Durable Objects через BATTLES. Сохраняйте общее ядро applyCommand и отдельный локальный режим. Перед выпуском проверяйте оба режима через Playwright. В BTL-04 доступны лобби и дополнительные гексы.
+
+## BTL-RULES · Экспериментальная редакция
+
+[Боевая конституция](docs/battle-rules.md) доступна Ординарию в /manage/battle-rules. До первой публикации остаётся прототип. Миграция 016 добавляет историю редакций. Сохраняйте совместимость v1/v2, общий resolve и закрепление снимка v3. До канонического запуска требуется сверка с обеими частями [CF] и согласование открытых правил.

@@ -1,4 +1,4 @@
-import {land,type Land} from "./constitution"
+import { land, type Land } from "./constitution";
 import { computed, signal } from "@preact/signals-react";
 import {
   buildGrid,
@@ -99,7 +99,7 @@ const CRAG: Array<[number, number]> = [
 ];
 
 const terrainByKey = buildTerrainMap();
-export const terrainNames=land;
+export const terrainNames = land;
 export const standard = base.cells.map(
   (cell) => terrainByKey.get(cell.key) ?? "plain",
 );

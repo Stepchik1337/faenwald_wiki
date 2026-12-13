@@ -1,4 +1,4 @@
-import {moves,targets,perform,type System} from "./campaign"
+import { moves, targets, perform, type System } from "./campaign";
 import { cellKey, frontDirections, neighborCell } from "../hex/hex-layout";
 import { geometry, standardBoard } from "./grid-state";
 import { SCENARIOS, type BattleUnit } from "./scenario-state";
@@ -19,7 +19,7 @@ type Fighter = BattleUnit & {
   total: number;
 };
 export interface BattleState {
-  system?:System;
+  system?: System;
   battleId: string;
   scenarioId: string;
   revision: number;
@@ -34,7 +34,7 @@ export interface BattleState {
   movedThisTurn: boolean;
 }
 export type Action =
-  | {type:"dismount"|"remount"|"surrender"|"retreat"|"agree"}
+  | { type: "dismount" | "remount" | "surrender" | "retreat" | "agree" }
   | { type: "move"; key: string }
   | { type: "rotate"; facing: number }
   | { type: "attack"; targetId: string }
@@ -92,7 +92,7 @@ export function destinations(
   id: string,
   cells = standardBoard,
 ) {
-  if(s.system)return moves({...s,system:s.system},id)
+  if (s.system) return moves({ ...s, system: s.system }, id);
   const u = fighter(s, id);
   const { col, row } = geometry(u.cell);
   return frontDirections(u.facing).flatMap((direction) => {
@@ -105,7 +105,7 @@ export function destinations(
   });
 }
 export function targetsForUnit(s: BattleState, id: string) {
-  if(s.system)return targets({...s,system:s.system},id)
+  if (s.system) return targets({ ...s, system: s.system }, id);
   const u = fighter(s, id);
   const { col, row } = geometry(u.cell);
   return attackStrategyFor(u.kind).targets({
@@ -180,7 +180,8 @@ export function applyCommand(
   const reaction = before.opportunities[0];
   if (Boolean(reaction) !== (a.type === "opportunity" || a.type === "pass"))
     return before;
-  if(before.system)return perform(before as BattleState & {system:System},c)
+  if (before.system)
+    return perform(before as BattleState & { system: System }, c);
   const s = structuredClone(before);
   const u = fighter(s, c.actorId);
   if (!reaction && !u.left && a.type !== "endTurn") return before;

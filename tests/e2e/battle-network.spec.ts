@@ -85,6 +85,20 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   expect((await api(a, "command", packet({ type: "endTurn" }))).code).toBe(409);
   const current = (await api(b, "sync")).state;
   expect(current).toEqual(race[0].state);
+  if (initial.system) {
+    expect(current.system.flags["blue-lpo"].attacks).toBe(1);
+    expect(
+      current.units.find((v: { id: string }) => v.id === "blue-lpo").left,
+    ).toBe(3);
+    const turn = await api(a, "command", packet({ type: "endTurn" }, current));
+    expect(turn.changed).toBe(true);
+    await b.reload();
+    await expect(gb.getByText("Ваш ход", { exact: true })).toBeVisible();
+    expect((await api(b, "sync")).state).toEqual(turn.state);
+    await api(a, "close");
+    for (const p of [a, b, c]) await p.close();
+    return;
+  }
   await expect(gb.getByText(/ОД 2\/3/)).toBeVisible();
   await b.context().setOffline(true);
   await api(a, "command", packet({ type: "rotate", facing: 60 }, current));

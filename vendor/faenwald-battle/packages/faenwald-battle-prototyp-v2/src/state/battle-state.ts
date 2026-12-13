@@ -60,7 +60,9 @@ const LOCAL_SIDE: UnitSide = "blue";
 // the board has done to them since is written in the signals below, and
 // `selectScenario` is what puts those back to the opening numbers.
 const army = computed<BattleUnit[]>(() =>
-  view.value.system?view.value.units:selectedScenario.value.deployment.map((entry) => entry.unit),
+  view.value.system
+    ? view.value.units
+    : selectedScenario.value.deployment.map((entry) => entry.unit),
 );
 
 const unitsById = computed<Map<string, BattleUnit>>(
@@ -79,37 +81,59 @@ function newBattleId() {
     x.toString(16).padStart(8, "0"),
   ).join("");
 }
-import {configure,canBoost,rotationCost,impact,targets} from "./campaign"
-import type {Edition} from "./constitution"
-let latest:Edition|null=null
-export async function fresh(id:string,leaders:string[]=[],preview?:Edition){
- const previous=game,revision=game.revision
- const response=preview?null:await fetch("/api/battle-rules",{cache:"no-store"})
- if(response&&!response.ok)throw Error("Не удалось получить редакцию правил")
- const edition:Edition|null=preview??await response!.json()
- if(previous!==game||revision!==game.revision)return
- latest=edition
- const state=initialBattle(id,newBattleId())
- if(edition)configure(state,edition,{...field.value,name:field.value.name.trim()||"Поле"},leaders)
- install(state,[])
+import { configure, canBoost, rotationCost, impact, targets } from "./campaign";
+import type { Edition } from "./constitution";
+let latest: Edition | null = null;
+export async function fresh(
+  id: string,
+  leaders: string[] = [],
+  preview?: Edition,
+) {
+  const previous = game,
+    revision = game.revision;
+  const response = preview
+    ? null
+    : await fetch("/api/battle-rules", { cache: "no-store" });
+  if (response && !response.ok)
+    throw Error("Не удалось получить редакцию правил");
+  const edition: Edition | null = preview ?? (await response!.json());
+  if (previous !== game || revision !== game.revision) return;
+  latest = edition;
+  const state = initialBattle(id, newBattleId());
+  if (edition)
+    configure(
+      state,
+      edition,
+      { ...field.value, name: field.value.name.trim() || "Поле" },
+      leaders,
+    );
+  install(state, []);
 }
 let game = initialBattle(selectedScenarioId.value, newBattleId());
 let commands: BattleCommand[] = [];
 export const view = signal(game);
-export function canTurn(id:string){
- const s=view.value
- if(!s.system)return movesLeftOf(id)>0
- const u=s.units.find(t=>t.id===id)!
- return u.left>=rotationCost({...s,system:s.system},u)&&!(s.system.flags[id].reacted&&s.system.flags[id].turns)
+export function canTurn(id: string) {
+  const s = view.value;
+  if (!s.system) return movesLeftOf(id) > 0;
+  const u = s.units.find((t) => t.id === id)!;
+  return (
+    u.left >= rotationCost({ ...s, system: s.system }, u) &&
+    !(s.system.flags[id].reacted && s.system.flags[id].turns)
+  );
 }
-function previewHit(id:string,target:string){
- const s=view.value
- if(!s.system)return null
- const state={...s,system:s.system}
- const t=targets(state,id).find(x=>x.unitId===target)
- if(!t)return null
- const hit=impact(state,s.units.find(u=>u.id===id)!,s.units.find(u=>u.id===target)!,t.mode)
- return {health:hit.health,morale:hit.morale!}
+function previewHit(id: string, target: string) {
+  const s = view.value;
+  if (!s.system) return null;
+  const state = { ...s, system: s.system };
+  const t = targets(state, id).find((x) => x.unitId === target);
+  if (!t) return null;
+  const hit = impact(
+    state,
+    s.units.find((u) => u.id === id)!,
+    s.units.find((u) => u.id === target)!,
+    t.mode,
+  );
+  return { health: hit.health, morale: hit.morale! };
 }
 
 const turnOrder = computed(() => view.value.order);
@@ -281,11 +305,11 @@ const turnQueue = computed<BattleUnit[]>(() => {
   for (let offset = 0; offset < order.length; offset += 1) {
     const unit = unitsById.value.get(order[(start + offset) % order.length]);
     if (unit !== undefined) {
-      if(cellOfUnit(unit.id)!==null)queue.push(unit);
+      if (cellOfUnit(unit.id) !== null) queue.push(unit);
     }
   }
 
-  return queue.length?queue:[activeUnit.value];
+  return queue.length ? queue : [activeUnit.value];
 });
 
 // Where the next round begins in that queue: the offset of the card the round
@@ -305,7 +329,9 @@ const roundBreakOffset = computed<number | null>(() => {
 });
 
 // The shape `UnitLayer` draws, rebuilt whenever a unit moves or turns.
-const battleUnits = computed<Unit[]>(() => army.value.filter(u=>cellOfUnit(u.id)!==null).map(markerFor));
+const battleUnits = computed<Unit[]>(() =>
+  army.value.filter((u) => cellOfUnit(u.id) !== null).map(markerFor),
+);
 
 // A hex an armed move may go to, and the direction it lies in — the layer
 // points an arrow that way.
@@ -390,7 +416,7 @@ const canAttack = computed<boolean>(() => {
   }
 
   const unitId = activeUnit.value.id;
-  if (!view.value.system&&movesLeftOf(unitId) === 0) {
+  if (!view.value.system && movesLeftOf(unitId) === 0) {
     return false;
   }
 
@@ -408,12 +434,17 @@ const canAccelerate = computed<boolean>(() => {
   }
 
   const unitId = activeUnit.value.id;
-  if (!view.value.system&&movesLeftOf(unitId) === 0) {
+  if (!view.value.system && movesLeftOf(unitId) === 0) {
     return false;
   }
 
-  const s=view.value;if(s.system)return canBoost({...s,system:s.system},s.units.find(u=>u.id===unitId)!)
- return statsOf(unitId).morale >= ACCELERATE_MORALE_COST;
+  const s = view.value;
+  if (s.system)
+    return canBoost(
+      { ...s, system: s.system },
+      s.units.find((u) => u.id === unitId)!,
+    );
+  return statsOf(unitId).morale >= ACCELERATE_MORALE_COST;
 });
 
 // What the target under the pointer is about to lose. Its marker blinks these
@@ -438,10 +469,12 @@ const pendingDamage = computed<{ unitId: string; damage: AttackDamage } | null>(
 
     return {
       unitId: targetId,
-      damage: previewHit(attackerId,targetId)??attackStrategyFor(attacker.kind).damage(
-        statsOf(attackerId),
-        statsOf(targetId),
-      ),
+      damage:
+        previewHit(attackerId, targetId) ??
+        attackStrategyFor(attacker.kind).damage(
+          statsOf(attackerId),
+          statsOf(targetId),
+        ),
     };
   },
 );
@@ -524,7 +557,10 @@ const canopyConeKeys = computed<string[]>(() => {
   // The facing a hovered rotation handle stands for wins over the stored one, so
   // the cone swings round with the marker while the handles are out — the same
   // preview `markerFor` draws, answered by the hexes the unit would shoot.
-  if(view.value.system)return targets({...view.value,system:view.value.system},unit.id).filter(t=>t.mode!=="melee").map(t=>t.key);
+  if (view.value.system)
+    return targets({ ...view.value, system: view.value.system }, unit.id)
+      .filter((t) => t.mode !== "melee")
+      .map((t) => t.key);
   return canopyCone(cell.col, cell.row, facingOf(unit.id))
     .map((coneCell) => cellKey(coneCell.col, coneCell.row))
     .filter((key) => cellOf(key) !== null);
@@ -578,6 +614,37 @@ const formationLinks = computed<FormationLink[]>(() => formation.value.links);
 // panels draw, so the next one is an entry here rather than a second row on two
 // panels.
 function modifiersOf(unitId: string): UnitModifier[] {
+  const s = view.value;
+  if (s.system) {
+    const k = s.system.flags[unitId];
+    const t = s.system.edition.rules.troops.find((v) => v.id === k.type)!;
+    const trace = s.system.log.find(
+      (v) =>
+        v.includes(unitsById.value.get(unitId)!.title + " · База") ||
+        v.startsWith(unitsById.value.get(unitId)!.title + " →"),
+    );
+    return [
+      {
+        id: "constitution",
+        icon: "§",
+        label:
+          t.name +
+          " · " +
+          (k.attacks
+            ? "Атака использована"
+            : "Атак " + (s.system.edition.rules.params.attacks - k.attacks)),
+        hint:
+          trace ??
+          "Расход движения " +
+            k.steps +
+            " гекс. · Разбег " +
+            k.run +
+            " · Стрел " +
+            k.arrows,
+        sign: "positive",
+      },
+    ];
+  }
   if (formation.value.unitIds.has(unitId)) {
     return [CLOSED_FORMATION];
   }
@@ -603,7 +670,9 @@ function markerFor(unit: BattleUnit): Unit {
 }
 
 function cellOfUnit(unitId: string): string | null {
-  if(view.value.system&&view.value.system.flags[unitId]?.status!=="active")return null;return cellByUnitId.value[unitId] ?? null;
+  if (view.value.system && view.value.system.flags[unitId]?.status !== "active")
+    return null;
+  return cellByUnitId.value[unitId] ?? null;
 }
 
 // Which way a unit looks, for everything drawn from the facing rather than
@@ -647,7 +716,7 @@ function movesTotalOf(unitId: string): number {
 
 function unitIdAt(key: string): string | null {
   for (const [unitId, cell] of Object.entries(cellByUnitId.value)) {
-    if (cell === key && cellOfUnit(unitId)!==null) {
+    if (cell === key && cellOfUnit(unitId) !== null) {
       return unitId;
     }
   }
@@ -671,7 +740,9 @@ const localTurn = computed(() => activeUnit.value.side === LOCAL_SIDE);
 // hand rather than skipped. The one thing that takes the board away is an open
 // Оппортун. The window belongs to the unit holding the swing, and every order
 // waits until the swing is answered.
-const takingOrders = computed(() => !view.value.system?.result&&!opportunityOpen.value);
+const takingOrders = computed(
+  () => !view.value.system?.result && !opportunityOpen.value,
+);
 
 // Arms the active unit for a move, or calls the move off if it is already
 // armed. Nothing to arm on the enemy's turn: their units are watched, not
@@ -718,11 +789,12 @@ function toggleRotate(): void {
     return;
   }
 
-  if (!view.value.system&&movesLeftOf(unitId) === 0) {
+  if (!view.value.system && movesLeftOf(unitId) === 0) {
     return;
   }
 
-  if(!canTurn(unitId))return;rotatingUnitId.value = unitId;
+  if (!canTurn(unitId)) return;
+  rotatingUnitId.value = unitId;
   hoveredFacing.value = null;
   movingUnitId.value = null;
   cancelAttack();
@@ -812,7 +884,7 @@ export function issue(action: Action) {
   project(next, command);
 }
 export function receiveBattle({ state, last }: Snapshot) {
- if(state.system)field.value=state.system.field
+  if (state.system) field.value = state.system.field;
   if (
     last &&
     state.battleId === game.battleId &&
@@ -904,7 +976,14 @@ function install(state: BattleState, history: BattleCommand[]) {
   });
 }
 function selectScenario(id: string) {
-  if(id!==game.scenarioId)try{const next=initialBattle(id,newBattleId());if(latest)configure(next,latest,field.value);install(next,[])}catch(e){alert(String(e))}
+  if (id !== game.scenarioId)
+    try {
+      const next = initialBattle(id, newBattleId());
+      if (latest) configure(next, latest, field.value);
+      install(next, []);
+    } catch (e) {
+      alert(String(e));
+    }
 }
 export function saveTraining() {
   return encodeBattle(
@@ -937,7 +1016,7 @@ function attackUnit(): void {
     return;
   }
 
-  if (!view.value.system&&movesLeftOf(unitId) === 0) {
+  if (!view.value.system && movesLeftOf(unitId) === 0) {
     return;
   }
 
@@ -1055,11 +1134,27 @@ export {
 export type { BattleUnit, MoveTarget, Opportunity, OpportunityTrigger, Strike };
 
 export function changeField(next: Field) {
- if(game.system){
- if(commands.length&&!confirm("Смена карты начнёт тренировку заново. Продолжить?"))return false
- try{const state=configure(initialBattle(game.scenarioId,newBattleId()),game.system.edition,{...next,name:next.name.trim()||"Поле"},game.system.leaders)
- field.value=next;install(state,[]);return true}catch(e){alert(String(e));return false}
- }
+  if (game.system) {
+    if (
+      commands.length &&
+      !confirm("Смена карты начнёт тренировку заново. Продолжить?")
+    )
+      return false;
+    try {
+      const state = configure(
+        initialBattle(game.scenarioId, newBattleId()),
+        game.system.edition,
+        { ...next, name: next.name.trim() || "Поле" },
+        game.system.leaders,
+      );
+      field.value = next;
+      install(state, []);
+      return true;
+    } catch (e) {
+      alert(String(e));
+      return false;
+    }
+  }
   const cells = new Set([...standardBoard, ...(next.extra ?? [])]);
   if (
     commands.some((c) => c.action.type === "move" && !cells.has(c.action.key))

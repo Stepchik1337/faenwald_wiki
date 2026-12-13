@@ -1,4 +1,4 @@
-import {configure} from "./campaign"
+import { configure } from "./campaign";
 import { validField, standardBoard, type Field } from "./grid-state";
 import {
   applyCommand,
@@ -22,9 +22,11 @@ export function encodeBattle(
   commands: BattleCommand[],
   field?: Field,
 ) {
-  const save: BattleSave = state.system?{version:3,state,commands}:field
-    ? { version: 2, state, commands, field }
-    : { version: 1, state, commands };
+  const save: BattleSave = state.system
+    ? { version: 3, state, commands }
+    : field
+      ? { version: 2, state, commands, field }
+      : { version: 1, state, commands };
   const json = JSON.stringify(save);
   if (
     commands.length > MAX_COMMANDS ||
@@ -65,7 +67,7 @@ export function decodeBattle(json: string): BattleSave {
     throw Error("Не удалось прочитать JSON");
   }
   check(
-    (data?.version === 1 || data?.version === 2 || data?.version===3) &&
+    (data?.version === 1 || data?.version === 2 || data?.version === 3) &&
       Array.isArray(data.commands) &&
       data.commands.length <= MAX_COMMANDS,
   );
@@ -79,12 +81,20 @@ export function decodeBattle(json: string): BattleSave {
     ? new Set<string>([...standardBoard, ...(data.field.extra ?? [])])
     : standardBoard;
   let state = initialBattle(data.state.scenarioId, data.state.battleId);
-  if(data.version===3){
- const sys=data.state.system
- check(sys?.mapVersion===1&&sys.edition&&Object.keys(sys.edition).length===3&&typeof sys.edition.hash==="string"&&Number.isSafeInteger(sys.edition.id)&&Array.isArray(sys.leaders)&&validField(sys.field))
- configure(state,sys.edition,sys.field,sys.leaders)
- }
- for (const cmd of data.commands) {
+  if (data.version === 3) {
+    const sys = data.state.system;
+    check(
+      sys?.mapVersion === 1 &&
+        sys.edition &&
+        Object.keys(sys.edition).length === 3 &&
+        typeof sys.edition.hash === "string" &&
+        Number.isSafeInteger(sys.edition.id) &&
+        Array.isArray(sys.leaders) &&
+        validField(sys.field),
+    );
+    configure(state, sys.edition, sys.field, sys.leaders);
+  }
+  for (const cmd of data.commands) {
     const a = cmd?.action;
     check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
     const extra =
@@ -112,6 +122,6 @@ export function decodeBattle(json: string): BattleSave {
     version: data.version,
     state,
     commands: data.commands,
-    field: state.system?.field??(expanded ? data.field : undefined),
+    field: state.system?.field ?? (expanded ? data.field : undefined),
   };
 }
