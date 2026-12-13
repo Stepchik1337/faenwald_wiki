@@ -1,15 +1,31 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { LinkTarget } from "./Markdown";
 import { useMarkdownEditor } from "./useMarkdownEditor";
 import { ImagePanel } from "./ImagePanel";
-import { imageMarkdown } from "@/domain/article-images";
+import { imageMarkdown, type ImageToken } from "@/domain/article-images";
 export function FormattingToolbar({
   editor,
+  children,
+  limit,
+  gallery,
   targets,
   onImagePanelChange,
 }: {
-  editor: ReturnType<typeof useMarkdownEditor>;
+  gallery?: ImageToken[];
+  children?: ReactNode;
+  limit?: number;
+  editor: Pick<
+    ReturnType<typeof useMarkdownEditor>,
+    | "format"
+    | "focus"
+    | "range"
+    | "text"
+    | "insert"
+    | "selectedText"
+    | "undo"
+    | "redo"
+  > & { active?: (kind: string) => boolean };
   targets: LinkTarget[];
   onImagePanelChange?: (open: boolean) => void;
 }) {
@@ -27,6 +43,7 @@ export function FormattingToolbar({
         role="toolbar"
         aria-label="Форматирование текста"
       >
+        {children}
         {(
           [
             ["heading", "Заголовок", "З₂"],
@@ -41,6 +58,7 @@ export function FormattingToolbar({
           <button
             type="button"
             key={kind}
+            aria-pressed={editor.active?.(kind)}
             aria-label={title}
             title={title}
             className={"format-icon format-" + kind}
@@ -48,7 +66,24 @@ export function FormattingToolbar({
             disabled={images}
             onClick={() => editor.format(kind)}
           >
-            <span aria-hidden="true">{icon}</span>
+            {kind === "list" || kind === "numbered" ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                aria-hidden="true"
+              >
+                <path d="M9 5h13M9 12h13M9 19h13" />
+                {kind === "list" ? (
+                  <path strokeWidth="3" d="M2 5h3M2 12h3M2 19h3" />
+                ) : (
+                  <path d="M2 5l2-2v6m-2 6q3-4 3 0l-3 5h4" />
+                )}
+              </svg>
+            ) : (
+              <span aria-hidden="true">{icon}</span>
+            )}
           </button>
         ))}
         <span className="toolbar-separator" />
@@ -122,6 +157,8 @@ export function FormattingToolbar({
       </div>
       {images && (
         <ImagePanel
+          gallery={gallery}
+          limit={limit}
           text={editor.text}
           selection={{ ...range.current }}
           onClose={close}

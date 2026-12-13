@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { guideTopics } from "@/domain/guide";
+import { VisualEditor } from "./VisualEditor";
 import { Markdown } from "./Markdown";
 export function AdminGuide({
   firstCategory,
@@ -143,15 +144,12 @@ export function AdminGuide({
               становится статьёй.
             </p>
             <div className="editor-grid">
-              <label>
-                Учебный текст
-                <textarea
-                  aria-label="Учебный текст"
-                  value={sandbox}
-                  onChange={(e) => setSandbox(e.target.value)}
-                  maxLength={10000}
-                />
-              </label>
+              <VisualEditor
+                label="Учебный текст"
+                value={sandbox}
+                change={setSandbox}
+                limit={10000}
+              />
               <div className="guide-live-preview">
                 <Markdown source={sandbox} />
               </div>

@@ -1,10 +1,9 @@
 "use client";
+import { VisualEditor } from "@/components/VisualEditor";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FormattingToolbar } from "./FormattingToolbar";
-import { useMarkdownEditor } from "./useMarkdownEditor";
 import { Dialog } from "./Dialog";
 import { Markdown, type LinkTarget } from "./Markdown";
 import { emptyContent, titleSlug } from "@/domain/default-content";
@@ -66,7 +65,7 @@ function Composer({
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const [view, setView] = useState<"write" | "preview">("write");
-  const area = useRef<HTMLTextAreaElement>(null);
+
   const saveRef = useRef<() => void>(() => {});
   useEffect(() => {
     if (!articleId) return;
@@ -104,9 +103,6 @@ function Composer({
     setNotice("");
   }
   const [imagePanelOpen, setImagePanelOpen] = useState(false);
-  const editing = useMarkdownEditor(area, content.markdown, (value) =>
-    update("markdown", value),
-  );
   async function save(publish = false) {
     if (loading || busy || imagePanelOpen || (articleId && !record)) return;
     setBusy(true);
@@ -240,28 +236,14 @@ function Composer({
               </button>
             </div>
             {view === "write" ? (
-              <>
-                <FormattingToolbar
-                  editor={editing}
-                  targets={targets}
-                  onImagePanelChange={setImagePanelOpen}
-                />
-                <label className="composer-body-label">
-                  Текст статьи
-                  <textarea
-                    aria-label="Текст статьи"
-                    ref={area}
-                    className="composer-body"
-                    value={content.markdown}
-                    maxLength={200000}
-                    readOnly={imagePanelOpen}
-                    onSelect={editing.capture}
-                    onBlur={editing.capture}
-                    onKeyDown={imagePanelOpen ? undefined : editing.onKeyDown}
-                    onChange={editing.onTextChange}
-                  />
-                </label>
-              </>
+              <VisualEditor
+                label="Текст статьи"
+                value={content.markdown}
+                disabled={busy || Boolean(articleId && !record)}
+                change={(v) => update("markdown", v)}
+                targets={targets}
+                onPanel={setImagePanelOpen}
+              />
             ) : (
               <div className="composer-preview">
                 <Markdown

@@ -84,7 +84,7 @@ test("create and edit directly in a category without the editorial dashboard", a
       .click();
     await expect(
       dialog.getByLabel("Текст статьи", { exact: true }),
-    ).toHaveValue(/CONTEXT_PUBLISHED/);
+    ).toContainText(/CONTEXT_PUBLISHED/);
     await dialog
       .getByLabel("Текст статьи", { exact: true })
       .fill("## Учебный текст\n\nCONTEXT_PRIVATE_DRAFT");
@@ -157,9 +157,9 @@ test("immersive reading preferences and interactive administration guide", async
     page.getByRole("heading", { name: "Ваша вики. Всё под рукой." }),
   ).toBeVisible();
   await page.getByRole("button", { name: /Оформление текста/ }).click();
-  await page
-    .getByLabel("Учебный текст", { exact: true })
-    .fill("## Учебный заголовок\n\n**Попробовали сами**");
+  const practice = page.getByLabel("Учебный текст", { exact: true });
+  await practice.press("ControlOrMeta+a");
+  await page.keyboard.insertText("Попробовали сами");
   await expect(page.locator(".guide-live-preview")).toContainText(
     "Попробовали сами",
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import {
+  embedded,
   articleImages,
   articleImageSchema,
   imageMarkdown,
@@ -9,22 +10,28 @@ import {
 } from "@/domain/article-images";
 import type { Selection } from "@/domain/markdown-editing";
 import { ArticleImage } from "./ArticleImage";
+import { compressImage } from "./image-file";
 export function ImagePanel({
+  limit = 200000,
+  gallery,
   text,
   selection,
   onApply,
   onRemove,
   onClose,
 }: {
+  gallery?: ImageToken[];
+  limit?: number;
   text: string;
   selection: Selection;
   onApply: (data: ArticleImageData, range: Selection, editing: boolean) => void;
   onRemove: (range: Selection) => void;
   onClose: () => void;
 }) {
-  const images = articleImages(text);
+  const [processing, setProcessing] = useState(false);
+  const images = gallery ?? articleImages(text);
   const initial = images.find(
-    (i) => selection.start >= i.start && selection.start <= i.end,
+    (i) => selection.start >= i.start && selection.start < i.end,
   );
   const [target, setTarget] = useState<ImageToken | undefined>(initial);
   const blank: ArticleImageData = {
@@ -76,8 +83,8 @@ export function ImagePanel({
             {target ? "Настроить изображение" : "Добавить изображение"}
           </strong>
           <p>
-            Вставьте прямую ссылку, выберите размер и расположение. Текст статьи
-            сохранится.
+            Выберите файл или вставьте прямую ссылку. Настройте размер и
+            обтекание.
           </p>
         </div>
         <button
@@ -113,12 +120,55 @@ export function ImagePanel({
       <div className="image-panel-grid">
         <div>
           <label>
+            С устройства · JPEG, PNG, WebP
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={processing}
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                setError("");
+                setProcessing(true);
+                try {
+                  const url = await compressImage(
+                    file,
+                    Math.floor(
+                      (limit - text.length + (target?.raw.length || 0)) * 0.72,
+                    ),
+                  );
+                  setData((prev) => ({
+                    ...prev,
+                    url,
+                    alt: prev.alt || file.name.replace(/\.[^.]+$/, ""),
+                  }));
+                } catch (e) {
+                  setError(
+                    e instanceof Error ? e.message : "Не удалось открыть файл.",
+                  );
+                } finally {
+                  setProcessing(false);
+                }
+              }}
+            />
+          </label>
+          <p className="field-help">
+            {processing
+              ? "Сжимаем…"
+              : embedded(data.url)
+                ? "Файл прикреплён. Занято символов после сжатия — " +
+                  data.url.length
+                : "Файл будет сжат и сохранён внутри текста. Ссылка экономит место."}
+          </p>
+          <label>
             Ссылка на изображение
             <input
               ref={urlInput}
               aria-label="Ссылка на изображение"
               type="url"
-              value={data.url}
+              disabled={processing}
+              value={embedded(data.url) ? "" : data.url}
               placeholder="https://…/image.jpg"
               onChange={(e) => {
                 setData({ ...data, url: e.target.value });
@@ -257,11 +307,23 @@ export function ImagePanel({
         <button
           type="button"
           className="primary"
-          disabled={!valid.success}
+          disabled={processing || !valid.success}
           onClick={() => {
             const result = articleImageSchema.safeParse(data);
             if (!result.success) {
               setError(result.error.issues[0].message);
+              return;
+            }
+            if (
+              text.length -
+                (target?.raw.length || 0) +
+                imageMarkdown(result.data).length +
+                4 >
+              limit
+            ) {
+              setError(
+                "Превышен лимит документа. Уменьшите подпись или используйте ссылку.",
+              );
               return;
             }
             onApply(

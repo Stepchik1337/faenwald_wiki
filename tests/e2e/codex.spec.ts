@@ -152,7 +152,7 @@ test("editor publishes, saves isolated drafts, restores and archives", async ({
     .getByRole("button", { name: "Восстановить как новую публикацию" })
     .first()
     .click();
-  await expect(page.getByLabel("Текст статьи", { exact: true })).toHaveValue(
+  await expect(page.getByLabel("Текст статьи", { exact: true })).toContainText(
     /PUBLISHED_E2E/,
   );
   await page.getByRole("button", { name: "В архив", exact: true }).click();

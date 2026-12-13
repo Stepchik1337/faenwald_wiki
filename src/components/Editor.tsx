@@ -1,7 +1,6 @@
 "use client";
+import { VisualEditor, type VisualHandle } from "@/components/VisualEditor";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
-import { FormattingToolbar } from "./FormattingToolbar";
-import { useMarkdownEditor } from "./useMarkdownEditor";
 import { label } from "@/domain/i18n";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -97,13 +96,13 @@ export function Editor({
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<"write" | "split" | "preview">("split");
+  const [view, setView] = useState<"write" | "split" | "preview">("write");
   const saveRef = useRef<() => void>(() => {});
   const [comment, setComment] = useState("");
   const [linkQuery, setLinkQuery] = useState("");
   const [targets, setTargets] = useState<LinkTarget[]>(initialTargets);
   const [linkResults, setLinkResults] = useState<LinkTarget[]>([]);
-  const area = useRef<HTMLTextAreaElement>(null);
+
   useEffect(() => {
     const onLeave = (e: BeforeUnloadEvent) => {
       if (dirty) e.preventDefault();
@@ -161,10 +160,8 @@ export function Editor({
     setDirty(true);
   }
   const [imagePanelOpen, setImagePanelOpen] = useState(false);
-  const editing = useMarkdownEditor(area, content.markdown, (value) =>
-    update("markdown", value),
-  );
-  const insert = editing.insert;
+  const handle = useRef<VisualHandle>(null);
+  const insert = (syntax: string) => handle.current?.insert(syntax);
   async function save(action: string, number?: number) {
     if (imagePanelOpen) {
       setMessage(
@@ -464,68 +461,66 @@ export function Editor({
           ))}
         </fieldset>
       </details>
-      <FormattingToolbar
-        editor={editing}
-        targets={targets}
-        onImagePanelChange={setImagePanelOpen}
-      />
-      <div className="toolbar">
-        <button
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          disabled={imagePanelOpen}
-          onClick={() =>
-            insert("\n| Поле | Значение |\n| --- | --- |\n| … | … |\n")
-          }
-        >
-          Таблица
-        </button>
-        <button
-          type="button"
-          onMouseDown={(e) => e.preventDefault()}
-          disabled={imagePanelOpen}
-          onClick={() => insert("\n$$x = y$$\n")}
-        >
-          Формула
-        </button>
-        <label className="button import-article">
-          Импорт статьи
-          <input
-            type="file"
+      <details className="editor-settings">
+        <summary>Таблицы, формулы, поиск статей и импорт</summary>{" "}
+        <div className="toolbar">
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
             disabled={imagePanelOpen}
-            className="visually-hidden"
-            accept=".md,.txt"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              if (file.size > 200000) {
-                setMessage("Лимит импорта: 200 КБ");
-                return;
-              }
-              update("markdown", await file.text());
-              setMessage("Статья импортирована. Сохраните изменения.");
-            }}
+            onClick={() =>
+              insert("\n| Поле | Значение |\n| --- | --- |\n| … | … |\n")
+            }
+          >
+            Таблица
+          </button>
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            disabled={imagePanelOpen}
+            onClick={() => insert("\n$$x = y$$\n")}
+          >
+            Формула
+          </button>
+          <label className="button import-article">
+            Импорт статьи
+            <input
+              type="file"
+              disabled={imagePanelOpen}
+              className="visually-hidden"
+              accept=".md,.txt"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 200000) {
+                  setMessage("Лимит импорта: 200 КБ");
+                  return;
+                }
+                update("markdown", await file.text());
+                setMessage("Статья импортирована. Сохраните изменения.");
+              }}
+            />
+          </label>
+        </div>
+        <label>
+          Вставить ссылку: поиск опубликованных статей
+          <input
+            value={linkQuery}
+            onChange={(e) => setLinkQuery(e.target.value)}
           />
         </label>
-      </div>
-      <label>
-        Вставить ссылку: поиск опубликованных статей
-        <input
-          value={linkQuery}
-          onChange={(e) => setLinkQuery(e.target.value)}
-        />
-      </label>
-      <div className="actions">
-        {linkResults.map((t) => (
-          <button
-            key={t.id}
-            disabled={imagePanelOpen}
-            onClick={() => insert(`[[${t.id}|${t.title}]]`)}
-          >
-            {t.title} · {t.id}
-          </button>
-        ))}
-      </div>
+        <div className="actions">
+          {linkResults.map((t) => (
+            <button
+              key={t.id}
+              disabled={imagePanelOpen}
+              onClick={() => insert(`[[${t.id}|${t.title}]]`)}
+            >
+              {t.title} · {t.id}
+            </button>
+          ))}
+        </div>
+      </details>
       <div
         className="editor-view-switch"
         role="group"
@@ -548,23 +543,23 @@ export function Editor({
         ))}
       </div>
       <div className={"editor-grid manuscript view-" + view}>
-        <label className="manuscript-source">
-          Текст статьи
-          <textarea
-            aria-label="Текст статьи"
-            ref={area}
+        <div className="manuscript-source">
+          <VisualEditor
+            ref={handle}
+            disabled={!ready || busy}
+            label="Текст статьи"
             value={content.markdown}
-            readOnly={imagePanelOpen}
-            onSelect={editing.capture}
-            onBlur={editing.capture}
-            onKeyDown={imagePanelOpen ? undefined : editing.onKeyDown}
-            onChange={editing.onTextChange}
+            change={(v) => update("markdown", v)}
+            targets={targets}
+            onPanel={setImagePanelOpen}
           />
-        </label>
-        <section className="manuscript-preview">
-          <h2>Предварительный просмотр</h2>
-          <Markdown source={content.markdown} targets={targets} />
-        </section>
+        </div>
+        {view !== "write" && (
+          <section className="manuscript-preview">
+            <h2>Предварительный просмотр</h2>
+            <Markdown source={content.markdown} targets={targets} />
+          </section>
+        )}
       </div>
       <details className="editor-settings">
         <summary>Карточка и связи · расширенные настройки</summary>

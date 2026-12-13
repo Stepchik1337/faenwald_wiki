@@ -57,9 +57,14 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await page
     .getByRole("textbox", { name: "Заголовок", exact: true })
     .fill("Приказ " + short);
-  await page
-    .getByLabel("Текст приказа", { exact: true })
-    .fill("Текст **распоряжения**");
+  const area = page.getByLabel("Текст приказа", { exact: true });
+  await area.fill("Распоряжение");
+  await page.getByLabel("Стиль абзаца").selectOption("2");
+  await area.press("End");
+  await area.press("Enter");
+  await area.press("ControlOrMeta+b");
+  await page.keyboard.insertText("распоряжения");
+  await expect(area.locator("strong")).toHaveText("распоряжения");
   await expect(
     page.getByRole("status").filter({ hasText: "Черновик на устройстве" }),
   ).toBeVisible();
@@ -71,10 +76,10 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await page.getByRole("link", { name: new RegExp("Приказ " + short) }).click();
   await expect(
     page.getByRole("textbox", { name: "Текст приказа", exact: true }),
-  ).toHaveValue("Текст **распоряжения**");
+  ).toContainText("распоряжения");
   await page.reload();
-  await expect(page.getByLabel("Текст приказа", { exact: true })).toHaveValue(
-    "Текст **распоряжения**",
+  await expect(page.getByLabel("Текст приказа", { exact: true })).toContainText(
+    "распоряжения",
   );
   await page.getByRole("button", { name: "Предпросмотр", exact: true }).click();
   await expect(page.locator(".order-editor-preview strong")).toHaveText(
@@ -97,6 +102,12 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await expect(
     page.getByRole("heading", { name: "Приказ " + short, exact: true }),
   ).toBeVisible();
+  const toc = page
+    .getByRole("navigation", { name: "Оглавление документа" })
+    .getByRole("link", { name: "Распоряжение" });
+  await toc.click();
+  await expect(page.locator(".prose h2:target")).toContainText("Распоряжение");
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
   const id = page.url().split("/").at(-1)!;
   await page.goto("/manage/orders");
   await expect

@@ -1,12 +1,24 @@
 import { z } from "zod";
 export const imageLayouts = ["block", "left", "right", "center"] as const;
 export const imageSizes = ["small", "medium", "large", "full"] as const;
+export function embedded(url: string) {
+  return /^#fw-webp-[A-Za-z0-9+/]+={0,2}$/.test(url) && url.length <= 64000;
+}
+export function imageSource(url: string) {
+  return embedded(url)
+    ? "data:image/webp;base64," + url.slice(9)
+    : /^https?:\/\//i.test(url)
+      ? url
+      : undefined;
+}
 export const articleImageSchema = z.object({
   url: z
     .string()
-    .max(4000)
+    .max(64000)
     .refine((value) => {
       try {
+        if (embedded(value)) return true;
+        if (value.length > 4000) return false;
         const u = new URL(value);
         return (
           ["http:", "https:"].includes(u.protocol) && !u.username && !u.password
@@ -40,9 +52,9 @@ export function imageOptions(
 }
 export function imageMarkdown(data: ArticleImageData) {
   const image = articleImageSchema.parse(data);
-  const url = new URL(image.url).href.replace(/[<>"\s]/g, (c) =>
-    encodeURIComponent(c),
-  );
+  const url = embedded(image.url)
+    ? image.url
+    : new URL(image.url).href.replace(/[<>"\s]/g, (c) => encodeURIComponent(c));
   const alt = image.alt.replace(/\\/g, "\\\\").replace(/([\[\]])/g, "\\$1");
   return `![${alt}](<${url}> "fw-image:${image.layout}:${image.size}:${encodeURIComponent(image.caption)}")`;
 }
