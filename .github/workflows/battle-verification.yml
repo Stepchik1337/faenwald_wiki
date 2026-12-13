@@ -1,4 +1,4 @@
-name: BTL-01 verification
+name: BTL-02 verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 1dc78f54be08854f02b67c009165a69b7a384ed4
+          ref: 98f94354dbbe8e9a3d0dc67c31a1352f156c5c65
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
