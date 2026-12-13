@@ -2,7 +2,8 @@ import { signal, computed } from "@preact/signals-react";
 import { useSignals } from "@preact/signals-react/runtime";
 import { memo, useEffect, useId } from "react";
 import { grid, terrainOf, type Terrain } from "../state/grid-state";
-import { hexPoints, HEX_SIZE as R } from "./hex-layout";
+import { depth, feather, half, shoreline, forestEdge } from "./biomes";
+import { hexRegionOutline, hexPoints, HEX_SIZE as R } from "./hex-layout";
 import { texture, groups, roadMask, root, suffix } from "./topographic";
 import styles from "./hex-grid.module.css";
 
@@ -77,13 +78,15 @@ function asset(load: () => Promise<string>) {
   };
 }
 const assets = new Map<string, ReturnType<typeof asset>>();
-function useAsset(id: string, bits?: number) {
-  const name = bits === undefined ? id : "mask-" + bits;
+function useAsset(id: string, bits?: number, raw = false) {
+  const name = bits === undefined ? (raw ? "raw-" : "") + id : "mask-" + bits;
   let entry = assets.get(name);
   if (!entry) {
     entry = asset(() =>
       bits === undefined
-        ? preload("textures/" + id + ".webp").then((i) => i.src)
+        ? preload("textures/" + id + ".webp").then((i) =>
+            raw ? i.src : feather(i, id),
+          )
         : overlay(bits),
     );
     assets.set(name, entry);
@@ -99,55 +102,105 @@ const Road = memo(function Road({ bits }: { bits: number }) {
     return <polygon className={styles.path} points={shape} />;
   return src ? <image {...imageBounds} href={src} data-overlay={bits} /> : null;
 });
-const Tile = memo(function Tile({
-  x,
-  y,
-  id,
-  t,
-  bits,
-  clip,
-  cell,
-}: {
+const stampBounds = { x: -half, y: -half, width: 2 * half, height: 2 * half };
+type TileData = {
   x: number;
   y: number;
   id: string;
   t: Terrain;
   bits: number;
-  clip: string;
   cell: string;
-}) {
+};
+const Ground = memo(function Ground({ x, y, id, t, cell }: TileData) {
   useSignals();
   const src = useAsset(id);
   const ready = src && src !== "error";
   return (
     <g
       transform={`translate(${x} ${y})`}
-      data-tile={cell}
-      data-texture={id}
-      data-road={t === "path" ? bits : undefined}
-      data-ready={ready ? "yes" : src || "loading"}
+      data-tile={t === "path" ? undefined : cell}
+      data-texture={t === "path" ? undefined : id}
+      data-ready={t === "path" ? undefined : ready ? "yes" : src || "loading"}
     >
-      <polygon
-        points={shape}
-        className={styles[t]}
-        shapeRendering="crispEdges"
-      />
-      {ready && (
-        <g clipPath={clip}>
-          <image {...imageBounds} href={src} />
-          {t === "path" &&
-            (bits ? (
-              <Road bits={bits} />
-            ) : (
-              <circle r={7} fill="#b48650" stroke="#432e19" strokeWidth={2} />
-            ))}
-        </g>
+      {ready ? (
+        <image {...stampBounds} href={src} />
+      ) : (
+        <polygon
+          points={shape}
+          className={styles[t]}
+          shapeRendering="crispEdges"
+        />
       )}
     </g>
   );
 });
-const tiles = computed(() =>
-  grid.cells.map(({ x, y, key, col, row }) => {
+const Track = memo(function Track({
+  x,
+  y,
+  id,
+  cell,
+  bits,
+  clip,
+}: TileData & { clip: string }) {
+  useSignals();
+  const src = useAsset(id);
+  return (
+    <g
+      transform={`translate(${x} ${y})`}
+      data-tile={cell}
+      data-texture={id}
+      data-ready={src === "error" ? src : src ? "yes" : "loading"}
+      data-road={bits}
+      clipPath={clip}
+    >
+      {bits ? (
+        <Road bits={bits} />
+      ) : (
+        <circle r={7} fill="#b48650" stroke="#432e19" strokeWidth={2} />
+      )}
+    </g>
+  );
+});
+const Undercoat = memo(function Undercoat({ cell, x, y }: TileData) {
+  useSignals();
+  const src = useAsset(texture("plain", cell));
+  return src && src !== "error" ? (
+    <image {...stampBounds} transform={`translate(${x} ${y})`} href={src} />
+  ) : null;
+});
+const Fringe = memo(function Fringe({
+  path,
+  id,
+}: {
+  path: string;
+  id: string;
+}) {
+  useSignals();
+  const src = useAsset("forest_01", undefined, true);
+  if (!src || src === "error") return null;
+  return (
+    <g data-fringe="">
+      <defs>
+        <pattern id={id} patternUnits="userSpaceOnUse" width={108} height={108}>
+          <image href={src} width={108} height={108} />
+        </pattern>
+      </defs>
+      <path
+        d={path}
+        transform="translate(1 1.5)"
+        fill="#172015"
+        stroke="#1b2316"
+        strokeWidth="2"
+        opacity=".26"
+      />
+      <path d={path} fill={"url(#" + id + ")"} opacity=".89" />
+    </g>
+  );
+});
+const perimeter = computed(() => hexRegionOutline(grid.cells).join(""));
+const scene = computed(() => {
+  const cells = grid.cells;
+  const tiles = cells.map(({ x, y, key, col, row }) => {
     const t = terrainOf(key);
     return {
       x,
@@ -157,21 +210,96 @@ const tiles = computed(() =>
       id: texture(t, key),
       bits: t === "path" ? roadMask(col, row, terrainOf) : 0,
     };
-  }),
-);
+  });
+  return {
+    ground: tiles
+      .filter((t) => t.t !== "water")
+      .sort((a, b) => depth[a.t] - depth[b.t] || a.y - b.y || a.x - b.x),
+    fill: tiles.filter((t) => t.t === "forest" || t.t === "water"),
+    water: tiles.filter((t) => t.t === "water"),
+    roads: tiles.filter((t) => t.t === "path"),
+    coast: shoreline(cells, terrainOf),
+    fringe: forestEdge(cells, terrainOf),
+  };
+});
 export const Landscape = memo(function Landscape() {
   useSignals();
   const id = "terrain-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const { ground, fill, water, roads, coast, fringe } = scene.value;
   return (
     <g pointerEvents="none" aria-hidden="true">
       <defs>
         <clipPath id={id}>
           <polygon points={shape} />
         </clipPath>
+        <clipPath id={id + "field"}>
+          <path d={perimeter.value} clipRule="evenodd" />
+        </clipPath>
+        {water.length > 0 && (
+          <clipPath id={id + "wet"}>
+            <path d={coast.water} clipRule="evenodd" />
+          </clipPath>
+        )}
       </defs>
-      {tiles.value.map((tile) => (
-        <Tile key={tile.cell} {...tile} clip={"url(#" + id + ")"} />
-      ))}
+      <g clipPath={"url(#" + id + "field)"}>
+        <path d={perimeter.value} fill="#807d44" fillRule="evenodd" />
+        {fill.map((t) => (
+          <Undercoat key={t.cell} {...t} />
+        ))}
+        {ground.map((t) => (
+          <Ground key={t.cell} {...t} />
+        ))}
+        {fringe && <Fringe id={id + "forest"} path={fringe} />}
+        {water.length > 0 && (
+          <g data-shore={coast.edges} strokeLinecap="round" fill="none">
+            <path
+              d={coast.rim}
+              stroke="#493b23"
+              strokeOpacity=".38"
+              strokeWidth="10"
+            />
+            <path
+              d={coast.rim}
+              stroke="#d7bb7f"
+              strokeOpacity=".55"
+              strokeWidth="6"
+            />
+            <g clipPath={"url(#" + id + "wet)"}>
+              <path d={coast.water} fill="#294655" fillRule="evenodd" />
+              {water.map((t) => (
+                <Ground key={t.cell} {...t} />
+              ))}
+              <path
+                d={coast.rim}
+                stroke="#60aa99"
+                strokeWidth="23"
+                strokeOpacity=".19"
+              />
+              <path
+                d={coast.rim}
+                stroke="#85c9b0"
+                strokeWidth="12"
+                strokeOpacity=".32"
+              />
+              <path
+                d={coast.rim}
+                stroke="#cae1bd"
+                strokeWidth="5"
+                strokeOpacity=".49"
+              />
+            </g>
+            <path
+              d={coast.rim}
+              stroke="#fff4cc"
+              strokeWidth="1.3"
+              strokeOpacity=".72"
+            />
+          </g>
+        )}
+        {roads.map((t) => (
+          <Track key={t.cell} {...t} clip={"url(#" + id + ")"} />
+        ))}
+      </g>
     </g>
   );
 });
@@ -179,6 +307,8 @@ export function Swatch({ terrain }: { terrain: Terrain }) {
   useSignals();
   const src = useAsset(
     terrain === "path" ? "road_material_01" : groups[terrain][0] + "_01",
+    undefined,
+    true,
   );
   return (
     <i
