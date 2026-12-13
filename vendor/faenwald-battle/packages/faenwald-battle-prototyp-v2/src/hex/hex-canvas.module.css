@@ -18,3 +18,10 @@
 .canvas.panning {
   cursor: grabbing;
 }
+
+.camera {display:none}
+@media (max-width:1100px), (max-height:550px) {
+.camera {position:absolute;right:4px;top:4px;display:flex;flex-direction:column;gap:2px}
+.camera button {width:44px;height:44px;background:var(--uk-panel);border:1px solid var(--uk-border-strong);color:var(--uk-fg);border-radius:var(--uk-radius);font-size:22px}
+}
+@media(max-height:400px){.camera{flex-direction:row}}

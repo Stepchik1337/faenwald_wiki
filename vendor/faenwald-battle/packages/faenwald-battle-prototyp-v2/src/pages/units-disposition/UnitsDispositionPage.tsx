@@ -66,6 +66,13 @@ function UnitsDispositionPage() {
   return (
     <div className={styles.page}>
       <RosterPanel />
+      {unit && (
+        <div className={styles.compact}>
+          <button onClick={toggleMove}>Идти</button>
+          <button onClick={toggleRotate}>Поворот</button>
+          <button onClick={cancelActions}>Отмена</button>
+        </div>
+      )}
 
       <div className={styles.canvas} style={CANVAS_TIMINGS}>
         <HexCanvas onCellClick={onCellClick} onCellHover={hoverCell} world={grid.bounds}>
@@ -244,7 +251,11 @@ function PlayersPanel() {
           return (
             <li className={styles.player} key={player.id}>
               <span>{player.name}</span>
-              <span className={isReady ? `${styles.playerState} ${styles.playerReady}` : styles.playerState}>
+              <span
+                className={
+                  isReady ? `${styles.playerState} ${styles.playerReady}` : styles.playerState
+                }
+              >
                 {isReady ? "ready" : "placing"}
               </span>
             </li>

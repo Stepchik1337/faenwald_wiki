@@ -105,3 +105,13 @@ button.tab:hover {
     max-width: 185px;
   }
 }
+
+@media(max-width:1100px),(max-height:550px){
+.app{padding:3px;gap:3px}
+.header{gap:0}
+.title,.header> :last-child{display:none}
+.nav{gap:1px;min-width:0}
+.tab{display:grid;place-items:center;min-height:44px;text-align:center;padding:2px;flex:1;font-size:12px}
+.training{max-height:94dvh;overflow:auto;padding:12px}
+.training button{min-height:44px}
+}

@@ -384,11 +384,57 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
     };
   }, [stopTravel]);
 
+  const contacts = useRef(new Map<number, { x: number; y: number }>());
+  const cancelGesture = useCallback(() => {
+    contacts.current.clear();
+    dragRef.current = null;
+    pannedRef.current = true;
+    setPanning(false);
+    stopTravel();
+  }, [stopTravel]);
+
+  useEffect(() => {
+    window.addEventListener("blur", cancelGesture);
+    window.addEventListener("resize", cancelGesture);
+    return () => {
+      window.removeEventListener("blur", cancelGesture);
+      window.removeEventListener("resize", cancelGesture);
+    };
+  }, [cancelGesture]);
+
+  function zoom(factor: number, x: number, y: number, dx = 0, dy = 0) {
+    stopTravel();
+    touchedRef.current = true;
+    setView((current) => {
+      const k = clamp(current.k * factor, MIN_SCALE, MAX_SCALE);
+      return {
+        k,
+        x: x + dx - ((x - current.x) * k) / current.k,
+        y: y + dy - ((y - current.y) * k) / current.k,
+      };
+    });
+  }
+
+  function zoomCenter(factor: number) {
+    const svg = svgRef.current!;
+    zoom(factor, svg.clientWidth / 2, svg.clientHeight / 2);
+  }
+
   function onPointerDown(event: ReactPointerEvent<SVGSVGElement>) {
     if (event.button !== 0) {
       return;
     }
 
+    const points = contacts.current;
+    points.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (points.size > 1) {
+      stopTravel();
+      dragRef.current = null;
+      pannedRef.current = true;
+      setPanning(false);
+      for (const id of points.keys()) event.currentTarget.setPointerCapture(id);
+      return;
+    }
     // A hand on the canvas outranks a travel in flight, whether the gesture
     // turns out to be a pan or a click: nothing on a board still sliding under
     // the pointer was clicked on purpose.
@@ -416,6 +462,24 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
   }
 
   function onPointerMove(event: ReactPointerEvent<SVGSVGElement>) {
+    const points = contacts.current;
+    const prev = points.get(event.pointerId);
+    if (!prev) return;
+    const next = { x: event.clientX, y: event.clientY };
+    points.set(event.pointerId, next);
+    if (points.size === 2) {
+      const other = Array.from(points.values()).find((p) => p !== next)!;
+      const distance = (p: typeof next) => Math.max(1, Math.hypot(p.x - other.x, p.y - other.y));
+      const rect = event.currentTarget.getBoundingClientRect();
+      zoom(
+        distance(next) / distance(prev),
+        (prev.x + other.x) / 2 - rect.left,
+        (prev.y + other.y) / 2 - rect.top,
+        (next.x - prev.x) / 2,
+        (next.y - prev.y) / 2,
+      );
+      return;
+    }
     const drag = dragRef.current;
     if (drag === null || drag.pointerId !== event.pointerId) {
       return;
@@ -463,7 +527,13 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
     if (pan === null) {
       // A wheel tick in the middle of the drag has taken the view over and
       // dropped the chase. Pick it up from wherever the zoom left the view.
-      panRef.current = { gliding: false, vx: 0, vy: 0, x: viewRef.current.x + dx, y: viewRef.current.y + dy };
+      panRef.current = {
+        gliding: false,
+        vx: 0,
+        vy: 0,
+        x: viewRef.current.x + dx,
+        y: viewRef.current.y + dy,
+      };
     } else {
       pan.x += dx;
       pan.y += dy;
@@ -473,6 +543,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
   }
 
   function onPointerUp(event: ReactPointerEvent<SVGSVGElement>) {
+    contacts.current.delete(event.pointerId);
     const drag = dragRef.current;
     if (drag === null || drag.pointerId !== event.pointerId) {
       return;
@@ -556,22 +627,51 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world }: Hex
   }
 
   return (
-    <svg
-      className={panning ? `${styles.canvas} ${styles.panning}` : styles.canvas}
-      onClick={onClick}
-      onPointerCancel={onPointerUp}
-      onPointerDown={onPointerDown}
-      onPointerLeave={onPointerLeave}
-      onPointerMove={onPointerMove}
-      onPointerOver={onPointerOver}
-      onPointerUp={onPointerUp}
-      ref={svgRef}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <g transform={`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`}>
-        {children}
-      </g>
-    </svg>
+    <>
+      <svg
+        className={panning ? `${styles.canvas} ${styles.panning}` : styles.canvas}
+        onClick={onClick}
+        onClickCapture={(event) => {
+          if (pannedRef.current) event.stopPropagation();
+        }}
+        onLostPointerCapture={(event) => {
+          if (contacts.current.has(event.pointerId) && event.target === event.currentTarget)
+            cancelGesture();
+        }}
+        onPointerCancel={cancelGesture}
+        onPointerDown={onPointerDown}
+        onPointerLeave={(event) => {
+          onPointerLeave();
+          if (
+            contacts.current.has(event.pointerId) &&
+            !event.currentTarget.hasPointerCapture(event.pointerId)
+          )
+            cancelGesture();
+        }}
+        onPointerMove={onPointerMove}
+        onPointerOver={onPointerOver}
+        onPointerUp={onPointerUp}
+        ref={svgRef}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g
+          transform={`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`}
+        >
+          {children}
+        </g>
+      </svg>
+      <div className={styles.camera}>
+        <button aria-label="Приблизить" onClick={() => zoomCenter(1.35)}>
+          +
+        </button>
+        <button aria-label="Центр поля" onClick={fit}>
+          ◎
+        </button>
+        <button aria-label="Отдалить" onClick={() => zoomCenter(1 / 1.35)}>
+          −
+        </button>
+      </div>
+    </>
   );
 }
 
