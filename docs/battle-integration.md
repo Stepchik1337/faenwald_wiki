@@ -10,7 +10,7 @@
 
 В корне платформы выполните `npm ci`, затем `npm run dev` и откройте /battle. В npm остаётся основной проект. Скрипт `scripts/build-battle.mjs` запускает сохранённый Yarn 4.1.1 внутри vendor с неизменяемым yarn.lock. Он собирает UI Kit через Rslib, затем игру через Rspack. Отдельно доступны `npm run battle:build` и `npm run battle:check` (включает typecheck обоих пакетов). Для установки нужен доступ к registry.npmjs.org. При наличии прокси настройте YARN_HTTPS_PROXY и YARN_HTTP_PROXY в среде.
 
-Хуки predev, prebuild и precloudflare:build обновляют только генерируемую папку `public/battle-runtime`. Сборка OpenNext переносит её в `.open-next/assets/battle-runtime`. В снимке 17 файлов, включая 13 PNG и один MP3, около 2,3 МиБ суммарно. При проверке OpenNext у сайта было 243 файла, самый крупный 421 952 байта. Это укладывается в ограничения бесплатного Workers Static Assets в 20 000 файлов и 25 МиБ на файл. После развёртывания `scripts/cloudflare-smoke.mjs` проверяет страницу и побайтово сравнивает каждый ответ со сборкой.
+Из-за ignore-scripts=true в .npmrc команды dev, build и cloudflare:build явно вызывают сборку игры без npm-хуков. Скрипт обновляет только генерируемую папку `public/battle-runtime`. Сборка OpenNext переносит её в `.open-next/assets/battle-runtime`. В снимке 17 файлов, включая 13 PNG и один MP3, около 2,3 МиБ суммарно. При проверке OpenNext у сайта было 243 файла, самый крупный 421 952 байта. Это укладывается в ограничения бесплатного Workers Static Assets в 20 000 файлов и 25 МиБ на файл. После развёртывания `scripts/cloudflare-smoke.mjs` проверяет страницу и побайтово сравнивает каждый ответ со сборкой.
 
 ## Поведение
 
