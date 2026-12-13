@@ -91,6 +91,18 @@ const CRAG: Array<[number, number]> = [
 ];
 
 const terrainByKey = buildTerrainMap();
+export const terrainNames = {
+  plain: "Равнина",
+  path: "Дорога",
+  arcane: "Поселение",
+  hills: "Предгорье",
+  crag: "Холм",
+};
+export const standard = grid.cells.map(
+  (cell) => terrainByKey.get(cell.key) ?? "plain",
+);
+export const palette = signal<Terrain[]>(standard);
+const index = new Map(grid.cells.map((cell, i) => [cell.key, i]));
 
 const cellByKey = new Map(grid.cells.map((cell) => [cell.key, cell]));
 
@@ -137,7 +149,7 @@ function cellOf(key: string): HexCell | null {
 }
 
 function terrainOf(key: string): Terrain {
-  return terrainByKey.get(key) ?? "plain";
+  return palette.value[index.get(key) ?? -1] ?? "plain";
 }
 
 function selectCell(key: string): void {

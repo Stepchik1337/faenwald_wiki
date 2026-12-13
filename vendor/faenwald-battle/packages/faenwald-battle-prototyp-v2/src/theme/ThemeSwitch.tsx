@@ -14,7 +14,7 @@ function ThemeSwitch() {
       <Switch.Root checked={dark} onCheckedChange={toggleTheme}>
         <Switch.Thumb />
       </Switch.Root>
-      <span className={styles.label}>{dark ? "Dark" : "Light"}</span>
+      <span className={styles.label}>{dark ? "Тёмная" : "Светлая"}</span>
     </label>
   );
 }

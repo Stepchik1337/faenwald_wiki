@@ -1,11 +1,11 @@
-import {network} from "./state/network";
-import {Online} from "./Online";
+import { network } from "./state/network";
+import { Online } from "./Online";
 import { Training } from "./Training";
 import { useState } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
 import { PAGES, pageFor } from "./pages/pages";
 import { hrefFor, route } from "./router/route-state";
-import { ThemeSwitch } from "./theme/ThemeSwitch";
+import { Guide } from "./Guide";
 import styles from "./app.module.css";
 
 function App() {
@@ -15,19 +15,22 @@ function App() {
   useSignals();
 
   const [epoch, reset] = useState(0);
-  if(network)return <Online/>;
+  if (network) return <Online />;
   const page = pageFor(route.value);
   const Current = page.Component;
 
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Faenwald Battle — Prototype v2</h1>
+        <h1 className={styles.title}>Тактика</h1>
         <nav className={styles.nav}>
+          <a className={styles.tab} href="#/guide">
+            Руководство
+          </a>
           {PAGES.map((entry) => (
             <a
               className={
-                entry.id === page.id
+                entry.id === route.value
                   ? `${styles.tab} ${styles.tabActive}`
                   : styles.tab
               }
@@ -41,11 +44,14 @@ function App() {
             <Training onRestore={() => reset((x) => x + 1)} />
           )}
         </nav>
-        <ThemeSwitch />
       </header>
 
       <main className={styles.main}>
-        <Current key={epoch} />
+        {route.value === "guide" || !route.value ? (
+          <Guide />
+        ) : (
+          <Current key={epoch} />
+        )}
       </main>
     </div>
   );

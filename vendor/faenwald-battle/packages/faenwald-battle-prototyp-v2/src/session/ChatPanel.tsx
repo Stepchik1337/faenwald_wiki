@@ -52,11 +52,11 @@ function ChatPanel() {
         <Input.Root
           className={styles.chatInput}
           onChange={(event) => setDraft(event.currentTarget.value)}
-          placeholder="Message…"
+          placeholder="Сообщение…"
           value={draft}
         />
         <Button.Root
-          aria-label="Send"
+          aria-label="Отправить"
           className={styles.sendButton}
           disabled={draft.trim().length === 0}
           size="sm"

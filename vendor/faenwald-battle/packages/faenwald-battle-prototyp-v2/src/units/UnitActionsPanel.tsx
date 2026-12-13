@@ -95,7 +95,7 @@ function UnitActionsPanel({
   onAccelerate,
   accelerateDisabled = false,
   onAttack,
-  attackLabel = "Attack",
+  attackLabel = "Атака",
   coneShown = false,
   onConeToggle,
   onFind,
@@ -178,7 +178,7 @@ function UnitActionsPanel({
         <ModifierList modifiers={modifiers} />
         {moves === undefined ? null : (
           <div className={spent ? `${styles.moves} ${styles.movesSpent}` : styles.moves}>
-            <span className={styles.movesLabel}>Moves left</span>
+            <span className={styles.movesLabel}>Осталось ОД</span>
             <span className={styles.movesValue}>
               {moves.left} / {moves.total}
             </span>
@@ -200,7 +200,7 @@ function UnitActionsPanel({
             disabled={disabled || spent}
             hint={spent ? SPENT_HINT : undefined}
             icon={<MoveIcon />}
-            label="Move"
+            label="Движение"
             onClick={onMove}
             shortcut="W"
           />
@@ -210,7 +210,7 @@ function UnitActionsPanel({
             disabled={disabled || spent}
             hint={spent ? SPENT_HINT : undefined}
             icon={<RotateIcon />}
-            label="Rotate"
+            label="Поворот"
             onClick={onRotate}
             shortcut="R"
           />
@@ -223,7 +223,7 @@ function UnitActionsPanel({
             <ActionButton
               disabled={disabled || accelerateDisabled}
               icon={<AccelerateIcon />}
-              label="Accelerate"
+              label="Ускорить"
               onClick={onAccelerate}
               shortcut="C"
             />
@@ -256,7 +256,7 @@ function UnitActionsPanel({
                 <ActionButton
                   armed={coneShown}
                   icon={<CanopyIcon />}
-                  label="Canopy cone"
+                  label="Сектор обстрела"
                   onClick={() => onConeToggle(!coneShown)}
                   shortcut="E"
                 />
@@ -266,7 +266,7 @@ function UnitActionsPanel({
               {onFind === undefined ? null : (
                 <ActionButton
                   icon={<FindIcon />}
-                  label="Find"
+                  label="Найти"
                   onClick={onFind}
                   shortcut="F"
                 />
@@ -350,9 +350,9 @@ const TOOLTIP_DELAY = 0;
 // Why the two orders that cross the board are quiet. The count on the card says
 // the same thing, and a pointer on the button it disarmed should not have to
 // look for it.
-const SPENT_HINT = "Nothing left to spend this turn";
+const SPENT_HINT = "Очки действия исчерпаны";
 
-const NO_TARGET_HINT = "Nobody in reach";
+const NO_TARGET_HINT = "Нет доступных целей";
 
 type Action = "move" | "rotate" | "accelerate" | "attack" | "cone" | "find" | "cancel";
 

@@ -117,3 +117,5 @@
 .bar a{white-space:nowrap}
 @media(max-width:700px){.bar h1{display:none}.bar a{font-size:12px}}
 .room[data-full="true"] .bar a{display:none}
+
+.bar a{display:inline-flex;align-items:center;gap:6px;min-height:44px}.bar a svg{width:19px;height:19px;color:#cfb181}@media(max-width:385px){.bar a{gap:2px}.bar a svg{width:15px}.bar button{padding-inline:3px}}

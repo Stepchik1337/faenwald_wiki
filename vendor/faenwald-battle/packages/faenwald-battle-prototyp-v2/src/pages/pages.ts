@@ -11,9 +11,9 @@ type Page = {
 
 // One entry per page. The first one is the default route.
 const PAGES: Page[] = [
-  { id: "hex-grid", title: "Hex grid", Component: HexGridPage },
-  { id: "units-disposition", title: "Units disposition", Component: UnitsDispositionPage },
-  { id: "active-battle", title: "Active battle", Component: ActiveBattlePage },
+  { id: "hex-grid", title: "Поле", Component: HexGridPage },
+  { id: "units-disposition", title: "Расстановка", Component: UnitsDispositionPage },
+  { id: "active-battle", title: "Сражение", Component: ActiveBattlePage },
 ];
 
 function pageFor(id: string): Page {
