@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   DataTable,
   FilterBar,
@@ -205,7 +206,10 @@ export function OrderRegister({
             </select>
           </label>
           <div className="game-actions">
-            <button>Применить</button>
+            <button>
+              <ActionIcon name="check" />
+              Применить
+            </button>
           </div>
         </FilterBar>
       )}

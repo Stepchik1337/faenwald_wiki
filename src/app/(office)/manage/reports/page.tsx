@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   ActionMenu,
   DataTable,
@@ -123,7 +124,10 @@ export default async function ReportingOffice({
           </label>
         )}
         <div className="game-actions">
-          <button>Показать</button>
+          <button>
+            <ActionIcon name="search" />
+            Показать
+          </button>
         </div>
       </FilterBar>
       {!list.length ? (

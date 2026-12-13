@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Form from "next/form";
 import {
   metrics,
@@ -116,7 +117,10 @@ export function AnalyticsFilters({
       {history && states.some((s) => s.id === history) && (
         <input type="hidden" name="history" value={history} />
       )}
-      <button>Применить</button>
+      <button>
+        <ActionIcon name="check" />
+        Применить
+      </button>
     </Form>
   );
 }
@@ -156,7 +160,10 @@ export function CompareForm({
           </select>
         </label>
       ))}
-      <button>Сравнить</button>
+      <button>
+        <ActionIcon name="compare" />
+        Сравнить
+      </button>
     </Form>
   );
 }

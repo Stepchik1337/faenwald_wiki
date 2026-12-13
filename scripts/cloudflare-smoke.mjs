@@ -4,7 +4,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="UX-05.1"';
+const marker = 'data-release="UX-05.2"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -19,6 +19,14 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       html.includes(marker) &&
       html.includes('aria-label="FAENWALD WPG"')
     ) {
+      const home = await fetch(new URL("/", url), {
+        signal: AbortSignal.timeout(10000),
+      });
+      if (
+        !home.ok ||
+        !(await home.text()).includes('data-selection="featured"')
+      )
+        throw new Error("Missing homepage selection");
       const search = await fetch(
         new URL("/api/platform-search?q=экономика", url),
         { signal: AbortSignal.timeout(10000) },
@@ -48,7 +56,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       console.log(
         "Production management, profile and creation pages require authentication.",
       );
-      console.log("Production /states is serving UX-05.1.");
+      console.log("Production /states is serving UX-05.2.");
       console.log("Active Worker version: " + version);
       process.exitCode = 0;
       break;

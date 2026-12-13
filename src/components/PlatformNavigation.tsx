@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -36,6 +37,11 @@ export function PlatformNavigation({
               : undefined
           }
         >
+          <ActionIcon
+            name={
+              href === "/states" ? "flag" : href === "/map" ? "map" : "book"
+            }
+          />
           {title}
         </Link>
       ))}
@@ -44,6 +50,7 @@ export function PlatformNavigation({
           href="/profile"
           aria-current={pathname === "/profile" ? "page" : undefined}
         >
+          <ActionIcon name="profile" />
           Профиль
         </Link>
       )}

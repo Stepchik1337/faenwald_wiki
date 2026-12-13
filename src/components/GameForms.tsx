@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import {
   useEffect,
@@ -54,6 +55,7 @@ export function GameForm({
   method = "POST",
   data,
   label,
+  icon = "save",
   children,
   redirect,
   confirmMessage,
@@ -63,6 +65,7 @@ export function GameForm({
   url: string;
   method?: "POST" | "PATCH";
   label: string;
+  icon?: React.ComponentProps<typeof ActionIcon>["name"];
   children?: ReactNode | ((errors: FieldErrors) => ReactNode);
   data: (fields: Record<string, FormDataEntryValue>) => unknown;
   redirect?: (result: { id: string }) => string;
@@ -214,6 +217,7 @@ export function GameForm({
         type="submit"
         disabled={busy || !hydrated}
       >
+        <ActionIcon name={icon} />
         {busy ? "Сохранение…" : label}
       </button>
       {message && (

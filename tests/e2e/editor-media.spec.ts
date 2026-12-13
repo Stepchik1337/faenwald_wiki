@@ -54,7 +54,7 @@ test("selection formatting and image editing work in the main editor and publish
   );
   await page.goto("/categories/" + source.content.categoryId);
   await page
-    .getByRole("button", { name: "＋ Создать статью", exact: true })
+    .getByRole("button", { name: "Создать статью", exact: true })
     .click();
   const dialog = page.getByRole("dialog"),
     area = dialog.getByLabel("Текст статьи", { exact: true });

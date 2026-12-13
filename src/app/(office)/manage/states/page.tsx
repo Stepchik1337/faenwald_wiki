@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   DataTable,
   FilterBar,
@@ -200,7 +201,10 @@ export default async function StatesRegistry({
           </select>
         </label>
         <div className="game-actions">
-          <button>Применить фильтры</button>
+          <button>
+            <ActionIcon name="filter" />
+            Применить фильтры
+          </button>
         </div>
       </FilterBar>
       {!list.length ? (

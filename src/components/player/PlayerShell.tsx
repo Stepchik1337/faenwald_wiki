@@ -41,7 +41,7 @@ export async function PlayerShell({
     <div
       className="player-space"
       data-state-id={id ?? undefined}
-      data-release="UX-05.1"
+      data-release="UX-05.2"
     >
       <div className="player-grid">
         <div className="player-rail">

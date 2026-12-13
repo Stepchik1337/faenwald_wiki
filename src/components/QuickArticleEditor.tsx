@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -35,8 +36,9 @@ export function QuickArticleEditor(props: Props) {
         className={"context-create " + (props.articleId ? "" : "primary")}
         onClick={() => setOpen(true)}
       >
+        <ActionIcon name={props.articleId ? "edit" : "plus"} />
         {props.trigger ||
-          (props.articleId ? "Редактировать" : "＋ Создать статью")}
+          (props.articleId ? "Редактировать" : "Создать статью")}
       </button>
       {open && <Composer {...props} onClose={() => setOpen(false)} />}
     </>
@@ -392,6 +394,7 @@ function Composer({
                 }
                 onClick={() => save()}
               >
+                <ActionIcon name="save" />
                 {busy ? "Сохраняем…" : "Сохранить черновик"}
               </button>
               {canPublish && (
@@ -402,6 +405,7 @@ function Composer({
                   className="primary"
                   onClick={() => save(true)}
                 >
+                  <ActionIcon name="send" />
                   Опубликовать
                 </button>
               )}

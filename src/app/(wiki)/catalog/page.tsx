@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { actor } from "@/server/auth";
 import { label } from "@/domain/i18n";
 import Link from "next/link";
@@ -82,7 +83,10 @@ export default async function Catalog({
             ))}
           </select>
         </label>
-        <button className="primary">Найти</button>
+        <button className="primary">
+          <ActionIcon name="search" />
+          Найти
+        </button>
       </form>
       <p role="status">
         Найдено: {result.total}. По алфавиту, с учётом релевантности.

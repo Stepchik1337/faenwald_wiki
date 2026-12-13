@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   DataTable,
   StatusBadge,
@@ -126,7 +127,10 @@ export function WorkQueue({ queue }: { queue: Queue }) {
               </label>
             )}
             <div className="admin-filter-actions">
-              <button type="submit">Найти</button>
+              <button type="submit">
+                <ActionIcon name="search" />
+                Найти
+              </button>
               <Link href={queueHref({ queueType: filters.queueType })}>
                 Сбросить
               </Link>

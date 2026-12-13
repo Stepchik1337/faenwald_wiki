@@ -26,6 +26,7 @@ export function StateDetailsForm({
       url={id ? "/api/states/" + id : "/api/states"}
       method={id ? "PATCH" : "POST"}
       data={(fields) => (id ? { action: "edit", state: fields } : fields)}
+      icon={id ? "save" : "plus"}
       label={id ? "Сохранить сведения" : "Создать черновик"}
       warnDirty
       validate={

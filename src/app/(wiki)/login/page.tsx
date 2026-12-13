@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
@@ -56,7 +57,7 @@ export default function Login() {
           />
         </label>
         <button className="primary" disabled={busy}>
-          {busy ? "Вход…" : "Войти"}
+          <ActionIcon name="login" /> {busy ? "Вход…" : "Войти"}
         </button>
         <p className="error" role="alert">
           {error}

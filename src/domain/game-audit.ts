@@ -1,4 +1,5 @@
 export const auditEvents = {
+  "wiki.featured": "Изменение подборки главной страницы",
   "effect.economy.rule": "Настройка влияния на экономику",
   "effect.grant": "Выдача модификатора",
   "effect.configure": "Настройка условий модификатора",

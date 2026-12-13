@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { label } from "@/domain/i18n";
@@ -37,7 +38,8 @@ export function ArticleActions({ id, title }: { id: string; title: string }) {
           setFavorite(!favorite);
         }}
       >
-        {favorite ? "★ В избранном" : "☆ В избранное"}
+        <ActionIcon name="star" />
+        {favorite ? "В избранном" : "В избранное"}
       </button>
 
       <button
@@ -47,6 +49,7 @@ export function ArticleActions({ id, title }: { id: string; title: string }) {
           setMessage("Ссылка скопирована");
         }}
       >
+        <ActionIcon name="copy" />
         Копировать ссылку
       </button>
       <span role="status">{message}</span>
@@ -148,6 +151,7 @@ export function ExportDialog({
         disabled={!ready}
         onClick={() => setOpen(true)}
       >
+        <ActionIcon name="download" />
         Скачать всё
       </button>
       {open && (
@@ -282,6 +286,7 @@ export function ExportDialog({
             ))}
             <p role="status">Статей: {count ?? "—"}</p>
             <a className="button primary" href={url}>
+              <ActionIcon name="download" />
               Скачать
             </a>{" "}
             <p role="status">{message}</p>

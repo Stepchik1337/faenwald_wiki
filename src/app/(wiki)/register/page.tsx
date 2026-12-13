@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -70,7 +71,7 @@ export default function Register() {
           символов.
         </p>
         <button className="primary" disabled={busy}>
-          {busy ? "Регистрация…" : "Создать аккаунт"}
+          <ActionIcon name="plus" /> {busy ? "Регистрация…" : "Создать аккаунт"}
         </button>
         {message && (
           <p className="error" role="alert">

@@ -1,3 +1,4 @@
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { PageHeading } from "@/components/ui/Workspace";
 import Link from "next/link";
 import { z } from "zod";
@@ -205,7 +206,10 @@ export default async function Analytics({
             <section id="ranking" className="atlas-ledger">
               <div className="atlas-section-head">
                 <h2>Рейтинг государств</h2>
-                <Link href="/states/analytics">Сбросить фильтры</Link>
+                <Link href="/states/analytics">
+                  <ActionIcon name="reset" />
+                  Сбросить фильтры
+                </Link>
               </div>
               <AnalyticsFilters
                 key={JSON.stringify(query)}

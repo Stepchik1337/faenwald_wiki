@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import type { StateResult } from "@/domain/economy/calculate";
 import type { LedgerEntry, TreasuryInput } from "@/domain/economy/types";
@@ -46,6 +47,7 @@ function Ledger({
             aria-label={`Удалить строку ${index + 1} · ${title}`}
             onClick={() => change(entries.filter((_, i) => i !== index))}
           >
+            <ActionIcon name="trash" />
             Удалить
           </button>
         </div>

@@ -1,4 +1,5 @@
 "use client";
+import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -515,6 +516,7 @@ export function ReportEditor({
               }
               onClick={() => void persist("save")}
             >
+              <ActionIcon name="save" />
               Сохранить черновик
             </button>
           )}

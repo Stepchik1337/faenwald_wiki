@@ -329,3 +329,213 @@ body:has(.global-search[open]) {
     animation: none;
   }
 }
+.action-icon {
+  display: inline-flex;
+  vertical-align: -0.22em;
+  flex: none;
+  margin-inline-end: 0.45em;
+  line-height: 1;
+  pointer-events: none;
+}
+.action-icon svg,
+.global-bar .action-icon svg:not(.brand-monogram) {
+  width: 17px;
+  height: 17px;
+}
+.global-bar .platform-nav a,
+.global-bar .account-menu > div a {
+  display: flex;
+  align-items: center;
+}
+.global-bar .platform-nav a .action-icon,
+.account-menu .action-icon,
+.landing-number .action-icon,
+.tree-node .action-icon {
+  color: var(--bronze);
+}
+.global-bar .platform-nav a[aria-current] .action-icon,
+.global-bar a:hover .action-icon {
+  color: #e2c48e;
+}
+.landing-space .landing-number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.landing-space .action-icon svg {
+  height: 23px;
+  width: 23px;
+}
+.landing-space:hover .action-icon {
+  color: var(--text);
+}
+@media (max-width: 1410px) {
+  .global-bar .platform-nav {
+    gap: 1vw;
+  }
+  .global-bar .search-trigger kbd {
+    display: none;
+  }
+}
+@media (min-width: 1191px) and (max-width: 1350px) {
+  .global-bar .search-trigger span {
+    display: none;
+  }
+  .global-bar .search-trigger {
+    width: auto;
+    margin-left: auto;
+  }
+}
+@media (max-width: 540px) {
+  .global-bar > a[href="/login"] .action-icon {
+    display: none;
+  }
+  .economy-navigation .action-icon {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 4px;
+  }
+}
+.landing-section-header:has(.featured-trigger) {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.landing-section-header:has(.featured-trigger) h2 {
+  margin-right: auto;
+}
+.featured-trigger,
+.featured-editor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font:
+    14px/1.35 Arimo,
+    Arial,
+    sans-serif;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.featured-trigger {
+  color: #d7be92;
+  background: var(--surface);
+  border: 1px solid var(--bronze);
+}
+.featured-trigger svg,
+.featured-editor svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.featured-editor {
+  margin: auto;
+  padding: 0;
+  width: min(610px, 94vw);
+  max-height: 92dvh;
+  background: var(--rail-bg);
+  color: var(--text);
+  border: 1px solid #62543d;
+  border-radius: 6px;
+  font:
+    14px/1.45 Arimo,
+    Arial,
+    sans-serif;
+  text-align: left;
+}
+.featured-editor::backdrop {
+  background: #08090bc9;
+}
+body:has(.featured-editor[open]) {
+  overflow: hidden;
+}
+.featured-editor fieldset {
+  margin: 0;
+  border: 0;
+  padding: clamp(12px, 3vw, 24px);
+  min-width: 0;
+}
+.featured-editor h2 {
+  font:
+    600 30px Georgia,
+    serif;
+  margin: 0;
+}
+.featured-editor p {
+  margin: 10px 0;
+  color: var(--muted);
+}
+.featured-editor ol {
+  margin: 16px 0;
+  padding: 0;
+}
+.featured-editor li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+  padding: 7px 0;
+}
+.featured-editor b {
+  font-weight: 400;
+  color: var(--bronze);
+  margin-right: 6px;
+}
+.featured-editor li span {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.featured-editor li button {
+  padding: 7px;
+  flex: none;
+}
+.featured-editor button:disabled {
+  opacity: 0.35;
+}
+.featured-options {
+  margin-top: 8px;
+  max-height: 26dvh;
+  overflow-y: auto;
+}
+.featured-options button {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  background: none;
+  border: none;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.featured-options small {
+  display: block;
+  color: var(--muted);
+}
+.featured-options svg {
+  color: var(--bronze);
+}
+.featured-editor button:not(:disabled):hover,
+.featured-trigger:hover {
+  background: #46382c;
+}
+.featured-editor [role="alert"] {
+  color: #ffb4ad;
+}
+.featured-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 16px;
+}
+.featured-actions button:first-child {
+  margin-right: auto;
+}
+@media (max-width: 500px) {
+  .featured-actions button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .featured-editor li {
+    gap: 3px;
+  }
+}
