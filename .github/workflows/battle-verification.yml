@@ -1,4 +1,4 @@
-name: Movement horizon verification
+name: Quick march verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: f64880af5c2e7e9e98bb52ebec8b58c108904263
+          ref: 5f49a5ea39ff172d66e5547ded2cab221799e964
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
