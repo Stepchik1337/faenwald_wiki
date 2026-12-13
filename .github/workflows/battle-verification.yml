@@ -45,7 +45,7 @@ jobs:
             if curl -fsS http://localhost:3000/states -o /dev/null; then break; fi
             sleep 1
           done
-          npm run test:e2e -- --project ${{ matrix.project }} --retries=2
+          npm run test:e2e -- --project ${{ matrix.project }} --retries=2 --reporter=github,list
       - if: always() && matrix.project == 'chromium'
         uses: actions/upload-artifact@v6
         with:
