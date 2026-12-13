@@ -17,7 +17,7 @@ export type Snapshot = {
 };
 type RequestBody =
   | { type: "create"; scenario: string; side: Side }
-  | { type: "list" }
+  | { type: "list" | "lobby" }
   | { type: "sync" | "join" | "close"; room: string }
   | { type: "command"; room: string; command: BattleCommand; op: string };
 export const network =

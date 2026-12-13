@@ -79,7 +79,7 @@ function hexHeight(size: number): number {
 }
 
 function hexCenter(col: number, row: number, size: number): { x: number; y: number } {
-  const isOddRow = row % 2 === 1;
+  const isOddRow = row % 2 !== 0;
   const x = hexWidth(size) * (col + (isOddRow ? 0.5 : 0));
   const y = 1.5 * size * row;
   return { x, y };
@@ -282,7 +282,7 @@ function neighborCell(col: number, row: number, direction: number): { col: numbe
     return null;
   }
 
-  const [dcol, drow] = row % 2 === 1 ? step.odd : step.even;
+  const [dcol, drow] = row % 2 !== 0 ? step.odd : step.even;
   return { col: col + dcol, row: row + drow };
 }
 
@@ -378,6 +378,7 @@ export {
   flankDirections,
   forwardCone,
   frontDirections,
+  hexCenter,
   hexPoints,
   hexRegionOutline,
   hexRingPoints,

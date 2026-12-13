@@ -1,3 +1,4 @@
+import { validField, standardBoard, type Field } from "./grid-state";
 import {
   applyCommand,
   initialBattle,
@@ -7,15 +8,22 @@ import {
 export const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_COMMANDS = 10000;
 export type BattleSave = {
-  version: 1;
+  version: 1 | 2;
+  field?: Field;
   state: BattleState;
   commands: BattleCommand[];
 };
 function check(ok: unknown): asserts ok {
   if (!ok) throw Error("Некорректное сохранение или несовместимая версия");
 }
-export function encodeBattle(state: BattleState, commands: BattleCommand[]) {
-  const save: BattleSave = { version: 1, state, commands };
+export function encodeBattle(
+  state: BattleState,
+  commands: BattleCommand[],
+  field?: Field,
+) {
+  const save: BattleSave = field
+    ? { version: 2, state, commands, field }
+    : { version: 1, state, commands };
   const json = JSON.stringify(save);
   if (
     commands.length > MAX_COMMANDS ||
@@ -56,7 +64,7 @@ export function decodeBattle(json: string): BattleSave {
     throw Error("Не удалось прочитать JSON");
   }
   check(
-    data?.version === 1 &&
+    (data?.version === 1 || data?.version === 2) &&
       Array.isArray(data.commands) &&
       data.commands.length <= MAX_COMMANDS,
   );
@@ -64,6 +72,11 @@ export function decodeBattle(json: string): BattleSave {
     typeof data.state?.scenarioId === "string" &&
       typeof data.state.battleId === "string",
   );
+  const expanded = data.version === 2;
+  if (expanded) check(validField(data.field));
+  const cells = expanded
+    ? new Set<string>([...standardBoard, ...(data.field.extra ?? [])])
+    : standardBoard;
   let state = initialBattle(data.state.scenarioId, data.state.battleId);
   for (const cmd of data.commands) {
     const a = cmd?.action;
@@ -81,10 +94,18 @@ export function decodeBattle(json: string): BattleSave {
         Object.keys(a).length === (extra ? 2 : 1) &&
         (!extra || Object.hasOwn(a, extra)),
     );
-    const next = applyCommand(state, cmd);
+    const next = applyCommand(state, cmd, cells);
     check(next !== state);
     state = next;
   }
-  check(Object.keys(data).length === 3 && matches(state, data.state));
-  return { version: 1, state, commands: data.commands };
+  check(
+    Object.keys(data).length === (expanded ? 4 : 3) &&
+      matches(state, data.state),
+  );
+  return {
+    version: data.version,
+    state,
+    commands: data.commands,
+    field: expanded ? data.field : undefined,
+  };
 }

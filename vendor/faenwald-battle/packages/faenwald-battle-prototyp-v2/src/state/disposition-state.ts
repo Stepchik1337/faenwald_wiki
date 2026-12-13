@@ -1,6 +1,20 @@
 import { computed, signal } from "@preact/signals-react";
-import { cellOf, clearSelection, focusCell, grid, hoveredKey, selectedKey } from "./grid-state";
-import type { Movement, Unit, UnitKind, UnitSide, UnitStats } from "./units-state";
+import {
+  standardBoard,
+  cellOf,
+  clearSelection,
+  focusCell,
+  grid,
+  hoveredKey,
+  selectedKey,
+} from "./grid-state";
+import type {
+  Movement,
+  Unit,
+  UnitKind,
+  UnitSide,
+  UnitStats,
+} from "./units-state";
 
 // A unit the local player owns and has to place before the battle starts.
 type RosterUnit = {
@@ -163,7 +177,11 @@ const placeableCellKeys = computed<string[]>(() => {
   const taken = new Set(Object.values(placementByUnitId.value));
   const keys: string[] = [];
   for (const cell of grid.cells) {
-    if (cell.row >= DEPLOY_ROWS || taken.has(cell.key)) {
+    if (
+      !standardBoard.has(cell.key) ||
+      cell.row >= DEPLOY_ROWS ||
+      taken.has(cell.key)
+    ) {
       continue;
     }
     keys.push(cell.key);
@@ -187,7 +205,7 @@ const blockedCellKeys = computed<string[]>(() => {
 
   const keys: string[] = [];
   for (const cell of grid.cells) {
-    if (cell.row < DEPLOY_ROWS) {
+    if (standardBoard.has(cell.key) && cell.row < DEPLOY_ROWS) {
       continue;
     }
     keys.push(cell.key);
@@ -271,7 +289,7 @@ function isDeployCell(key: string): boolean {
     return false;
   }
 
-  return cell.row < DEPLOY_ROWS;
+  return standardBoard.has(cell.key) && cell.row < DEPLOY_ROWS;
 }
 
 function isPlaced(unitId: string): boolean {

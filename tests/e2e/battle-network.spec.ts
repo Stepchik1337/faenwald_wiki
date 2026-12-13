@@ -39,7 +39,9 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await a.goto(origin + "/battle?room=new");
   await ga.getByLabel("Сценарий").selectOption("melee-lock");
   await ga.getByText("Создать комнату").click();
-  await expect(ga.locator("strong").filter({hasText:"Ожидание соперника"})).toBeVisible();
+  await expect(
+    ga.locator("strong").filter({ hasText: "Ожидание соперника" }),
+  ).toBeVisible();
   const room = new URL(a.url()).searchParams.get("room");
   const api = async (p: Page, type: string, data: object = {}) => {
     const response = await p.request.post(origin + "/api/battle-room", {
@@ -49,7 +51,7 @@ test("BTL-03 · две стороны и атомарные приказы", asy
     return response.json();
   };
   await b.goto(a.url());
-  await gb.getByRole("button",{name:"Занять свободную сторону"}).click();
+  await gb.getByRole("button", { name: "Занять свободную сторону" }).click();
   await expect(gb.getByText("Ход противника", { exact: true })).toBeVisible();
   await expect(ga.getByText("Ваш ход", { exact: true })).toBeVisible();
   await expect(ga.getByText(/● в сети/)).toBeVisible();
@@ -111,5 +113,20 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   expect((await api(a, "close")).status).toBe("closed");
   await expect(gb.getByText("Комната закрыта", { exact: true })).toBeVisible();
   expect((await api(c, "sync")).code).toBe(403);
+  await a.goto(origin + "/battle?room=new");
+  await expect(ga.getByRole("link", { name: /Закрыта/ })).toBeVisible();
+  const search = ga.getByLabel("Поиск сражений");
+  await search.fill("несуществующий");
+  await expect(ga.getByText(/Совпадений нет/)).toBeVisible();
+  await search.fill(room!);
+  await ga.getByLabel("Статус сражения").selectOption("closed");
+  await a.screenshot({ path: info.outputPath("battle-lobby.png") });
+  await ga.getByRole("link", { name: /Посмотреть/ }).click();
+  await expect(ga.getByText("Комната закрыта", { exact: true })).toBeVisible();
+  const outsider = await c.request.post(origin + "/api/battle-room", {
+    headers: { origin },
+    data: { v: 1, type: "lobby" },
+  });
+  expect((await outsider.json()).rooms).toEqual([]);
   for (const p of [a, b, c]) await p.close();
 });

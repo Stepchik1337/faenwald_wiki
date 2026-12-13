@@ -71,3 +71,5 @@
     padding: 4px;
   }
 }
+.edge { fill:#372f23; stroke:#d4ad6d; stroke-width:2; stroke-dasharray:6 4; cursor:pointer }
+.edge:hover { fill:#77522b; stroke:#ffdb91; stroke-dasharray:none }

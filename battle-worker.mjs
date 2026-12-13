@@ -69,7 +69,7 @@ export async function battleGateway(request, env, identity) {
     }
     if (
       input?.v !== 1 ||
-      !["create", "join", "sync", "command", "close", "list"].includes(
+      !["create", "join", "sync", "command", "close", "list", "lobby"].includes(
         input.type,
       )
     )
@@ -89,6 +89,32 @@ export async function battleGateway(request, env, identity) {
       body: JSON.stringify({ input: data, user }),
     });
   const account = "account:" + user.id;
+  if (input.type === "lobby") {
+    if (!keys(input, "type v")) return fail("Лишние поля");
+    const { rooms } = await (await call(account, { type: "list" })).json();
+    const summaries = [];
+    let missing = 0;
+    // Read only the account's bounded index. Never accept room IDs from this client.
+    for (let i = 0; i < rooms.length; i += 4) {
+      const batch = await Promise.allSettled(
+        rooms.slice(i, i + 4).map(async (room) => {
+          const res = await call(room, { type: "summary", room });
+          if (!res.ok) throw Error("Unavailable");
+          return res.json();
+        }),
+      );
+      for (const item of batch) {
+        if (item.status === "fulfilled") summaries.push(item.value);
+        else missing++;
+      }
+    }
+    return reply({
+      rooms: summaries.sort(
+        (a, b) => b.updated - a.updated || a.room.localeCompare(b.room),
+      ),
+      missing,
+    });
+  }
   if (input.type === "list") return call(account, { type: "list" });
   if (input.type === "create") {
     if (
@@ -226,6 +252,20 @@ export class BattleRoomDO {
     }
     if (!side)
       return { code: 403, error: "Свободного места нет или доступ закрыт" };
+    if (type === "summary") {
+      const acting = r.state.units.find((u) => u.id === actor(r.state)).side;
+      return {
+        room,
+        side,
+        status: r.status,
+        updated: r.updated,
+        scenario: r.state.scenarioId,
+        opponent: r.players[side === "blue" ? "red" : "blue"]?.name ?? null,
+        round: r.state.round,
+        turn: r.status === "active" && acting === side,
+        interrupt: r.state.opportunities.length > 0,
+      };
+    }
     if (type !== "sync" && this.limited(side, 35))
       return { code: 429, error: "Слишком частые запросы" };
     let error;

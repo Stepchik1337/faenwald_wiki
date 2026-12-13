@@ -1,4 +1,4 @@
-import {network,send,snapshot,type Snapshot} from "./network";
+import { network, send, snapshot, type Snapshot } from "./network";
 import {
   initialBattle,
   actor,
@@ -32,7 +32,17 @@ import {
   type FormationUnit,
   type UnitModifier,
 } from "./formations";
-import { cellOf, hoverCell, focusCell, selectedKey } from "./grid-state";
+import {
+  board,
+  field,
+  standard,
+  standardBoard,
+  type Field,
+  cellOf,
+  hoverCell,
+  focusCell,
+  selectedKey,
+} from "./grid-state";
 import {
   selectedScenario,
   selectedScenarioId,
@@ -59,7 +69,9 @@ const unitsById = computed<Map<string, BattleUnit>>(
 
 // The local player's units, in the order the left panel lists them.
 const localArmy = computed<BattleUnit[]>(() =>
-  army.value.filter((unit) => unit.side === (snapshot.value?.side??LOCAL_SIDE)),
+  army.value.filter(
+    (unit) => unit.side === (snapshot.value?.side ?? LOCAL_SIDE),
+  ),
 );
 
 function newBattleId() {
@@ -278,7 +290,7 @@ type MoveTarget = {
 // trade places the way they do while the armies are being laid out.
 const moveTargets = computed<MoveTarget[]>(() => {
   const id = movingUnitId.value;
-  return id === null ? [] : destinations(view.value, id);
+  return id === null ? [] : destinations(view.value, id, board.value);
 });
 
 // Where the rotation handles go: the hex of the unit being turned. Empty unless
@@ -758,19 +770,28 @@ function issue(action: Action) {
     actorId,
     action,
   };
-  if(network){send(command);return}
-  const next = applyCommand(before, command);
+  if (network) {
+    send(command);
+    return;
+  }
+  const next = applyCommand(before, command, board.value);
   if (next === before) return;
   commands.push(command);
-  project(next,command);
+  project(next, command);
 }
-export function receiveBattle({state,last}:Snapshot){
- if(last&&state.battleId===game.battleId&&state.revision===game.revision+1&&!strike.value)project(state,last);
- else install(state,[]);
+export function receiveBattle({ state, last }: Snapshot) {
+  if (
+    last &&
+    state.battleId === game.battleId &&
+    state.revision === game.revision + 1 &&
+    !strike.value
+  )
+    project(state, last);
+  else install(state, []);
 }
-function project(next:BattleState,command:BattleCommand){
-  const before=game;
-  const {action,actorId}=command;
+function project(next: BattleState, command: BattleCommand) {
+  const before = game;
+  const { action, actorId } = command;
   game = next;
   if (action.type !== "accelerate") cancelActions();
   if (action.type !== "attack" && action.type !== "opportunity") {
@@ -853,10 +874,18 @@ function selectScenario(id: string) {
   if (id !== game.scenarioId) install(initialBattle(id, newBattleId()), []);
 }
 export function saveTraining() {
-  return encodeBattle(game, commands);
+  return encodeBattle(
+    game,
+    commands,
+    field.value.extra?.length
+      ? { ...field.value, name: field.value.name.trim() || "Поле" }
+      : undefined,
+  );
 }
 export function restoreTraining(json: string) {
-  const { state, commands: history } = decodeBattle(json);
+  const { state, commands: history, field: restored } = decodeBattle(json);
+  if (restored || field.value.extra?.length)
+    field.value = restored ?? { name: "Исходное поле", cells: standard };
   install(state, history);
 }
 // Arms the active unit for an attack, or calls the attack off if it is already
@@ -991,3 +1020,16 @@ export {
   unitIdAt,
 };
 export type { BattleUnit, MoveTarget, Opportunity, OpportunityTrigger, Strike };
+
+export function changeField(next: Field) {
+  const cells = new Set([...standardBoard, ...(next.extra ?? [])]);
+  if (
+    commands.some((c) => c.action.type === "move" && !cells.has(c.action.key))
+  ) {
+    if (!confirm("На удаляемых гексах были ходы. Начать сценарий заново?"))
+      return false;
+    install(initialBattle(game.scenarioId, newBattleId()), []);
+  }
+  field.value = next;
+  return true;
+}
