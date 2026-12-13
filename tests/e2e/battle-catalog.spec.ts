@@ -11,14 +11,11 @@ test("Каталог · зоны, версия, расстановка, архи
   const login = "map_" + randomUUID().slice(0, 8),
     password = "field-" + randomUUID();
   const req = page.request;
-  expect(
-    (
-      await req.post("/api/register", {
-        headers: { origin: baseURL! },
-        data: { login, password, confirmation: password },
-      })
-    ).ok(),
-  ).toBe(true);
+  const res = await req.post("/api/register", {
+    headers: { origin: baseURL! },
+    data: { login, password, confirmation: password },
+  });
+  expect(res.ok(), await res.text()).toBe(true);
   const { csrfToken } = await (await req.get("/api/auth/csrf")).json();
   await req.post("/api/auth/callback/credentials", {
     form: { csrfToken, login, password, json: "true" },
@@ -78,6 +75,15 @@ test("Каталог · зоны, версия, расстановка, архи
   await expect(g.getByRole("dialog", { name: "Тренировка" })).toContainText(
     "сохранена в браузере",
   );
+  await click("Хроника и отчёт");
+  await expect(g.getByRole("dialog", { name: "Хроника" })).toContainText(
+    "Начальная позиция",
+  );
+  await page.screenshot({ path: info.outputPath("chronicle.png") });
+  const download = page.waitForEvent("download");
+  await click("Скачать отчёт JSON");
+  expect((await download).suggestedFilename()).toBe("battle-report.json");
+  await click("К тренировке");
   await page.reload();
   await g.getByText("Сражение", { exact: true }).click();
   await click("Сохранения");

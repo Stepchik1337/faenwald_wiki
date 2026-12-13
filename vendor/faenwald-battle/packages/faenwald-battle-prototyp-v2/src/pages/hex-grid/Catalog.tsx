@@ -32,7 +32,7 @@ type Scenario = {
   fieldId: string;
   fieldVersion: number;
   field: Field;
-  edition?: { id: number } | null;
+  edition?: { id: number; hash: string; algorithm: number } | null;
 };
 type Entry = {
   id: string;
@@ -55,7 +55,7 @@ async function json(url: string, init?: RequestInit) {
     );
   return data;
 }
-function Preview({
+export function Preview({
   field,
   units,
   place,
@@ -133,7 +133,12 @@ function Preview({
                 strokeWidth={3}
               />
             )}
-            <title>{c.key + " " + (mark?.text || "")}</title>
+            <title>
+              {c.key +
+                " " +
+                (mark?.text || "") +
+                (u ? " · " + u.troop + " · " + u.facing + "°" : "")}
+            </title>
           </g>
         );
       })}
@@ -299,6 +304,7 @@ export function Catalog({
           revision: update ? selected?.version : 0,
           id: update ? selected?.id : undefined,
           official: mode === "official",
+          ...(scene ? { expectedEdition: edition?.id ?? null } : {}),
           payload,
         }),
       });
@@ -317,7 +323,11 @@ export function Catalog({
   function launch(entry: Entry) {
     const data = entry.payload;
     if (!("units" in data) || (!edition && edition !== null)) return;
-    if (data.edition?.id !== edition?.id) {
+    if (
+      data.edition?.id !== edition?.id ||
+      data.edition?.hash !== edition?.hash ||
+      data.edition?.algorithm !== edition?.rules.algorithm
+    ) {
       tell(
         "Для запуска нужна закреплённая редакция. Подмена правилами другой версии запрещена.",
       );

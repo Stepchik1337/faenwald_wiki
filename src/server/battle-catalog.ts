@@ -36,6 +36,7 @@ const request = z
     action: z.enum(["save", "publish", "archive", "restore"]),
     payload: z.unknown().optional(),
     official: z.boolean().optional(),
+    expectedEdition: z.number().int().nullable().optional(),
   })
   .strict();
 const scenario = z
@@ -163,6 +164,12 @@ export function writeCatalog(uid: string, body: unknown) {
         b.payload,
         b.action === "publish",
       );
+      if (
+        "edition" in data &&
+        b.expectedEdition !== undefined &&
+        (data.edition?.id ?? null) !== b.expectedEdition
+      )
+        throw new RequestError(409, "Устав изменился. Откройте каталог заново");
       await tx.execute(
         sql`INSERT INTO battle_versions(item,version,author,title,payload) VALUES(${id},${version},${uid},${data.name},${JSON.stringify(data)})`,
       );

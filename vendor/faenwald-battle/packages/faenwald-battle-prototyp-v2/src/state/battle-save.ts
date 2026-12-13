@@ -55,7 +55,15 @@ function matches(expected: unknown, input: unknown): boolean {
     )
   );
 }
-export function decodeBattle(json: string): BattleSave {
+export function decodeBattle(
+  json: string,
+  visit?: (
+    s: BattleState,
+    i: number,
+    length: number,
+    c?: BattleCommand,
+  ) => void,
+): BattleSave {
   if (
     json.length > MAX_BYTES ||
     new TextEncoder().encode(json).length > MAX_BYTES
@@ -104,6 +112,8 @@ export function decodeBattle(json: string): BattleSave {
     );
     if (!custom) configure(state, sys.edition, sys.field, sys.leaders);
   }
+  let index = 0;
+  visit?.(state, 0, data.commands.length);
   for (const cmd of data.commands) {
     const a = cmd?.action;
     check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
@@ -123,6 +133,7 @@ export function decodeBattle(json: string): BattleSave {
     const next = applyCommand(state, cmd, cells);
     check(next !== state);
     state = next;
+    visit?.(state, ++index, data.commands.length, cmd);
   }
   check(
     Object.keys(data).length === (expanded ? 4 : 3) &&
