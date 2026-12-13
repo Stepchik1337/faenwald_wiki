@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-import { headingId } from "@/domain/content";
-export function TableOfContents({ headings }: { headings: string[] }) {
+
+export function TableOfContents({
+  headings,
+}: {
+  headings: { id: string; label: string }[];
+}) {
   const [current, setCurrent] = useState("");
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -19,11 +23,11 @@ export function TableOfContents({ headings }: { headings: string[] }) {
     <nav aria-label="Оглавление">
       {headings.map((h, i) => (
         <a
-          aria-current={current === headingId(h) ? "location" : undefined}
+          aria-current={current === h.id ? "location" : undefined}
           key={i}
-          href={"#" + headingId(h)}
+          href={"#" + h.id}
         >
-          {h}
+          {h.label}
         </a>
       ))}
     </nav>

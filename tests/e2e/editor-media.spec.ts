@@ -63,6 +63,7 @@ test("selection formatting and image editing work in the main editor and publish
     await dialog
       .getByLabel("Название статьи", { exact: true })
       .fill("Тест Playwright изображения " + Date.now());
+    await dialog.getByRole("button", { name: /Исходный текст/ }).click();
     await area.fill("Учебный заголовок\n\nВажное слово. Далее обычный текст.");
     await select(area, "Учебный заголовок");
     await dialog
@@ -180,6 +181,8 @@ test("selection formatting and image editing work in the main editor and publish
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(1);
     await dialog.getByRole("button", { name: "Написать", exact: true }).click();
+    await expect(area.locator(".article-image img")).toBeVisible();
+    await dialog.getByRole("button", { name: /Исходный текст/ }).click();
     await dialog
       .getByRole("button", { name: "Изображение", exact: true })
       .click();
@@ -276,9 +279,35 @@ test("dark-only interface, image guide and selection formatting in the full edit
   ).toBeVisible();
   const area = page.getByLabel("Текст статьи", { exact: true });
   await area.fill("Новый заголовок");
-  await select(area, "Новый заголовок");
+  await area.press("ControlOrMeta+a");
   await page.getByRole("button", { name: "Заголовок", exact: true }).click();
-  await expect(area).toHaveValue("## Новый заголовок");
+  await expect(area.locator("h2")).toHaveText("Новый заголовок");
   await area.press("ControlOrMeta+z");
-  await expect(area).toHaveValue("Новый заголовок");
+  await expect(area.locator("p")).toHaveText("Новый заголовок");
+  await area.press("ControlOrMeta+a");
+  await page.getByLabel("Шрифт", { exact: true }).selectOption("kurale");
+  await page.getByLabel("Цвет текста", { exact: true }).fill("#ebaa55");
+  await expect(area.locator('[data-script="kurale"]')).toHaveCSS(
+    "color",
+    "rgb(235, 170, 85)",
+  );
+  await area.press("End");
+  await page.getByRole("button", { name: "Изображение", exact: true }).click();
+  await page
+    .locator('.image-panel input[type="file"]')
+    .setInputFiles({
+      name: "Герб.png",
+      mimeType: "image/png",
+      buffer: await page.screenshot(),
+    });
+  await expect(page.locator(".image-panel img")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Вставить изображение", exact: true })
+    .click();
+  await expect(area.locator(".image-left img")).toBeVisible();
+  await page.getByRole("button", { name: "Предпросмотр", exact: true }).click();
+  await expect(
+    page.locator('.manuscript-preview [data-script="kurale"]'),
+  ).toHaveCSS("color", "rgb(235, 170, 85)");
+  await expect(page.locator(".manuscript-preview img")).toBeVisible();
 });

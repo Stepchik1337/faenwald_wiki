@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { headingId } from "@/domain/content";
+
 import { useWikiView } from "./WorkspaceMode";
 type Preferences = { size: number; width: number; font: "serif" | "sans" };
 const defaults: Preferences = { size: 21, width: 720, font: "serif" };
@@ -11,7 +11,7 @@ export function ReaderExperience({
   words,
   canEdit,
 }: {
-  headings: string[];
+  headings: { id: string; label: string }[];
   category?: { id: string; name: string };
   words: number;
   canEdit: boolean;
@@ -127,12 +127,8 @@ export function ReaderExperience({
             <strong>В этой статье</strong>
             {headings.length ? (
               headings.map((h, i) => (
-                <a
-                  key={i}
-                  href={"#" + headingId(h)}
-                  onClick={() => setPanel(null)}
-                >
-                  {h}
+                <a key={i} href={"#" + h.id} onClick={() => setPanel(null)}>
+                  {h.label}
                 </a>
               ))
             ) : (

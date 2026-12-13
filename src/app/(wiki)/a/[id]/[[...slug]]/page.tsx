@@ -6,7 +6,8 @@ import { TableOfContents } from "@/components/TableOfContents";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { categories, tags, articleUrl } from "@/server/articles";
-import { headingId, wikiTokens } from "@/domain/content";
+import { outline } from "@/domain/rich-text";
+import { wikiTokens } from "@/domain/content";
 import { Markdown } from "@/components/Markdown";
 import { ArticleActions } from "@/components/Controls";
 import { ReaderExperience } from "@/components/ReaderExperience";
@@ -38,7 +39,7 @@ export default async function ArticlePage({
   if (requestedSlug !== a.content.slug) redirect(articleUrl(a));
   const c = a.content,
     category = cats.find((x) => x.id === c.categoryId);
-  const headings = [...c.markdown.matchAll(/^#{1,3} (.+)$/gm)].map((m) => m[1]);
+  const headings = outline(c.markdown);
   const backlinks = all.filter((b) =>
     wikiTokens(b.content.markdown).some((t) => t.target === id),
   );

@@ -1,8 +1,7 @@
 "use client";
-import { useId, useRef, useState } from "react";
-import { FormattingToolbar } from "@/components/FormattingToolbar";
+import { VisualEditor } from "@/components/VisualEditor";
+import { useState } from "react";
 import { Markdown } from "@/components/Markdown";
-import { useMarkdownEditor } from "@/components/useMarkdownEditor";
 import { documentLimit } from "@/domain/game-orders";
 
 export function DocumentEditor({
@@ -14,10 +13,7 @@ export function DocumentEditor({
   change: (value: string) => void;
   label: string;
 }) {
-  const id = useId();
-  const area = useRef<HTMLTextAreaElement>(null);
-  const editor = useMarkdownEditor(area, value, change);
-  const [mode, setMode] = useState<"edit" | "preview" | "split">("split");
+  const [mode, setMode] = useState<"edit" | "preview" | "split">("edit");
   const [expanded, setExpanded] = useState(false);
   return (
     <div
@@ -32,7 +28,7 @@ export function DocumentEditor({
           aria-pressed={mode === "edit"}
           onClick={() => setMode("edit")}
         >
-          Текст
+          Написать
         </button>
         <button
           type="button"
@@ -59,54 +55,12 @@ export function DocumentEditor({
       </div>
       <div className={mode === "split" ? "order-editor-split" : undefined}>
         <div hidden={mode === "preview"}>
-          <FormattingToolbar editor={editor} targets={[]} />
-          <div className="game-actions">
-            <button
-              type="button"
-              onClick={() => {
-                const address = window.prompt("Адрес ссылки (https://…)");
-                if (!address) return;
-                try {
-                  const url = new URL(address);
-                  if (url.protocol !== "https:" && url.protocol !== "http:")
-                    return;
-                  const text = (editor.selectedText() || "Ссылка").replace(
-                    /[[\]\r\n]/g,
-                    " ",
-                  );
-                  editor.insert(`[${text}](<${url.href}>)`);
-                } catch {
-                  /* Invalid addresses are left out of the document. */
-                }
-              }}
-            >
-              Вставить ссылку
-            </button>
-            {[1, 2, 3].map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => {
-                  const selected = editor.selectedText();
-                  editor.insert(
-                    `\n${"#".repeat(level)} ${selected || "Заголовок"}\n`,
-                  );
-                }}
-              >
-                Заголовок {level}
-              </button>
-            ))}
-          </div>
-          <label htmlFor={id}>{label}</label>
-          <textarea
-            id={id}
-            ref={area}
+          <VisualEditor
+            contents
+            label={label}
             value={value}
-            maxLength={documentLimit}
-            onChange={editor.onTextChange}
-            onKeyDown={editor.onKeyDown}
-            onSelect={editor.capture}
-            rows={13}
+            change={change}
+            limit={documentLimit}
           />
         </div>
         {mode !== "edit" && (
@@ -118,7 +72,7 @@ export function DocumentEditor({
             }
           >
             {value.trim() ? (
-              <Markdown source={value} />
+              <Markdown contents source={value} />
             ) : (
               <p>Здесь появится предварительный просмотр.</p>
             )}

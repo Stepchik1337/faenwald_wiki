@@ -396,7 +396,7 @@ export function OrderDocument({
         <div className="order-document">
           <section>
             <h2>Приказ</h2>
-            <Markdown source={order.body} />
+            <Markdown contents source={order.body} />
             <CopyDocument text={order.body} label="Копировать приказ" />
           </section>
           {revisions.length > 0 && (
@@ -409,7 +409,7 @@ export function OrderDocument({
                     {revision.created_at.slice(0, 10)}
                   </summary>
                   <h3>{revision.title}</h3>
-                  <Markdown source={revision.body} />
+                  <Markdown contents source={revision.body} />
                 </details>
               ))}
             </section>
@@ -439,7 +439,7 @@ export function OrderDocument({
                 К редакции приказа {verdicts[0].order_revision} ·{" "}
                 {verdicts[0].author} · {verdicts[0].published_at.slice(0, 10)}
               </p>
-              <Markdown source={verdicts[0].body} />
+              <Markdown contents source={verdicts[0].body} />
               {data.linkedEffect && (
                 <Link href={"/effects/" + data.linkedEffect}>
                   Полученный модификатор
@@ -458,7 +458,7 @@ export function OrderDocument({
                     Вердикт · редакция {item.revision} ·{" "}
                     {item.published_at.slice(0, 10)}
                   </summary>
-                  <Markdown source={item.body} />
+                  <Markdown contents source={item.body} />
                   {item.reform && <PublishedReform result={item.reform} />}
                 </details>
               ))}
