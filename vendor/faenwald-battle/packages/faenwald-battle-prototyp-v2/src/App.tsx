@@ -24,6 +24,7 @@ function App() {
       <header className={styles.header}>
         <h1 className={styles.title}>Тактика</h1>
         <nav className={styles.nav}>
+          <a className={styles.tab} href="/battle/rules" target="_parent">Устав</a>
           <a className={styles.tab} href="#/guide">
             Руководство
           </a>
