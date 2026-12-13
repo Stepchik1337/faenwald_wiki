@@ -1,0 +1,146 @@
+.desk {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) 248px;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  gap: 8px;
+  color: #e1ddd4;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.desk header,
+.desk aside {
+  background: #202125;
+  border: 1px solid #49433b;
+  border-radius: 5px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+}
+.desk header {
+  grid-column: 1/-1;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.desk header b {
+  margin-left: auto;
+  color: #efc888;
+}
+.desk aside {
+  flex-direction: column;
+  overflow: auto;
+  min-width: 0;
+}
+.desk h3,
+.desk strong {
+  color: #dfc28e;
+  font:
+    600 19px Georgia,
+    serif;
+  margin: 0;
+}
+.desk button {
+  border: 1px solid #524e46;
+  background: #191a1d;
+  color: inherit;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+}
+.desk button:hover:not(:disabled),
+.desk button:focus-visible {
+  outline: 1px solid #dfc28e;
+}
+.desk button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.desk button[aria-pressed="true"] {
+  background: #373d32;
+  border-color: #a6b588;
+}
+.desk .ready {
+  background: #882832;
+  border-color: #b35252;
+  font-weight: 600;
+  min-height: 40px;
+}
+.map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.catalog,
+.list,
+.tools {
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+}
+.catalog button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.catalog img {
+  width: 37px;
+  height: 37px;
+}
+.desk small {
+  display: block;
+  color: #cebb96;
+  font-size: 12px;
+}
+.detail p {
+  margin: 0;
+  color: #a8c9ae;
+}
+@media (max-width: 980px), (max-height: 560px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(240px, 1fr) auto;
+    overflow: auto;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .desk aside,
+  .desk header {
+    padding: 5px;
+    gap: 5px;
+  }
+  .desk h3,
+  .desk strong {
+    font-size: 15px;
+  }
+  .catalog,
+  .list,
+  .tools {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .catalog button,
+  .list button,
+  .tools button {
+    flex: none;
+    padding: 6px;
+    min-height: 36px;
+  }
+  .desk aside:first-of-type h3,
+  .detail small {
+    display: none;
+  }
+  .catalog img {
+    width: 28px;
+    height: 28px;
+  }
+  .desk .ready {
+    min-height: 35px;
+  }
+}

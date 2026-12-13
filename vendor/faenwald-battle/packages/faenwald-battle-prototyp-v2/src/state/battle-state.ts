@@ -62,7 +62,7 @@ const LOCAL_SIDE: UnitSide = "blue";
 // the board has done to them since is written in the signals below, and
 // `selectScenario` is what puts those back to the opening numbers.
 const army = computed<BattleUnit[]>(() =>
-  view.value.system
+  view.value.system || view.value.scenarioId === "muster"
     ? view.value.units
     : selectedScenario.value.deployment.map((entry) => entry.unit),
 );

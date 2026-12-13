@@ -150,3 +150,4 @@ button.tab:hover {
 .match b[data-turn="true"]{color:#bedb92}
 .match strong{font-size:16px}
 @media(max-width:740px){.hall{grid-template-columns:minmax(0,1fr);height:100%;align-content:start}.recent{grid-row:1}.filters{display:grid}.hall .lobby{max-width:none}.hall h2{font-size:20px}.recent,.hall .lobby{padding:12px}}
+@media(max-width:740px){.hall:has(select[aria-label="Бюджет на игрока"]) .recent{grid-row:auto}}

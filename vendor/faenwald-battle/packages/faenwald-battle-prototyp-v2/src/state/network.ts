@@ -1,3 +1,5 @@
+import type { Draft, Personal, encodeField } from "./muster";
+import { field } from "./grid-state";
 import { signal, computed } from "@preact/signals-react";
 import { actor, type BattleCommand, type BattleState } from "./battle-engine";
 type Side = "blue" | "red";
@@ -8,7 +10,9 @@ export type Snapshot = {
   rules: 1 | 2;
   side: Side;
   owner: boolean;
-  status: "waiting" | "active" | "closed";
+  status: "waiting" | "deploying" | "active" | "closed";
+  mode?: Pick<Personal, "field" | "gold">;
+  draft?: Omit<Personal, "field" | "gold">;
   players: Partial<Record<Side, Player>>;
   state: BattleState;
   last?: BattleCommand;
@@ -16,7 +20,14 @@ export type Snapshot = {
   error?: string;
 };
 type RequestBody =
-  | { type: "create"; scenario: string; side: Side }
+  | {
+      type: "create";
+      scenario: string;
+      side: Side;
+      gold?: number;
+      map?: ReturnType<typeof encodeField>;
+    }
+  | ({ type: "draft"; room: string } & Draft)
   | { type: "list" | "lobby" }
   | { type: "sync" | "join" | "close"; room: string }
   | { type: "command"; room: string; command: BattleCommand; op: string };
@@ -55,6 +66,7 @@ export async function request(body: RequestBody) {
 }
 export let send: (command: BattleCommand) => Promise<boolean> = async () =>
   false;
+export let saveDraft: (draft: Draft) => Promise<void> = async () => {};
 export function connect(room: string, apply: (s: Snapshot) => void) {
   let stopped = false,
     attempt = 0,
@@ -76,7 +88,12 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
         prev.status === "closed")
     )
       return;
-    if (!prev || prev.state.revision !== data.state.revision) apply(data);
+    if (data.mode && !prev) field.value = data.mode.field;
+    if (
+      !data.draft &&
+      (!prev || prev.draft || prev.state.revision !== data.state.revision)
+    )
+      apply(data);
     snapshot.value = data;
     if (data.status === "closed") socket?.close();
   }
@@ -123,6 +140,20 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
       }
     };
   }
+  saveDraft = async (draft) => {
+    if (!connected.value || pending.value || stopped) return;
+    pending.value = true;
+    try {
+      const data = await request({ type: "draft", room, ...draft });
+      update(data);
+      message.value = data.error || "";
+    } catch (e) {
+      await sync();
+      message.value = String(e);
+    } finally {
+      pending.value = false;
+    }
+  };
   send = async (command) => {
     if (!allowed.value) return false;
     pending.value = true;

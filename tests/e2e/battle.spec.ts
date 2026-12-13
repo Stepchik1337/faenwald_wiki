@@ -375,3 +375,20 @@ for (const turns of [0, 1])
       ),
     ).toMatchObject({ cell: key, left: 1 });
   });
+
+test("Сбор войска · выбор бюджета и поля без создания комнаты", async ({
+  page,
+}, info) => {
+  await page.goto("/battle?room=new&mode=muster");
+  const lobby = page.frameLocator("iframe");
+  const budget = lobby.getByLabel("Бюджет на игрока");
+  await expect(budget).toHaveValue("300000");
+  await budget.selectOption("600000");
+  await expect(lobby.getByText(/4 тяжёлых копейщика/)).toBeVisible();
+  await budget.selectOption("150000");
+  await lobby.getByLabel("Поле сражения").selectOption("1");
+  await expect(lobby.getByText(/2 средних копейщика/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath("battle-muster-lobby.png") });
+  await lobby.getByLabel("Режим", { exact: true }).selectOption("classic");
+  await expect(lobby.getByLabel("Сценарий")).toBeVisible();
+});
