@@ -24,7 +24,7 @@ jobs:
       - run: npm run battle:build
       - run: npx playwright install chromium
       - run: node --input-type=module -e 'import { checkBattle } from "./scripts/check-battle.mjs"; await checkBattle(process.env.E2E_BASE_URL)'
-      - run: npm run test:e2e -- tests/e2e/battle.spec.ts
+      - run: npm run test:e2e -- tests/e2e/battle.spec.ts --reporter=github,list
       - if: always()
         uses: actions/upload-artifact@v6
         with:
