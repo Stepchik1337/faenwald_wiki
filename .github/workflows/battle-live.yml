@@ -1,4 +1,4 @@
-name: BTL-RULES live smoke
+name: HT-02 live smoke
 on:
   push:
     branches: [ops/f08-preflight]
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: dc91d5343de43487310a9affd6cd7c191e9e6d42
+          ref: 8559f19e6e8e30e8f4db4cc1952ee3dad2f9d69a
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -31,7 +31,7 @@ jobs:
           curl -fsS "$E2E_BASE_URL/api/battle-rules" -o /tmp/publication
           code=$(curl -s -o /dev/null -w "%{http_code}" "$E2E_BASE_URL/api/battle-rules?version=1")
           test "$code" = 401 || test "$code" = 403
-      - run: npm run test:e2e -- tests/e2e/battle.spec.ts --reporter=github,list
+      - run: npm run test:e2e -- tests/e2e/battle.spec.ts tests/e2e/topographic.spec.ts --reporter=github,list
       - if: always()
         uses: actions/upload-artifact@v6
         with:
