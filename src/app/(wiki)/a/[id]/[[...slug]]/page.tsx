@@ -1,3 +1,4 @@
+import { articleDetail, linkArticle } from "@/server/article-index";
 import { allows } from "@/domain/accounts";
 import { actor, currentAccount } from "@/server/auth";
 import { visibleArticles } from "@/server/reading";
@@ -18,15 +19,16 @@ export default async function ArticlePage({
   params: Promise<{ id: string; slug?: string[] }>;
 }) {
   const { id, slug } = await params;
-  const [all, cats, ts] = await Promise.all([
+  const [all, cats, ts, detail] = await Promise.all([
     visibleArticles(),
     categories(),
     tags(),
+    actor().then((reader) => articleDetail(id, reader)),
   ]);
   const [editor, account] = await Promise.all([actor(), currentAccount()]);
   const canEdit = allows(account, "wiki.article.edit");
   const canCreate = allows(account, "wiki.article.create");
-  const a = all.find((a) => a.public_id === id);
+  const a = linkArticle(all, id, detail);
   if (!a) notFound();
   let requestedSlug: string | undefined;
   try {
@@ -40,9 +42,8 @@ export default async function ArticlePage({
   const c = a.content,
     category = cats.find((x) => x.id === c.categoryId);
   const headings = outline(c.markdown);
-  const backlinks = all.filter((b) =>
-    wikiTokens(b.content.markdown).some((t) => t.target === id),
-  );
+  const { backlinks } = a;
+  const linked = new Set(wikiTokens(c.markdown).map((token) => token.target));
   const related = all.filter((b) =>
     c.relations.some((r) => r.target === b.public_id),
   );
@@ -141,7 +142,13 @@ export default async function ArticlePage({
             alt={"Иллюстрация к статье " + c.title}
           />
         )}
-        <Markdown source={c.markdown} targets={targets} />
+        <Markdown
+          source={c.markdown}
+          headings={headings}
+          targets={targets.filter(
+            (t) => linked.has(t.id) || linked.has(t.title),
+          )}
+        />
         {Object.keys(c.metadata).length > 0 && (
           <section className="infobox">
             <h2>Информационная карточка</h2>
@@ -178,12 +185,7 @@ export default async function ArticlePage({
                 <small>
                   {cats.find((c) => c.id === b.content.categoryId)?.name}
                 </small>
-                <p>
-                  {
-                    wikiTokens(b.content.markdown).find((t) => t.target === id)
-                      ?.label
-                  }
-                </p>
+                <p>{b.label} </p>
               </div>
             ))
           ) : (

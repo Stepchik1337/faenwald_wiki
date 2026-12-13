@@ -1,3 +1,13 @@
+import "@fontsource/arimo/latin-400.css";
+import "@fontsource/arimo/latin-700.css";
+import "@fontsource/arimo/cyrillic-400.css";
+import "@fontsource/arimo/cyrillic-700.css";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/cormorant-garamond/latin-500.css";
+import "@fontsource/cormorant-garamond/latin-600.css";
+import "@fontsource/cormorant-garamond/cyrillic-500.css";
+import "@fontsource/cormorant-garamond/cyrillic-600.css";
 import { WikiViewProvider } from "@/components/WorkspaceMode";
 import type { Metadata } from "next";
 import { GlobalHeader } from "@/components/GlobalHeader";
@@ -22,18 +32,6 @@ export default async function Layout({
   const account = await currentAccount();
   return (
     <html lang="ru" data-mode="reading" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Cormorant+Garamond:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <WikiViewProvider>
           <a className="skip" href="#content">

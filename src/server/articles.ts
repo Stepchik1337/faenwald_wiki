@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { RequestError } from "@/server/http";
 import { jsonBatches } from "./json-batches";
 import { indexedTerms } from "./search-terms";
@@ -30,11 +31,18 @@ export function readPredicate(actor?: Actor | null) {
       ? sql`status='Published'`
       : sql`status='Published' AND access IN ('Public','Restricted')`;
 }
-export async function categories(ex: Executor = db) {
-  return rows<Category>(ex, sql`SELECT * FROM categories ORDER BY name`);
+const listCategories = (ex: Executor) =>
+  rows<Category>(ex, sql`SELECT * FROM categories ORDER BY name`);
+const listTags = (ex: Executor) =>
+  rows<Tag>(ex, sql`SELECT * FROM tags ORDER BY name`);
+const requestCategories = cache(() => listCategories(db));
+const requestTags = cache(() => listTags(db));
+// Transactions must see their own writes.
+export function categories(ex: Executor = db) {
+  return ex === db ? requestCategories() : listCategories(ex);
 }
-export async function tags(ex: Executor = db) {
-  return rows<Tag>(ex, sql`SELECT * FROM tags ORDER BY name`);
+export function tags(ex: Executor = db) {
+  return ex === db ? requestTags() : listTags(ex);
 }
 export function articleUrl(a: {
   public_id: string;
@@ -73,25 +81,28 @@ export async function publicArticles(
 export async function accessibleArticles(
   ex: Executor = db,
   actor?: Actor | null,
+  ids?: string[],
 ): Promise<PublicArticle[]> {
   const records = await rows<Article>(
     ex,
-    sql`SELECT * FROM articles WHERE ${readPredicate(actor)} ORDER BY published->>'title'`,
+    sql`SELECT id,public_id,status,access,version,revision,author_id,created_at,updated_at,published_at,${ids ? sql`CASE WHEN public_id IN (SELECT value FROM json_each(${JSON.stringify(ids)})) THEN published END` : sql`published`} AS published FROM articles WHERE ${readPredicate(actor)} ORDER BY published->>'title'`,
   );
   const allowed = new Set(records.map((a) => a.public_id));
-  return records.map((a) => ({
-    id: a.id,
-    public_id: a.public_id,
-    status: a.status,
-    access: a.access,
-    version: a.version,
-    revision: a.revision,
-    author_id: a.author_id,
-    created_at: a.created_at,
-    updated_at: a.updated_at,
-    published_at: a.published_at,
-    content: sanitizeContent(a.published!, allowed),
-  }));
+  return records
+    .filter((a) => a.published)
+    .map((a) => ({
+      id: a.id,
+      public_id: a.public_id,
+      status: a.status,
+      access: a.access,
+      version: a.version,
+      revision: a.revision,
+      author_id: a.author_id,
+      created_at: a.created_at,
+      updated_at: a.updated_at,
+      published_at: a.published_at,
+      content: sanitizeContent(a.published!, allowed),
+    }));
 }
 export function sanitizeContent(c: Content, allowed: Set<string>): Content {
   const filter = (v: unknown): unknown =>

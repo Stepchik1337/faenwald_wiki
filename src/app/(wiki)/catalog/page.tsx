@@ -2,9 +2,32 @@ import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { actor } from "@/server/auth";
 import { label } from "@/domain/i18n";
 import Link from "next/link";
-import { search } from "@/server/search";
+import { visibleArticles } from "@/server/reading";
+import { searchSchema, search } from "@/server/search";
 import { categories, tags, articleUrl } from "@/server/articles";
 import { spaces, types } from "@/domain/content";
+async function catalogResults(input: Record<string, string | undefined>) {
+  const p = searchSchema.parse(input);
+  if (!p.q.trim()) {
+    const list = (await visibleArticles())
+      .filter(
+        ({ content: c }) =>
+          (!p.space || c.space === p.space) &&
+          (!p.category || c.categoryId === p.category) &&
+          (!p.tag || c.tagIds.includes(p.tag)) &&
+          (!p.type || c.type === p.type),
+      )
+      .sort(
+        (a, b) =>
+          a.content.title.localeCompare(b.content.title, "ru") ||
+          a.public_id.localeCompare(b.public_id),
+      );
+    const articles = list.slice((p.page - 1) * 20, p.page * 20);
+    if (articles.every((a) => a.content.description))
+      return { articles, page: p.page, total: list.length };
+  }
+  return search(p, await actor());
+}
 export default async function Catalog({
   searchParams,
 }: {
@@ -13,7 +36,7 @@ export default async function Catalog({
   const p = await searchParams;
   const clean = Object.fromEntries(Object.entries(p).filter(([, v]) => v));
   const [result, cats, ts] = await Promise.all([
-    search(clean, await actor()),
+    catalogResults(clean),
     categories(),
     tags(),
   ]);
@@ -98,7 +121,12 @@ export default async function Catalog({
           </strong>
           <span>
             <Highlight
-              text={a.content.description || a.content.markdown.slice(0, 200)}
+              text={
+                a.content.description ||
+                ("markdown" in a.content
+                  ? String(a.content.markdown).slice(0, 200)
+                  : "")
+              }
               q={p.q || ""}
             />
           </span>

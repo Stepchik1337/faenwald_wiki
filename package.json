@@ -21,7 +21,9 @@
     "db:import-neon": "tsx scripts/import-neon.ts"
   },
   "dependencies": {
+    "@fontsource/arimo": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@fontsource/kurale": "^5.3.1",
     "@fontsource/old-standard-tt": "^5.3.1",
     "@libsql/client": "^0.18.0",

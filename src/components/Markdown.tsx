@@ -94,19 +94,22 @@ function SectionHeading({
   );
 }
 export function Markdown({
+  headings,
   contents = false,
   source,
   targets = [],
 }: {
+  headings?: ReturnType<typeof outline>;
   contents?: boolean;
   source: string;
   targets?: LinkTarget[];
 }) {
   const scope = useId();
-  const sections = outline(source, contents ? "doc-" + scope + "-" : "");
-  const tokens = wikiTokens(source);
+  const sections =
+    headings ?? outline(source, contents ? "doc-" + scope + "-" : "");
+  const tokens = new Map(wikiTokens(source).map((token) => [token.raw, token]));
   const prepared = mapWikiLinks(source, (raw) => {
-    const token = tokens.find((t) => t.raw === raw)!;
+    const token = tokens.get(raw)!;
     return `[${token.label.replace(/[\[\]]/g, "")}](/wiki/${encodeURIComponent(token.target)}${token.section ? "#" + token.section : ""})`;
   });
   return (

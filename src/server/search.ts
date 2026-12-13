@@ -84,20 +84,21 @@ export async function search(input: unknown, actor?: Actor | null) {
       }
     }
 
-    const articles = (await accessibleArticles(tx, actor))
-      .filter((article) => matching.has(article.public_id))
-      .sort((a, b) => {
-        const first = priority(a.content, q, approximateTitle);
-        const second = priority(b.content, q, approximateTitle);
-        return (
-          first - second ||
-          (first >= 2
-            ? matching.get(a.public_id)! - matching.get(b.public_id)!
-            : 0) ||
-          a.content.title.localeCompare(b.content.title, "ru") ||
-          a.public_id.localeCompare(b.public_id)
-        );
-      });
+    if (!matching.size) return { articles: [], total: 0, page: p.page };
+    const articles = (
+      await accessibleArticles(tx, actor, [...matching.keys()])
+    ).sort((a, b) => {
+      const first = priority(a.content, q, approximateTitle);
+      const second = priority(b.content, q, approximateTitle);
+      return (
+        first - second ||
+        (first >= 2
+          ? matching.get(a.public_id)! - matching.get(b.public_id)!
+          : 0) ||
+        a.content.title.localeCompare(b.content.title, "ru") ||
+        a.public_id.localeCompare(b.public_id)
+      );
+    });
     return {
       articles: articles.slice((p.page - 1) * 20, p.page * 20),
       total: articles.length,

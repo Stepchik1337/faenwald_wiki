@@ -11,6 +11,8 @@ const {
   restoreRevision,
   changeStatus,
 } = await import("../src/server/articles");
+const { articleIndex, previewById, articleDetail, linkArticle } =
+  await import("../src/server/article-index");
 const { search } = await import("../src/server/search");
 const { exportKnowledge } = await import("../src/server/export");
 const { saveCategory, deleteCategory } = await import("../src/server/taxonomy");
@@ -54,6 +56,24 @@ describe("libSQL publication lifecycle", () => {
       { publish: true },
     );
     expect(source.published!.markdown).toContain(target.public_id);
+    const index = await articleIndex();
+    expect(index[0].content).not.toHaveProperty("markdown");
+    expect(await previewById(target.public_id)).toEqual({
+      id: target.public_id,
+      title: base.title,
+      description: base.description,
+    });
+    const detail = await articleDetail(target.public_id);
+    expect(
+      linkArticle(index, target.public_id, detail)?.backlinks,
+    ).toMatchObject([{ id: source.id, label: "Провинция" }]);
+    expect(
+      linkArticle(
+        index.filter((a) => a.id !== source.id),
+        target.public_id,
+        detail,
+      )?.backlinks,
+    ).toEqual([]);
     source = await saveArticle(
       { ...source.draft, markdown: "DRAFT_SENTINEL" },
       actor,
