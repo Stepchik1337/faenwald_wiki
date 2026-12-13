@@ -28,7 +28,9 @@ type RequestBody =
       map?: ReturnType<typeof encodeField>;
     }
   | ({ type: "draft"; room: string } & Draft)
-  | { type: "list" | "lobby" }
+  | { type: "list" | "lobby"; cursor?: number }
+  | { type: "messages"; room: string }
+  | { type: "chat"; room: string; text: string }
   | { type: "sync" | "join" | "close"; room: string }
   | { type: "command"; room: string; command: BattleCommand; op: string };
 export const network =
@@ -132,7 +134,12 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
         message.value = "";
       }
     };
-    ws.onmessage = () => {
+    ws.onmessage = (e) => {
+      if (socket !== ws) return;
+      if (JSON.parse(e.data).type === "chat") {
+        window.dispatchEvent(new Event("battle-chat"));
+        return;
+      }
       if (socket === ws) void sync();
     };
     ws.onclose = () => {

@@ -1,3 +1,4 @@
+import { RoomChat } from "./RoomChat";
 import { Muster, choices, roomTitle } from "./Muster";
 import { budgets, encodeField, zone, openTile } from "./state/muster";
 import { defaults } from "./state/constitution";
@@ -228,9 +229,12 @@ export function Online() {
           {enemy &&
             " / " + enemy.name + (enemy.online ? " ● в сети" : " ○ вне сети")}
         </span>
-        <button onClick={() => dialog.current?.showModal()}>
-          Комната {r.room.slice(0, 5)}
-        </button>
+        <div style={{ gridArea: "1/2/3/3", display: "flex", gap: 4 }}>
+          <RoomChat room={r.room} closed={r.status === "closed"} />
+          <button onClick={() => dialog.current?.showModal()}>
+            Комната {r.room.slice(0, 5)}
+          </button>
+        </div>
         {message.value && <span role="status">{message.value}</span>}
       </div>
       <dialog id="room" className={styles.training} ref={dialog}>

@@ -96,6 +96,8 @@ export async function battleGateway(request, env, identity) {
         "close",
         "list",
         "lobby",
+        "chat",
+        "messages",
       ].includes(input.type)
     )
       return fail("Версия протокола");
@@ -115,8 +117,16 @@ export async function battleGateway(request, env, identity) {
     });
   const account = "account:" + user.id;
   if (input.type === "lobby") {
-    if (!keys(input, "type v")) return fail("Лишние поля");
-    const { rooms } = await (await call(account, { type: "list" })).json();
+    if (
+      !keys(input, "type v") &&
+      (!keys(input, "cursor type v") ||
+        !Number.isSafeInteger(input.cursor) ||
+        input.cursor < 1)
+    )
+      return fail("Неверная страница");
+    const { rooms, cursor } = await (
+      await call(account, { type: "list", cursor: input.cursor })
+    ).json();
     const summaries = [];
     let missing = 0;
     // Read only the account's bounded index. Never accept room IDs from this client.
@@ -138,6 +148,7 @@ export async function battleGateway(request, env, identity) {
         (a, b) => b.updated - a.updated || a.room.localeCompare(b.room),
       ),
       missing,
+      cursor,
     });
   }
   if (input.type === "list") return call(account, { type: "list" });
@@ -172,11 +183,13 @@ export async function battleGateway(request, env, identity) {
     input.type !== "create" &&
     !keys(
       input,
-      input.type === "draft"
-        ? "army ready revision room type v"
-        : input.type === "command"
-          ? "command op room type v"
-          : "room type v",
+      input.type === "chat"
+        ? "room text type v"
+        : input.type === "draft"
+          ? "army ready revision room type v"
+          : input.type === "command"
+            ? "command op room type v"
+            : "room type v",
     )
   )
     return fail("Лишние поля");
@@ -243,6 +256,7 @@ export class BattleRoomDO {
     const result = this.ctx.storage.transactionSync(() =>
       this.process(input, user),
     );
+    if (result.posted) this.notify({ type: "chat" });
     if (result.changed)
       this.notify(
         { type: "changed", revision: result.state.revision },
@@ -263,13 +277,28 @@ export class BattleRoomDO {
       return {};
     }
     if (type === "list" || type === "remember") {
-      const rooms = this.db.get("recent") || [];
-      if (type === "remember")
-        this.db.put(
-          "recent",
-          [room, ...rooms.filter((id) => id !== room)].slice(0, 12),
-        );
-      return { rooms };
+      let count = this.db.get("archive-count");
+      if (count === undefined) {
+        count = 0;
+        for (const old of [...(this.db.get("recent") || [])].reverse()) {
+          this.db.put("archive:" + ++count, old);
+          this.db.put("known:" + old, true);
+        }
+        this.db.put("archive-count", count);
+      }
+      if (type === "remember") {
+        if (!this.db.get("known:" + room)) {
+          this.db.put("archive:" + ++count, room);
+          this.db.put("known:" + room, true);
+          this.db.put("archive-count", count);
+        }
+        return {};
+      }
+      const start = Math.min(input.cursor ?? count, count);
+      const rooms = [];
+      for (let n = start; n > Math.max(0, start - 12); n--)
+        rooms.push(this.db.get("archive:" + n));
+      return { rooms, cursor: start > 12 ? start - 12 : null };
     }
     let r = this.db.get("room");
     let changed = false;
@@ -310,6 +339,32 @@ export class BattleRoomDO {
     }
     if (!side)
       return { code: 403, error: "Свободного места нет или доступ закрыт" };
+    if (type === "chat" || type === "messages") {
+      const messages = this.db.get("chat") || [];
+      if (type === "messages") return { messages };
+      if (r.status === "closed") return { code: 409, error: "Комната закрыта" };
+      if (
+        typeof input.text !== "string" ||
+        !input.text.trim() ||
+        input.text.length > 300
+      )
+        return { code: 400, error: "Введите от 1 до 300 символов" };
+      const now = Date.now();
+      if (
+        messages.filter((m) => m.side === side && now - m.at < 10000).length >=
+        5
+      )
+        return { code: 429, error: "Подождите перед отправкой" };
+      messages.push({
+        id: crypto.randomUUID(),
+        side,
+        name: user.name,
+        text: input.text.trim(),
+        at: now,
+      });
+      this.db.put("chat", messages.slice(-60));
+      return { posted: true, messages: messages.slice(-60) };
+    }
     if (type === "summary") {
       const acting = r.state.units.find((u) => u.id === actor(r.state))?.side;
       return {
@@ -319,7 +374,13 @@ export class BattleRoomDO {
         updated: r.updated,
         scenario: r.state.scenarioId,
         gold: r.muster?.gold,
-        mapName: r.muster?.field.name,
+        mapName: r.muster?.field.name ?? r.state.system?.field.name,
+        finished: !!r.state.system?.result,
+        needsDeployment: !!(
+          r.muster &&
+          !r.muster.teams[side].ready &&
+          ["waiting", "deploying"].includes(r.status)
+        ),
         opponent: r.players[side === "blue" ? "red" : "blue"]?.name ?? null,
         round: r.state.units.length ? r.state.round : 0,
         turn:

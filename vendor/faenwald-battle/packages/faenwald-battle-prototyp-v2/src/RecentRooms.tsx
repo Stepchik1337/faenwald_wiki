@@ -6,6 +6,8 @@ import styles from "./app.module.css";
 type Summary = Pick<Snapshot, "room" | "side" | "status" | "updated"> & {
   scenario: string;
   gold?: number;
+  finished?: boolean;
+  needsDeployment?: boolean;
   mapName?: string;
   opponent: string | null;
   round: number;
@@ -26,6 +28,7 @@ function scenario(r: Summary) {
   return SCENARIOS.find((s) => s.id === r.scenario)?.name ?? r.scenario;
 }
 export function RecentRooms() {
+  const [cursor, page] = useState<number | null>(null);
   const [rooms, setRooms] = useState<Summary[]>([]);
   const [info, notify] = useState("");
   const [loading, setLoading] = useState(true);
@@ -40,6 +43,7 @@ export function RecentRooms() {
       .then((data) => {
         if (!current) return;
         setRooms(data.rooms);
+        page(data.cursor);
         if (data.missing)
           notify("Часть комнат недоступна. Обновите список позже.");
       })
@@ -58,8 +62,11 @@ export function RecentRooms() {
   }, [refresh]);
   const found = rooms.filter(
     (r) =>
-      (!filter || r.status === filter || (filter === "mine" && r.turn)) &&
-      [scenario(r), r.opponent, r.room]
+      (!filter ||
+        (r.status === filter && (filter !== "active" || !r.finished)) ||
+        (filter === "finished" && r.finished) ||
+        (filter === "mine" && (r.turn || r.needsDeployment))) &&
+      [scenario(r), r.mapName, r.opponent, r.room]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -72,7 +79,29 @@ export function RecentRooms() {
           Обновить
         </button>
       </header>
-      <p>Последние 12 комнат · Для более ранних партий используйте ссылку.</p>
+      <p>Поиск по загруженным партиям · {rooms.length}</p>
+      {cursor && (
+        <button
+          disabled={loading}
+          onClick={async () => {
+            setLoading(true);
+            try {
+              const data = await request({ type: "lobby", cursor });
+              setRooms((prev) =>
+                [...prev, ...data.rooms].sort((a, b) => b.updated - a.updated),
+              );
+              page(data.cursor);
+              if (data.missing) notify("Часть комнат недоступна");
+            } catch (e) {
+              notify((e as Error).message);
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
+          Загрузить ещё
+        </button>
+      )}
       <div className={styles.filters}>
         <input
           type="search"
@@ -87,6 +116,7 @@ export function RecentRooms() {
           onChange={(e) => select(e.target.value)}
         >
           <option value="">Все партии</option>
+          <option value="finished">Завершённые</option>
           <option value="mine">Мой ход</option>
           {Object.entries(titles).map(([v, t]) => (
             <option key={v} value={v}>
@@ -113,7 +143,10 @@ export function RecentRooms() {
           className={styles.match}
         >
           <div>
-            <strong>{scenario(r)}</strong>
+            <strong>
+              {scenario(r)}
+              {!r.gold && r.mapName ? " · " + r.mapName : ""}
+            </strong>
             <span>
               {r.side === "blue" ? "Синие" : "Красные"}
               {r.opponent ? " · " + r.opponent : ""}
@@ -128,11 +161,15 @@ export function RecentRooms() {
           </div>
           <div>
             <b data-turn={r.turn}>
-              {r.turn
-                ? r.interrupt
-                  ? "Ваш оппортун"
-                  : "Ваш ход"
-                : titles[r.status]}
+              {r.finished
+                ? "Бой завершён"
+                : r.needsDeployment
+                  ? "Ваша расстановка"
+                  : r.turn
+                    ? r.interrupt
+                      ? "Ваш оппортун"
+                      : "Ваш ход"
+                    : titles[r.status]}
             </b>
             {r.round > 0 && <span>Раунд {r.round}</span>}
             <small>{r.status === "closed" ? "Посмотреть" : "Открыть"} →</small>

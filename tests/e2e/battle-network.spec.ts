@@ -60,6 +60,26 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   expect((await api(c, "join")).code).toBe(403);
   const initial = (await api(a, "sync")).state;
   expect((await api(b, "sync")).state).toEqual(initial);
+  expect((await api(c, "messages")).code).toBe(403);
+  expect((await api(c, "chat", { text: "test" })).code).toBe(403);
+  expect((await api(a, "chat", { text: "x".repeat(301) })).code).toBe(400);
+  await gb.getByRole("button", { name: /^Чат/ }).click();
+  await ga.getByRole("button", { name: /^Чат/ }).click();
+  await ga
+    .getByLabel("Сообщение", { exact: true })
+    .fill("<b>Встреча на переправе</b>");
+  await ga.getByRole("button", { name: "Отправить", exact: true }).click();
+  await expect(gb.getByRole("log")).toContainText(
+    "<b>Встреча на переправе</b>",
+  );
+  await expect(gb.getByRole("log").locator("b")).toHaveCount(0);
+  await b.screenshot({ path: info.outputPath("room-chat.png") });
+  await gb.getByText("Закрыть чат", { exact: true }).click();
+  await ga.getByText("Закрыть чат", { exact: true }).click();
+  for (let i = 0; i < 4; i++)
+    expect((await api(a, "chat", { text: "тест" })).posted).toBe(true);
+  expect((await api(a, "chat", { text: "предел" })).code).toBe(429);
+  expect((await api(a, "sync")).state).toEqual(initial);
   const packet = (action: object, state = initial) => ({
     op: randomUUID(),
     command: {
@@ -201,12 +221,14 @@ test("Сбор войска · частные составы, возврат, п
   ).toBeDisabled();
   await blue.getByLabel("Поиск отряда").fill("копейщик");
   await blue.getByLabel("Род войск").selectOption("spear");
-  await expect(blue.getByRole("button", { name: /Лёгкая кавалерия/ })).toHaveCount(0);
+  await expect(
+    blue.getByRole("button", { name: /Лёгкая кавалерия/ }),
+  ).toHaveCount(0);
   await blue.getByRole("button", { name: /Средний копейщик/ }).click();
   await blue.getByLabel("Поиск отряда").fill("");
   await blue.getByLabel("Род войск").selectOption("");
   await blue.getByText("Сравнение и шаблоны").click();
-  await blue.getByLabel("Сравнить с").selectOption({index:1});
+  await blue.getByLabel("Сравнить с").selectOption({ index: 1 });
   await expect(blue.getByRole("table")).toBeVisible();
   await blue.getByText("Сравнение и шаблоны").click();
   await a.screenshot({ path: info.outputPath("battle-muster-first.png") });
