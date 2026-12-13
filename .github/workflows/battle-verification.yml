@@ -1,4 +1,4 @@
-name: Quick march verification
+name: Muster verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 5f49a5ea39ff172d66e5547ded2cab221799e964
+          ref: 58ba828f908e1e688104f41c6eebb9c65a807ca9
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
