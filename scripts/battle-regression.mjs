@@ -197,3 +197,25 @@ import {defaults} from "../vendor/faenwald-battle/packages/faenwald-battle-proto
  const on=applyCommand(off,cmd(off,{type:"remount"}))
  assert.equal(on.units.find(v=>v.id===id).stats.health,70)
 }
+{
+ const rules=structuredClone(defaults)
+ rules.params.ratio=60;rules.inclusive=true;rules.winter=true;rules.params.ice=100
+ const s=configure(initialBattle("line-clash","ice"),{rules,id:7,hash:"test"})
+ const u=s.units.find(v=>v.id===actor(s))
+ u.cell="0,1";u.facing=0
+ const key="0,0",move=cmd(s,{type:"move",key})
+ s.system.tiles[key]="mountain"
+ assert.equal(applyCommand(s,move),s)
+ s.system.tiles[key]="water"
+ const cold=applyCommand(s,move)
+ assert.deepEqual(cold,applyCommand(s,move))
+ const v=cold.units.find(v=>v.id===u.id)
+ assert.equal(v.cell,u.cell)
+ assert.equal(v.stats.health,u.stats.health/2)
+ s.system.tiles[key]="path"
+ assert.equal(applyCommand(s,move).units.find(v=>v.id===u.id).left,2.5)
+ s.system.tiles[key]="bog";u.left=1
+ const partial=applyCommand(s,move)
+ assert.equal(partial.system.flags[u.id].progress,1000000)
+ assert.equal(partial.units.find(v=>v.id===u.id).cell,u.cell)
+}

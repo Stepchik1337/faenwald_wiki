@@ -904,7 +904,7 @@ function install(state: BattleState, history: BattleCommand[]) {
   });
 }
 function selectScenario(id: string) {
-  if(id!==game.scenarioId){const next=initialBattle(id,newBattleId());if(latest)configure(next,latest,field.value);install(next,[])}
+  if(id!==game.scenarioId)try{const next=initialBattle(id,newBattleId());if(latest)configure(next,latest,field.value);install(next,[])}catch(e){alert(String(e))}
 }
 export function saveTraining() {
   return encodeBattle(

@@ -39,6 +39,7 @@ export function writeRules(id:string,body:unknown){
  const [{latest}]=await rows<{latest:number}>(tx,sql`SELECT coalesce(max(id),0) latest FROM battle_rules`)
  if(latest!==revision)throw new RequestError(409,"Редакция изменилась. Обновите страницу для сравнения.")
  if(publish&&(rules.params.ratio<0||rules.inclusive===null))throw new RequestError(400,"Укажите базу морального урона и правило границы здоровья")
+ if(publish&&(!rules.terrain.plain.pass||!rules.terrain.hills.pass||!rules.terrain.path.pass))throw new RequestError(400,"На равнине, предхолмье и дороге находятся стартовые отряды. Оставьте эти клетки проходимыми.")
  const config=JSON.stringify(rules),hash=checksum(config)
  if(Buffer.byteLength(config)>48000)throw new RequestError(400,"Снимок превышает 48 КБ")
  const [row]=await rows<{id:number}>(tx,sql`INSERT INTO battle_rules(published,author,reason,checksum,config) VALUES(${Number(publish)},${id},${reason},${hash},${config}) RETURNING id`)
