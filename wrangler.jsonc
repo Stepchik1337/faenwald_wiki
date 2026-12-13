@@ -1,4 +1,10 @@
 {
+  "durable_objects": {
+    "bindings": [{ "name": "BATTLES", "class_name": "BattleRoomDO" }],
+  },
+  "migrations": [
+    { "tag": "battle-v1", "new_sqlite_classes": ["BattleRoomDO"] },
+  ],
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "faenwald-wiki",
   "main": "worker.mjs",
@@ -9,19 +15,19 @@
   "triggers": { "crons": ["* * * * *"] },
   "keep_vars": true,
   "vars": {
-    "NEXTAUTH_URL": "https://faenwald-wiki.stepadmitriev18.workers.dev"
+    "NEXTAUTH_URL": "https://faenwald-wiki.stepadmitriev18.workers.dev",
   },
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
   },
   "images": { "binding": "IMAGES" },
   "services": [
-    { "binding": "WORKER_SELF_REFERENCE", "service": "faenwald-wiki" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "faenwald-wiki" },
   ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
-    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
-  }
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+  },
 }

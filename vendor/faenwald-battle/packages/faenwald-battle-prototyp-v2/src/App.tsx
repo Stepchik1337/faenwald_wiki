@@ -1,3 +1,5 @@
+import {network} from "./state/network";
+import {Online} from "./Online";
 import { Training } from "./Training";
 import { useState } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
@@ -13,6 +15,7 @@ function App() {
   useSignals();
 
   const [epoch, reset] = useState(0);
+  if(network)return <Online/>;
   const page = pageFor(route.value);
   const Current = page.Component;
 

@@ -1,0 +1,301 @@
+import {
+  actor,
+  applyCommand,
+  initialBattle,
+} from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine";
+import { SCENARIOS } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/scenario-state";
+
+const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const reply = (body, status = 200) =>
+  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const fail = (error, status = 400) => reply({ error }, status);
+const keys = (obj, fields) =>
+  obj &&
+  typeof obj === "object" &&
+  !Array.isArray(obj) &&
+  Object.keys(obj).sort().join(" ") === fields;
+function valid(c) {
+  if (
+    !keys(c, "action actorId battleId revision") ||
+    !Number.isSafeInteger(c.revision) ||
+    typeof c.actorId !== "string" ||
+    !c.action
+  )
+    return false;
+  const a = c.action;
+  switch (a.type) {
+    case "move":
+      return keys(a, "key type") && typeof a.key === "string";
+    case "rotate":
+      return keys(a, "facing type") && Number.isInteger(a.facing);
+    case "attack":
+      return keys(a, "targetId type") && typeof a.targetId === "string";
+    default:
+      return (
+        keys(a, "type") &&
+        ["pass", "opportunity", "accelerate", "endTurn"].includes(a.type)
+      );
+  }
+}
+
+export async function battleGateway(request, env, identity) {
+  const url = new URL(request.url);
+  const ws = request.headers.get("Upgrade")?.toLowerCase() === "websocket";
+  if (
+    request.headers.get("Origin") !== env.NEXTAUTH_URL ||
+    request.method !== (ws ? "GET" : "POST")
+  )
+    return fail("Недопустимый источник", 403);
+  const id = url.searchParams.get("room");
+  if (ws && !uuid.test(id)) return fail("Неверная комната");
+  let input = { type: "listen", room: id, v: 1 };
+  if (!ws) {
+    if (!request.body || Number(request.headers.get("Content-Length")) > 2048)
+      return fail("Размер запроса", 413);
+    const reader = request.body.getReader();
+    let raw = "";
+    const decoder = new TextDecoder();
+    let size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if ((size += value.length) > 2048) return fail("Размер запроса", 413);
+      raw += decoder.decode(value, { stream: true });
+    }
+    try {
+      input = JSON.parse(raw);
+    } catch {
+      return fail("Формат запроса");
+    }
+    if (
+      input?.v !== 1 ||
+      !["create", "join", "sync", "command", "close", "list"].includes(
+        input.type,
+      )
+    )
+      return fail("Версия протокола");
+  }
+  const auth = await identity(
+    new Request(new URL("/api/battle-identity", url), {
+      headers: { cookie: request.headers.get("cookie") || "" },
+    }),
+  );
+  if (!auth.ok) return fail("Войдите в аккаунт", 401);
+  const user = await auth.json();
+  const stub = (name) => env.BATTLES.get(env.BATTLES.idFromName(name));
+  const call = (name, data) =>
+    stub(name).fetch("https://room/internal", {
+      method: "POST",
+      body: JSON.stringify({ input: data, user }),
+    });
+  const account = "account:" + user.id;
+  if (input.type === "list") return call(account, { type: "list" });
+  if (input.type === "create") {
+    if (
+      !keys(input, "scenario side type v") ||
+      !["red", "blue"].includes(input.side) ||
+      !SCENARIOS.some((s) => s.id === input.scenario)
+    )
+      return fail("Проверьте сценарий и сторону");
+    const quota = await call(account, { type: "reserve" });
+    if (!quota.ok) return quota;
+    input.room = crypto.randomUUID();
+  }
+  if (typeof input.room !== "string" || !uuid.test(input.room))
+    return fail("Неверный код");
+  if (ws)
+    return stub(input.room).fetch("https://room/socket", {
+      headers: { Upgrade: "websocket", "x-player": user.id },
+    });
+  if (
+    input.type !== "create" &&
+    !keys(
+      input,
+      input.type === "command" ? "command op room type v" : "room type v",
+    )
+  )
+    return fail("Лишние поля");
+  const response = await call(input.room, input);
+  if (response.ok && ["join", "create"].includes(input.type))
+    await call(account, { type: "remember", room: input.room });
+  return response;
+}
+
+export class BattleRoomDO {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.db = ctx.storage.kv;
+    this.rates = new Map();
+  }
+  limited(key, max) {
+    const now = Date.now();
+    let bucket = this.rates.get(key);
+    if (!bucket || now - bucket.start > 10000) {
+      bucket = { start: now, count: 0 };
+      this.rates.set(key, bucket);
+    }
+    return ++bucket.count > max;
+  }
+  notify(message) {
+    for (const socket of this.ctx.getWebSockets()) {
+      try {
+        socket.send(JSON.stringify({ v: 1, ...message }));
+      } catch {
+        socket.close(1011);
+      }
+    }
+  }
+  webSocketClose(ws) {
+    ws.close();
+    this.notify({ type: "presence" });
+  }
+  webSocketError(ws) {
+    this.webSocketClose(ws);
+  }
+  webSocketMessage(ws) {
+    ws.close(1008, "HTTP only");
+  }
+  async fetch(request) {
+    if (request.headers.get("Upgrade") === "websocket") {
+      const id = request.headers.get("x-player");
+      const r = this.db.get("room");
+      if (
+        !r ||
+        r.status === "closed" ||
+        !Object.values(r.players).some((p) => p.id === id)
+      )
+        return fail("Нет доступа", 403);
+      if (this.ctx.getWebSockets().length >= 8 || this.limited("connect", 12))
+        return fail("Лимит подключений", 429);
+      const [client, server] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(server, [id]);
+      this.notify({ type: "presence" });
+      return new Response(null, { status: 101, webSocket: client });
+    }
+    const { input, user } = await request.json();
+    const result = this.ctx.storage.transactionSync(() =>
+      this.process(input, user),
+    );
+    if (result.changed)
+      this.notify({ type: "changed", revision: result.state.revision });
+
+    return reply(result, result.code || 200);
+  }
+  process(input, user) {
+    const { type, room, op, command } = input;
+    if (type === "reserve") {
+      const times = (this.db.get("times") || []).filter(
+        (t) => Date.now() - t < 86400000,
+      );
+      if (times.length >= 12)
+        return { error: "Лимит 12 комнат в сутки", code: 429 };
+      this.db.put("times", [...times, Date.now()]);
+      return {};
+    }
+    if (type === "list" || type === "remember") {
+      const rooms = this.db.get("recent") || [];
+      if (type === "remember")
+        this.db.put(
+          "recent",
+          [room, ...rooms.filter((id) => id !== room)].slice(0, 12),
+        );
+      return { rooms };
+    }
+    let r = this.db.get("room");
+    let changed = false;
+    if (type === "create" && !r) {
+      r = {
+        room,
+        v: 1,
+        rules: 1,
+        owner: user.id,
+        players: { [input.side]: user },
+        status: "waiting",
+        created: Date.now(),
+        state: initialBattle(input.scenario, crypto.randomUUID()),
+      };
+      changed = true;
+    }
+    if (!r) return { code: 404, error: "Комната не найдена" };
+    let side = Object.keys(r.players).find((s) => r.players[s].id === user.id);
+    if (!side && type === "join" && r.status === "waiting") {
+      side = r.players.blue ? "red" : "blue";
+      r.players[side] = user;
+      r.status = "active";
+      changed = true;
+    }
+    if (!side)
+      return { code: 403, error: "Свободного места нет или доступ закрыт" };
+    if (type !== "sync" && this.limited(side, 35))
+      return { code: 429, error: "Слишком частые запросы" };
+    let error;
+    if (type === "close" && r.owner === user.id) {
+      r.status = "closed";
+      changed = true;
+    } else if (type === "close")
+      return { code: 403, error: "Закрыть может создатель" };
+    if (type === "command") {
+      const state = r.state;
+      if (typeof op !== "string" || !uuid.test(op) || !valid(command))
+        error = "Некорректная команда";
+      else {
+        const previous = this.db.get("op:" + op);
+        if (previous) {
+          if (
+            previous.side !== side ||
+            JSON.stringify(previous.command) !== JSON.stringify(command)
+          )
+            error = "Конфликт операции";
+        } else if (
+          r.status !== "active" ||
+          state.units.find((u) => u.id === actor(state)).side !== side
+        )
+          error = "Сейчас нельзя отдать приказ";
+        else if (state.revision >= 10000) error = "Достигнут лимит журнала";
+        else {
+          const next = applyCommand(state, command);
+          if (next === state)
+            error = "Позиция изменилась или действие недоступно";
+          else {
+            this.db.put("op:" + op, { command, side });
+            this.db.put("rev:" + next.revision, op);
+            r.state = next;
+            r.last = command;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (changed) {
+      r.updated = Date.now();
+      this.db.put("room", r);
+    }
+    const players = Object.fromEntries(
+      Object.entries(r.players).map(([key, p]) => [
+        key,
+        {
+          name: p.name,
+          online: this.ctx
+            .getWebSockets(p.id)
+            .some((ws) => ws.readyState === 1),
+        },
+      ]),
+    );
+    return {
+      v: r.v,
+      rules: r.rules,
+      room,
+      side,
+      players,
+      owner: r.owner === user.id,
+      status: r.status,
+      state: r.state,
+      last: r.last,
+      updated: r.updated,
+      changed,
+      op,
+      error,
+      code: error ? 409 : 200,
+    };
+  }
+}

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import styles from "./battle.module.css";
 
-export function BattleRoom() {
+export function BattleRoom({ room }: { room: string | null }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -29,8 +29,17 @@ export function BattleRoom() {
           <ActionIcon name="shield" />
           Тактические сражения
         </h1>
-        <span>Локальная тренировка · Обе стороны на одном устройстве</span>
-        <button type="button" aria-pressed={full} onClick={() => setFull(!full)}>
+        <a href="/battle" aria-current={!room ? "page" : undefined}>
+          Тренировка
+        </a>
+        <a href="/battle?room=new" aria-current={room ? "page" : undefined}>
+          Сетевая игра
+        </a>
+        <button
+          type="button"
+          aria-pressed={full}
+          onClick={() => setFull(!full)}
+        >
           {full ? "Выйти · Esc" : "На весь экран"}
         </button>
       </div>
@@ -53,12 +62,19 @@ export function BattleRoom() {
             key={attempt}
             ref={frame}
             title="Тактические сражения"
-            src="/battle-runtime/index.html"
+            src={
+              room
+                ? "/battle-runtime/index.html?room=" + encodeURIComponent(room)
+                : "/battle-runtime/index.html"
+            }
             onLoad={(e) => {
               const el = e.currentTarget;
               // React in the frame may commit after the browser fires load.
               window.setTimeout(() => {
-                if (frame.current === el && !el.contentDocument?.querySelector("#root > *"))
+                if (
+                  frame.current === el &&
+                  !el.contentDocument?.querySelector("#root > *")
+                )
                   setFailed(true);
               }, 3000);
             }}
