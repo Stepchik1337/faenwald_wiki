@@ -1,5 +1,5 @@
 import { computed, signal } from "@preact/signals-react";
-import type { AvatarCode } from "../units/unit-avatars";
+import type { AvatarCode } from "./avatar-code";
 import type { UnitKind, UnitSide, UnitStats } from "./units-state";
 
 // A unit already standing on the board. The disposition page works with a

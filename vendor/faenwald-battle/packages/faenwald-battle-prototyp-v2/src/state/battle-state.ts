@@ -1,3 +1,4 @@
+import { horizon, type Route } from "./horizon";
 import { network, send, snapshot, type Snapshot } from "./network";
 import {
   initialBattle,
@@ -8,6 +9,7 @@ import {
   ACCELERATE_MORALE_COST,
   MOVE_ALLOWANCE,
   type BattleCommand,
+  type MoveTarget,
   type BattleState,
   type Action,
   type Opportunity,
@@ -333,17 +335,13 @@ const battleUnits = computed<Unit[]>(() =>
   army.value.filter((u) => cellOfUnit(u.id) !== null).map(markerFor),
 );
 
-// A hex an armed move may go to, and the direction it lies in — the layer
-// points an arrow that way.
-type MoveTarget = {
-  key: string;
-  direction: number;
-};
+// Cache the preview across hover events. Only immediate targets can issue moves.
+export const movementRange = computed(() =>
+  movingUnitId.value
+    ? horizon(view.value, movingUnitId.value, board.value)
+    : new Map<string, Route>(),
+);
 
-// Where the armed unit may step. A unit walks forwards, and a facing points at
-// a corner, so the two hexes the facing looks between are the whole of it. A
-// hex off the board or with somebody on it is dropped: units in a battle do not
-// trade places the way they do while the armies are being laid out.
 const moveTargets = computed<MoveTarget[]>(() => {
   const id = movingUnitId.value;
   return id === null ? [] : destinations(view.value, id, board.value);
@@ -817,7 +815,7 @@ function rotateUnit(facing: number) {
   issue({ type: "rotate", facing });
 }
 function moveUnit(key: string) {
-  if (movingUnitId.value === null) return;
+  if (!moveTargets.value.some(t => t.key === key)) return;
   cancelMove();
   issue({ type: "move", key });
 }

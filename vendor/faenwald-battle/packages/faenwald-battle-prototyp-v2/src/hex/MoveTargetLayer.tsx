@@ -1,6 +1,14 @@
 import { HEX_FILL_POINTS, HEX_SIZE } from "./hex-layout";
 import type { MoveTarget } from "../state/battle-state";
-import { cellOf } from "../state/grid-state";
+import { useSignals } from "@preact/signals-react/runtime";
+import {
+  movementRange,
+  movingUnitId,
+  moveTargets,
+  movesLeftOf,
+} from "../state/battle-state";
+import type { Route } from "../state/horizon";
+import { cellOf, hoveredKey } from "../state/grid-state";
 import styles from "./move-target.module.css";
 
 // The dart the rotation handles carry, drawn at the size a whole hex affords:
@@ -15,20 +23,114 @@ const ARROW_POINTS = [
   `${(-ARROW_WIDTH).toFixed(2)},${(ARROW_LENGTH * 0.72).toFixed(2)}`,
 ].join(" ");
 
-// The hexes an armed move may go to, drawn over the terrain and under the unit
-// markers. Nothing is drawn while no move is armed: the layer is handed an
-// empty list then.
+const points = (cost: number) => String(cost / 1e6).replace(".", ",");
+const stepCost = (target: MoveTarget) => target.cost ?? 1e6;
+function focusRoute() {
+  return movementRange.value.get(hoveredKey.value ?? "");
+}
+
+export function MoveHint() {
+  useSignals();
+  const id = movingUnitId.value;
+  if (!id) return null;
+  const route = focusRoute();
+  const step = moveTargets.value.find((t) => t.key === hoveredKey.value);
+  const left = Math.round(movesLeftOf(id) * 1e6);
+  if (step && route && route.cost < stepCost(step)) {
+    return (
+      <output className={styles.hint}>
+        {stepCost(step) > left
+          ? "Нажатие · накопление"
+          : "Шаг " + points(stepCost(step)) + " ОД"}{" "}
+        ·{" "}
+        {route.pivot && !route.previous?.previous
+          ? "с поворотом " + route.facing + "°"
+          : "обход"}{" "}
+        за {points(route.cost)} ОД
+      </output>
+    );
+  }
+  return (
+    <output className={styles.hint}>
+      {step && stepCost(step) > left
+        ? "Накопление · не хватает " + points(stepCost(step) - left) + " ОД"
+        : route
+          ? "Путь " +
+            points(route.cost) +
+            " ОД · останется " +
+            points(left - route.cost) +
+            " · поворотов " +
+            route.turns
+          : !movementRange.value.size && !moveTargets.value.length
+            ? "Нет доступных шагов"
+            : "↗ Шаг · цифры — ОД за путь · ↻ поворот"}
+      {!step && !route && moveTargets.value.some((t) => stepCost(t) > left)
+        ? " · + накопление"
+        : ""}
+    </output>
+  );
+}
+
 function MoveTargetLayer({ targets }: { targets: MoveTarget[] }) {
+  useSignals();
+  const id = movingUnitId.value;
+  if (!id) return null;
+  const left = Math.round(movesLeftOf(id) * 1e6);
+  const trail = new Set<string>();
+  for (let r: Route | undefined = focusRoute(); r; r = r.previous)
+    trail.add(r.key);
   return (
     <>
+      <g pointerEvents="none">
+        {[...movementRange.value.values()].map((r) => {
+          const cell = cellOf(r.key);
+          if (!cell || targets.some((t) => t.key === r.key)) return null;
+          return (
+            <g
+              key={r.key}
+              transform={`translate(${cell.x} ${cell.y})`}
+              data-reachable={r.key}
+              data-cost={r.cost / 1e6}
+            >
+              <polygon
+                points={HEX_FILL_POINTS}
+                className={trail.has(r.key) ? styles.route : styles.range}
+              />
+              <text className={styles.price} y={5}>
+                {r.turns ? "↻ " : ""}
+                {points(r.cost)}
+              </text>
+            </g>
+          );
+        })}
+      </g>
       {targets.map((target) => (
-        <MoveTargetHex key={target.key} target={target} />
+        <MoveTargetHex
+          key={target.key}
+          target={target}
+          cheaper={
+            (movementRange.value.get(target.key)?.cost ?? Infinity) <
+            stepCost(target)
+          }
+          partial={stepCost(target) > left}
+          lit={trail.has(target.key)}
+        />
       ))}
     </>
   );
 }
 
-function MoveTargetHex({ target }: { target: MoveTarget }) {
+function MoveTargetHex({
+  target,
+  partial,
+  cheaper,
+  lit,
+}: {
+  target: MoveTarget;
+  partial: boolean;
+  cheaper: boolean;
+  lit: boolean;
+}) {
   const cell = cellOf(target.key);
   if (cell === null) {
     return null;
@@ -43,7 +145,17 @@ function MoveTargetHex({ target }: { target: MoveTarget }) {
       className={styles.target}
       transform={`translate(${cell.x.toFixed(2)} ${cell.y.toFixed(2)})`}
     >
-      <polygon className={styles.fill} data-cell-key={target.key} points={HEX_FILL_POINTS} />
+      <polygon
+        className={partial ? styles.partial : lit ? styles.route : styles.fill}
+        data-step={target.key}
+        data-cell-key={target.key}
+        points={HEX_FILL_POINTS}
+      />
+      <text pointerEvents="none" y={28} className={styles.price}>
+        {partial ? "+" : ""}
+        {points(stepCost(target))}
+        {cheaper ? " ↻" : ""}
+      </text>
       <g transform={`rotate(${target.direction})`}>
         <polygon className={styles.arrow} points={ARROW_POINTS} />
       </g>

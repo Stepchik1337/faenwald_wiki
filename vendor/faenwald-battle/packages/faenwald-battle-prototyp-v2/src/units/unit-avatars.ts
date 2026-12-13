@@ -17,23 +17,7 @@ import kluch from "../../assets/units-avatars/11-kluch-256.png";
 import long from "../../assets/units-avatars/12-long-256.png";
 import arb from "../../assets/units-avatars/13-arb-256.png";
 
-// Short code of every unit type that has a portrait. A roster is typed against
-// this, so a unit can only carry a code the map below answers. Инж has a prompt
-// in `assets/units-avatars-prompts` but no picture yet, so it is not here.
-type AvatarCode =
-  | "ЛКо"
-  | "СКо"
-  | "ТКо"
-  | "ЛПо"
-  | "СПо"
-  | "ТПо"
-  | "ЛКа"
-  | "СКа"
-  | "ТКа"
-  | "Луч"
-  | "КЛуч"
-  | "Лонг"
-  | "Арб";
+import type { AvatarCode } from "../state/avatar-code";
 
 // Portraits from `assets/units-avatars`. One per unit type, shared by both
 // armies: which side a unit fights for is read off the frame around the
