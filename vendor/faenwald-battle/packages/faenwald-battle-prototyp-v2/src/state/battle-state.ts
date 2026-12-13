@@ -281,11 +281,11 @@ const turnQueue = computed<BattleUnit[]>(() => {
   for (let offset = 0; offset < order.length; offset += 1) {
     const unit = unitsById.value.get(order[(start + offset) % order.length]);
     if (unit !== undefined) {
-      queue.push(unit);
+      if(cellOfUnit(unit.id)!==null)queue.push(unit);
     }
   }
 
-  return queue;
+  return queue.length?queue:[activeUnit.value];
 });
 
 // Where the next round begins in that queue: the offset of the card the round

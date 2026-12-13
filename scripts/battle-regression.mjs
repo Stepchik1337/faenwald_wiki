@@ -219,3 +219,23 @@ import {defaults} from "../vendor/faenwald-battle/packages/faenwald-battle-proto
  assert.equal(partial.system.flags[u.id].progress,1000000)
  assert.equal(partial.units.find(v=>v.id===u.id).cell,u.cell)
 }
+{
+ const rules=structuredClone(defaults)
+ rules.params.ratio=50;rules.inclusive=false
+ const s=configure(initialBattle("melee-lock","ruler"),{rules,id:8,hash:"test"},undefined,["red-sko"])
+ const u=s.units.find(v=>v.id===actor(s)),v=s.units.find(t=>t.id==="red-sko")
+ u.cell="0,1";u.facing=0;v.cell="0,0";v.stats.health=1
+ const others=s.units.filter(t=>t.side==="red"&&t!==v)
+ others[0].cell="1,0";others[0].stats.morale=20
+ others[1].cell="2,0";others[1].stats.morale=20
+ const a=cmd(s,{type:"attack",targetId:v.id}),next=applyCommand(s,a)
+ assert.equal(next.system.flags[v.id].status,"dead")
+ assert.ok(others.every(t=>next.system.flags[t.id].status==="flee"))
+ assert.equal(next.system.result,"Победа синих")
+ assert.equal(next.system.log.filter(x=>x.includes("d3")).length,1)
+ assert.deepEqual(next,applyCommand(s,a))
+ let peace=applyCommand(s,cmd(s,{type:"agree"}))
+ assert.equal(applyCommand(peace,cmd(peace,{type:"agree"})),peace)
+ for(let i=0;i<10&&peace.units.find(v=>v.id===actor(peace)).side==="blue";i++)peace=applyCommand(peace,cmd(peace,{type:"endTurn"}))
+ assert.ok(applyCommand(peace,cmd(peace,{type:"agree"})).system.result)
+}
