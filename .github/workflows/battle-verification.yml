@@ -1,4 +1,4 @@
-name: HT-02 verification
+name: Movement horizon verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 50518cff0bbb98a0429930e380a3ca3576ef4970
+          ref: f64880af5c2e7e9e98bb52ebec8b58c108904263
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
