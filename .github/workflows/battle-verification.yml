@@ -1,4 +1,4 @@
-name: BTL-RULES verification
+name: HT-02 verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ac60504f1ee921d7565b87252e3d56437229e517
+          ref: 8a26482612fc9990e568c8fe601dc25f6dd491b5
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -60,4 +60,5 @@ jobs:
             test-results/**/ux04-*.png
             test-results/**/atlas-*.png
             test-results/**/battle-*.png
+            test-results/**/ht02*.png
           if-no-files-found: warn
