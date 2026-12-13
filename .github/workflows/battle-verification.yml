@@ -1,4 +1,4 @@
-name: BTL-04 verification
+name: BTL-RULES verification
 on:
   push:
     branches: [ops/f08-preflight]
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: 0868bd8af49e94835dd06297f9c54d22a1097803
+          ref: ac60504f1ee921d7565b87252e3d56437229e517
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
