@@ -53,7 +53,8 @@ export async function request(body: RequestBody) {
     throw Error(result.error || "Ошибка подключения");
   return result;
 }
-export let send: (command: BattleCommand) => void = () => {};
+export let send: (command: BattleCommand) => Promise<boolean> = async () =>
+  false;
 export function connect(room: string, apply: (s: Snapshot) => void) {
   let stopped = false,
     attempt = 0,
@@ -123,7 +124,7 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
     };
   }
   send = async (command) => {
-    if (!allowed.value) return;
+    if (!allowed.value) return false;
     pending.value = true;
     try {
       const result = await request({
@@ -134,10 +135,16 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
       });
       update(result);
       message.value = result.error || "";
+      return (
+        !stopped &&
+        !result.error &&
+        result.state.revision === command.revision + 1
+      );
     } catch {
       message.value = "Проверяем состояние";
       await sync();
       message.value = "Проверьте позицию перед повтором";
+      return false;
     } finally {
       pending.value = false;
     }

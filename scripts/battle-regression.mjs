@@ -289,3 +289,24 @@ import { defaults } from "../vendor/faenwald-battle/packages/faenwald-battle-pro
     peace = applyCommand(peace, cmd(peace, { type: "endTurn" }));
   assert.ok(applyCommand(peace, cmd(peace, { type: "agree" })).system.result);
 }
+
+
+// A timer from a stopped route must never submit a second step.
+for (const cancel of [ui.stopMarch, () => ui.restoreTraining(json)]) {
+  ui.restoreTraining(encodeBattle(initialBattle("line-clash", "march"), []));
+  ui.toggleMove();
+  const target = [...ui.movementRange.value.values()].find(
+    (r) => !r.turns && r.cost === 2000000,
+  );
+  ui.moveUnit(target.key);
+  await Promise.resolve();
+  assert.equal(ui.marching.value, true);
+  assert.equal(decodeBattle(ui.saveTraining()).state.revision, 1);
+  const staleTimers = [...timers.values()];
+  cancel();
+  const stopped = ui.saveTraining();
+  for (const fn of staleTimers) fn();
+  await Promise.resolve();
+  assert.equal(ui.marching.value, false);
+  assert.equal(ui.saveTraining(), stopped);
+}

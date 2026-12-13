@@ -1,5 +1,5 @@
-import { horizon, type Route } from "./horizon";
-import { network, send, snapshot, type Snapshot } from "./network";
+import { horizon, marchOrders, type Route } from "./horizon";
+import { allowed, network, send, snapshot, type Snapshot } from "./network";
 import {
   initialBattle,
   actor,
@@ -739,7 +739,7 @@ const localTurn = computed(() => activeUnit.value.side === LOCAL_SIDE);
 // Оппортун. The window belongs to the unit holding the swing, and every order
 // waits until the swing is answered.
 const takingOrders = computed(
-  () => !view.value.system?.result && !opportunityOpen.value,
+  () => !marching.value && !view.value.system?.result && !opportunityOpen.value,
 );
 
 // Arms the active unit for a move, or calls the move off if it is already
@@ -768,6 +768,10 @@ function cancelMove(): void {
 
 // Disarms every command at once, for the one key that means "never mind".
 function cancelActions(): void {
+  stopMarch();
+  clearActions();
+}
+function clearActions() {
   cancelMove();
   cancelRotate();
   cancelAttack();
@@ -814,10 +818,81 @@ function rotateUnit(facing: number) {
   cancelRotate();
   issue({ type: "rotate", facing });
 }
+export const marching = signal(false);
+let marchId = 0;
+export function stopMarch() {
+  marchId++;
+  marching.value = false;
+}
+
 function moveUnit(key: string) {
-  if (!moveTargets.value.some(t => t.key === key)) return;
+  const id = movingUnitId.value;
+  if (
+    !id ||
+    !allowed.value ||
+    !takingOrders.value ||
+    actor(game) !== id ||
+    view.value.revision !== game.revision ||
+    marching.value
+  )
+    return;
+  const route = movementRange.value.get(key);
+  if (!route && !moveTargets.value.some((t) => t.key === key)) return;
   cancelMove();
-  issue({ type: "move", key });
+  // A single step also supports partial payment towards an expensive tile.
+  if (!route || (!route.pivot && !route.previous?.previous)) {
+    issue({ type: "move", key });
+    return;
+  }
+  void march(id, route);
+}
+
+async function march(id: string, route: Route) {
+  const token = ++marchId;
+  marching.value = true;
+  let expected = game;
+  try {
+    const orders = marchOrders(route);
+    for (const [index, action] of orders.entries()) {
+      if (
+        token !== marchId ||
+        game !== expected ||
+        !allowed.value ||
+        game.opportunities.length ||
+        actor(game) !== id ||
+        game.system?.result
+      )
+        break;
+      const revision = game.revision;
+      const accepted = await dispatch(action);
+      if (
+        !accepted ||
+        token !== marchId ||
+        game.revision !== revision + 1 ||
+        game.opportunities.length ||
+        game.system?.result ||
+        actor(game) !== id
+      )
+        break;
+      const unit = game.units.find((u) => u.id === id);
+      // Ice, a partial step or an interrupted rotation can spend points
+      // without reaching the projected position. Never continue from there.
+      if (
+        !unit ||
+        (action.type === "move"
+          ? unit.cell !== action.key
+          : unit.facing !== action.facing)
+      )
+        break;
+      expected = game;
+      if (index + 1 < orders.length)
+        await new Promise<void>((resolve) =>
+          window.setTimeout(resolve, action.type === "move" ? STEP_MS : 120),
+        );
+    }
+  } finally {
+    if (token === marchId) stopMarch();
+  }
 }
 function endTurn() {
   issue({ type: opportunityOpen.value ? "pass" : "endTurn" });
@@ -858,6 +933,10 @@ function showResult(before: BattleState, next: BattleState) {
 
 // Only the projection waits for impact. Replacing a visual cannot cancel damage.
 export function issue(action: Action) {
+  stopMarch();
+  void dispatch(action);
+}
+function dispatch(action: Action) {
   if (
     strike.value &&
     opportunityOpen.value &&
@@ -872,14 +951,12 @@ export function issue(action: Action) {
     actorId,
     action,
   };
-  if (network) {
-    send(command);
-    return;
-  }
+  if (network) return send(command);
   const next = applyCommand(before, command, board.value);
   if (next === before) return;
   commands.push(command);
   project(next, command);
+  return true;
 }
 export function receiveBattle({ state, last }: Snapshot) {
   if (state.system) field.value = state.system.field;
@@ -896,7 +973,7 @@ function project(next: BattleState, command: BattleCommand) {
   const before = game;
   const { action, actorId } = command;
   game = next;
-  if (action.type !== "accelerate") cancelActions();
+  if (action.type !== "accelerate") clearActions();
   if (action.type !== "attack" && action.type !== "opportunity") {
     showResult(before, next);
     return;
@@ -956,6 +1033,7 @@ function project(next: BattleState, command: BattleCommand) {
 }
 
 function install(state: BattleState, history: BattleCommand[]) {
+  stopMarch();
   batch(() => {
     window.clearTimeout(impactTimer);
     window.clearTimeout(strikeTimer);

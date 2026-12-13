@@ -327,34 +327,51 @@ test("Расширение поля, отмена и повторная загр
   await expect(tile("0,-1")).toHaveAttribute("data-terrain", "path");
 });
 
-test("Горизонт хода · просмотр пути не отдаёт приказ", async ({
-  page,
-}, info) => {
-  const mobile = info.project.name === "mobile";
-  await page.setViewportSize(
-    mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 },
-  );
-  await page.goto("/battle");
-  const game = page.frameLocator("iframe");
-  await game.getByText("Сражение", { exact: true }).click();
-  if (mobile)
-    await game.getByRole("button", { name: "Идти", exact: true }).tap();
-  else {
-    await game.getByRole("button", { name: "Движение", exact: true }).click();
-  }
-  const route = game.locator('[data-reachable][data-cost="2"]').first();
-  await expect(route).toBeVisible();
-  const key = await route.getAttribute("data-reachable");
-  const cell = game.locator(
-    'polygon[data-cell-key="' + key + '"][data-terrain]',
-  );
-  if (mobile) await cell.tap();
-  else await cell.click();
-  await expect(game.getByText(/Путь 2 ОД · останется 1/)).toBeVisible();
-  await page.screenshot({
-    path: info.outputPath("battle-horizon.png"),
-    scale: "css",
+for (const turns of [0, 1])
+  test("Быстрый ход · поворотов " + turns, async ({ page }, info) => {
+    const mobile = info.project.name === "mobile";
+    await page.setViewportSize(
+      mobile ? { width: 390, height: 844 } : { width: 1600, height: 1000 },
+    );
+    await page.goto("/battle");
+    const game = page.frameLocator("iframe");
+    await game.getByText("Сражение", { exact: true }).click();
+    if (mobile)
+      await game.getByRole("button", { name: "Идти", exact: true }).tap();
+    else {
+      await game.getByRole("button", { name: "Движение", exact: true }).click();
+    }
+    const route = game
+      .locator(`[data-reachable][data-cost="2"][data-turns="${turns}"]`)
+      .first();
+    await expect(route).toBeVisible();
+    const key = await route.getAttribute("data-reachable");
+    const cell = game.locator(
+      'polygon[data-cell-key="' + key + '"][data-terrain]',
+    );
+    if (!mobile) {
+      await cell.hover();
+      await expect(game.getByText(/Путь 2 ОД · останется 1/)).toBeVisible();
+    }
+    await page.screenshot({
+      path: info.outputPath("battle-horizon.png"),
+      scale: "css",
+    });
+    if (mobile) await cell.tap();
+    else await cell.click();
+    await expect(route).toHaveCount(0);
+    await expect(game.getByRole("button", { name: /Стоп ·/ })).toHaveCount(0);
+    await game.getByRole("button", { name: "Сохранения", exact: true }).click();
+    await game.getByRole("button", { name: "Сохранить", exact: true }).click();
+    const saved = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("faenwald.training.v1")!),
+    );
+    expect(
+      saved.commands.map((c: { action: { type: string } }) => c.action.type),
+    ).toEqual([turns ? "rotate" : "move", "move"]);
+    expect(
+      saved.state.units.find(
+        (u: { id: string }) => u.id === saved.commands[0].actorId,
+      ),
+    ).toMatchObject({ cell: key, left: 1 });
   });
-  await game.locator("[data-step]").first().click();
-  await expect(route).toHaveCount(0);
-});

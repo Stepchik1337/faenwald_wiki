@@ -1,4 +1,4 @@
-import {allowed,network} from "../../state/network";
+import {allowed,network,connected} from "../../state/network";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
@@ -37,6 +37,8 @@ import {
   canAccelerate,
   canAttack,
   cancelActions,
+  stopMarch,
+  marching,
   cancelAttack,
   cancelRotate,
   canopyConeKeys,
@@ -144,9 +146,25 @@ function ActiveBattlePage() {
   // with its commands muted. An open Оппортун takes the board away on top of
   // that: the swing is answered first, and the only thing the card is good for
   // while the window stands is reading the unit that is about to be hit.
+  useEffect(() => {
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key === "Escape") stopMarch();
+    };
+    window.addEventListener("keydown", cancel);
+    window.addEventListener("offline", stopMarch);
+    return () => {
+      stopMarch();
+      window.removeEventListener("keydown", cancel);
+      window.removeEventListener("offline", stopMarch);
+    };
+  }, []);
   const selected = selectedUnit.value;
+  const online = connected.value;
+  useEffect(() => {
+    if (network && !online) stopMarch();
+  }, [online]);
   const commandable =
-    allowed.value && !view.value.system?.result && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
+    allowed.value && !marching.value && !view.value.system?.result && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
 
   // Accelerate is the one order that is asked about before it is carried out: it
   // spends morale, and morale does not come back the way an armed move does. The

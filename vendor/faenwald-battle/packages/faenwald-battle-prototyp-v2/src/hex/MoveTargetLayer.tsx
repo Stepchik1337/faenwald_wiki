@@ -2,6 +2,8 @@ import { HEX_FILL_POINTS, HEX_SIZE } from "./hex-layout";
 import type { MoveTarget } from "../state/battle-state";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
+  marching,
+  stopMarch,
   movementRange,
   movingUnitId,
   moveTargets,
@@ -32,27 +34,19 @@ function focusRoute() {
 export function MoveHint() {
   useSignals();
   const id = movingUnitId.value;
+  if (marching.value)
+    return (
+      <button className={styles.stop} onClick={stopMarch}>
+        Стоп · отменить оставшиеся шаги
+      </button>
+    );
   if (!id) return null;
   const route = focusRoute();
   const step = moveTargets.value.find((t) => t.key === hoveredKey.value);
   const left = Math.round(movesLeftOf(id) * 1e6);
-  if (step && route && route.cost < stepCost(step)) {
-    return (
-      <output className={styles.hint}>
-        {stepCost(step) > left
-          ? "Нажатие · накопление"
-          : "Шаг " + points(stepCost(step)) + " ОД"}{" "}
-        ·{" "}
-        {route.pivot && !route.previous?.previous
-          ? "с поворотом " + route.facing + "°"
-          : "обход"}{" "}
-        за {points(route.cost)} ОД
-      </output>
-    );
-  }
   return (
     <output className={styles.hint}>
-      {step && stepCost(step) > left
+      {!route && step && stepCost(step) > left
         ? "Накопление · не хватает " + points(stepCost(step) - left) + " ОД"
         : route
           ? "Путь " +
@@ -63,8 +57,12 @@ export function MoveHint() {
             route.turns
           : !movementRange.value.size && !moveTargets.value.length
             ? "Нет доступных шагов"
-            : "↗ Шаг · цифры — ОД за путь · ↻ поворот"}
-      {!step && !route && moveTargets.value.some((t) => stepCost(t) > left)
+            : "Нажмите гекс для хода · ↻ автоповорот"}
+      {!step &&
+      !route &&
+      moveTargets.value.some(
+        (t) => !movementRange.value.has(t.key) && stepCost(t) > left,
+      )
         ? " · + накопление"
         : ""}
     </output>
@@ -91,6 +89,8 @@ function MoveTargetLayer({ targets }: { targets: MoveTarget[] }) {
               transform={`translate(${cell.x} ${cell.y})`}
               data-reachable={r.key}
               data-cost={r.cost / 1e6}
+              data-turns={r.turns}
+              data-steps={r.previous?.previous ? "many" : "one"}
             >
               <polygon
                 points={HEX_FILL_POINTS}
@@ -108,11 +108,10 @@ function MoveTargetLayer({ targets }: { targets: MoveTarget[] }) {
         <MoveTargetHex
           key={target.key}
           target={target}
-          cheaper={
-            (movementRange.value.get(target.key)?.cost ?? Infinity) <
-            stepCost(target)
+          route={movementRange.value.get(target.key)}
+          partial={
+            !movementRange.value.has(target.key) && stepCost(target) > left
           }
-          partial={stepCost(target) > left}
           lit={trail.has(target.key)}
         />
       ))}
@@ -123,12 +122,12 @@ function MoveTargetLayer({ targets }: { targets: MoveTarget[] }) {
 function MoveTargetHex({
   target,
   partial,
-  cheaper,
+  route,
   lit,
 }: {
   target: MoveTarget;
   partial: boolean;
-  cheaper: boolean;
+  route?: Route;
   lit: boolean;
 }) {
   const cell = cellOf(target.key);
@@ -153,8 +152,8 @@ function MoveTargetHex({
       />
       <text pointerEvents="none" y={28} className={styles.price}>
         {partial ? "+" : ""}
-        {points(stepCost(target))}
-        {cheaper ? " ↻" : ""}
+        {points(route?.cost ?? stepCost(target))}
+        {route?.turns ? " ↻" : ""}
       </text>
       <g transform={`rotate(${target.direction})`}>
         <polygon className={styles.arrow} points={ARROW_POINTS} />
