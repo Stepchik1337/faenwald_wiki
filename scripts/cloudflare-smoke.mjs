@@ -1,3 +1,4 @@
+import { checkBattle } from "./check-battle.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const url = new URL(
@@ -58,6 +59,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       );
       console.log("Production /states is serving UX-05.2.");
       console.log("Active Worker version: " + version);
+      await checkBattle(url);
       process.exitCode = 0;
       break;
     }

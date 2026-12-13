@@ -1,0 +1,128 @@
+.room {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 100%;
+  height: calc(100dvh - var(--platform-height));
+  overflow: hidden;
+  background: #151619;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 1.5vw;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+.bar h1 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font:
+    600 23px/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #e1ddd4;
+}
+.bar button {
+  margin-left: auto;
+  font-size: 13px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.viewport {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  position: relative;
+}
+.viewport iframe {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  border: none;
+  width: calc(100% / var(--fit, 1));
+  height: calc(100% / var(--fit, 1));
+  transform-origin: top left;
+  transform: scale(var(--fit, 1));
+}
+.hint {
+  display: none;
+}
+.room[data-full="true"] {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 90;
+}
+.room[data-full="true"] .bar {
+  position: absolute;
+  right: 13%;
+  top: 3px;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+}
+.room[data-full="true"] .bar :is(h1, span),
+.room[data-full="true"] .hint {
+  display: none;
+}
+.room[data-full="true"] button {
+  background: #202125;
+  color: #dfc899;
+  font-size: 12px;
+  padding: 4px 8px;
+}
+@media (max-width: 900px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .bar > span {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .bar h1 {
+    font-size: 18px;
+  }
+  .bar button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}
+@media (orientation: portrait) and (max-width: 1059px) {
+  .hint {
+    display: block;
+    text-align: center;
+    padding: 12px;
+    color: var(--muted);
+  }
+  .viewport {
+    flex: none;
+    height: min(110vw, 65dvh);
+    margin-block: 4vh 0;
+  }
+  .room[data-full="true"] .bar {
+    right: 8px;
+    top: 8px;
+  }
+  .room[data-full="true"] .viewport {
+    margin-block: auto;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .room[data-full="true"] .bar {
+    right: 12%;
+    top: 0;
+  }
+  .room[data-full="true"] .bar button {
+    font-size: 10px;
+    padding: 2px 4px;
+    min-height: 0;
+  }
+}

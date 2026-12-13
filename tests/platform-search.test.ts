@@ -3,6 +3,15 @@ import { rankCommands, commandsFor } from "@/server/platform-search";
 
 describe("Поиск по платформе", () => {
   const publicCommands = commandsFor(null, "");
+  it.each([
+    "Тактические сражения",
+    "Тактическая битва",
+    "Боевой прототип",
+    "Гексагональная игра",
+    "Тренировочное сражение",
+  ])("открывает тренировку по запросу %s", (query) => {
+    expect(rankCommands(publicCommands, query)[0].href).toBe("/battle");
+  });
   it("не отдаёт гостю формы игроков и переходы в служебные разделы", () => {
     expect(
       publicCommands.some((c) =>

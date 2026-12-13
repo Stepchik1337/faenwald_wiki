@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "battle:build": "node scripts/build-battle.mjs",
+    "battle:check": "node scripts/build-battle.mjs --check",
+    "prebuild": "npm run battle:build",
+    "precloudflare:build": "npm run battle:build",
+    "predev": "npm run battle:build",
     "dev": "next dev --webpack --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",

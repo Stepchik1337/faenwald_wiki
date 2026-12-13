@@ -29,5 +29,10 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".npm-runtime", ".tools"]
+  "exclude": [
+    "vendor/faenwald-battle",
+    "node_modules",
+    ".npm-runtime",
+    ".tools"
+  ]
 }
