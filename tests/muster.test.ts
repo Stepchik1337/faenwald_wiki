@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   newMuster,
+  compose,
   price,
   musterBattle,
   revise,
@@ -90,4 +91,21 @@ it("Устав фиксирует цену, тип, карту и инициат
   expect(s.system?.flags["blue-160"].type).toBe("ЛКа");
   expect(s.system?.tiles["0,7"]).toBe("water");
   expect(s.units[0].left).toBe(5);
+});
+
+it("Шаблоны проверяются заново для каждой стороны", () => {
+  const m = newMuster(150000, map, null);
+  const file = {
+    format: "fw-roster-1",
+    troops: [defaults.troops[9].id],
+    cost: 0,
+  };
+  for (const side of ["red", "blue"] as const)
+    expect(price(m, side, compose(m, side, file))).toBe(25000);
+  expect(() => compose(m, "blue", { ...file, troops: ["unknown"] })).toThrow(
+    /недоступен/,
+  );
+  expect(() =>
+    compose(m, "blue", { ...file, troops: Array(7).fill(file.troops[0]) }),
+  ).toThrow(/золота/);
 });

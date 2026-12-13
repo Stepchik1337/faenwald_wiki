@@ -6,10 +6,11 @@ import { HEX_FILL_POINTS } from "./hex/hex-layout";
 import { UNIT_AVATARS } from "./units/unit-avatars";
 import type { AvatarCode } from "./state/avatar-code";
 import { grid, validField, type Field } from "./state/grid-state";
-import { abilities, defaults, type Troop } from "./state/constitution";
+import { abilities, groups, defaults, type Troop } from "./state/constitution";
 import {
   budgets,
   price,
+  compose,
   presets,
   zone,
   openTile,
@@ -48,6 +49,9 @@ export function Muster({ room }: { room: Snapshot }) {
     ),
   );
   const [selected, select] = useState<number | null>(null);
+  const [query, search] = useState(""),
+    [category, filter] = useState(""),
+    [compare, mark] = useState("");
   const [note, tell] = useState("");
   const d = room.draft!,
     m = { ...room.mode!, ...d },
@@ -80,8 +84,7 @@ export function Muster({ room }: { room: Snapshot }) {
       return;
     }
     if (current) return replace(i, current[2]);
-    if (type.cost === null || type.cost > left)
-      return tell("Выберите доступный отряд");
+    if (type.cost === null || type.cost > left) return tell(reason(type));
     submit([...d.army, [buy, i, side === "red" ? 180 : 0]]);
   }
   const slots = grid.cells.filter((_, i) => available(i)).length;
@@ -94,6 +97,42 @@ export function Muster({ room }: { room: Snapshot }) {
       }))
       .filter(({ i }) => available(i) && !d.army.some((p) => p[1] === i))
       .sort((a, b) => a.distance - b.distance)[0]?.i ?? -1;
+
+  const peer = troops.find((t) => t.id === compare);
+  const reason = (t: Troop) =>
+    t.cost === null
+      ? "Нет цены"
+      : free < 0
+        ? "Зона заполнена"
+        : t.cost > left
+          ? "Не хватает " + money(t.cost - left)
+          : "";
+  function download() {
+    const file = new Blob(
+      [
+        JSON.stringify({
+          format: "fw-roster-1",
+          troops: d.army.map(([i]) => troops[i].id),
+        }),
+      ],
+      { type: "application/json" },
+    );
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "Состав.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+  async function upload(file: File) {
+    try {
+      if (file.size > 16384) throw Error("Слишком большой файл");
+      const army = compose(m, side, JSON.parse(await file.text()));
+      submit(army);
+      select(null);
+    } catch (e) {
+      tell(e instanceof SyntaxError ? "Неверный JSON" : (e as Error).message);
+    }
+  }
   return (
     <div className={css.desk}>
       <header>
@@ -101,7 +140,7 @@ export function Muster({ room }: { room: Snapshot }) {
           {m.field.name} · {roomTitle(m.gold)}
         </strong>
         <span>
-          Отрядов {d.army.length} · свободно {slots - d.army.length}
+          Отрядов {d.army.length} из {slots} · свободно {slots - d.army.length}
         </span>
         <b>Осталось {money(left)}</b>
         <button
@@ -114,27 +153,49 @@ export function Muster({ room }: { room: Snapshot }) {
       </header>
       <aside>
         <h3>Наём войска</h3>
+        <div className={css.filters}>
+          <input
+            aria-label="Поиск отряда"
+            placeholder="Поиск отряда"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <select
+            aria-label="Род войск"
+            value={category}
+            onChange={(e) => filter(e.target.value)}
+          >
+            <option value="">Все войска</option>
+            {Object.entries(groups).map(([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className={css.catalog}>
-          {troops.map((t, i) => (
-            <button
-              key={t.id}
-              disabled={locked || t.cost === null || t.cost > left}
-              aria-pressed={!current && buy === i}
-              onClick={() => {
-                choose(i);
-                select(null);
-                tell("");
-              }}
-            >
-              <img alt="" src={portrait(t)} />
-              <span>
-                {t.name}
-                <small>
-                  {t.cost === null ? "Нет цены" : money(t.cost) + " зол."}
-                </small>
-              </span>
-            </button>
-          ))}
+          {troops.map(
+            (t, i) =>
+              (!category || t.group === category) &&
+              t.name.toLowerCase().includes(query.trim().toLowerCase()) && (
+                <button
+                  key={t.id}
+                  disabled={locked || t.cost === null || t.cost > left}
+                  aria-pressed={!current && buy === i}
+                  onClick={() => {
+                    choose(i);
+                    select(null);
+                    tell("");
+                  }}
+                >
+                  <img alt="" src={portrait(t)} />
+                  <span>
+                    {t.name}
+                    <small>{reason(t) || money(t.cost!) + " зол."}</small>
+                  </span>
+                </button>
+              ),
+          )}
         </div>
       </aside>
       <section className={css.map}>
@@ -200,13 +261,73 @@ export function Muster({ room }: { room: Snapshot }) {
         </span>
         <small>{type.abilities.map((a) => abilities[a]).join(" · ")}</small>
         {type.requirement && <small>Справочно · {type.requirement}</small>}
+        <details className={css.compare}>
+          <summary>Сравнение и шаблоны</summary>
+          <select
+            aria-label="Сравнить с"
+            value={compare}
+            onChange={(e) => mark(e.target.value)}
+          >
+            <option value="">Сравнить с…</option>
+            {troops.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          {peer && (
+            <table>
+              <thead>
+                <tr>
+                  <th>Параметр</th>
+                  <th>{type.name}</th>
+                  <th>{peer.name}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["health", "attack", "morale", "speed", "cost"] as const).map(
+                  (k, i) => (
+                    <tr key={k}>
+                      <td>
+                        {
+                          ["Здоровье", "Атака", "Мораль", "Инициатива", "Цена"][
+                            i
+                          ]
+                        }
+                      </td>
+                      <td>{type[k] ?? "—"}</td>
+                      <td>{peer[k] ?? "—"}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          )}
+          <button disabled={!d.army.length} onClick={download}>
+            Скачать состав
+          </button>
+          <label>
+            Загрузить в пустую зону
+            <input
+              type="file"
+              accept=".json"
+              disabled={locked || !!d.army.length}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void upload(f);
+              }}
+            />
+          </label>
+        </details>
         <p role="status">
           {note ||
             (d.ready
               ? "Армия готова. Ждём соперника."
               : current
                 ? "Выберите новый гекс или измените направление"
-                : "Нажмите свободный гекс в выделенной зоне для найма")}
+                : reason(type) ||
+                  "Нажмите свободный гекс в выделенной зоне для найма")}
         </p>
         {!d.ready && (
           <div className={css.tools}>

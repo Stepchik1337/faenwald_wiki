@@ -144,3 +144,37 @@
     min-height: 35px;
   }
 }
+
+.filters {
+  display: flex;
+  gap: 4px;
+}
+.desk input,
+.desk select {
+  background: #161719;
+  color: #e3ddcf;
+  border: 1px solid #625547;
+  padding: 6px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.filters > * {
+  flex: 1;
+}
+.compare summary {
+  cursor: pointer;
+  color: #dfc28e;
+}
+.compare table {
+  font-size: 12px;
+  width: 100%;
+  overflow-wrap: anywhere;
+  table-layout: fixed;
+}
+.compare td {
+  border-bottom: 1px solid #49433b;
+}
+.compare > * {
+  margin-bottom: 6px;
+}

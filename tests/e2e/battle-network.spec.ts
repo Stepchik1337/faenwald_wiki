@@ -199,7 +199,16 @@ test("Сбор войска · частные составы, возврат, п
   await expect(
     blue.getByRole("button", { name: /Тяжёлая кавалерия/ }),
   ).toBeDisabled();
+  await blue.getByLabel("Поиск отряда").fill("копейщик");
+  await blue.getByLabel("Род войск").selectOption("spear");
+  await expect(blue.getByRole("button", { name: /Лёгкая кавалерия/ })).toHaveCount(0);
   await blue.getByRole("button", { name: /Средний копейщик/ }).click();
+  await blue.getByLabel("Поиск отряда").fill("");
+  await blue.getByLabel("Род войск").selectOption("");
+  await blue.getByText("Сравнение и шаблоны").click();
+  await blue.getByLabel("Сравнить с").selectOption({index:1});
+  await expect(blue.getByRole("table")).toBeVisible();
+  await blue.getByText("Сравнение и шаблоны").click();
   await a.screenshot({ path: info.outputPath("battle-muster-first.png") });
   const hex = (key: string) =>
     blue.locator(`[data-cell-key="${key}"][data-terrain]`);

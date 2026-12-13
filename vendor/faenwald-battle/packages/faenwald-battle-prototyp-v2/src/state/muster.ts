@@ -195,3 +195,34 @@ export function musterBattle(m: Muster, battleId: string) {
   if (m.edition) configure(s, m.edition, m.field, [], types);
   return s;
 }
+
+export function compose(
+  m: Pick<Muster, "field" | "gold" | "edition">,
+  side: Side,
+  raw: unknown,
+): Placement[] {
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    !("format" in raw) ||
+    raw.format !== "fw-roster-1" ||
+    !("troops" in raw) ||
+    !Array.isArray(raw.troops) ||
+    !raw.troops.length ||
+    raw.troops.length > 39
+  )
+    throw Error("Неверный шаблон состава");
+  const rules = m.edition?.rules ?? defaults;
+  const slots = m.field.cells
+    .map((_, i) => i)
+    .filter((i) => zone(side, i) && openTile(m.field, rules, i));
+  if (slots.length < raw.troops.length)
+    throw Error("Недостаточно места в зоне");
+  const army: Placement[] = raw.troops.map((id, i) => [
+    rules.troops.findIndex((t) => t.id === id),
+    slots[i],
+    side === "blue" ? 0 : 180,
+  ]);
+  price(m, side, army);
+  return army;
+}
