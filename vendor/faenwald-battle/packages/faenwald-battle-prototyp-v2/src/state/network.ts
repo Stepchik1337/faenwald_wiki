@@ -77,7 +77,8 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
     if (
       data.v !== 1 ||
       data.rules !== (data.state.system ? 2 : 1) ||
-      (data.state.system && data.state.system.edition.rules.algorithm !== 2)
+      (data.state.system &&
+        ![2, 3].includes(data.state.system.edition.rules.algorithm))
     )
       throw Error("Обновите страницу");
     const prev = snapshot.value;

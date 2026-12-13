@@ -39,3 +39,20 @@ it("05 · потери отдельно от тактического здоро
   expect(casualties(r, 100, 0.5, false, 3).healed).toBe(0);
   expect(casualties(r, 100, 0.5, true, 12).total).toBeCloseTo(7.5);
 });
+
+it("CF §2.3 · защита тяжёлых и уязвимость тыла принадлежат цели", () => {
+  for (const b of [t[2], t[5]]) {
+    const a = t[12];
+    for (const shooter of [a, { ...a, id: "custom", base: a.id }])
+      expect(resolve(r, { ...c, a: shooter, b, mode: "direct" }).health).toBe(
+        40,
+      );
+    expect(resolve(r, { ...c, a: t[9], b, mode: "arc" }).health).toBe(3);
+  }
+  expect(resolve(r, { ...c, a: t[1], b: t[9], face: "rear" }).health).toBe(15);
+  expect(resolve(r, { ...c, a: t[4], b: t[1], face: "rear" }).health).toBe(38);
+  expect(
+    resolve(r, { ...c, b: t[2], cover: 2, origin: "hills", target: "crag" })
+      .raw[0],
+  ).toBeCloseTo(8.325);
+});

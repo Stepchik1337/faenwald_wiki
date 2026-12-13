@@ -18,7 +18,8 @@ async function check(tx: Executor, id: string) {
 const checksum = (s: string) => createHash("sha256").update(s).digest("hex");
 type Stored = { id: number; checksum: string; config: string };
 function decode(row: Stored): Edition {
-  const rules = JSON.parse(row.config);
+  const saved = JSON.parse(row.config);
+  const rules = saved?.mode === "legacy" ? saved.rules : saved;
   if (checksum(row.config) !== row.checksum || !validRules(rules))
     throw new RequestError(
       409,
@@ -31,7 +32,9 @@ export async function publishedRules(tx: Executor = db) {
     tx,
     sql`SELECT id,checksum,config FROM battle_rules WHERE published=1 ORDER BY id DESC LIMIT 1`,
   );
-  return row ? decode(row) : null;
+  if (!row) return null;
+  const edition = decode(row);
+  return JSON.parse(row.config).mode === "legacy" ? null : edition;
 }
 export function ruleDesk(actor: string, version?: number) {
   return transaction(async (tx) => {
@@ -42,10 +45,11 @@ export function ruleDesk(actor: string, version?: number) {
       created_at: string;
       reason: string;
       published: number;
+      legacy: number;
       checksum: string;
     }>(
       tx,
-      sql`SELECT b.id,u.name,b.created_at,b.reason,b.published,b.checksum FROM battle_rules b JOIN users u ON u.id=b.author ORDER BY b.id DESC LIMIT 60`,
+      sql`SELECT b.id,u.name,b.created_at,b.reason,b.published,coalesce(json_extract(b.config,'$.mode')='legacy',0) legacy,b.checksum FROM battle_rules b JOIN users u ON u.id=b.author ORDER BY b.id DESC LIMIT 60`,
     );
     const current = await publishedRules(tx);
     const revision = history[0]?.id ?? 0;
@@ -66,6 +70,7 @@ const input = z.strictObject({
   revision: z.number().int().nonnegative(),
   reason: z.string().trim().min(1).max(300),
   publish: z.boolean(),
+  legacy: z.boolean().optional(),
   rules: z.custom<BattleRuleset>(
     (v) => validRules(v as BattleRuleset),
     "Проверьте параметры конституции",
@@ -74,7 +79,7 @@ const input = z.strictObject({
 export function writeRules(id: string, body: unknown) {
   return transaction(async (tx) => {
     await check(tx, id);
-    const { revision, reason, publish, rules } = input.parse(body);
+    const { revision, reason, publish, rules, legacy } = input.parse(body);
     const [{ latest }] = await rows<{ latest: number }>(
       tx,
       sql`SELECT coalesce(max(id),0) latest FROM battle_rules`,
@@ -84,13 +89,20 @@ export function writeRules(id: string, body: unknown) {
         409,
         "Редакция изменилась. Обновите страницу для сравнения.",
       );
-    if (publish && (rules.params.ratio < 0 || rules.inclusive === null))
+    if (legacy && (!publish || !(await publishedRules(tx))))
+      throw new RequestError(409, "Нет активной редакции для отключения");
+    if (
+      publish &&
+      !legacy &&
+      (rules.params.ratio < 0 || rules.inclusive === null)
+    )
       throw new RequestError(
         400,
         "Укажите базу морального урона и правило границы здоровья",
       );
     if (
       publish &&
+      !legacy &&
       (!rules.terrain.plain.pass ||
         !rules.terrain.hills.pass ||
         !rules.terrain.path.pass)
@@ -99,7 +111,21 @@ export function writeRules(id: string, body: unknown) {
         400,
         "На равнине, предхолмье и дороге находятся стартовые отряды. Оставьте эти клетки проходимыми.",
       );
-    const config = JSON.stringify(rules),
+    if (
+      publish &&
+      !legacy &&
+      rules.algorithm === 3 &&
+      rules.troops.some((t) => {
+        if (!t.base) return false;
+        const price = rules.troops.find((v) => v.id === t.base)?.cost;
+        return price != null && (t.cost == null || t.cost <= price);
+      })
+    )
+      throw new RequestError(
+        400,
+        "Индивидуальный шаблон должен стоить дороже базового отряда",
+      );
+    const config = JSON.stringify(legacy ? { mode: "legacy", rules } : rules),
       hash = checksum(config);
     if (Buffer.byteLength(config) > 48000)
       throw new RequestError(400, "Снимок превышает 48 КБ");
@@ -110,7 +136,7 @@ export function writeRules(id: string, body: unknown) {
     await audit(
       tx,
       id,
-      publish ? "battle.publish" : "battle.draft",
+      legacy ? "battle.legacy" : publish ? "battle.publish" : "battle.draft",
       String(row.id),
       { hash, revision, reason },
     );

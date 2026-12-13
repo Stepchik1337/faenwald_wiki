@@ -88,7 +88,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     set(copy);
     notify("");
   }
-  async function save(publish = false) {
+  async function save(publish = false, legacy = false) {
     if (!reason.trim() || !valid || busy) {
       notify("Проверьте значения и укажите причину");
       return;
@@ -96,7 +96,9 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     if (
       publish &&
       !confirm(
-        "Опубликовать экспериментальные правила для новых сражений? Геометрия прямой наводки, прорыв и снабжение ещё требуют согласования. Открытые комнаты сохранят свою редакцию.",
+        legacy
+          ? "Вернуть прототип для новых сражений? Открытые комнаты сохранят свою редакцию."
+          : "Опубликовать экспериментальные правила для новых сражений? Геометрия прямой наводки, прорыв и снабжение ещё требуют согласования. Открытые комнаты сохранят свою редакцию.",
       )
     )
       return;
@@ -110,6 +112,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
           rules: r,
           reason,
           publish,
+          legacy,
         }),
       });
       const result = await res.json();
@@ -655,8 +658,13 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
                 >
                   Открыть № {h.id}
                 </button>{" "}
-                {h.published ? "Публикация" : "Черновик"} · {h.name} ·{" "}
-                {h.created_at.slice(0, 16).replace("T", " ")} UTC · {h.reason}
+                {h.legacy
+                  ? "Возврат к прототипу"
+                  : h.published
+                    ? "Публикация"
+                    : "Черновик"}{" "}
+                · {h.name} · {h.created_at.slice(0, 16).replace("T", " ")} UTC ·{" "}
+                {h.reason}
               </p>
             ))}
           </>
@@ -698,6 +706,11 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
           >
             Опубликовать
           </button>
+          {data.current && (
+            <button disabled={busy || dirty} onClick={() => save(true, true)}>
+              Вернуть прототип для новых боёв
+            </button>
+          )}
           <span role="status">
             {!valid
               ? "Проверьте диапазон и точность значений"

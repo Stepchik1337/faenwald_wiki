@@ -35,8 +35,10 @@ export interface BattleState {
 }
 export type Action =
   | { type: "dismount" | "remount" | "surrender" | "retreat" | "agree" }
+  | { type: "breakthrough"; key: string }
   | { type: "move"; key: string }
   | { type: "rotate"; facing: number }
+  | { type: "volley"; targetId: string }
   | { type: "attack"; targetId: string }
   | { type: "accelerate" }
   | { type: "endTurn" }

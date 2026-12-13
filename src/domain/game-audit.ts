@@ -1,4 +1,5 @@
 export const auditEvents = {
+  "battle.legacy": "Возврат новых сражений к прототипу",
   "battle.draft": "Черновик боевой конституции",
   "battle.publish": "Публикация боевой конституции",
   "wiki.featured": "Изменение подборки главной страницы",

@@ -45,6 +45,10 @@ export type System = {
   log: string[];
   seed: number;
   horses: Record<string, string>;
+  mountedTemplates?: Record<string, string>;
+  owners?: Record<string, string>;
+  ranks?: Record<string, number>;
+  push?: string;
   offers: string[];
   result: string;
   leaders: string[];
@@ -57,6 +61,95 @@ const troop = (s: State, u: Unit) =>
   rules(s).troops.find(
     (t) => t.id === (s.system.flags[u.id]?.type || rules(s).lineup[u.code]),
   )!;
+const modern = (s: State) => rules(s).algorithm === 3;
+function baseType(s: State, u: Unit) {
+  const t = troop(s, u);
+  return modern(s) ? t.base || t.id : t.id;
+}
+// Only the two unambiguous axial rays. The shared centre hex needs a ruling.
+function directRay(s: State, u: Unit, target: string, distance: number) {
+  const t = troop(s, u),
+    code = baseType(s, u);
+  if (
+    !t.abilities.includes("direct") ||
+    !f(s, u).arrows ||
+    !landAt(s, target)?.direct
+  )
+    return;
+  const forest = tile(s, u.cell) === "forest";
+  if (code === "КЛуч")
+    return distance === 1 && f(s, u).steps > 0 ? [] : undefined;
+  if (distance === 1)
+    return forest && tile(s, target) === "forest" ? [] : undefined;
+  const height = landAt(s, u.cell).height;
+  if (
+    distance > 2 + height + Number(code === "Арб") ||
+    (forest && tile(s, target) === "forest")
+  )
+    return;
+  for (const d of frontDirections(u.facing)) {
+    let key = u.cell;
+    const path: string[] = [];
+    for (let i = 1; i <= distance; i++) {
+      key = nextTo(key, d);
+      if (i === distance && key === target) return path;
+      if (
+        !landAt(s, key)?.direct ||
+        tile(s, key) === "forest" ||
+        tile(s, key) === "mountain" ||
+        (occupied(s, key) && landAt(s, key).height >= height)
+      )
+        break;
+      path.push(key);
+    }
+  }
+}
+type Shift = { id: string; key: string };
+function shiftOptions(s: State, v: Unit, blocked: Set<string>): Shift[][] {
+  const next = new Set(blocked).add(v.cell);
+  for (const dirs of [
+    frontDirections(v.facing + 180),
+    flankDirections(v.facing),
+    frontDirections(v.facing),
+  ]) {
+    const options: Shift[][] = [];
+    for (const d of dirs) {
+      const key = nextTo(v.cell, d);
+      if (next.has(key) || !landAt(s, key)?.pass) continue;
+      const other = occupied(s, key);
+      const tail = other ? shiftOptions(s, other, next)[0] : [];
+      if (tail) options.push([...tail, { id: v.id, key }]);
+    }
+    if (options.length) return options;
+  }
+  return [];
+}
+export function breakthroughs(state: BattleState) {
+  const sys = state.system;
+  if (
+    !sys?.push ||
+    sys.result ||
+    state.opportunities.length ||
+    sys.edition.rules.algorithm !== 3
+  )
+    return [];
+  const s = { ...state, system: sys };
+  const u = at(s, state.order[state.turnIndex]),
+    v = at(s, sys.push);
+  if (
+    !v ||
+    !alive(s, u) ||
+    !alive(s, v) ||
+    !around(v.cell).includes(u.cell) ||
+    !troop(s, u).abilities.includes("breakthrough")
+  )
+    return [];
+  return shiftOptions(s, v, new Set([u.cell])).map((path) => [
+    ...path,
+    { id: u.id, key: v.cell },
+  ]);
+}
+
 const alive = (s: State, u: Unit) => f(s, u).status === "active";
 const tile = (s: State, key: string) => s.system.tiles[key];
 const landAt = (s: State, key: string) =>
@@ -165,6 +258,11 @@ function roll(s: State, n: number) {
   s.system.seed = (Math.imul(1664525, s.system.seed) + 1013904223) >>> 0;
   return Math.floor((s.system.seed * n) / 4294967296) + 1;
 }
+function removeHorse(s: State, key: string) {
+  delete s.system.horses[key];
+  if (s.system.owners) delete s.system.owners[key];
+  if (s.system.mountedTemplates) delete s.system.mountedTemplates[key];
+}
 function morale(s: State) {
   const p = rules(s).params;
   for (
@@ -176,6 +274,7 @@ function morale(s: State) {
       leader = s.system.leaders.includes(current.id);
     f(s, current).status = dead ? "dead" : "flee";
     note(s, current.title + (dead ? " · уничтожен" : " · бегство"));
+    if (leader && !dead && modern(s)) note(s, "Правитель спасся при бегстве");
     if (leader && dead) {
       const d = roll(s, 3);
       note(
@@ -224,7 +323,7 @@ export function moves(s: State, id: string) {
   )
     return [];
   if (
-    t.id === "ЛКа" &&
+    baseType(s, u) === "ЛКа" &&
     around(u.cell).some((key) => {
       const v = occupied(s, key);
       return v && v.side !== u.side && troop(s, v).group === "bow";
@@ -296,7 +395,7 @@ function shotPath(s: State, u: Unit, target: string, distance: number) {
   }
   return ring.has(target);
 }
-export function targets(s: State, id: string) {
+export function targets(s: State, id: string, arcOnly = false) {
   const u = at(s, id),
     a = troop(s, u),
     k = f(s, u),
@@ -311,14 +410,22 @@ export function targets(s: State, id: string) {
     return [];
   const { col, row } = geometry(u.cell);
   const range =
-    a.id === "КЛуч" ? p.mounted : p.range + landAt(s, u.cell).height;
+    baseType(s, u) === "КЛуч" ? p.mounted : p.range + landAt(s, u.cell).height;
   const area = forwardCone(
     col,
     row,
     u.facing,
-    a.abilities.includes("arc") && k.arrows ? Math.max(1, range) : 1,
+    Math.max(
+      a.abilities.includes("arc") && k.arrows ? Math.max(1, range) : 1,
+      modern(s) &&
+        a.abilities.includes("direct") &&
+        k.arrows &&
+        baseType(s, u) !== "КЛуч"
+        ? 2 + landAt(s, u.cell).height + Number(baseType(s, u) === "Арб")
+        : 1,
+    ),
   );
-  if (a.id === "КЛуч")
+  if (baseType(s, u) === "КЛуч")
     for (const key of around(u.cell).filter(
       (k) => !area.some((c) => c.col + "," + c.row === k),
     ))
@@ -327,25 +434,41 @@ export function targets(s: State, id: string) {
     const key = x + "," + y,
       b = occupied(s, key);
     if (!b || u.side === b.side) return [];
-    const mode: Contact["mode"] =
-      distance > 1
+    if (arcOnly && (distance <= 1 || !modern(s))) return [];
+    const ray =
+      modern(s) && !arcOnly ? directRay(s, u, key, distance) : undefined;
+    const mode: Contact["mode"] = ray
+      ? "direct"
+      : distance > 1
         ? "arc"
-        : a.id === "КЛуч" && k.arrows && landAt(s, key).direct
+        : !modern(s) &&
+            baseType(s, u) === "КЛуч" &&
+            k.arrows &&
+            landAt(s, key).direct
           ? "direct"
           : "melee";
     if (
       mode === "arc" &&
-      (!landAt(s, key).arc || !shotPath(s, u, key, distance))
+      ((modern(s) &&
+        (!a.abilities.includes("arc") || distance > range || !k.arrows)) ||
+        !landAt(s, key).arc ||
+        !shotPath(s, u, key, distance))
     )
       return [];
     if (
       mode === "melee" &&
-      troop(s, b).id === "КЛуч" &&
+      baseType(s, b) === "КЛуч" &&
       b.cell !== f(s, b).start
     )
       return [];
     return [
-      { unitId: b.id, key, direction: bearingBetween(col, row, x, y), mode },
+      {
+        unitId: b.id,
+        key,
+        direction: bearingBetween(col, row, x, y),
+        mode,
+        ray,
+      },
     ];
   });
 }
@@ -388,7 +511,7 @@ function reactions(s: State, u: Unit, arrival = false) {
         t &&
         !f(s, v).attacks &&
         (!arrival || t.mode !== "melee") &&
-        !(t.mode !== "melee" && troop(s, u).id === "ЛКа")
+        !(t.mode !== "melee" && baseType(s, u) === "ЛКа")
       );
     })
     .map((attackerId) => ({
@@ -399,6 +522,7 @@ function reactions(s: State, u: Unit, arrival = false) {
   return !!s.opportunities.length;
 }
 function finish(s: State) {
+  if (modern(s)) delete s.system.push;
   f(s, at(s, s.order[s.turnIndex])).done = true;
   do {
     if (++s.turnIndex === s.order.length) {
@@ -420,7 +544,14 @@ function finish(s: State) {
         v.left = v.total = troop(s, v).speed;
       }
     }
-  } while (!alive(s, at(s, s.order[s.turnIndex])));
+  } while (
+    !alive(s, at(s, s.order[s.turnIndex])) ||
+    (modern(s) &&
+      s.system.flags[s.order[s.turnIndex]].reacted &&
+      (s.system.flags[s.order[s.turnIndex]].turns > 0 ||
+        at(s, s.order[s.turnIndex]).left <
+          rotationCost(s, at(s, s.order[s.turnIndex]))))
+  );
   s.movedThisTurn = false;
 }
 function resume(s: State, u: Unit) {
@@ -475,7 +606,10 @@ function resume(s: State, u: Unit) {
   reactions(s, u, true);
 }
 export function perform(before: State, c: BattleCommand): BattleState {
-  if (before.system.result || before.system.edition.rules.algorithm !== 2)
+  if (
+    before.system.result ||
+    ![2, 3].includes(before.system.edition.rules.algorithm)
+  )
     return before;
   const s = structuredClone(before),
     u = at(s, c.actorId),
@@ -483,7 +617,27 @@ export function perform(before: State, c: BattleCommand): BattleState {
     p = rules(s).params,
     a: Action = c.action;
   const active = at(s, s.order[s.turnIndex]);
+  if (modern(s) && a.type !== "breakthrough" && !s.opportunities.length)
+    delete s.system.push;
   switch (a.type) {
+    case "breakthrough": {
+      const path = breakthroughs(s).find(
+        (path) => path[path.length - 2].key === a.key,
+      );
+      if (!path) return before;
+      for (const shift of path) {
+        const unit = at(s, shift.id);
+        unit.cell = shift.key;
+        Object.assign(f(s, unit), { run: 0, progress: 0, toward: "" });
+      }
+      delete s.system.push;
+      note(
+        s,
+        "Прорыв · " +
+          path.map((x) => at(s, x.id).title + " → " + x.key).join(" · "),
+      );
+      break;
+    }
     case "dismount":
     case "remount": {
       const t = troop(s, u),
@@ -505,21 +659,34 @@ export function perform(before: State, c: BattleCommand): BattleState {
         (!off && (!horse || foot(horse) !== code))
       )
         return before;
+      const ownTemplate =
+        modern(s) && s.system.owners?.[u.cell] === u.id
+          ? s.system.mountedTemplates?.[u.cell]
+          : undefined;
       const dest = rules(s).troops.find(
-        (v) => v.id === (off ? foot(code) : horse),
+        (v) => v.id === (off ? foot(code) : (ownTemplate ?? horse)),
       );
       if (!dest) return before;
       if (off) {
         s.system.horses[u.cell] = code;
+        if (modern(s) && t.base)
+          (s.system.mountedTemplates ??= {})[u.cell] = t.id;
+        if (modern(s)) (s.system.owners ??= {})[u.cell] = u.id;
         u.left = amount(u.left - p.dismount);
-      } else delete s.system.horses[u.cell];
+      } else {
+        if (modern(s) && s.system.owners?.[u.cell] !== u.id) {
+          (s.system.ranks ??= {})[u.id] = 1;
+          note(s, "Чужие кони · ранг I");
+        }
+        removeHorse(s, u.cell);
+      }
       k.type = dest.id;
       k.run = 0;
       k.progress = 0;
       u.stats.health = amount((dest.health * u.stats.health) / t.health);
       u.stats.attack = dest.attack;
       u.title = (s.system.leaders.includes(u.id) ? "♛ " : "") + dest.name;
-      u.code = dest.id as Unit["code"];
+      u.code = (dest.base || dest.id) as Unit["code"];
       u.kind = dest.group === "horse" ? "sword" : dest.group;
       note(s, t.name + " → " + u.title);
       break;
@@ -575,22 +742,27 @@ export function perform(before: State, c: BattleCommand): BattleState {
       break;
     case "pass":
     case "opportunity":
+    case "volley":
     case "attack": {
-      const id =
-        a.type === "attack" ? a.targetId : s.opportunities[0]?.victimId;
-      const target = targets(s, u.id).find((x) => x.unitId === id);
+      const normal = a.type === "attack" || a.type === "volley";
+      const id = normal ? a.targetId : s.opportunities[0]?.victimId;
+      const target = targets(s, u.id, a.type === "volley").find(
+        (x) => x.unitId === id,
+      );
       if (!target) return before;
       if (a.type !== "pass") {
         const v = at(s, id),
           hit = impact(s, u, v, target.mode);
         if (hit.morale === null) return before;
-        delete s.system.horses[v.cell];
-        delete s.system.horses[u.cell];
+        removeHorse(s, v.cell);
+        removeHorse(s, u.cell);
+        for (const key of target.ray ?? []) removeHorse(s, key);
         k.attacks++;
         if (target.mode !== "melee") k.arrows--;
-        if (troop(s, u).id === "Арб") k.cooldown = s.round + 2;
+        if (baseType(s, u) === "Арб") k.cooldown = s.round + 2;
         if (a.type === "opportunity") {
           k.reacted = true;
+          if (modern(s)) k.done = true;
           s.spent.push(u.id);
         }
         v.stats.morale = Math.max(0, amount(v.stats.morale - hit.morale));
@@ -607,8 +779,41 @@ export function perform(before: State, c: BattleCommand): BattleState {
             (hit.reflected ? " · отражено " + hit.reflected : ""),
         );
         morale(s);
+        if (
+          modern(s) &&
+          normal &&
+          !s.system.result &&
+          alive(s, v) &&
+          alive(s, u)
+        ) {
+          if (
+            target.mode === "melee" &&
+            troop(s, u).abilities.includes("breakthrough") &&
+            hit.health >= v.stats.attack
+          ) {
+            s.system.push = v.id;
+            if (breakthroughs(s).length)
+              note(
+                s,
+                "Доступен прорыв · откройте журнал до следующего приказа",
+              );
+            else delete s.system.push;
+          }
+          if (
+            s.movedThisTurn &&
+            !f(s, v).attacks &&
+            targets(s, v.id).some(
+              (t) =>
+                t.unitId === u.id &&
+                (t.mode === "melee" || baseType(s, u) !== "ЛКа"),
+            )
+          )
+            s.opportunities = [
+              { attackerId: v.id, victimId: u.id, trigger: "arrive" },
+            ];
+        }
       }
-      if (a.type !== "attack") {
+      if (!normal) {
         s.opportunities.shift();
         s.opportunities = s.opportunities.filter((o) =>
           targets(s, o.attackerId).some((t) => t.unitId === active.id),
@@ -620,7 +825,15 @@ export function perform(before: State, c: BattleCommand): BattleState {
     default:
       return before;
   }
-  if (!s.system.result && !alive(s, active)) finish(s);
+  if (
+    !s.system.result &&
+    (!alive(s, active) ||
+      (modern(s) &&
+        a.type === "rotate" &&
+        k.reacted &&
+        !s.opportunities.length))
+  )
+    finish(s);
   s.revision++;
   return s;
 }

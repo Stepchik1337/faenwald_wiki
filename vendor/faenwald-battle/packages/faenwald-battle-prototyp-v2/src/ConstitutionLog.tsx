@@ -1,3 +1,4 @@
+import { breakthroughs, targets } from "./state/campaign";
 import { useSignals } from "@preact/signals-react/runtime";
 import { useRef, useState } from "react";
 import { view, issue, fresh } from "./state/battle-state";
@@ -88,6 +89,36 @@ export function ConstitutionLog() {
             )}
           </div>
         )}
+        {allowed.value &&
+          breakthroughs(s).map((path) => {
+            const key = path[path.length - 2].key;
+            return (
+              <button
+                key={key}
+                onClick={() => {
+                  issue({ type: "breakthrough", key });
+                  dialog.current?.close();
+                }}
+              >
+                Прорыв · вытеснить на {key} ({path.length - 1})
+              </button>
+            );
+          })}
+        {!x.result &&
+          allowed.value &&
+          !s.opportunities.length &&
+          x.edition.rules.algorithm === 3 &&
+          targets({ ...s, system: x }, unit.id, true).map((t) => (
+            <button
+              key={t.unitId}
+              onClick={() => {
+                issue({ type: "volley", targetId: t.unitId });
+                dialog.current?.close();
+              }}
+            >
+              Навес · {s.units.find((v) => v.id === t.unitId)?.title} · {t.key}
+            </button>
+          ))}
         {Object.keys(x.horses).map((k) => (
           <p key={k}>Кони · {k}</p>
         ))}
@@ -144,7 +175,7 @@ export function ConstitutionLog() {
                   void fresh(
                     s.scenarioId,
                     Object.values(leaders).filter(Boolean),
-                    x.edition,
+                    x.edition.id === 0 ? x.edition : undefined,
                   )
                     .then(() => dialog.current?.close())
                     .catch((e) => alert(String(e)));
