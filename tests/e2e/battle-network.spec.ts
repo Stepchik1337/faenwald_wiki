@@ -114,11 +114,12 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await gb.getByText("Идти", { exact: true }).tap();
   await expect(gb.locator("[data-reachable]").first()).toBeVisible();
   await expect(ga.locator("[data-reachable]")).toHaveCount(0);
-  await gb
-    .locator(
-      "g:has(> g[transform^=rotate]) > polygon[data-cell-key]:not([transform])",
-    )
+  const destination = await gb
+    .locator('[data-reachable][data-turns="0"][data-steps="many"]')
     .first()
+    .getAttribute("data-reachable");
+  await gb
+    .locator(`polygon[data-cell-key="${destination}"][data-terrain]`)
     .tap();
   await expect(ga.getByText("Ваш оппортун", { exact: true })).toBeVisible();
   await ga.getByText("Пропустить оппортун", { exact: true }).click();
@@ -126,6 +127,19 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await expect
     .poll(async () => (await api(b, "sync")).state)
     .toEqual((await api(a, "sync")).state);
+  await expect(gb.getByRole("button", { name: /Стоп ·/ })).toHaveCount(0);
+  await gb.getByText("Идти", { exact: true }).tap();
+  await expect(gb.locator('[data-reachable="5,10"]')).toHaveAttribute(
+    "data-cost",
+    "2",
+  );
+  await gb.locator('polygon[data-cell-key="5,10"][data-terrain]').tap();
+  await expect.poll(async () => (await api(a, "sync")).state.revision).toBe(8);
+  const marched = (await api(b, "sync")).state;
+  expect(
+    marched.units.find((u: { id: string }) => u.id === "red-sko").cell,
+  ).toBe("5,10");
+  expect(marched).toEqual((await api(a, "sync")).state);
   expect((await api(a, "close")).status).toBe("closed");
   await expect(gb.getByText("Комната закрыта", { exact: true })).toBeVisible();
   expect((await api(c, "sync")).code).toBe(403);

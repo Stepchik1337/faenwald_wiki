@@ -92,3 +92,16 @@ export function horizon(s: BattleState, id: string, cells = standardBoard) {
   }
   return routes;
 }
+
+// A route is local intent. Only ordinary engine commands cross the wire.
+export function marchOrders(destination: Route) {
+  const steps: Route[] = [];
+  for (let r: Route | undefined = destination; r?.previous; r = r.previous)
+    steps.push(r);
+  return steps.reverse().flatMap((step) => {
+    const move = { type: "move" as const, key: step.key };
+    return step.pivot
+      ? [{ type: "rotate" as const, facing: step.facing }, move]
+      : [move];
+  });
+}

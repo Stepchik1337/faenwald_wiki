@@ -9,7 +9,7 @@ import { configure } from "../vendor/faenwald-battle/packages/faenwald-battle-pr
 import { defaults } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/constitution";
 import {
   horizon,
-  type Route,
+  marchOrders,
 } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/horizon";
 
 function fixture(horse = false) {
@@ -54,13 +54,7 @@ it("каждый путь воспроизводится командами бе
         revision: state.revision,
       });
     };
-    const chain: Route[] = [];
-    for (let r: Route | undefined = route; r?.previous; r = r.previous)
-      chain.unshift(r);
-    for (const step of chain) {
-      if (step.pivot) act({ type: "rotate", facing: step.facing });
-      act({ type: "move", key: step.key });
-    }
+    for (const action of marchOrders(route)) act(action);
     expect(state.units[0].cell).toBe(route.key);
     expect(state.units[0].left).toBe(3 - route.cost / 1e6);
   }
