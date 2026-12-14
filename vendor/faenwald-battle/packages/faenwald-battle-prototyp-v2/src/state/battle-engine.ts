@@ -19,7 +19,7 @@ type Fighter = BattleUnit & {
   total: number;
 };
 export interface BattleState {
-  origin?:import("./muster").Pinned;
+  origin?: import("./muster").Pinned;
   system?: System;
   battleId: string;
   scenarioId: string;
@@ -169,10 +169,12 @@ function advance(s: BattleState) {
     handOver(s);
   }
 }
+export type Impact = (source: string, target: string, damage: number) => void;
 export function applyCommand(
   before: BattleState,
   c: BattleCommand,
   cells = standardBoard,
+  impact?: Impact,
 ): BattleState {
   if (
     c.battleId !== before.battleId ||
@@ -185,7 +187,7 @@ export function applyCommand(
   if (Boolean(reaction) !== (a.type === "opportunity" || a.type === "pass"))
     return before;
   if (before.system)
-    return perform(before as BattleState & { system: System }, c);
+    return perform(before as BattleState & { system: System }, c, impact);
   const s = structuredClone(before);
   const u = fighter(s, c.actorId);
   if (!reaction && !u.left && a.type !== "endTurn") return before;
@@ -211,6 +213,7 @@ export function applyCommand(
       if (!targetsForUnit(s, u.id).some((t) => t.unitId === id)) return before;
       const victim = fighter(s, id);
       const damage = attackStrategyFor(u.kind).damage(u.stats, victim.stats);
+      impact?.(u.id, victim.id, Math.min(victim.stats.health, damage.health));
       victim.stats.health = Math.max(0, victim.stats.health - damage.health);
       victim.stats.morale = Math.max(0, victim.stats.morale - damage.morale);
       if (reaction) advance(s);

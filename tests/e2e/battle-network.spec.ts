@@ -93,6 +93,7 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   const watch = await api(c, "watch");
   expect(watch.units.length).toBe(initial.units.length);
   expect(Object.keys(watch).sort()).toEqual([
+    "active",
     "field",
     "log",
     "revision",
@@ -117,8 +118,11 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   expect(
     (await api(c, "command", { op: randomUUID(), command: {} })).code,
   ).toBe(403);
+  await expect(gc.getByText(/В эфире/)).toBeVisible();
+  expect((await api(c, "history", { after: 0 })).code).toBe(403);
+  expect((await api(a, "history", { after: 0 })).code).toBe(403);
   await api(a, "visibility", { enabled: false });
-  await gc.getByText("Обновить наблюдение", { exact: true }).click();
+
   await expect(
     gc.getByText("Наблюдение недоступно", { exact: true }),
   ).toBeVisible();
@@ -216,6 +220,10 @@ test("BTL-03 · две стороны и атомарные приказы", asy
   await a.screenshot({ path: info.outputPath("battle-lobby.png") });
   await ga.getByRole("link", { name: /Посмотреть/ }).click();
   await expect(ga.getByText("Комната закрыта", { exact: true })).toBeVisible();
+  expect((await api(c, "history", { after: 0 })).code).toBe(403);
+  await ga.getByRole("button", { name: /Комната / }).click();
+  await ga.getByText("Хроника и итоги", { exact: true }).click();
+  await expect(ga.getByText("Скачать хронику")).toBeVisible();
   const outsider = await c.request.post(origin + "/api/battle-room", {
     headers: { origin },
     data: { v: 1, type: "lobby" },
@@ -331,4 +339,129 @@ test("Сбор войска · частные составы, возврат, п
   expect(errors).toEqual([]);
   await a.close();
   await b.close();
+});
+
+test("Публикация → скрытый сбор → наблюдение → хроника", async ({
+  browser,
+}, info) => {
+  test.skip(
+    process.env.BATTLE_LOCAL !== "1" ||
+      !process.env.BATTLE_RULES_FIXTURE ||
+      info.project.name !== "chromium",
+  );
+  test.setTimeout(120000);
+  const admin = await browser.newPage(),
+    a = await browser.newPage(),
+    b = await browser.newPage(),
+    c = await browser.newPage();
+  const auth = admin.request;
+  const { csrfToken } = await (await auth.get(site + "/api/auth/csrf")).json();
+  await auth.post(site + "/api/auth/callback/credentials", {
+    form: {
+      csrfToken,
+      login: "rules@faenwald.local",
+      password: process.env.BATTLE_RULES_FIXTURE!,
+      json: "true",
+    },
+  });
+  async function publish(kind: string, payload: object) {
+    const res = await auth.post(site + "/api/battle-catalog", {
+      headers: { origin: site },
+      data: { kind, payload, action: "publish", official: true, revision: 0 },
+    });
+    expect(res.ok(), await res.text()).toBe(true);
+    return (await res.json()).id;
+  }
+  const fieldId = await publish("field", {
+    name: "Перешеек",
+    cells: Array(196).fill("plain"),
+    extra: ["-1,0"],
+    marks: {
+      "-1,0": { kind: "red", text: "" },
+      "6,12": { kind: "blue", text: "" },
+    },
+  });
+  const name = "Манёвры " + randomUUID().slice(0, 6);
+  const item = await publish("scenario", {
+    name,
+    description: "Сбор на флангах",
+    type: "muster",
+    fieldId,
+    fieldVersion: 1,
+    units: [],
+  });
+  for (const p of [a, b, c]) {
+    await p.routeWebSocket(/webpack-hmr/, () => {});
+    await account(p);
+  }
+  const ga = a.frameLocator("iframe"),
+    gc = c.frameLocator("iframe");
+  await a.goto(origin + "/battle?room=new");
+  await ga.getByLabel("Режим", { exact: true }).selectOption("catalog");
+  await ga.getByLabel("Публикация").selectOption({ label: name + " · v1" });
+  await a.screenshot({ path: info.outputPath("creation.png") });
+  await ga.getByText("Создать комнату").click();
+  await expect(ga.getByText("Наём войска")).toBeVisible();
+  const room = new URL(a.url()).searchParams.get("room");
+  const api = async (p: Page, type: string, body = {}) =>
+    (
+      await p.request.post(origin + "/api/battle-room", {
+        headers: { origin },
+        data: { v: 1, type, room, ...body },
+      })
+    ).json();
+  expect((await api(a, "sync")).catalog.id).toBe(item);
+  expect((await api(b, "join")).state.units).toEqual([]);
+  expect(
+    (await api(b, "draft", { army: [[0, 0, 180]], revision: 0, ready: true }))
+      .code,
+  ).toBe(409);
+  expect(
+    (
+      await api(b, "draft", {
+        army: [[0, 195, 180]],
+        revision: 0,
+        ready: true,
+        price: 0,
+      })
+    ).error,
+  ).toBeTruthy();
+  await api(b, "draft", { army: [[0, 195, 180]], revision: 0, ready: true });
+  expect((await api(a, "sync")).draft.army).toEqual([]);
+  const { state } = await api(a, "draft", {
+    army: [[0, 162, 0]],
+    revision: 0,
+    ready: true,
+  });
+  expect(state.units.map((u: { cell: string }) => u.cell)).toContain("-1,0");
+  await a.reload();
+  await api(a, "visibility", { enabled: true });
+  await c.goto(a.url());
+  await gc.getByText("Наблюдать", { exact: true }).click();
+  await expect(gc.getByText(/В эфире/)).toBeVisible();
+  await api(a, "command", {
+    op: randomUUID(),
+    command: {
+      actorId: state.order[0],
+      battleId: state.battleId,
+      revision: 0,
+      action: { type: "endTurn" },
+    },
+  });
+  await expect(gc.getByText(/№ 1 · В эфире/)).toBeVisible();
+  await api(a, "close");
+  await expect(gc.getByText("Наблюдение недоступно")).toBeVisible();
+  await a.reload();
+  await ga.getByRole("button", { name: /Комната / }).click();
+  await ga.getByText("Хроника и итоги", { exact: true }).click();
+  await ga.getByText("В начало", { exact: true }).click();
+  await expect(ga.getByText(/0 \/ 1 · Начальная/)).toBeVisible();
+  await ga.getByText("В конец", { exact: true }).click();
+  await a.screenshot({ path: info.outputPath("replay.png") });
+  for (const label of ["Скачать хронику", "Скачать отчёт JSON", "Отчёт TXT"]) {
+    const download = a.waitForEvent("download");
+    await ga.getByText(label, { exact: true }).click();
+    expect(await (await download).failure()).toBeNull();
+  }
+  for (const p of [a, b, c, admin]) await p.close();
 });

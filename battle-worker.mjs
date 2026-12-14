@@ -101,6 +101,7 @@ export async function battleGateway(request, env, identity) {
         "lobby",
         "chat",
         "messages",
+        "history",
         "watch",
         "visibility",
       ].includes(input.type)
@@ -238,21 +239,27 @@ export async function battleGateway(request, env, identity) {
     return fail("Неверный код");
   if (ws)
     return stub(input.room).fetch("https://room/socket", {
-      headers: { Upgrade: "websocket", "x-player": user.id },
+      headers: {
+        Upgrade: "websocket",
+        "x-player": user.id,
+        "x-watch": url.searchParams.get("watch") === "1" ? "1" : "0",
+      },
     });
   if (
     input.type !== "create" &&
     !keys(
       input,
-      input.type === "visibility"
-        ? "enabled room type v"
-        : input.type === "chat"
-          ? "room text type v"
-          : input.type === "draft"
-            ? "army ready revision room type v"
-            : input.type === "command"
-              ? "command op room type v"
-              : "room type v",
+      input.type === "history"
+        ? "after room type v"
+        : input.type === "visibility"
+          ? "enabled room type v"
+          : input.type === "chat"
+            ? "room text type v"
+            : input.type === "draft"
+              ? "army ready revision room type v"
+              : input.type === "command"
+                ? "command op room type v"
+                : "room type v",
     )
   )
     return fail("Лишние поля");
@@ -282,6 +289,7 @@ export class BattleRoomDO {
       ? this.ctx.getWebSockets(player)
       : this.ctx.getWebSockets()) {
       try {
+        if (socket.deserializeAttachment()?.observer) continue;
         socket.send(JSON.stringify({ v: 1, ...message }));
       } catch {
         socket.close(1011);
@@ -300,25 +308,46 @@ export class BattleRoomDO {
   }
   async fetch(request) {
     if (request.headers.get("Upgrade") === "websocket") {
-      const id = request.headers.get("x-player");
+      const id = request.headers.get("x-player"),
+        observer = request.headers.get("x-watch") === "1";
       const r = this.db.get("room");
       if (
         !r ||
         r.status === "closed" ||
-        !Object.values(r.players).some((p) => p.id === id)
+        (observer
+          ? !r.watch || r.status !== "active"
+          : !Object.values(r.players).some((p) => p.id === id))
       )
         return fail("Нет доступа", 403);
-      if (this.ctx.getWebSockets().length >= 8 || this.limited("connect", 12))
+      if (
+        (observer && this.ctx.getWebSockets("observer").length >= 4) ||
+        this.ctx.getWebSockets().length >= 8 ||
+        this.limited("connect", 12)
+      )
         return fail("Лимит подключений", 429);
       const [client, server] = Object.values(new WebSocketPair());
-      this.ctx.acceptWebSocket(server, [id]);
-      this.notify({ type: "presence" });
+      if (observer) {
+        this.ctx.acceptWebSocket(server, ["observer"]);
+        server.serializeAttachment({ observer: true });
+      } else this.ctx.acceptWebSocket(server, [id]);
+      if (!observer) this.notify({ type: "presence" });
       return new Response(null, { status: 101, webSocket: client });
     }
     const { input, user } = await request.json();
     const result = this.ctx.storage.transactionSync(() =>
       this.process(input, user),
     );
+    if (result.changed && !result.privateEdit) {
+      for (const ws of this.ctx.getWebSockets("observer")) {
+        try {
+          if (!result.watch || result.status !== "active")
+            ws.close(4003, "revoked");
+          else ws.send("refresh");
+        } catch {
+          ws.close(1011);
+        }
+      }
+    }
     if (result.posted) this.notify({ type: "chat" });
     if (result.changed)
       this.notify(
@@ -417,6 +446,7 @@ export class BattleRoomDO {
         return { code: 403, error: "Наблюдение недоступно" };
       const s = r.state;
       return {
+        active: s.units.find((u) => u.id === actor(s))?.cell ?? null,
         round: s.round,
         revision: s.revision,
         field: r.fixedField ?? r.muster?.field ?? s.system?.field ?? null,
@@ -500,6 +530,30 @@ export class BattleRoomDO {
         turn:
           !r.state.system?.result && r.status === "active" && acting === side,
         interrupt: r.state.opportunities.length > 0,
+      };
+    }
+    if (type === "history") {
+      if (r.status !== "closed" && !r.state.system?.result)
+        return { code: 403, error: "Бой продолжается" };
+      if (!r.recorded) return { limited: true };
+      const after = input.after,
+        total = r.state.revision;
+      if (!Number.isSafeInteger(after) || after < 0 || after > total)
+        return { code: 400, error: "Неверная позиция" };
+      if (this.limited("archive:" + side, 110))
+        return { code: 429, error: "Повторите через 10 секунд" };
+      const commands = [];
+      for (let i = after + 1; i <= Math.min(after + 100, total); i++) {
+        const op = this.db.get("rev:" + i);
+        const row = op && this.db.get("op:" + op);
+        if (!row || row.command.revision !== i - 1)
+          return { code: 409, error: "Журнал неполон" };
+        commands.push(row.command);
+      }
+      return {
+        start: after === 0 ? this.db.get("start") : undefined,
+        commands,
+        total,
       };
     }
     if (type !== "sync" && this.limited(side, 35))
@@ -593,6 +647,16 @@ export class BattleRoomDO {
       }
     }
     if (changed) {
+      if (
+        (type === "join" || type === "draft") &&
+        r.status === "active" &&
+        !r.recorded &&
+        r.state.revision === 0
+      ) {
+        this.db.put("start", r.state);
+        r.recorded = true;
+      }
+
       r.updated = Math.max(Date.now(), (r.updated || 0) + 1);
       this.db.put("room", r);
     }

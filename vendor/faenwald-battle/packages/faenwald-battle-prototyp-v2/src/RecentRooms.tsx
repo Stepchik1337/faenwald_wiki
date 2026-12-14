@@ -174,7 +174,16 @@ export function RecentRooms() {
                     : titles[r.status]}
             </b>
             {r.round > 0 && <span>Раунд {r.round}</span>}
-            <small>{r.status === "closed" ? "Посмотреть" : "Открыть"} →</small>
+            <small>
+              {r.status === "closed" || r.finished
+                ? "Посмотреть · Хроника и итоги"
+                : r.needsDeployment
+                  ? "К расстановке"
+                  : r.status === "active"
+                    ? "Продолжить"
+                    : "Открыть"}{" "}
+              →
+            </small>
           </div>
         </a>
       ))}

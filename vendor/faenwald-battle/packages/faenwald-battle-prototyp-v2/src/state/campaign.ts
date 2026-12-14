@@ -177,7 +177,7 @@ export function configure(
   edition: Edition,
   field: Field = { name: "Исходное поле", cells: standard },
   leaders: string[] = [],
-  hired?: Record<string,string>,
+  hired?: Record<string, string>,
 ) {
   if (
     !validRules(edition.rules) ||
@@ -219,7 +219,7 @@ export function configure(
   const st = s as State,
     r = rules(st);
   for (const u of s.units) {
-    const t = hired ? r.troops.find(v=>v.id===hired[u.id]) : troop(st, u);
+    const t = hired ? r.troops.find((v) => v.id === hired[u.id]) : troop(st, u);
     if (!t || !landAt(st, u.cell)?.pass)
       throw Error("Недоступная стартовая позиция " + u.cell);
     u.stats = {
@@ -605,7 +605,11 @@ function resume(s: State, u: Unit) {
   k.run++;
   reactions(s, u, true);
 }
-export function perform(before: State, c: BattleCommand): BattleState {
+export function perform(
+  before: State,
+  c: BattleCommand,
+  record?: import("./battle-engine").Impact,
+): BattleState {
   if (
     before.system.result ||
     ![2, 3].includes(before.system.edition.rules.algorithm)
@@ -766,9 +770,14 @@ export function perform(before: State, c: BattleCommand): BattleState {
           s.spent.push(u.id);
         }
         v.stats.morale = Math.max(0, amount(v.stats.morale - hit.morale));
+        const hp = v.stats.health,
+          hpSource = u.stats.health;
         v.stats.health = Math.max(0, amount(v.stats.health - hit.health));
+        record?.(u.id, v.id, amount(hp - v.stats.health));
         if (hit.reflected)
           u.stats.health = Math.max(0, amount(u.stats.health - hit.reflected));
+        if (hit.reflected)
+          record?.(v.id, u.id, amount(hpSource - u.stats.health));
         note(
           s,
           u.title +

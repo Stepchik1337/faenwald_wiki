@@ -37,7 +37,7 @@ export function encodeBattle(
   return json;
 }
 // Recurse only into known fields of the trusted reconstruction.
-function matches(expected: unknown, input: unknown): boolean {
+export function matches(expected: unknown, input: unknown): boolean {
   if (expected === null || typeof expected !== "object")
     return expected === input;
   if (
@@ -63,6 +63,7 @@ export function decodeBattle(
     length: number,
     c?: BattleCommand,
   ) => void,
+  impact?: import("./battle-engine").Impact,
 ): BattleSave {
   if (
     json.length > MAX_BYTES ||
@@ -130,7 +131,7 @@ export function decodeBattle(
         Object.keys(a).length === (extra ? 2 : 1) &&
         (!extra || Object.hasOwn(a, extra)),
     );
-    const next = applyCommand(state, cmd, cells);
+    const next = applyCommand(state, cmd, cells, impact);
     check(next !== state);
     state = next;
     visit?.(state, ++index, data.commands.length, cmd);

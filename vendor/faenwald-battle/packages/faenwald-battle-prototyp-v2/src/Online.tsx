@@ -1,5 +1,6 @@
 import { Watch, Permission } from "./Watch";
 import { RoomChat } from "./RoomChat";
+import { Archive } from "./Archive";
 import { Published, type Choice } from "./Published";
 import { Muster, choices, roomTitle } from "./Muster";
 import { budgets, encodeField, zone, openTile } from "./state/muster";
@@ -264,6 +265,9 @@ export function Online() {
               : selectedScenario.value.name}
         </h2>
         <ConstitutionLog />
+        {(r.status === "closed" || r.state.system?.result) && (
+          <Archive room={r} />
+        )}
         <p>
           {connected.value ? "Сражение синхронизировано" : status} · №{" "}
           {r.state.revision}

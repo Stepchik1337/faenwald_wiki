@@ -22,6 +22,7 @@ export type Snapshot = {
   error?: string;
 };
 type RequestBody =
+  | { type: "history"; after: number; room: string }
   | { type: "watch"; room: string }
   | { type: "visibility"; room: string; enabled: boolean }
   | {

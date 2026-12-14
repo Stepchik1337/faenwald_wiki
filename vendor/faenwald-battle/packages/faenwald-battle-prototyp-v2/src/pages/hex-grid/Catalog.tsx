@@ -61,9 +61,11 @@ export function Preview({
   field,
   units,
   place,
+  paths,
 }: {
   field: Field;
   units: Unit[];
+  paths?: { from: string; to: string; attack: boolean }[];
   place?: (cell: string) => void;
 }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -95,7 +97,8 @@ export function Preview({
       ]),
     );
   }, [cells]);
-  const b = boundsOf(cells);
+  const b = useMemo(() => boundsOf(cells), [cells]);
+  const positions = new Map(units.map((u) => [u.cell, u]));
   return (
     <svg
       aria-label="Миниатюра поля"
@@ -133,7 +136,7 @@ export function Preview({
         ))}
       </defs>
       {cells.map((c) => {
-        const u = units.find((v) => v.cell === c.key),
+        const u = positions.get(c.key),
           mark = field.marks?.[c.key];
         return (
           <g
@@ -181,6 +184,29 @@ export function Preview({
                 (mark?.text || "") +
                 (u ? " · " + u.troop + " · " + u.facing + "°" : "")}
             </title>
+          </g>
+        );
+      })}
+      {paths?.map(({ from, to, attack }, i) => {
+        const a = geometry(from),
+          b = geometry(to),
+          color = attack ? "#ff7662" : "#fff0a9";
+        return (
+          <g
+            pointerEvents="none"
+            key={i}
+            stroke={color}
+            fill="none"
+            strokeWidth={6}
+          >
+            <line
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              strokeDasharray={attack ? undefined : "10 5"}
+            />
+            <circle cx={b.x} cy={b.y} r={32} />
           </g>
         );
       })}

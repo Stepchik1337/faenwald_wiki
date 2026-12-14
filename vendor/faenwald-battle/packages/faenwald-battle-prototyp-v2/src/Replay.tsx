@@ -28,11 +28,39 @@ export function Replay({
     seek(n);
   }
   const s = frame(i);
-  function download() {
+  const result =
+    report.reason ||
+    (report.status === "closed"
+      ? "Комната закрыта без игрового результата"
+      : "Бой продолжается");
+  const summary = report.armies.map((a) =>
+    [
+      a.side === "blue" ? "Синие" : "Красные",
+      report.players?.[a.side],
+      "в начале " + a.initial,
+      "в строю " + a.remaining,
+      "выбыли " + a.dead,
+      "бегут " + a.flee,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  const heading = [
+    report.catalog?.title ?? report.scenario,
+    field.name,
+    result,
+    "Раунд " + report.round,
+    report.rules ? "Устав №" + report.rules.id : "Прототип",
+  ].join(" · ");
+  function download(value: unknown, file: string) {
     const a = document.createElement("a");
-    a.download = "battle-report.json";
+    a.download = file;
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
+      typeof value === "string"
+        ? new Blob([value], { type: "text/plain;charset=utf-8" })
+        : new Blob([JSON.stringify(value, null, 2)], {
+            type: "application/json",
+          }),
     );
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -48,7 +76,9 @@ export function Replay({
     >
       <header>
         <strong>Хроника · {field.name}</strong>
-        <button onClick={close}>К тренировке</button>
+        <button onClick={close}>
+          {data.recording ? "Вернуться" : "К тренировке"}
+        </button>
       </header>
       <div className={css.bar}>
         <button onClick={() => go(0)}>В начало</button>
@@ -118,6 +148,7 @@ export function Replay({
         <section>
           <Preview
             field={field}
+            paths={data.paths.get(i)}
             units={s.units
               .filter((u) => s.system?.flags[u.id]?.status !== "dead")
               .map((u) => ({ ...u, troop: u.title }))}
@@ -127,12 +158,63 @@ export function Replay({
           ))}
         </section>
         <section>
-          <strong>{report.reason || "Бой продолжается"}</strong>
+          <strong>{result}</strong>
           <small>
             {report.rules ? "Устав № " + report.rules.id : "Прототип"} · Раундов{" "}
             {report.round}
           </small>
-          <button onClick={download}>Скачать отчёт JSON</button>
+          <small>{report.catalog?.title ?? report.scenario}</small>
+          {summary.map((t) => (
+            <small key={t}>{t}</small>
+          ))}
+          <button onClick={() => download(report, "battle-report.json")}>
+            Скачать отчёт JSON
+          </button>
+          <button
+            onClick={() =>
+              download(
+                [
+                  heading,
+                  ...summary,
+                  ...report.formations.map(
+                    (u) =>
+                      u.id +
+                      " · " +
+                      u.title +
+                      " · атак " +
+                      u.attacks +
+                      " · реакций " +
+                      u.reactions +
+                      " · перемещений " +
+                      u.moves +
+                      " · урон нанесён / получен " +
+                      u.dealt +
+                      " / " +
+                      u.received +
+                      " · здоровье " +
+                      u.initial.health +
+                      " → " +
+                      u.final?.health +
+                      " · мораль " +
+                      u.initial.morale +
+                      " → " +
+                      u.final?.morale,
+                  ),
+                  ...log,
+                ].join("\n"),
+                "battle-report.txt",
+              )
+            }
+          >
+            Отчёт TXT
+          </button>
+          {data.recording && (
+            <button
+              onClick={() => download(data.recording, "battle-record.json")}
+            >
+              Скачать хронику
+            </button>
+          )}
           <strong>На последний шаг</strong>
           {report.formations.map((u) => (
             <div key={u.id}>
@@ -143,8 +225,10 @@ export function Replay({
                   : u.status === "flee"
                     ? "Бежит"
                     : "В строю"}{" "}
-                · Здоровье {u.initial.health} → {u.final?.health ?? "—"} ·
-                Мораль {u.initial.morale} → {u.final?.morale ?? "—"}
+                · Атаки {u.attacks} · Реакции {u.reactions} · Перемещения{" "}
+                {u.moves} · Урон нанесён / получен {u.dealt} / {u.received} ·
+                Здоровье {u.initial.health} → {u.final?.health ?? "—"} · Мораль{" "}
+                {u.initial.morale} → {u.final?.morale ?? "—"}
               </small>
             </div>
           ))}
