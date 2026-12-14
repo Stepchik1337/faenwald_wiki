@@ -1,4 +1,7 @@
-import { useRef, useState } from "react";
+import { Replay } from "./Replay";
+import { timeline } from "./state/timeline";
+import { field } from "./state/grid-state";
+import { useEffect, useRef, useState } from "react";
 import { saveTraining, restoreTraining } from "./state/battle-state";
 import { decodeBattle, MAX_BYTES } from "./state/battle-save";
 import { SCENARIOS } from "./state/scenario-state";
@@ -7,10 +10,17 @@ import styles from "./app.module.css";
 const slot = "faenwald.training.v1";
 
 export function Training({ onRestore }: { onRestore: () => void }) {
+  const [data, review] = useState<ReturnType<typeof timeline>>();
   const dialog = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("training")) {
+      dialog.current?.showModal();
+      run(() => preview(localStorage.getItem(slot)));
+    }
+  }, []);
   function run(fn: () => string) {
     setPending("");
     try {
@@ -28,7 +38,8 @@ export function Training({ onRestore }: { onRestore: () => void }) {
     const { state } = decodeBattle(json);
     setPending(json);
     return (
-      SCENARIOS.find((s) => s.id === state.scenarioId)!.name +
+      (state.origin?.name ??
+        SCENARIOS.find((s) => s.id === state.scenarioId)!.name) +
       " · раунд " +
       state.round +
       " · команд " +
@@ -81,6 +92,21 @@ export function Training({ onRestore }: { onRestore: () => void }) {
           >
             Загрузить
           </button>
+          <button
+            onClick={() =>
+              run(() => {
+                const history = timeline(
+                  saveTraining(),
+                  structuredClone(field.value),
+                );
+                dialog.current?.close();
+                review(history);
+                return "";
+              })
+            }
+          >
+            Хроника и отчёт
+          </button>
           <button onClick={() => run(download)}>Экспорт JSON</button>
           <button onClick={() => file.current?.click()}>Импорт JSON</button>
         </div>
@@ -125,6 +151,7 @@ export function Training({ onRestore }: { onRestore: () => void }) {
           <button onClick={() => dialog.current?.close()}>Закрыть</button>
         </div>
       </dialog>
+      {data && <Replay data={data} close={() => review(undefined)} />}
     </>
   );
 }

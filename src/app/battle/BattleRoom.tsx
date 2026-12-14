@@ -6,9 +6,11 @@ import styles from "./battle.module.css";
 export function BattleRoom({
   room,
   muster,
+  mode,
 }: {
   room: string | null;
   muster: boolean;
+  mode?: "field" | "training";
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
@@ -73,7 +75,12 @@ export function BattleRoom({
                 ? "/battle-runtime/index.html?room=" +
                   encodeURIComponent(room) +
                   (muster ? "&mode=muster" : "")
-                : "/battle-runtime/index.html"
+                : "/battle-runtime/index.html" +
+                  (mode === "field"
+                    ? "#/hex-grid"
+                    : mode === "training"
+                      ? "?training=1#/active-battle"
+                      : "")
             }
             onLoad={(e) => {
               const el = e.currentTarget;

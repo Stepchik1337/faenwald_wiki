@@ -1,3 +1,7 @@
+import { Watch, Permission } from "./Watch";
+import { RoomChat } from "./RoomChat";
+import { Archive } from "./Archive";
+import { Published, type Choice } from "./Published";
 import { Muster, choices, roomTitle } from "./Muster";
 import { budgets, encodeField, zone, openTile } from "./state/muster";
 import { defaults } from "./state/constitution";
@@ -31,6 +35,7 @@ export function Online() {
       : SCENARIOS[0].id,
   );
   const [side, setSide] = useState<"blue" | "red">("blue");
+  const [choice, choose] = useState<Choice | null>(null);
   const [gold, budget] = useState(300000);
   const [maps] = useState(choices);
   const [map, pick] = useState(0);
@@ -65,9 +70,11 @@ export function Online() {
               type: "create",
               scenario,
               side,
-              ...(scenario === "muster"
-                ? { gold, map: encodeField(maps[map]) }
-                : {}),
+              ...(scenario === "catalog"
+                ? choice
+                : scenario === "muster"
+                  ? { gold, map: encodeField(maps[map]) }
+                  : {}),
             }
           : {
               type: "join",
@@ -101,19 +108,28 @@ export function Online() {
                 <>
                   <select
                     aria-label="Режим"
-                    value={scenario === "muster" ? "muster" : "classic"}
+                    value={
+                      ["catalog", "muster"].includes(scenario)
+                        ? scenario
+                        : "classic"
+                    }
                     onChange={(e) =>
                       setScenario(
-                        e.target.value === "muster"
-                          ? "muster"
-                          : SCENARIOS[0].id,
+                        e.target.value === "catalog"
+                          ? "catalog"
+                          : e.target.value === "muster"
+                            ? "muster"
+                            : SCENARIOS[0].id,
                       )
                     }
                   >
+                    <option value="catalog">Из каталога</option>
                     <option value="classic">Готовый сценарий</option>
                     <option value="muster">Сбор войска</option>
                   </select>
-                  {scenario === "muster" ? (
+                  {scenario === "catalog" ? (
+                    <Published choose={choose} />
+                  ) : scenario === "muster" ? (
                     <>
                       <select
                         aria-label="Бюджет на игрока"
@@ -171,7 +187,10 @@ export function Online() {
                     <option value="blue">Синие</option>
                     <option value="red">Красные</option>
                   </select>
-                  <button disabled={busy} onClick={() => enter(true)}>
+                  <button
+                    disabled={busy || (scenario === "catalog" && !choice)}
+                    onClick={() => enter(true)}
+                  >
                     Создать комнату
                   </button>
                 </>
@@ -186,6 +205,7 @@ export function Online() {
               <button disabled={busy || !code} onClick={() => enter(false)}>
                 Занять свободную сторону
               </button>
+              {network !== "new" && network && <Watch room={network} />}
               <p role="status">{message.value}</p>
               <a href="/login" target="_blank" rel="noreferrer">
                 Войти в аккаунт в новой вкладке
@@ -228,14 +248,26 @@ export function Online() {
           {enemy &&
             " / " + enemy.name + (enemy.online ? " ● в сети" : " ○ вне сети")}
         </span>
-        <button onClick={() => dialog.current?.showModal()}>
-          Комната {r.room.slice(0, 5)}
-        </button>
+        <div style={{ gridArea: "1/2/3/3", display: "flex", gap: 4 }}>
+          <RoomChat room={r.room} closed={r.status === "closed"} />
+          <button onClick={() => dialog.current?.showModal()}>
+            Комната {r.room.slice(0, 5)}
+          </button>
+        </div>
         {message.value && <span role="status">{message.value}</span>}
       </div>
       <dialog id="room" className={styles.training} ref={dialog}>
-        <h2>{r.mode ? roomTitle(r.mode.gold) : selectedScenario.value.name}</h2>
+        <h2>
+          {r.catalog
+            ? r.catalog.title
+            : r.mode
+              ? roomTitle(r.mode.gold)
+              : selectedScenario.value.name}
+        </h2>
         <ConstitutionLog />
+        {(r.status === "closed" || r.state.system?.result) && (
+          <Archive room={r} />
+        )}
         <p>
           {connected.value ? "Сражение синхронизировано" : status} · №{" "}
           {r.state.revision}
@@ -262,6 +294,9 @@ export function Online() {
         >
           Копировать приглашение
         </button>
+        {r.owner && r.status === "active" && (
+          <Permission room={r.room} enabled={!!r.watch} />
+        )}{" "}
         {r.owner && r.status !== "closed" && (
           <button
             onClick={async () => {

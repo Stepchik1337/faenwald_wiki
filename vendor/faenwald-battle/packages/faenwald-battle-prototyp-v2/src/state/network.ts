@@ -10,6 +10,8 @@ export type Snapshot = {
   rules: 1 | 2;
   side: Side;
   owner: boolean;
+  watch?: boolean;
+  catalog?: { title: string; version: number };
   status: "waiting" | "deploying" | "active" | "closed";
   mode?: Pick<Personal, "field" | "gold">;
   draft?: Omit<Personal, "field" | "gold">;
@@ -20,6 +22,9 @@ export type Snapshot = {
   error?: string;
 };
 type RequestBody =
+  | { type: "history"; after: number; room: string }
+  | { type: "watch"; room: string }
+  | { type: "visibility"; room: string; enabled: boolean }
   | {
       type: "create";
       scenario: string;
@@ -28,7 +33,9 @@ type RequestBody =
       map?: ReturnType<typeof encodeField>;
     }
   | ({ type: "draft"; room: string } & Draft)
-  | { type: "list" | "lobby" }
+  | { type: "list" | "lobby"; cursor?: number }
+  | { type: "messages"; room: string }
+  | { type: "chat"; room: string; text: string }
   | { type: "sync" | "join" | "close"; room: string }
   | { type: "command"; room: string; command: BattleCommand; op: string };
 export const network =
@@ -77,7 +84,8 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
     if (
       data.v !== 1 ||
       data.rules !== (data.state.system ? 2 : 1) ||
-      (data.state.system && data.state.system.edition.rules.algorithm !== 2)
+      (data.state.system &&
+        ![2, 3].includes(data.state.system.edition.rules.algorithm))
     )
       throw Error("Обновите страницу");
     const prev = snapshot.value;
@@ -131,7 +139,12 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
         message.value = "";
       }
     };
-    ws.onmessage = () => {
+    ws.onmessage = (e) => {
+      if (socket !== ws) return;
+      if (JSON.parse(e.data).type === "chat") {
+        window.dispatchEvent(new Event("battle-chat"));
+        return;
+      }
       if (socket === ws) void sync();
     };
     ws.onclose = () => {

@@ -1,3 +1,4 @@
+import { fromCatalog } from "./muster";
 import { configure } from "./campaign";
 import { validField, standardBoard, type Field } from "./grid-state";
 import {
@@ -36,7 +37,7 @@ export function encodeBattle(
   return json;
 }
 // Recurse only into known fields of the trusted reconstruction.
-function matches(expected: unknown, input: unknown): boolean {
+export function matches(expected: unknown, input: unknown): boolean {
   if (expected === null || typeof expected !== "object")
     return expected === input;
   if (
@@ -54,7 +55,16 @@ function matches(expected: unknown, input: unknown): boolean {
     )
   );
 }
-export function decodeBattle(json: string): BattleSave {
+export function decodeBattle(
+  json: string,
+  visit?: (
+    s: BattleState,
+    i: number,
+    length: number,
+    c?: BattleCommand,
+  ) => void,
+  impact?: import("./battle-engine").Impact,
+): BattleSave {
   if (
     json.length > MAX_BYTES ||
     new TextEncoder().encode(json).length > MAX_BYTES
@@ -80,7 +90,16 @@ export function decodeBattle(json: string): BattleSave {
   const cells = expanded
     ? new Set<string>([...standardBoard, ...(data.field.extra ?? [])])
     : standardBoard;
-  let state = initialBattle(data.state.scenarioId, data.state.battleId);
+  const custom = data.state.scenarioId === "catalog";
+  if (custom) check(expanded || data.version === 3);
+  let state = custom
+    ? fromCatalog(
+        data.state.origin,
+        expanded ? data.field : data.state.system?.field,
+        expanded ? null : data.state.system?.edition,
+        data.state.battleId,
+      )
+    : initialBattle(data.state.scenarioId, data.state.battleId);
   if (data.version === 3) {
     const sys = data.state.system;
     check(
@@ -92,17 +111,19 @@ export function decodeBattle(json: string): BattleSave {
         Array.isArray(sys.leaders) &&
         validField(sys.field),
     );
-    configure(state, sys.edition, sys.field, sys.leaders);
+    if (!custom) configure(state, sys.edition, sys.field, sys.leaders);
   }
+  let index = 0;
+  visit?.(state, 0, data.commands.length);
   for (const cmd of data.commands) {
     const a = cmd?.action;
     check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
     const extra =
-      a.type === "move"
+      a.type === "move" || a.type === "breakthrough"
         ? "key"
         : a.type === "rotate"
           ? "facing"
-          : a.type === "attack"
+          : a.type === "attack" || a.type === "volley"
             ? "targetId"
             : null;
     check(
@@ -110,9 +131,10 @@ export function decodeBattle(json: string): BattleSave {
         Object.keys(a).length === (extra ? 2 : 1) &&
         (!extra || Object.hasOwn(a, extra)),
     );
-    const next = applyCommand(state, cmd, cells);
+    const next = applyCommand(state, cmd, cells, impact);
     check(next !== state);
     state = next;
+    visit?.(state, ++index, data.commands.length, cmd);
   }
   check(
     Object.keys(data).length === (expanded ? 4 : 3) &&

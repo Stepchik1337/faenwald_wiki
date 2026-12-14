@@ -9,6 +9,7 @@ export default async function BattlePage({
   const { room, mode } = await searchParams;
   return (
     <BattleRoom
+      mode={mode === "field" || mode === "training" ? mode : undefined}
       muster={room === "new" && mode === "muster"}
       room={typeof room === "string" ? room : null}
     />

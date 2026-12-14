@@ -1,3 +1,4 @@
+import {fromCatalog,type Pinned} from "./muster"
 import { horizon, marchOrders, type Route } from "./horizon";
 import { allowed, network, send, snapshot, type Snapshot } from "./network";
 import {
@@ -62,7 +63,7 @@ const LOCAL_SIDE: UnitSide = "blue";
 // the board has done to them since is written in the signals below, and
 // `selectScenario` is what puts those back to the opening numbers.
 const army = computed<BattleUnit[]>(() =>
-  view.value.system || view.value.scenarioId === "muster"
+  view.value.origin || view.value.system || view.value.scenarioId === "muster"
     ? view.value.units
     : selectedScenario.value.deployment.map((entry) => entry.unit),
 );
@@ -85,7 +86,7 @@ function newBattleId() {
 }
 import { configure, canBoost, rotationCost, impact, targets } from "./campaign";
 import type { Edition } from "./constitution";
-let latest: Edition | null = null;
+let draftEdition: Edition | undefined;
 export async function fresh(
   id: string,
   leaders: string[] = [],
@@ -100,7 +101,7 @@ export async function fresh(
     throw Error("Не удалось получить редакцию правил");
   const edition: Edition | null = preview ?? (await response!.json());
   if (previous !== game || revision !== game.revision) return;
-  latest = edition;
+  if (preview?.id === 0) draftEdition = preview;
   const state = initialBattle(id, newBattleId());
   if (edition)
     configure(
@@ -974,13 +975,13 @@ function project(next: BattleState, command: BattleCommand) {
   const { action, actorId } = command;
   game = next;
   if (action.type !== "accelerate") clearActions();
-  if (action.type !== "attack" && action.type !== "opportunity") {
+  if (action.type !== "attack" && action.type !== "volley" && action.type !== "opportunity") {
     showResult(before, next);
     return;
   }
   const counter = action.type === "opportunity";
   const targetId =
-    action.type === "attack"
+    action.type === "attack" || action.type === "volley"
       ? action.targetId
       : before.opportunities[0].victimId;
   const target = targetsForUnit(before, actorId).find(
@@ -1053,19 +1054,13 @@ function install(state: BattleState, history: BattleCommand[]) {
 }
 function selectScenario(id: string) {
   if (id !== game.scenarioId)
-    try {
-      const next = initialBattle(id, newBattleId());
-      if (latest) configure(next, latest, field.value);
-      install(next, []);
-    } catch (e) {
-      alert(String(e));
-    }
+    return fresh(id, [], draftEdition).catch((e) => alert(String(e)));
 }
 export function saveTraining() {
   return encodeBattle(
     game,
     commands,
-    field.value.extra?.length
+    game.origin || field.value.extra?.length
       ? { ...field.value, name: field.value.name.trim() || "Поле" }
       : undefined,
   );
@@ -1209,7 +1204,21 @@ export {
 };
 export type { BattleUnit, MoveTarget, Opportunity, OpportunityTrigger, Strike };
 
+export function launchCatalog(pin:Pinned,map:Field,edition:Edition|null){
+ if(network)throw Error("Только локальная тренировка")
+ const state=fromCatalog(pin,map,edition,newBattleId())
+ field.value=structuredClone(map)
+ install(state,[])
+}
 export function changeField(next: Field) {
+ if(game.origin){
+ if(!confirm("Выйти из сценария и начать обычную тренировку на изменённой карте?"))return false
+ const base=initialBattle("line-clash",newBattleId())
+ if(game.system)configure(base,game.system.edition,next)
+ field.value=next
+ install(base,[])
+ return true
+ }
   if (game.system) {
     if (
       commands.length &&

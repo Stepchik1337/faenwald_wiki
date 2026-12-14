@@ -74,7 +74,13 @@ globalThis.window = {
     timers.delete(id);
   },
 };
-ui.selectScenario("melee-lock");
+const previousFetch = globalThis.fetch;
+globalThis.fetch = async () => Response.json(null);
+try {
+  await ui.selectScenario("melee-lock");
+} finally {
+  globalThis.fetch = previousFetch;
+}
 ui.attackUnit();
 ui.strikeUnit(ui.attackTargets.value[0].unitId);
 const json = ui.saveTraining();
@@ -162,7 +168,7 @@ import { defaults } from "../vendor/faenwald-battle/packages/faenwald-battle-pro
   assert.equal(applyCommand(next, cmd(next, { type: "accelerate" })), next);
   assert.deepEqual(decodeBattle(encodeBattle(next, [boost])).state, next);
   const forged = JSON.parse(encodeBattle(next, [boost]));
-  forged.state.system.edition.rules.algorithm = 3;
+  forged.state.system.edition.rules.algorithm = 99;
   assert.throws(() => decodeBattle(JSON.stringify(forged)));
   const duel = start(),
     attacker = duel.units.find((u) => u.id === actor(duel)),
@@ -309,4 +315,144 @@ for (const cancel of [ui.stopMarch, () => ui.restoreTraining(json)]) {
   await Promise.resolve();
   assert.equal(ui.marching.value, false);
   assert.equal(ui.saveTraining(), stopped);
+}
+import {
+  targets,
+  breakthroughs,
+} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign.ts";
+import { neighborCell } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/hex/hex-layout.ts";
+function cfBattle(code, copy = false, algorithm = 3) {
+  const rules = structuredClone(defaults);
+  rules.params.ratio = 60;
+  rules.inclusive = true;
+  rules.algorithm = algorithm;
+  if (copy)
+    rules.troops.push({
+      ...rules.troops.find((v) => v.id === code),
+      id: "copy",
+      base: code,
+    });
+  rules.lineup["ЛПо"] = copy ? "copy" : code;
+  const s = configure(initialBattle("melee-lock", "cf-test"), {
+    id: 7,
+    hash: "test",
+    rules,
+  });
+  const u = s.units.find((v) => v.id === "blue-lpo"),
+    v = s.units.find((v) => v.side === "red");
+  s.turnIndex = s.order.indexOf(u.id);
+  s.units.forEach((unit, i) => (unit.cell = i + ",14"));
+  for (const key in s.system.tiles) s.system.tiles[key] = "plain";
+  u.cell = "6,8";
+  u.facing = 0;
+  v.facing = 180;
+  const line = [u.cell];
+  for (let i = 1; i <= 5; i++) {
+    const [x, y] = line[i - 1].split(",").map(Number);
+    const p = neighborCell(x, y, 30);
+    line.push(p.col + "," + p.row);
+  }
+  v.cell = line[1];
+  return { s, u, v, line };
+}
+for (const copy of [false, true]) {
+  const { s, u, v, line } = cfBattle("Арб", copy);
+  const find = () => targets(s, u.id).find((t) => t.unitId === v.id);
+  assert.equal(find().mode, "melee");
+  v.cell = line[4];
+  assert.equal(find(), undefined);
+  v.cell = line[3];
+  assert.equal(find().mode, "direct");
+  s.system.tiles[line[2]] = "forest";
+  assert.equal(find(), undefined);
+  s.system.tiles[line[2]] = "plain";
+  const block = s.units.find((x) => x !== u && x !== v);
+  block.cell = line[1];
+  assert.equal(find(), undefined);
+  s.system.tiles[u.cell] = "hills";
+  assert.equal(find().mode, "direct");
+  s.system.horses[line[2]] = "ЛКа";
+  const next = applyCommand(s, cmd(s, { type: "attack", targetId: v.id }));
+  assert.equal(next.system.horses[line[2]], undefined);
+  const flags = next.system.flags[u.id];
+  assert.equal(flags.arrows, 7);
+  assert.equal(flags.cooldown, next.round + 2);
+  flags.attacks = 0;
+  next.round++;
+  assert.equal(targets(next, u.id).length, 0);
+  next.round++;
+  assert.ok(targets(next, u.id).length);
+  const m = cfBattle("КЛуч", copy);
+  assert.equal(targets(m.s, m.u.id)[0].mode, "melee");
+  m.s.system.flags[m.u.id].steps = 1;
+  assert.equal(targets(m.s, m.u.id)[0].mode, "direct");
+}
+{
+  const { s, u, v, line } = cfBattle("ЛПо");
+  v.stats.attack = 10;
+  u.left = 0;
+  const blocker = s.units.find((x) => x !== u && x !== v);
+  blocker.cell = line[2];
+  blocker.facing = 180;
+  const hit = applyCommand(s, cmd(s, { type: "attack", targetId: v.id }));
+  assert.ok(breakthroughs(hit).some((path) => path.length === 3));
+  const push = applyCommand(
+    hit,
+    cmd(hit, { type: "breakthrough", key: line[2] }),
+  );
+  assert.equal(push.units.find((x) => x.id === u.id).cell, line[1]);
+  assert.equal(push.units.find((x) => x.id === v.id).cell, line[2]);
+  assert.notEqual(push.units.find((x) => x.id === blocker.id).cell, line[2]);
+  assert.equal(new Set(push.units.map((x) => x.cell)).size, push.units.length);
+  assert.equal(breakthroughs(push).length, 0);
+  s.turnIndex = s.order.indexOf(v.id);
+  s.opportunities = [{ attackerId: u.id, victimId: v.id, trigger: "leave" }];
+  const counter = applyCommand(s, cmd(s, { type: "opportunity" }));
+  assert.equal(counter.system.flags[u.id].done, true);
+  assert.equal(counter.system.push, undefined);
+}
+{
+  const { s, u, v, line } = cfBattle("Арб", false, 2);
+  v.cell = line[3];
+  assert.equal(targets(s, u.id).length, 0);
+  const old = configure(initialBattle("melee-lock", "old"), s.system.edition);
+  play({ state: old, commands: [] }, { type: "endTurn" });
+}
+console.log(
+  "CF: shots, inherited actions, cooldown, chain, opportunity and algorithm 2 replay passed",
+);
+
+{
+  const { s, u, v, line } = cfBattle("Луч");
+  v.cell = line[2];
+  assert.equal(targets(s, u.id)[0].mode, "direct");
+  const volley = applyCommand(s, cmd(s, { type: "volley", targetId: v.id }));
+  assert.equal(volley.system.flags[u.id].arrows, 7);
+  const hit = applyCommand(s, cmd(s, { type: "attack", targetId: v.id }));
+  assert.ok(
+    hit.units.find((x) => x.id === v.id).stats.health <
+      volley.units.find((x) => x.id === v.id).stats.health,
+  );
+}
+{
+  const { s, u } = cfBattle("КЛуч", true);
+  const foot = applyCommand(s, cmd(s, { type: "dismount" }));
+  const back = applyCommand(foot, cmd(foot, { type: "remount" }));
+  assert.equal(back.system.flags[u.id].type, "copy");
+  assert.equal(back.units.find((x) => x.id === u.id).code, "КЛуч");
+  assert.equal(back.system.ranks?.[u.id], undefined);
+  const guest = structuredClone(foot);
+  guest.system.owners[u.cell] = "other";
+  const foreign = applyCommand(guest, cmd(guest, { type: "remount" }));
+  assert.equal(foreign.system.ranks[u.id], 1);
+}
+{
+  const { s, u, v } = cfBattle("ЛПо");
+  s.movedThisTurn = true;
+  const hit = applyCommand(s, cmd(s, { type: "attack", targetId: v.id }));
+  assert.ok(hit.units.find((x) => x.id === v.id).stats.health < v.stats.health);
+  assert.equal(actor(hit), v.id);
+  v.stats.morale = 1;
+  const routed = applyCommand(s, cmd(s, { type: "attack", targetId: v.id }));
+  assert.equal(routed.opportunities.length, 0);
 }

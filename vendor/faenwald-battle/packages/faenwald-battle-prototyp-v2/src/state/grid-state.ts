@@ -103,7 +103,16 @@ export const terrainNames = land;
 export const standard = base.cells.map(
   (cell) => terrainByKey.get(cell.key) ?? "plain",
 );
-export type Field = { name: string; cells: Terrain[]; extra?: string[] };
+export type Mark = {
+  kind: "red" | "blue" | "exit" | "wagon" | "label";
+  text: string;
+};
+export type Field = {
+  marks?: Record<string, Mark>;
+  name: string;
+  cells: Terrain[];
+  extra?: string[];
+};
 export const field = signal<Field>({ name: "Моё поле", cells: standard });
 export const palette = computed(() => field.value.cells);
 export const MAX_EXTRA = 1000;
@@ -121,7 +130,9 @@ export function geometry(key: string): HexCell {
 export function validField(f: Field) {
   if (
     !f ||
-    Object.keys(f).some((k) => !["name", "cells", "extra"].includes(k)) ||
+    Object.keys(f).some(
+      (k) => !["name", "cells", "extra", "marks"].includes(k),
+    ) ||
     typeof f.name !== "string" ||
     !f.name.trim() ||
     f.name.length > 40 ||
@@ -151,6 +162,22 @@ export function validField(f: Field) {
     )
       return false;
     seen.add(key);
+  }
+  if (f.marks !== undefined) {
+    if (!f.marks || typeof f.marks !== "object" || Array.isArray(f.marks))
+      return false;
+    for (const [k, m] of Object.entries(f.marks)) {
+      if (
+        !seen.has(k) ||
+        !m ||
+        typeof m !== "object" ||
+        Object.keys(m).length !== 2 ||
+        !["red", "blue", "exit", "wagon", "label"].includes(m.kind) ||
+        typeof m.text !== "string" ||
+        m.text.length > 32
+      )
+        return false;
+    }
   }
   return true;
 }

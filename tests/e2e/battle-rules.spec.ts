@@ -8,6 +8,7 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
     "Только отдельная локальная база",
   );
   test.setTimeout(110000);
+  page.setDefaultTimeout(12000);
   const auth = page.request;
   const csrfToken = (await (await auth.get("/api/auth/csrf")).json()).csrfToken;
   await auth.post("/api/auth/callback/credentials", {
@@ -46,7 +47,18 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
     )
     .toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByText(/Серия испытаний/).click();
+  await click("Добавить пробу");
+  await expect(page.getByText(/Серия испытаний/)).toContainText("1 из 24");
+  for (const ext of ["CSV", "JSON"]) {
+    const download = page.waitForEvent("download");
+    await click("Скачать " + ext);
+    expect((await download).suggestedFilename()).toBe(
+      "faenwald-lab." + ext.toLowerCase(),
+    );
+  }
   await shot("lab");
+  await page.getByText(/Серия испытаний/).click();
   const tab = page.waitForEvent("popup");
   await click("Тестовый бой с черновиком ↗");
   const preview = await tab;
@@ -102,4 +114,40 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
     game.getByRole("button", { name: new RegExp("Устав № " + (id + 1)) }),
   ).toBeVisible();
   await shot("battle");
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await game.getByText("Руководство", { exact: true }).click();
+  await game.getByText("Как разыграть ход", { exact: true }).click();
+  await expect(game.getByText(/стоит 11 морали/)).toBeVisible();
+  await game.getByText("Сражение", { exact: true }).click();
+  await game.getByRole("button", { name: /^Сценарии/ }).click();
+  await game.getByRole("button", { name: /Сшибка/ }).click();
+  await page.getByRole("button", { name: "На весь экран" }).click();
+  await expect(game.getByRole("button", { name: /^Сценарии/ })).toContainText(
+    "Сшибка",
+  );
+  await game.getByRole("button", { name: "Атака", exact: true }).click();
+  await game.locator('polygon[data-cell-key="3,7"][transform]').last().click();
+  await expect(game.locator("main")).toContainText("Атака использована");
+  await game.getByRole("button", { name: /Устав №/ }).click();
+  await expect(game.getByRole("dialog", { name: "Журнал боя" })).toContainText(
+    "Итог 20 / 12",
+  );
+  await page.goto("/manage/battle-rules");
+  await page
+    .getByLabel("Причина изменения")
+    .fill("Локальная проверка прототипа");
+  const back = page.waitForResponse(
+    (r) =>
+      r.request().method() === "POST" && r.url().endsWith("/api/battle-rules"),
+  );
+  await click("Вернуть прототип для новых боёв");
+  expect((await back).ok()).toBe(true);
+  expect(await (await auth.get("/api/battle-rules")).json()).toBeNull();
+  expect(
+    (await room({ type: "sync", room: before.room })).state.system.edition.id,
+  ).toBe(id);
+  expect((await room(create)).state.system).toBeFalsy();
+  await page.goto("/battle");
+  await game.getByText("Как разыграть ход", { exact: true }).click();
+  await expect(game.getByText(/стоит 20 морали/)).toBeVisible();
 });
