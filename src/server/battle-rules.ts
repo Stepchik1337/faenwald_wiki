@@ -5,6 +5,7 @@ import { audit, loadAccount } from "./accounts";
 import { RequestError } from "./http";
 import {
   defaults,
+  publicationIssues,
   validRules,
   type BattleRuleset,
   type Edition,
@@ -84,21 +85,10 @@ export function writeRules(id: string, body: unknown) {
         409,
         "Редакция изменилась. Обновите страницу для сравнения.",
       );
-    if (publish && (rules.params.ratio < 0 || rules.inclusive === null))
-      throw new RequestError(
-        400,
-        "Укажите базу морального урона и правило границы здоровья",
-      );
-    if (
-      publish &&
-      (!rules.terrain.plain.pass ||
-        !rules.terrain.hills.pass ||
-        !rules.terrain.path.pass)
-    )
-      throw new RequestError(
-        400,
-        "На равнине, предхолмье и дороге находятся стартовые отряды. Оставьте эти клетки проходимыми.",
-      );
+    if (publish) {
+      const issues = publicationIssues(rules);
+      if (issues.length) throw new RequestError(400, issues.join(" "));
+    }
     const config = JSON.stringify(rules),
       hash = checksum(config);
     if (Buffer.byteLength(config) > 48000)

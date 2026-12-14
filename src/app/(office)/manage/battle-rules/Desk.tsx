@@ -9,6 +9,7 @@ import {
   land,
   labels,
   defaults,
+  publicationIssues,
   validRules,
   modifier,
   abilities,
@@ -79,6 +80,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     [base, choose] = useState("ЛКо");
   const source = data.current?.rules ?? defaults;
   const changes = diff(source, r);
+  const issues = publicationIssues(r);
   const valid = validRules(r),
     dirty = JSON.stringify(data.draft) !== JSON.stringify(r);
   const match = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
@@ -199,16 +201,60 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
                 </div>
               ))}
             </div>
-            <h2>До публикации</h2>
             <p>
-              Уточните базу морального урона и границу ослабления. Изменения
-              действуют только в новых боях. Для возврата откройте «Редакции» и
-              опубликуйте копию.
+              Черновик видит только Ординарий. Публикация изменит правила новых
+              боёв. В открытых комнатах останется прежняя редакция.
             </p>
             <p>
               Экспериментальная редакция. Прорыв, снабжение и стратегические
               последствия пока не исполняются автоматически. Шаблоны доступны
               для сравнения.
+            </p>
+          </>
+        )}
+        {(tab === 0 || tab === 1) && (
+          <>
+            <h2>Для публикации</h2>
+            <div className="br-grid">
+              <label>
+                База морали от атаки · %
+                {number(
+                  labels.ratio,
+                  r.params.ratio,
+                  (v) =>
+                    edit((x) => (x.params.ratio = Number.isNaN(v) ? -1 : v)),
+                  source.params.ratio,
+                )}
+              </label>
+              <label>
+                Ослабление
+                <select
+                  value={String(r.inclusive)}
+                  onChange={(e) =>
+                    edit(
+                      (x) =>
+                        (x.inclusive =
+                          e.target.value === "null"
+                            ? null
+                            : e.target.value === "true"),
+                    )
+                  }
+                >
+                  <option value="null">Не определено</option>
+                  <option value="true">На пороге и ниже</option>
+                  <option value="false">Строго ниже</option>
+                </select>
+              </label>
+            </div>
+            <p>
+              Например, при 60% и атаке 10 базовый урон по морали равен 6 до
+              поправок. При выборе «На пороге и ниже» ослабление действует уже
+              при {r.params.threshold}% здоровья. При выборе «Строго ниже» на
+              самом пороге штрафа нет.
+            </p>
+            <p>
+              Укажите причину внизу страницы и нажмите «Опубликовать». Сохранять
+              черновик перед этим необязательно.
             </p>
           </>
         )}
@@ -241,28 +287,9 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             <button onClick={() => edit((x) => (x.blueFirst = !x.blueFirst))}>
               {r.blueFirst ? "Синие" : "Красные"} первыми
             </button>
-            <label>
-              Ослабление
-              <select
-                value={String(r.inclusive)}
-                onChange={(e) =>
-                  edit(
-                    (x) =>
-                      (x.inclusive =
-                        e.target.value === "null"
-                          ? null
-                          : e.target.value === "true"),
-                  )
-                }
-              >
-                <option value="null">Не определено</option>
-                <option value="true">На пороге и ниже</option>
-                <option value="false">Строго ниже</option>
-              </select>
-            </label>
             <div className="br-grid">
               {keys(labels)
-                .filter((k) => match(labels[k]))
+                .filter((k) => k !== "ratio" && match(labels[k]))
                 .map((k) => (
                   <label key={k}>
                     {labels[k]}
@@ -671,13 +698,38 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             <p key={i}>{c}</p>
           ))}
         </details>
+        <div aria-live="polite">
+          {issues.map((issue) => (
+            <p key={issue}>{issue}</p>
+          ))}
+          {issues.length > 0 &&
+            tab !== 0 &&
+            tab !== 1 &&
+            (r.params.ratio < 0 || r.inclusive === null) && (
+              <button
+                onClick={() => {
+                  show(0);
+                  query("");
+                  window.scrollTo(0, 0);
+                }}
+              >
+                К обязательным полям
+              </button>
+            )}
+          {!reason.trim() && (
+            <p>Для сохранения и публикации укажите причину изменения.</p>
+          )}
+        </div>
         <footer>
           <input
             placeholder="Причина изменения"
             aria-label="Причина изменения"
             value={reason}
             maxLength={300}
-            onChange={(e) => explain(e.target.value)}
+            onChange={(e) => {
+              explain(e.target.value);
+              notify("");
+            }}
           />
           <button
             disabled={!dirty}
@@ -693,7 +745,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             Сохранить черновик
           </button>
           <button
-            disabled={!valid || r.params.ratio < 0 || r.inclusive === null}
+            disabled={!valid || issues.length > 0 || !reason.trim()}
             onClick={() => save(true)}
           >
             Опубликовать

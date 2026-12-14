@@ -1,6 +1,6 @@
 import { it, expect } from "vitest";
 import { migrateTurso } from "../scripts/turso-migrations";
-import { defaults, validRules } from "@/domain/battle-rules";
+import { defaults, publicationIssues, validRules } from "@/domain/battle-rules";
 process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("@/server/db");
 const { ruleDesk, publishedRules, writeRules } =
@@ -57,4 +57,15 @@ it("Только Ординарий, атомарность, откат и не�
   });
   expect((await publishedRules())?.hash).toBe(old?.hash);
   expect(await rows(db, sql`SELECT id FROM game_audit`)).toHaveLength(4);
+});
+
+it("Публикация допускает нулевую базу и строгую границу, но требует проходимые стартовые клетки", () => {
+  const rules = structuredClone(defaults);
+  expect(publicationIssues(rules)).toHaveLength(2);
+  rules.params.ratio = 0;
+  expect(publicationIssues(rules)).toHaveLength(1);
+  rules.inclusive = false;
+  expect(publicationIssues(rules)).toEqual([]);
+  rules.terrain.path.pass = false;
+  expect(publicationIssues(rules)[0]).toContain("Дорога");
 });
