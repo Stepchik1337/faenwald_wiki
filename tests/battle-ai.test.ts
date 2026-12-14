@@ -153,3 +153,62 @@ it("Серия · предел раундов не даёт победу, пов
   expect(a.result).toBeTruthy();
   expect(a.blue.damage).toBeCloseTo(a.red.received);
 });
+
+it("Три уровня и пять стилей сохраняют бюджет поиска и легальность при отсутствии целей", () => {
+  const s = initialBattle("line-clash", "limits");
+  const u = current(s)!;
+  for (const level of [0, 1, 2])
+    for (const style of [0, 1, 2, 3, 4]) {
+      const c = { level, style, seed: 1 };
+      const d = decide(s, u.side, c)!;
+      expect(d.count).toBeLessThanOrEqual([32, 96, 240][level]);
+      expect(d.command).toEqual(decide(s, u.side, c)!.command);
+      expect(applyCommand(s, d.command)).not.toBe(s);
+    }
+});
+it("Преграда в зоне, неподходящие версии и подмена бюджета отклоняются", () => {
+  const edition = rules(3);
+  expect(() =>
+    configure(initialBattle("melee-lock", "crossing"), edition, field),
+  ).toThrow("стартовая позиция");
+  const setup = { gold: 150000, field, edition };
+  const roster = {
+    gold: setup.gold,
+    blue: recruit(setup, "blue", cfg),
+    red: recruit(setup, "red", cfg),
+  };
+  const s = localArmy(roster, field, edition, "tamper");
+  const file = JSON.parse(
+    encodeBattle(s, [], field, { ...cfg, mode: "muster", roster }),
+  );
+  file.computer.version = 9;
+  expect(() => decodeBattle(JSON.stringify(file))).toThrow();
+  file.computer.version = 1;
+  file.computer.roster.gold = 999999;
+  expect(() => decodeBattle(JSON.stringify(file))).toThrow();
+});
+it.each(["line-clash", "melee-lock", "ranged-test", "spear-wall"])(
+  "Серия %s · реальные столкновения и учёт потерь",
+  (scenario) => {
+    const blue = { settings: cfg, weights: weights(cfg), troops: [] };
+    const x = {
+      field: presets[0],
+      blue,
+      red: blue,
+      scenario,
+      rounds: 15,
+      seed: 1,
+      swap: false,
+    };
+    const trial = simulate(x, rules(3).rules, 0);
+    expect(trial.actions.attack).toBeGreaterThan(0);
+    expect(trial.blue.damage).toBeCloseTo(trial.red.received);
+    expect(trial.red.damage).toBeCloseTo(trial.blue.received);
+    expect(trial.blue.initial.length).toBe(
+      trial.blue.active.length + trial.blue.out.length,
+    );
+    expect(trial.steps).toBeLessThanOrEqual(1500);
+    if (scenario === "melee-lock")
+      expect(trial.actions.opportunity).toBeGreaterThan(0);
+  },
+);

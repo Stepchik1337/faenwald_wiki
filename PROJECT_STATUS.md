@@ -1,5 +1,7 @@
 
 
+Ветка feature/battle-ai от release/btl-01 (7f59d89) добавляет локального компьютерного противника и серии Ординария. В production не выпускалась. [Руководство](docs/battle-ai.md) · [Проверки](docs/BATTLE-AI-progress.md).
+
 Для ветки release/btl-01 нужна миграция 017. Рабочая публикация не выполнена. [Каталог и сценарии](docs/battle-catalog.md) · [Лобби и чат](docs/battle-lobby.md) · [Хроника](docs/battle-replay.md).
 
 ## [BTL-RELEASE-01 · ход работ](docs/BTL-RELEASE-01-progress.md)
