@@ -1,9 +1,17 @@
 import css from "./pages/hex-grid/catalog.module.css";
 import { useState, useEffect, useRef } from "react";
+import { defaults } from "./state/constitution";
+import { SCENARIOS } from "./state/scenario-state";
 import { Preview } from "./pages/hex-grid/Catalog";
 import { request } from "./state/network";
 import { standard, type Field } from "./state/grid-state";
 
+const known = new Map([
+  ...defaults.troops.map((t) => [t.name, t.base || t.id] as const),
+  ...SCENARIOS.flatMap((s) =>
+    s.deployment.map(({ unit }) => [unit.title, unit.code] as const),
+  ),
+]);
 type View = {
   field: Field | null;
   active: string | null;
@@ -13,6 +21,10 @@ type View = {
   units: {
     cell: string;
     title: string;
+    code?: string;
+    rank?: number;
+    leader?: boolean;
+    flee?: boolean;
     side: "red" | "blue";
     facing: number;
     health: number;
@@ -125,7 +137,17 @@ export function Watch({ room }: { room: string }) {
             <div>
               <Preview
                 field={data.field ?? { name: "Исходное поле", cells: standard }}
-                units={data.units.map((u) => ({ ...u, troop: u.title }))}
+                units={data.units.map((u) => ({
+                  ...u,
+                  troop: u.title,
+                  code: u.code ?? known.get(u.title) ?? "",
+                  info: {
+                    active: data.active === u.cell,
+                    leader: u.leader,
+                    rank: u.rank,
+                    flee: u.flee,
+                  },
+                }))}
               />
             </div>
             <div>

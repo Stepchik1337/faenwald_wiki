@@ -1,3 +1,4 @@
+[BTL-VISUAL-01 · Геральдические жетоны](docs/battle-heraldry.md) в release/btl-01. Миграция для графики не требуется.
 
 
 Для ветки release/btl-01 нужна миграция 017. Рабочая публикация не выполнена. [Каталог и сценарии](docs/battle-catalog.md) · [Лобби и чат](docs/battle-lobby.md) · [Хроника](docs/battle-replay.md).

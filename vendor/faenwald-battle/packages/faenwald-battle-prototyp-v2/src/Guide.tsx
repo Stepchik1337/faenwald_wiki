@@ -1,7 +1,7 @@
 import { useSignals } from "@preact/signals-react/runtime";
 import { view, ACCELERATE_MORALE_COST } from "./state/battle-state";
 import { useState } from "react";
-import { UNIT_AVATARS } from "./units/unit-avatars";
+import { Portrait } from "./units/Counter";
 import styles from "./guide.module.css";
 const steps = [
   [
@@ -24,7 +24,7 @@ const steps = [
 const help = (boost: number, factor: number, modern: boolean) => [
   [
     "Как разыграть ход",
-    "В тренировке вы управляете обеими сторонами. Нажмите на портрет в очереди. ОД — очки действия. Выберите движение и подсвеченную клетку или поворот и направление. Для атаки выберите подсвеченную цель. Ускорение умножает оставшиеся ОД на " +
+    "В тренировке вы управляете обеими сторонами. Полоса слева показывает сторону, ромб — активный отряд, светлое остриё — направление. Зелёная шкала показывает здоровье, золотая — мораль. Нажмите на жетон в очереди. ОД — очки действия. Выберите движение и подсвеченную клетку или поворот и направление. Для атаки выберите подсвеченную цель. Ускорение умножает оставшиеся ОД на " +
       factor +
       " и стоит " +
       boost +
@@ -85,9 +85,9 @@ export function Guide() {
                 onClick={() => set(i + 1)}
               >
                 {i === (step < 2 ? 0 : 1) ? (
-                  <img src={UNIT_AVATARS["ЛКо"]} alt="" />
+                  <Portrait code="ЛКо" side="blue" alt="" />
                 ) : i === 2 ? (
-                  <img src={UNIT_AVATARS["ТПо"]} alt="" />
+                  <Portrait code="ТПо" side="red" alt="" />
                 ) : i === 1 ? (
                   "→"
                 ) : null}

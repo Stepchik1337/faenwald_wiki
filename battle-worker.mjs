@@ -455,6 +455,10 @@ export class BattleRoomDO {
           .map((u) => ({
             cell: u.cell,
             title: u.title,
+            code: u.code,
+            leader: s.system?.leaders.includes(u.id),
+            rank: s.system?.ranks?.[u.id],
+            flee: s.system?.flags[u.id]?.status === "flee",
             side: u.side,
             facing: u.facing,
             health: u.stats.health,

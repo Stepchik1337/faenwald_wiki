@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { badgesFor } from "./units/badges";
+import { Portrait } from "./units/Counter";
 import { Preview } from "./pages/hex-grid/Catalog";
 import css from "./pages/hex-grid/catalog.module.css";
 import type { timeline } from "./state/timeline";
@@ -27,7 +29,13 @@ export function Replay({
     play(false);
     seek(n);
   }
+  const lastCodes = new Map(frame(end).units.map((u) => [u.id, u.code]));
   const s = frame(i);
+  const badges = badgesFor(
+    s,
+    undefined,
+    s.opportunities[0]?.attackerId ?? s.order[s.turnIndex],
+  );
   const result =
     report.reason ||
     (report.status === "closed"
@@ -149,9 +157,10 @@ export function Replay({
           <Preview
             field={field}
             paths={data.paths.get(i)}
+            horses={s.system?.horses}
             units={s.units
               .filter((u) => s.system?.flags[u.id]?.status !== "dead")
-              .map((u) => ({ ...u, troop: u.title }))}
+              .map((u) => ({ ...u, troop: u.title, info: badges.get(u.id) }))}
           />
           {(s.system?.log ?? []).map((line, k) => (
             <small key={k}>{line}</small>
@@ -218,6 +227,13 @@ export function Replay({
           <strong>На последний шаг</strong>
           {report.formations.map((u) => (
             <div key={u.id}>
+              <Portrait
+                alt=""
+                width={28}
+                height={28}
+                code={lastCodes.get(u.id) ?? ""}
+                side={u.side}
+              />
               {u.side === "blue" ? "Синие" : "Красные"} · {u.title}
               <small>
                 {u.status === "dead"

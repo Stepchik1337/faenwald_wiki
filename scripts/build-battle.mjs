@@ -19,7 +19,30 @@ if (process.argv.includes("--check")) yarn("typecheck");
 yarn("build");
 const files = readdirSync(dist);
 const html = readFileSync(resolve(dist, "index.html"), "utf8");
-for (const ext of ["js", "css", "mp3", "png"]) {
+// Counters are shared static WebP assets, no longer bundled portrait PNGs.
+const counters = resolve("public/battle-heraldry/v1");
+const tokens = readdirSync(resolve(counters, "tokens/neutral")).filter((name) =>
+  name.endsWith(".webp"),
+);
+if (tokens.length < 16 || !tokens.includes("custom_unit.webp"))
+  throw Error("Incomplete heraldry");
+for (const name of [
+  "side-mask.png",
+  "ruler.webp",
+  "dismounted_horses.webp",
+  ...["blue", "red", "neutral"].flatMap((side) =>
+    tokens.map((t) => "tokens/" + side + "/" + t),
+  ),
+]) {
+  const bytes = readFileSync(resolve(counters, name));
+  if (
+    name.endsWith(".png")
+      ? bytes.toString("ascii", 1, 4) !== "PNG"
+      : bytes.toString("ascii", 8, 12) !== "WEBP"
+  )
+    throw Error("Invalid counter: " + name);
+}
+for (const ext of ["js", "css", "mp3"]) {
   const assets = files.filter((name) => name.endsWith("." + ext));
   if (
     !assets.length ||

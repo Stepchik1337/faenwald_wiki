@@ -1,4 +1,4 @@
-import { GridControl } from "./GridControl";
+import {detail} from "../units/heraldry";import {hexWidth,HEX_SIZE} from "./hex-layout";import { GridControl } from "./GridControl";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -657,6 +657,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world,overvi
         xmlns="http://www.w3.org/2000/svg"
       >
         <g
+          data-detail={detail(hexWidth(HEX_SIZE)*view.k)}
           transform={`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`}
         >
           {children}

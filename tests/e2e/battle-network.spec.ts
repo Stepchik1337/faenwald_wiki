@@ -167,13 +167,13 @@ test("BTL-03 · две стороны и атомарные приказы", asy
     for (const p of [a, b, c]) await p.close();
     return;
   }
-  await expect(gb.getByText(/ОД 2\/3/)).toBeVisible();
+  await expect(gb.getByRole("button", { name: /ОД 2\/3/ })).toBeVisible();
   await b.context().setOffline(true);
   await api(a, "command", packet({ type: "rotate", facing: 60 }, current));
   await b.context().setOffline(false);
-  await expect(gb.getByText(/ОД 1\/3/)).toBeVisible();
+  await expect(gb.getByRole("button", { name: /ОД 1\/3/ })).toBeVisible();
   await b.reload();
-  await expect(gb.getByText(/ОД 1\/3/)).toBeVisible();
+  await expect(gb.getByRole("button", { name: /ОД 1\/3/ })).toBeVisible();
   await ga.getByText("Завершить ход", { exact: true }).click();
   await expect(gb.getByText("Ваш ход", { exact: true })).toBeVisible();
   await gb.getByText("Ускорить", { exact: true }).tap();

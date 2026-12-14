@@ -88,7 +88,11 @@ import { SCENARIOS, selectedScenario } from "../../state/scenario-state";
 import { players } from "../../state/session-state";
 import { InfoIcon } from "../../ui/icons";
 import { isInOverlay, isTyping } from "../../ui/keyboard";
-import { UNIT_AVATARS } from "../../units/unit-avatars";
+import {Portrait} from "../../units/Counter"
+import {badgesFor} from "../../units/badges"
+import {abilities,groups} from "../../state/constitution"
+import {rankText} from "../../units/heraldry"
+
 import { UnitActionsPanel } from "../../units/UnitActionsPanel";
 import { UnitLayer } from "../../units/UnitLayer";
 import styles from "./active-battle-page.module.css";
@@ -263,6 +267,8 @@ function ActiveBattlePage() {
                   its neighbour may step onto. */}
               <MoveTargetLayer targets={moveTargets.value} />
               <UnitLayer
+                badges={badgesFor(view.value,selected?.id,opportunityAttackerId.value??activeUnit.value.id,attackTargets.value.map(t=>t.unitId))}
+                horses={Object.keys(view.value.system?.horses??{})}
                 movement={movement.value}
                 onFacingHover={hoverFacing}
                 onFacingPick={rotateUnit}
@@ -310,6 +316,7 @@ function ActiveBattlePage() {
               onMove={toggleMove}
               onRotate={toggleRotate}
               rotating={rotatingUnitId.value === selected.id}
+              details={<Characteristics unit={selected}/>}
               unit={selected}
             />
           )}
@@ -434,7 +441,10 @@ function CompactOrders({
       : attackingUnitId.value
         ? "Атака"
         : "";
-  const victim = opportunityVictimId.value;
+const system=view.value.system
+ const troop=system?.edition.rules.troops.find(v=>v.id===system.flags[unit.id]?.type)
+ const rank=rankText(system?.ranks?.[unit.id])
+ const victim = opportunityVictimId.value;
   const [hint, setHint] = useState("");
   useEffect(() => setHint(""), [unit.id, mode]);
   function order(fn: () => void, reason = "") {
@@ -447,11 +457,13 @@ function CompactOrders({
   return (
     <section className={styles.orders}>
       <button onClick={() => details.current?.showModal()}>
-        <img width="34" height="34" alt="" src={UNIT_AVATARS[unit.code]} />
+        <Portrait width="34" height="34" alt="" code={unit.code} side={unit.side} />
         {unit.code} · ♥ {stats.health} · 📯 {stats.morale} · ОД {left}/{movesTotalOf(unit.id)} ▴
       </button>
       <dialog ref={details}>
         <h3>{unit.title}</h3>
+ <p>{unit.code} · ОД {left}/{movesTotalOf(unit.id)} {rank&&" · Ранг "+rank}</p>
+ {troop&&<p>{groups[troop.group]} · Скорость {troop.speed} · {troop.abilities.map(k=>abilities[k]).join(" · ")}</p>}
         Здоровье {stats.health} · Мораль {stats.morale} · Атака {stats.attack} · Инициатива{" "}
         {unit.initiative}
         {modifiersOf(unit.id).map((m) => (
@@ -835,7 +847,7 @@ function ArmyRow({ onClick, unit }: { onClick: (unitId: string) => void; unit: B
 
   return (
     <button className={className} onClick={() => onClick(unit.id)} type="button">
-      <img alt="" className={styles.unitAvatar} src={UNIT_AVATARS[unit.code]} />
+      <Portrait alt="" className={styles.unitAvatar} code={unit.code} side={unit.side} />
       <span className={styles.unitBody}>
         <span className={styles.unitName}>
           {unit.title}
@@ -1256,6 +1268,12 @@ function RoundCardFace({ round }: { round: number }) {
   return <span className={styles.turnRoundLabel}>Ход {round}</span>;
 }
 
+function Characteristics({unit}:{unit:BattleUnit}){
+ const s=view.value.system
+ const t=s?.edition.rules.troops.find(v=>v.id===s.flags[unit.id]?.type)
+ const rank=rankText(s?.ranks?.[unit.id])
+ return <small>{unit.code} · Инициатива {unit.initiative}{rank&&" · Ранг "+rank}{t&&<><br/>{groups[t.group]} · Скорость {t.speed}<br/>{t.abilities.map(k=>abilities[k]).join(" · ")}</>}</small>
+}
 function TurnCardFace({ unit }: { unit: BattleUnit }) {
   return (
     <>
@@ -1263,11 +1281,11 @@ function TurnCardFace({ unit }: { unit: BattleUnit }) {
           drawn at full strength over a slot the strip has already left. A
           portrait decoded a frame late would show as a hole there, so this one
           is decoded before the frame it belongs to goes out. */}
-      <img
+      <Portrait
         alt={unit.title}
         className={styles.turnAvatar}
         decoding="sync"
-        src={UNIT_AVATARS[unit.code]}
+        code={unit.code} side={unit.side}
       />
       {/* Four portraits stand in for seven units, so the code is what tells two
           cards of the same type apart. */}
