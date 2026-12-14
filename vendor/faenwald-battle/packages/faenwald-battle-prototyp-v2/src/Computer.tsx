@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
   view,
@@ -23,7 +23,7 @@ import {
 import { recruit, localArmy } from "./state/ai-muster";
 import { initialBattle, type Action } from "./state/battle-engine";
 import { configure } from "./state/campaign";
-import { field, board } from "./state/grid-state";
+import { field, board, stagingMap } from "./state/grid-state";
 import { SCENARIOS } from "./state/scenario-state";
 import {
   budgets,
@@ -95,6 +95,12 @@ export function ComputerSetup() {
     [legacy, old] = useState(false);
   const [draft, prepare] = useState<Setup>(),
     [error, tell] = useState("");
+  useLayoutEffect(() => {
+    stagingMap.value = draft?.field;
+    return () => {
+      stagingMap.value = undefined;
+    };
+  }, [draft?.field]);
   const fixed = mode === "training" && scenario === "catalog" && pin;
   const chosen = fixed ? maps[0] : maps[mapId];
   const available = view.value.system?.edition;
@@ -248,7 +254,23 @@ export function ComputerSetup() {
         {error && <p role="alert">{error}</p>}
       </div>
       <figure>
-        <Preview field={chosen} units={fixed ? fixed.units : []} />
+        <Preview
+          field={chosen}
+          units={
+            fixed
+              ? fixed.units
+              : mode === "training"
+                ? (SCENARIOS.find((x) => x.id === scenario)?.deployment.map(
+                    ({ unit, col, row, facing }) => ({
+                      side: unit.side,
+                      troop: unit.code,
+                      cell: col + "," + row,
+                      facing,
+                    }),
+                  ) ?? [])
+                : []
+          }
+        />
         <figcaption>
           {chosen.name} · {chosen.cells.length} гексов
         </figcaption>
@@ -256,7 +278,7 @@ export function ComputerSetup() {
     </section>
   );
 }
-const names: Record<Action["type"], string> = {
+export const names: Record<Action["type"], string> = {
   attack: "Атака",
   move: "Шаг",
   rotate: "Поворот",
@@ -311,7 +333,7 @@ export function ComputerTurn({ config }: { config: Computer }) {
       tell("Расчёт остановлен. Нажмите «Продолжить» для повторной попытки.");
       worker.terminate();
     }
-    const limit = window.setTimeout(halt, 10000);
+    let limit = window.setTimeout(halt, 10000);
     worker.onerror = halt;
     worker.onmessage = ({ data: d }: { data: ReturnType<typeof decide> }) => {
       clearTimeout(limit);
@@ -324,9 +346,14 @@ export function ComputerTurn({ config }: { config: Computer }) {
         if (++chain.current > 500) return halt();
         if (!playComputer(d.command, s)) {
           if (++fail.current > 1) return halt();
+          limit = window.setTimeout(halt, 10000);
           worker.postMessage({
             state: s,
-            settings: config,
+            settings: {
+              seed: config.seed,
+              level: config.level,
+              style: config.style,
+            },
             side: config.side,
             cells: board.value,
           });

@@ -1,5 +1,6 @@
 import {
   actor,
+  MOVE_ALLOWANCE,
   applyCommand,
   destinations,
   targetsForUnit,
@@ -60,16 +61,13 @@ type Unit = BattleState["units"][number];
 export function current(s: BattleState) {
   return s.units.find((u) => u.id === actor(s));
 }
-export function options(
-  s: BattleState,
-  side: Side,
-  cells = standardBoard,
-): Action[] {
+function options(s: BattleState, side: Side, cells = standardBoard): Action[] {
   const u = current(s);
   if (!u || u.side !== side || s.system?.result) return [];
   if (s.opportunities.length)
     return [{ type: "opportunity" }, { type: "pass" }];
   const a: Action[] = [{ type: "endTurn" }];
+  if (!s.system && !u.left) return a;
   for (const t of targetsForUnit(s, u.id))
     a.push({ type: "attack", targetId: t.unitId });
   if (s.system) {
@@ -83,7 +81,7 @@ export function options(
     a.push({ type: "move", key: m.key });
   for (let facing = 0; facing < 360; facing += 60)
     if (facing !== u.facing) a.push({ type: "rotate", facing });
-  a.push({ type: "accelerate" });
+  if (s.system || u.total === MOVE_ALLOWANCE) a.push({ type: "accelerate" });
   return a;
 }
 export function distance(a: string, b: string) {
@@ -164,9 +162,15 @@ function score(s: BattleState, n: BattleState, u: Unit, a: Action, w: Weights) {
     if (living(s, v) && !living(n, b)) loss += sign * 60;
   });
   const risk = n.opportunities[0]?.victimId === u.id ? 12 : 0;
+  const old = s.system?.flags[u.id],
+    now = n.system?.flags[u.id];
+  const progress = now && old && now.progress > old.progress ? 2 : 0;
+  const ammo = old && now && now.arrows < old.arrows ? 1 : 0;
   const pos = position(n, next, w) - position(s, u, w);
   const resource =
-    (a.type === "accelerate" ? Math.min(12, next.left * 2) : 0) -
+    progress -
+    ammo +
+    (a.type === "accelerate" ? Math.min(4, next.left - next.total / 2) : 0) -
     Math.max(0, u.left - next.left) * 0.35;
   const total =
     damage * w.damage +
@@ -209,14 +213,15 @@ export function decide(
   }[] = [];
   let beam: Branch[] = [],
     count = 0;
-  const limit = Math.min(240, 24 * (1 + (w.depth - 1) * w.width));
+  const limit = Math.min(240, 32 * (1 + (w.depth - 1) * w.width));
   for (let i = 0; i < w.depth; i++) {
     const pool: Branch[] = [];
     for (const branch of i ? beam : [undefined]) {
       const b = branch?.state ?? s,
         visited = branch?.visited ?? [signature(b, u.id)];
       for (const action of options(b, side, cells)) {
-        if (++count > limit) break;
+        if (count >= limit) break;
+        count++;
         const command = {
           action,
           actorId: u.id,

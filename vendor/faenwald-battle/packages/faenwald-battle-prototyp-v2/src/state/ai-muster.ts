@@ -69,20 +69,25 @@ export function recruit(
     format: "fw-roster-1",
     troops: types.map((i) => rules.troops[i].id),
   });
+  const separation = new Map(
+    slots.map((i) => [
+      i,
+      enemy.reduce((n, j) => n + distance(keys[i], keys[j]), 0) / enemy.length,
+    ]),
+  );
   const placed: number[] = [];
   for (const p of army) {
     const group = rules.troops[p[0]].group;
     const rank = (i: number) => {
-      const d =
-        enemy.reduce((n, j) => n + distance(keys[i], keys[j]), 0) /
-        enemy.length;
+      const d = separation.get(i)!;
       return (
         (group === "bow" ? d : -d) +
         space(i) * (group === "horse" ? 2 : 0.15) +
         placed.filter((j) => distance(keys[i], keys[j]) < 1.5).length * 0.6
       );
     };
-    slots.sort((a, b) => rank(b) - rank(a));
+    const values = new Map(slots.map((i) => [i, rank(i)]));
+    slots.sort((a, b) => values.get(b)! - values.get(a)!);
     const i = slots.shift()!;
     placed.push(i);
     p[1] = i;

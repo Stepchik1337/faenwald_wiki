@@ -112,3 +112,99 @@
     font-size: 12px;
   }
 }
+.lab {
+  height: 100%;
+  overflow: auto;
+  color: #e3ddcf;
+  padding: 12px;
+  background: #1a1b1e;
+  font: 14px/1.5 system-ui;
+}
+.lab fieldset {
+  border: 1px solid #554736;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.lab label {
+  display: block;
+}
+.lab :is(input, button, select) {
+  padding: 7px;
+  margin: 4px;
+  background: #242427;
+  border: 1px solid #79644b;
+  color: #e3ddcf;
+  max-width: 95%;
+}
+.lab :is(h2, h3, summary) {
+  color: #e0bf8a;
+}
+.lab table {
+  width: 100%;
+  text-align: left;
+}
+.lab td {
+  border-top: 1px solid #554736;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.lab summary,
+.lab button {
+  cursor: pointer;
+}
+@media (min-width: 681px) {
+  .setup > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .setup :is(h2, p, button) {
+    grid-column: 1/-1;
+  }
+  .setup label {
+    min-width: 0;
+  }
+  .setup select {
+    width: 100%;
+  }
+  .setup {
+    grid-template-columns: minmax(350px, 445px) minmax(0, 570px);
+  }
+}
+
+.lab fieldset {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lab fieldset section {
+  grid-column: span 2;
+  border-top: 1px solid #554736;
+}
+.lab fieldset section:first-of-type {
+  grid-column: 1/3;
+}
+.lab fieldset section h3 {
+  margin: 8px 0;
+}
+.lab fieldset select {
+  display: block;
+}
+.lab fieldset section label {
+  display: inline-grid;
+  max-width: 100%;
+}
+@media (max-width: 780px) {
+  .lab fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab fieldset section {
+    grid-column: 1/-1;
+  }
+  .lab fieldset {
+    min-width: 0;
+  }
+  .lab :is(select, input) {
+    width: 95%;
+  }
+  .lab input[type="checkbox"] {
+    width: auto;
+  }
+}

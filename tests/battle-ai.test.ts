@@ -126,3 +126,30 @@ it.each(budgets)("Скрытый набор и цена $gold", ({ gold }) => {
     expect(timeline(json).report.players?.red).toBe("Компьютер");
   }
 });
+
+import { simulate } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/ai-series";
+import { weights } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/ai";
+it("Серия · предел раундов не даёт победу, повтор воспроизводим", () => {
+  const blue = { settings: cfg, weights: weights(cfg), troops: ["СПо"] };
+  const x = {
+    field: presets[0],
+    blue,
+    red: blue,
+    scenario: "muster",
+    rounds: 1,
+    seed: 12,
+    swap: true,
+  };
+  const stopped = simulate(x, null, 1);
+  expect(stopped).toMatchObject({
+    flipped: true,
+    stop: "Лимит раундов",
+    result: null,
+  });
+  const trial = { ...x, rounds: 20 };
+  const a = simulate(trial, rules(3).rules, 0),
+    b = simulate(trial, rules(3).rules, 0);
+  expect({ ...a, ms: 0 }).toEqual({ ...b, ms: 0 });
+  expect(a.result).toBeTruthy();
+  expect(a.blue.damage).toBeCloseTo(a.red.received);
+});

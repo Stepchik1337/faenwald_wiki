@@ -1,23 +1,5 @@
 import {current,type Computer} from './ai'
 import {timeline} from './timeline'
-export const computer=signal<Computer|undefined>(undefined)
-export const botTurn=computed(()=>!!computer.value&&current(view.value)?.side===computer.value.side&&!view.value.system?.result)
-export function playComputer(c:BattleCommand,source:BattleState){
- if(network||game!==source||!botTurn.value||actor(game)!==c.actorId||game.revision!==c.revision||game.battleId!==c.battleId)return false
- return dispatch(c.action,true)
-}
-export function startComputer(s:BattleState,map:Field,c:Computer){
- if(network)return
- field.value=structuredClone(map)
- install(s,[],c)
-}
-export function rewind(restart:boolean){
- if(network||computer.value?.mode!=='training')return
- const t=timeline(saveTraining())
- let i=restart?0:Math.max(0,commands.length-1)
- while(i>0&&current(t.frame(i))?.side===computer.value.side)i--
- install(t.frame(i),commands.slice(0,i),{...computer.value})
-}
 import {fromCatalog,type Pinned} from "./muster"
 import { horizon, marchOrders, type Route } from "./horizon";
 import { allowed, network, send, snapshot, type Snapshot } from "./network";
@@ -73,10 +55,7 @@ import {
 } from "./scenario-state";
 import type { Movement, Unit, UnitSide, UnitStats } from "./units-state";
 
-// The seat the local player sits in. Their army is the one the left panel
-// lists. The player still gives orders to both armies — nothing drives the
-// other one — so the seat only decides what the panels call "yours".
-const LOCAL_SIDE: UnitSide = "blue";
+const seat=computed<UnitSide>(()=>snapshot.value?.side??(computer.value?.side==="blue"?"red":"blue"));
 
 // Both armies as they stand in the scenario the battle is fought on. Derived
 // rather than read once, so picking another scenario swaps the armies out — what
@@ -95,7 +74,7 @@ const unitsById = computed<Map<string, BattleUnit>>(
 // The local player's units, in the order the left panel lists them.
 const localArmy = computed<BattleUnit[]>(() =>
   army.value.filter(
-    (unit) => unit.side === (snapshot.value?.side ?? LOCAL_SIDE),
+    (unit) => unit.side === seat.value,
   ),
 );
 
@@ -135,6 +114,25 @@ export async function fresh(
 let game = initialBattle(selectedScenarioId.value, newBattleId());
 let commands: BattleCommand[] = [];
 export const view = signal(game);
+export const computer=signal<Computer|undefined>(undefined)
+export const botTurn=computed(()=>!!computer.value&&current(view.value)?.side===computer.value.side&&!view.value.system?.result)
+export function playComputer(c:BattleCommand,source:BattleState){
+ if(network||game!==source||!botTurn.value||actor(game)!==c.actorId||game.revision!==c.revision||game.battleId!==c.battleId)return false
+ return dispatch(c.action,true)
+}
+export function startComputer(s:BattleState,map:Field,c:Computer){
+ if(network)return
+ field.value=structuredClone(map)
+ install(s,[],c)
+}
+export function rewind(restart:boolean){
+ if(network||computer.value?.mode!=='training')return
+ const t=timeline(saveTraining())
+ let i=restart?0:Math.max(0,commands.length-1)
+ while(i>0&&current(t.frame(i))?.side===computer.value.side)i--
+ install(t.frame(i),commands.slice(0,i),{...computer.value})
+}
+
 export function canTurn(id: string) {
   const s = view.value;
   if (!s.system) return movesLeftOf(id) > 0;
@@ -752,7 +750,7 @@ function battleUnitAt(key: string): Unit | null {
 // Whether the local player's unit is the one to move. The round still says
 // whose side the turn belongs to: the button label under the roster and the
 // players panel read this.
-const localTurn = computed(() => activeUnit.value.side === LOCAL_SIDE);
+const localTurn = computed(() => computer.value?!botTurn.value:activeUnit.value.side === seat.value);
 
 // Whether the active unit may be given an order. Nothing drives the other army,
 // so the local player gives orders to both sides: the enemy's turn is played by

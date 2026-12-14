@@ -1,4 +1,4 @@
-import {botTurn} from "../../state/battle-state"
+import {botTurn,computer} from "../../state/battle-state"
 import {allowed,network,connected} from "../../state/network";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
@@ -324,7 +324,7 @@ function ActiveBattlePage() {
 
       <div className={styles.right}>
         {!network && <PlayersPanel />}
-        {!network && <ChatPanel />}
+        {!network && !computer.value && <ChatPanel />}
       </div>
 
       {/* Portalled out of here, so it does not matter that the board is drawn in
@@ -811,6 +811,7 @@ function TurnButton() {
 // What the one button under the roster is for at this moment. Read during a
 // render that tracks signals, so it follows the board.
 function turnButtonLabel(): string {
+ if(botTurn.value)return "Ход компьютера";
  if(network)return opportunityOpen.value?"Пропустить оппортун":"Завершить ход";
   if (opportunityOpen.value) {
     return "Отказаться от оппортуна (пробел)";
@@ -1291,7 +1292,7 @@ function PlayersPanel() {
           const moving = player.isLocal === localMoving;
           return (
             <li className={styles.player} key={player.id}>
-              <span>{player.name}</span>
+              <span>{computer.value?(player.isLocal?"Вы":"Компьютер"):player.name}</span>
               <span
                 className={
                   moving ? `${styles.playerState} ${styles.playerMoving}` : styles.playerState
