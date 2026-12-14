@@ -12,7 +12,7 @@ import { texture, root } from "../../hex/topographic";
 import { hexPoints } from "../../hex/hex-layout";
 import css from "./catalog.module.css";
 
-const types = {
+export const types = {
   lesson: "Учебный",
   fixed: "Готовый бой",
   muster: "Сбор войска",
@@ -35,7 +35,8 @@ type Scenario = {
   field: Field;
   edition?: { id: number; hash: string; algorithm: number } | null;
 };
-type Entry = {
+export type Entry = {
+  author?: string;
   id: string;
   version: number;
   title: string;

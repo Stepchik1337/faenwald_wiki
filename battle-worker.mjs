@@ -1,5 +1,7 @@
 import {
   newMuster,
+  fieldMuster,
+  fromCatalog,
   revise,
   musterBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/muster";
@@ -9,6 +11,7 @@ import {
   initialBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine";
 import { configure } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign";
+import { standardBoard } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/grid-state";
 import { SCENARIOS } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/scenario-state";
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -156,12 +159,18 @@ export async function battleGateway(request, env, identity) {
   if (input.type === "list") return call(account, { type: "list" });
   if (input.type === "create") {
     if (
-      !(input.scenario === "muster"
-        ? keys(input, "gold map scenario side type v") &&
-          keys(input.map, "name terrain")
-        : keys(input, "scenario side type v")) ||
+      !(input.scenario === "catalog"
+        ? keys(input, "gold item kind scenario side type v version") &&
+          ["field", "scenario"].includes(input.kind) &&
+          typeof input.item === "string" &&
+          uuid.test(input.item) &&
+          Number.isSafeInteger(input.version)
+        : input.scenario === "muster"
+          ? keys(input, "gold map scenario side type v") &&
+            keys(input.map, "name terrain")
+          : keys(input, "scenario side type v")) ||
       !["red", "blue"].includes(input.side) ||
-      (input.scenario !== "muster" &&
+      (!["catalog", "muster"].includes(input.scenario) &&
         !SCENARIOS.some((s) => s.id === input.scenario))
     )
       return fail("Проверьте сценарий и сторону");
@@ -173,6 +182,56 @@ export async function battleGateway(request, env, identity) {
     if (!publication.ok)
       return fail("Не удалось получить боевую конституцию", 503);
     input.edition = await publication.json();
+    if (input.scenario === "catalog") {
+      const endpoint = new URL("/api/battle-catalog", url);
+      endpoint.search = new URLSearchParams({
+        scope: "public",
+        kind: input.kind,
+        id: input.item,
+      });
+      const response = await identity(new Request(endpoint));
+      if (!response.ok) return fail("Каталог недоступен", 503);
+      const entry = (await response.json()).items[0];
+      if (
+        !entry?.live ||
+        entry.id !== input.item ||
+        entry.version !== input.version
+      )
+        return fail("Публикация изменилась. Обновите каталог", 409);
+      const s = input.kind === "scenario" ? entry.payload : null;
+      const e = input.edition;
+      if (
+        s &&
+        (s.edition?.id !== e?.id ||
+          s.edition?.hash !== e?.hash ||
+          s.edition?.algorithm !== e?.rules.algorithm)
+      )
+        return fail(
+          "Редакция устава изменилась. Нужна новая версия сценария",
+          409,
+        );
+      const fixed = s && s.type !== "muster";
+      if (fixed && input.gold !== 0)
+        return fail("Состав сценария задан заранее");
+      input.catalog = {
+        id: entry.id,
+        version: entry.version,
+        title: entry.title,
+        fieldId: s?.fieldId ?? entry.id,
+        fieldVersion: s?.fieldVersion ?? entry.version,
+        kind: input.kind,
+      };
+      input.field = s ? s.field : entry.payload;
+      if (fixed)
+        input.source = {
+          id: entry.id,
+          version: entry.version,
+          name: s.name,
+          fieldId: s.fieldId,
+          fieldVersion: s.fieldVersion,
+          units: s.units,
+        };
+    }
     input.room = crypto.randomUUID();
   }
   if (typeof input.room !== "string" || !uuid.test(input.room))
@@ -316,13 +375,25 @@ export class BattleRoomDO {
         status: "waiting",
         created: Date.now(),
         state: initialBattle(
-          input.scenario === "muster" ? "line-clash" : input.scenario,
+          ["muster", "catalog"].includes(input.scenario)
+            ? "line-clash"
+            : input.scenario,
           crypto.randomUUID(),
         ),
       };
-      if (input.scenario === "muster") {
+      if (input.catalog) r.catalog = input.catalog;
+      if (input.source) {
         try {
-          r.muster = newMuster(input.gold, input.map, input.edition);
+          r.state = fromCatalog(input.source, input.field, input.edition, room);
+          r.fixedField = input.field;
+        } catch (e) {
+          return { code: 400, error: e.message };
+        }
+      } else if (input.scenario === "muster" || input.catalog) {
+        try {
+          r.muster = input.catalog
+            ? fieldMuster(input.gold, input.field, input.edition)
+            : newMuster(input.gold, input.map, input.edition);
         } catch (e) {
           return { code: 400, error: e.message };
         }
@@ -348,7 +419,7 @@ export class BattleRoomDO {
       return {
         round: s.round,
         revision: s.revision,
-        field: r.muster?.field ?? s.system?.field ?? null,
+        field: r.fixedField ?? r.muster?.field ?? s.system?.field ?? null,
         units: s.units
           .filter((u) => s.system?.flags[u.id]?.status !== "dead")
           .map((u) => ({
@@ -413,7 +484,11 @@ export class BattleRoomDO {
         updated: r.updated,
         scenario: r.state.scenarioId,
         gold: r.muster?.gold,
-        mapName: r.muster?.field.name ?? r.state.system?.field.name,
+        catalog: r.catalog,
+        mapName:
+          r.fixedField?.name ??
+          r.muster?.field.name ??
+          r.state.system?.field.name,
         finished: !!r.state.system?.result,
         needsDeployment: !!(
           r.muster &&
@@ -474,7 +549,14 @@ export class BattleRoomDO {
           error = "Сейчас нельзя отдать приказ";
         else if (state.revision >= 10000) error = "Достигнут лимит журнала";
         else {
-          const next = applyCommand(state, command);
+          const extra = (r.fixedField ?? r.muster?.field)?.extra;
+          const next = applyCommand(
+            state,
+            command,
+            extra?.length
+              ? new Set([...standardBoard, ...extra])
+              : standardBoard,
+          );
           if (next === state)
             error = "Позиция изменилась или действие недоступно";
           else {
@@ -536,9 +618,12 @@ export class BattleRoomDO {
       status: r.status,
       state: r.state,
       privateEdit,
+      catalog: r.catalog,
       mode: r.muster
         ? { gold: r.muster.gold, field: r.muster.field }
-        : undefined,
+        : r.fixedField
+          ? { gold: 0, field: r.fixedField }
+          : undefined,
       draft:
         r.muster && r.status !== "active" && !r.state.units.length
           ? {

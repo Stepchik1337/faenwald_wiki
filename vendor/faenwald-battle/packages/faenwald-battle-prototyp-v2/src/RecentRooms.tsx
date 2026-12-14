@@ -5,6 +5,7 @@ import styles from "./app.module.css";
 
 type Summary = Pick<Snapshot, "room" | "side" | "status" | "updated"> & {
   scenario: string;
+  catalog?: { title: string; version: number };
   gold?: number;
   finished?: boolean;
   needsDeployment?: boolean;
@@ -21,6 +22,7 @@ const titles = {
   closed: "Закрыта",
 };
 function scenario(r: Summary) {
+  if (r.catalog) return r.catalog.title + " · v" + r.catalog.version;
   if (r.gold)
     return (
       "Сбор войска · " + r.gold.toLocaleString("ru-RU") + " · " + r.mapName

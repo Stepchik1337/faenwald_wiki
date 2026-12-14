@@ -64,7 +64,8 @@ export function Muster({ room }: { room: Snapshot }) {
   const type = troops[current?.[0] ?? buy];
   const busy = pending.value || !connected.value || room.status === "closed";
   const locked = busy || d.ready;
-  const available = (i: number) => zone(side, i) && openTile(m.field, rules, i);
+  const available = (i: number) =>
+    zone(side, i, m.field) && openTile(m.field, rules, i);
   function submit(army: Placement[], ready = false) {
     tell("");
     if (!busy) void saveDraft({ army, ready, revision: d.revision });
@@ -78,16 +79,22 @@ export function Muster({ room }: { room: Snapshot }) {
   function place(i: number) {
     if (locked) return;
     tell("");
-    if (!available(i)) return tell("Выберите свободный гекс в своей зоне");
+    if (!available(i))
+      return tell(
+        zone(side, i, m.field)
+          ? "Местность непроходима"
+          : "Гекс вне вашей зоны",
+      );
     if (d.army.some((p) => p[1] === i)) {
       select(i);
       return;
     }
     if (current) return replace(i, current[2]);
+    if (d.army.length >= 39) return tell("Достигнут предел в 39 отрядов");
     if (type.cost === null || type.cost > left) return tell(reason(type));
     submit([...d.army, [buy, i, side === "red" ? 180 : 0]]);
   }
-  const slots = grid.cells.filter((_, i) => available(i)).length;
+  const slots = Math.min(39, grid.cells.filter((_, i) => available(i)).length);
   const free =
     grid.cells
       .map((c, i) => ({
@@ -303,6 +310,40 @@ export function Muster({ room }: { room: Snapshot }) {
               </tbody>
             </table>
           )}
+          <button
+            disabled={locked || !d.army.length}
+            onClick={() => {
+              if (confirm("Убрать все формирования с поля?")) {
+                select(null);
+                submit([]);
+              }
+            }}
+          >
+            Очистить состав
+          </button>
+          <button
+            disabled={
+              locked ||
+              free < 0 ||
+              type.cost === null ||
+              type.cost > left ||
+              d.army.length >= 39
+            }
+            onClick={() =>
+              submit([
+                ...d.army,
+                [
+                  current?.[0] ?? buy,
+                  free,
+                  current?.[2] ?? (side === "red" ? 180 : 0),
+                ],
+              ])
+            }
+          >
+            {current ? "Дублировать" : "Нанять ещё"} ·{" "}
+            {d.army.filter((p) => p[0] === (current?.[0] ?? buy)).length} в
+            строю
+          </button>
           <button disabled={!d.army.length} onClick={download}>
             Скачать состав
           </button>
@@ -372,7 +413,8 @@ export function Muster({ room }: { room: Snapshot }) {
                 tell("");
               }}
             >
-              {troops[t].name} · {grid.cells[i].key} · {angle}°
+              {troops[t].name} · {money(troops[t].cost!)} зол. ·{" "}
+              {grid.cells[i].key} · {angle}°
             </button>
           ))}
         </div>

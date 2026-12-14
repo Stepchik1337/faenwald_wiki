@@ -76,7 +76,24 @@ export function encodeField(f: Field) {
     terrain: f.cells.map((c) => alphabet.indexOf(c).toString(16)).join(""),
   };
 }
-export function zone(side: Side, i: number) {
+function coordinate(field: Field, i: number) {
+  return i < 195 ? (i % 13) + "," + Math.floor(i / 13) : field.extra![i - 195];
+}
+export function zone(side: Side, i: number, field?: Field) {
+  if (
+    field &&
+    field.marks &&
+    Object.values(field.marks).some(
+      (m) => m.kind === "blue" || m.kind === "red",
+    )
+  )
+    return (
+      Number.isInteger(i) &&
+      i >= 0 &&
+      i < field.cells.length &&
+      field.marks[coordinate(field, i)]?.kind === side
+    );
+
   return (
     Number.isInteger(i) &&
     i >= 0 &&
@@ -103,11 +120,21 @@ export function newMuster(
     name: map.name,
     cells: [...map.terrain].map((c) => alphabet[parseInt(c, 16)]),
   };
+  return fieldMuster(gold, field, edition);
+}
+export function fieldMuster(
+  gold: number,
+  field: Field,
+  edition: Edition | null,
+): Muster {
+  if (!budgets.some((b) => b.gold === gold)) throw Error("Неверный бюджет");
   const rules = edition?.rules ?? defaults;
   if (
     !validField(field) ||
     !(["red", "blue"] as const).every((side) =>
-      field.cells.some((_, i) => zone(side, i) && openTile(field, rules, i)),
+      field.cells.some(
+        (_, i) => zone(side, i, field) && openTile(field, rules, i),
+      ),
     )
   )
     throw Error("Нужны свободные клетки для обеих сторон");
@@ -135,7 +162,7 @@ export function price(
     if (!Number.isInteger(type) || cost == null)
       throw Error("Отряд недоступен");
     if (
-      !zone(side, i) ||
+      !zone(side, i, m.field) ||
       taken.has(i) ||
       !openTile(m.field, rules, i) ||
       ![0, 60, 120, 180, 240, 300].includes(angle)
@@ -175,7 +202,7 @@ export function musterBattle(m: Muster, battleId: string) {
       const t = rules.troops[type],
         id = side + "-" + i;
       types[id] = t.id;
-      return fighter(id, side, (i % 13) + "," + Math.floor(i / 13), facing, t);
+      return fighter(id, side, coordinate(m.field, i), facing, t);
     });
   });
   s.order = [...s.units]
@@ -204,7 +231,7 @@ export function compose(
   const rules = m.edition?.rules ?? defaults;
   const slots = m.field.cells
     .map((_, i) => i)
-    .filter((i) => zone(side, i) && openTile(m.field, rules, i));
+    .filter((i) => zone(side, i, m.field) && openTile(m.field, rules, i));
   if (slots.length < raw.troops.length)
     throw Error("Недостаточно места в зоне");
   const army: Placement[] = raw.troops.map((id, i) => [

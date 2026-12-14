@@ -207,7 +207,7 @@ export function catalog(uid: string | null, q: URLSearchParams) {
         : sql`v.version=c.head`;
     const result = await rows<{ payload: string }>(
       tx,
-      sql`SELECT c.id,c.official,v.title,v.version,v.created,v.payload,v.version=c.published AS live FROM battle_catalog c JOIN battle_versions v ON v.item=c.id WHERE c.kind=${k} AND ${filter} AND ${version} AND (${id} IS NULL OR c.id=${id}) AND instr(v.title,${q.get("search") ?? ""})>0 ORDER BY ${q.get("sort") === "name" ? sql`v.title,` : sql``} v.created DESC,c.id,v.version DESC LIMIT 13 OFFSET ${offset}`,
+      sql`SELECT c.id,c.official,(SELECT login FROM users WHERE id=v.author) AS author,v.title,v.version,v.created,v.payload,v.version=c.published AS live FROM battle_catalog c JOIN battle_versions v ON v.item=c.id WHERE c.kind=${k} AND ${filter} AND ${version} AND (${id} IS NULL OR c.id=${id}) AND instr(v.title,${q.get("search") ?? ""})>0 ORDER BY ${q.get("sort") === "name" ? sql`v.title,` : sql``} v.created DESC,c.id,v.version DESC LIMIT 13 OFFSET ${offset}`,
     );
     return {
       admin,

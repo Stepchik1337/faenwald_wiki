@@ -11,6 +11,7 @@ export type Snapshot = {
   side: Side;
   owner: boolean;
   watch?: boolean;
+  catalog?: { title: string; version: number };
   status: "waiting" | "deploying" | "active" | "closed";
   mode?: Pick<Personal, "field" | "gold">;
   draft?: Omit<Personal, "field" | "gold">;
