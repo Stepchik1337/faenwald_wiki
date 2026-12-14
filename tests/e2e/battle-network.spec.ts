@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { defaults } from "../../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/constitution";
 import { randomUUID } from "node:crypto";
 const origin = "http://127.0.0.1:8787";
 const site = "http://127.0.0.1:3177";
@@ -411,6 +412,26 @@ test("Публикация → скрытый сбор → наблюдение 
       })
     ).json();
   expect((await api(a, "sync")).catalog.id).toBe(item);
+  const create = (extra: object) =>
+    a.request.post(origin + "/api/battle-room", {
+      headers: { origin },
+      data: {
+        v: 1,
+        type: "create",
+        scenario: "catalog",
+        side: "blue",
+        kind: "scenario",
+        item,
+        version: 1,
+        gold: 150000,
+        ...extra,
+      },
+    });
+  expect((await create({ version: 2 })).status()).toBe(409);
+  expect((await create({ gold: 1 })).status()).toBe(400);
+  expect((await create({ field: {} })).status()).toBe(400);
+  expect((await create({ payload: "x".repeat(2200) })).status()).toBe(413);
+
   expect((await api(b, "join")).state.units).toEqual([]);
   expect(
     (await api(b, "draft", { army: [[0, 0, 180]], revision: 0, ready: true }))
@@ -449,6 +470,37 @@ test("Публикация → скрытый сбор → наблюдение 
     },
   });
   await expect(gc.getByText(/№ 1 · В эфире/)).toBeVisible();
+  const url = process.env.TURSO_DATABASE_URL;
+  if (url?.startsWith("file:/tmp/") && process.env.BATTLE_LOCAL === "1") {
+    await b.goto(a.url());
+    await expect(
+      b.frameLocator("iframe").getByText("Ваш ход", { exact: true }),
+    ).toBeVisible();
+    const { id } = await (
+      await b.request.get(site + "/api/battle-identity")
+    ).json();
+    const { createClient } = await import("@libsql/client");
+    const db = createClient({ url });
+    const suspend = (value: number) =>
+      db.execute({
+        sql: "UPDATE users SET suspended=? WHERE id=? AND login LIKE 'duel_%'",
+        args: [value, id],
+      });
+    try {
+      expect((await suspend(1)).rowsAffected).toBe(1);
+      for (const type of ["sync", "command", "messages", "watch"]) {
+        const res = await b.request.post(origin + "/api/battle-room", {
+          headers: { origin },
+          data: { v: 1, type, room },
+        });
+        expect(res.status()).toBe(401);
+      }
+    } finally {
+      await suspend(0);
+      db.close();
+    }
+  }
+
   await api(a, "close");
   await expect(gc.getByText("Наблюдение недоступно")).toBeVisible();
   await a.reload();
@@ -463,5 +515,36 @@ test("Публикация → скрытый сбор → наблюдение 
     await ga.getByText(label, { exact: true }).click();
     expect(await (await download).failure()).toBeNull();
   }
+  const fixedId = await publish("scenario", {
+    name: "Дозор",
+    description: "",
+    type: "fixed",
+    fieldId,
+    fieldVersion: 1,
+    units: ["blue", "red"].map((side, i) => ({
+      side,
+      cell: i ? "-1,0" : "6,12",
+      troop: defaults.troops[0].id,
+      facing: i ? 180 : 0,
+    })),
+  });
+  expect((await create({ item: fixedId })).status()).toBe(400);
+  const fixed = await (await create({ item: fixedId, gold: 0 })).json();
+  expect(fixed.state.origin.id).toBe(fixedId);
+  expect(fixed.state.units).toHaveLength(2);
+  const archive = await auth.post(site + "/api/battle-catalog", {
+    headers: { origin: site },
+    data: { id: fixedId, revision: 1, kind: "scenario", action: "archive" },
+  });
+  expect(archive.ok()).toBe(true);
+  expect((await create({ item: fixedId, gold: 0 })).status()).toBe(409);
+  expect((await api(b, "join", { room: fixed.room })).state).toEqual(
+    fixed.state,
+  );
+  expect((await api(c, "sync", { room: fixed.room })).code).toBe(403);
+  await api(a, "close", { room: fixed.room });
+  const map = await (await create({ kind: "field", item: fieldId })).json();
+  expect(map.mode.field.extra).toEqual(["-1,0"]);
+  await api(a, "close", { room: map.room });
   for (const p of [a, b, c, admin]) await p.close();
 });

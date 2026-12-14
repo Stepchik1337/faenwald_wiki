@@ -96,3 +96,24 @@ test("Каталог · зоны, версия, расстановка, архи
   await g.getByText("Поле", { exact: true }).click();
   await expect(g.locator('[data-mark="blue"]')).toHaveCount(1);
 });
+test("Редактор · слои, групповая зона и просмотр", async ({ page }) => {
+  await page.goto("/battle?mode=field");
+  const g = page.frameLocator("iframe");
+  await g.getByLabel("Слой редактора").selectOption("select");
+  await g.getByText("Группа · 7 гексов", { exact: true }).click();
+  await g.locator('polygon[data-cell-key="6,7"][data-terrain]').click();
+  await g.getByRole("button", { name: "Красные", exact: true }).click();
+  const red = g.locator('[data-mark="red"]');
+  await expect(red).toHaveCount(7);
+  const layers = g.getByLabel("Видимость слоёв");
+  await layers.selectOption("red");
+  await expect(red).toHaveCount(0);
+  await layers.selectOption("red");
+  await expect(red).toHaveCount(7);
+  await g.getByText("Вид без сетки", { exact: true }).click();
+  await expect(g.locator("[data-grid-lines]")).toHaveCount(0);
+  await g.getByText("Вернуться в редактор", { exact: true }).click();
+  await expect(red).toHaveCount(7);
+  await g.getByText("Отменить", { exact: true }).click();
+  await expect(red).toHaveCount(0);
+});

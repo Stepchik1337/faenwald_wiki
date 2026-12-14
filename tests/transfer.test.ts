@@ -52,3 +52,104 @@ it("Тренировки изолированы от стратегически�
   };
   expect(() => snapshot(input)).toThrow();
 });
+
+import {
+  readBattleInput,
+  readBattleOutcome,
+  readDecision,
+} from "@/domain/battle-transfer";
+it("Кампания привязывает судейское решение к одному бою и его формированиям", () => {
+  const army = (side: "red" | "blue", cell: string) => ({
+    version: 1,
+    side,
+    source: {
+      kind: "strategic",
+      stateId: "s" + side,
+      armyId: side,
+      revision: 0,
+      commanderId: null,
+    },
+    formations: [
+      {
+        id: side,
+        troopId: "t",
+        rank: null,
+        soldiers: null,
+        recruitedFrom: null,
+        cell,
+        facing: 0,
+      },
+    ],
+  });
+  const source = readBattleInput(
+    JSON.parse(
+      JSON.stringify({
+        version: 1,
+        context: "campaign",
+        id: "match",
+        fieldVersion: "map-v1",
+        edition: null,
+        red: army("red", "1,0"),
+        blue: army("blue", "0,0"),
+      }),
+    ),
+  );
+  const result = {
+    version: 1,
+    battleId: "match",
+    revision: 9,
+    scenario: "catalog",
+    round: 3,
+    rules: null,
+    status: "resolved",
+    reason: "Прекращено по соглашению",
+    units: [
+      {
+        id: "blue",
+        side: "blue",
+        cell: "0,0",
+        stats: { attack: 2, health: 1, morale: 3 },
+      },
+    ],
+  };
+  const data = {
+    version: 1,
+    result,
+    judgeId: "j",
+    decidedAt: "2026-01-01T12:00:00Z",
+    formations: ["blue", "red"].map((id) => ({
+      id,
+      losses: 0,
+      returned: 0,
+      prisoners: 0,
+    })),
+  };
+  expect(readDecision(JSON.parse(JSON.stringify(data)), source).key).toBe(
+    "battle:v1:match",
+  );
+  expect(() =>
+    readBattleOutcome({ ...result, battleId: "other" }, source),
+  ).toThrow();
+  expect(() =>
+    readBattleOutcome({ ...result, status: "closed" }, source),
+  ).toThrow();
+  expect(() =>
+    readDecision(
+      { ...data, formations: [data.formations[0], data.formations[0]] },
+      source,
+    ),
+  ).toThrow();
+  expect(() =>
+    readDecision(
+      { ...data, result: { ...result, status: "closed", reason: null } },
+      source,
+    ),
+  ).toThrow();
+  expect(() =>
+    readBattleInput({
+      ...source,
+      red: { ...source.red, source: { ...source.red.source, revision: -1 } },
+    }),
+  ).toThrow();
+  expect(() => readBattleInput({ ...source, treasury: 42 })).toThrow();
+});

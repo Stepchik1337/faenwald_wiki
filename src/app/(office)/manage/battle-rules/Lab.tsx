@@ -6,6 +6,7 @@ import {
 } from "@/domain/battle-trials";
 import { useState } from "react";
 import {
+  groups,
   faces,
   modes,
   land,
@@ -18,7 +19,9 @@ import {
 export function Lab({
   rules,
   current,
+  versions,
 }: {
+  versions: Record<string, BattleRuleset>;
   rules: BattleRuleset;
   current?: BattleRuleset;
 }) {
@@ -38,7 +41,28 @@ export function Lab({
     [rank, train] = useState(0);
   const [list, queue] = useState<Trial[]>([]),
     [note, tell] = useState("");
-  const batch = compareTrials(list, rules, current);
+  const [version, selectVersion] = useState(""),
+    [group, selectGroup] = useState(""),
+    [terrain, selectTerrain] = useState("");
+  const batch = [
+    ...compareTrials(list, rules, current),
+    ...Object.entries(versions).flatMap(([id, v]) =>
+      compareTrials(list, v).map((row) => ({ ...row, редакция: "№ " + id })),
+    ),
+  ];
+  const peak = Math.max(
+    1,
+    ...batch.map((row) => (typeof row.урон === "number" ? row.урон : 0)),
+  );
+  const visible = batch.filter(
+    (row) =>
+      (!version || row.редакция === version) &&
+      (!group ||
+        rules.troops.find((t) => t.id === list[row.проба - 1].a)?.group ===
+          group) &&
+      (!terrain || list[row.проба - 1].c.target === terrain),
+  );
+
   function download(ext: string) {
     const content =
       ext === "csv"
@@ -196,7 +220,8 @@ export function Lab({
         <p>
           Один контакт на пробу. Урон пересчитывается по условиям пробы и
           текущим редакциям без проверки достижимости. Для сохранения параметров
-          скачайте JSON. Файл содержит результаты черновика.
+          скачайте JSON. Файл содержит результаты всех выбранных редакций.
+          Фильтры меняют только вид таблицы.
         </p>
         <button
           type="button"
@@ -241,20 +266,84 @@ export function Lab({
           />
         </label>
         <p role="status">{note}</p>
+        {!!list.length && (
+          <>
+            <div>
+              {choices(
+                "Редакция",
+                {
+                  "": "Все",
+                  ...Object.fromEntries(
+                    batch.map((r) => [r.редакция, r.редакция]),
+                  ),
+                },
+                version,
+                selectVersion,
+              )}
+              {choices(
+                "Атакующий",
+                { "": "Все", ...groups },
+                group,
+                selectGroup,
+              )}
+              {choices(
+                "Местность цели",
+                { "": "Любая", ...land },
+                terrain,
+                selectTerrain,
+              )}
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Проба",
+                      "Редакция",
+                      "Атака",
+                      "Цель",
+                      "Урон",
+                      "Мораль",
+                      "За 10 000 зол.",
+                    ].map((h) => (
+                      <th key={h}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((row) => (
+                    <tr key={row.проба + row.редакция}>
+                      <td>{row.проба}</td>
+                      <td>{row.редакция}</td>
+                      <td>{row.атака}</td>
+                      <td>{row.цель}</td>
+                      <td>
+                        {row.урон}{" "}
+                        {typeof row.урон === "number" && (
+                          <meter
+                            aria-label="Урон"
+                            max={peak}
+                            value={row.урон}
+                          />
+                        )}
+                      </td>
+                      <td>{row.мораль}</td>
+                      <td>{row.за10000}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!visible.length && <p>Нет проб с такими условиями.</p>}
+            </div>
+          </>
+        )}
         {list.map((t, i) => (
           <div key={i}>
             <strong>
               № {i + 1} · {roster[t.a] ?? t.a} → {roster[t.b] ?? t.b} ·{" "}
               {faces[t.c.face]} · {land[t.c.target]}
             </strong>
-            {batch
-              .filter((row) => row.проба === i + 1)
-              .map((row) => (
-                <p key={row.редакция}>
-                  {row.редакция} · здоровье {row.урон} · мораль {row.мораль} ·
-                  за 10 000 зол. {row.за10000}
-                </p>
-              ))}
+
             <button
               type="button"
               disabled={!get(rules, t.a) || !get(rules, t.b)}

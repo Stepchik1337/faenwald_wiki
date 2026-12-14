@@ -112,3 +112,4 @@ export type Decision = {
     returned: number;
   }[];
 };
+export type BattleOutcome = ReturnType<typeof outcome>;
