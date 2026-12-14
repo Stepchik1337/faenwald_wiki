@@ -1,3 +1,4 @@
+import { capacities } from "../../state/muster";
 import { neighbours } from "../../state/grid-state";
 import { launchCatalog } from "../../state/battle-state";
 import { useEffect, useRef, useState, useMemo, useId } from "react";
@@ -342,6 +343,14 @@ export function Catalog({
     if (scene) {
       const { name, description, type, fieldId, fieldVersion, units } = scene;
       payload = { name, description, type, fieldId, fieldVersion, units };
+    }
+    if (
+      action === "publish" &&
+      scene?.type === "muster" &&
+      capacities(scene.field, edition?.rules ?? defaults).includes(0)
+    ) {
+      alert("Разметьте проходимые зоны для обеих сторон");
+      return;
     }
     if (
       action === "publish" &&

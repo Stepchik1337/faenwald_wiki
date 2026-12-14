@@ -1,3 +1,4 @@
+import { Rosters } from "./Rosters";
 import { useState } from "react";
 import { useSignals } from "@preact/signals-react/runtime";
 import { HexCanvas } from "./hex/HexCanvas";
@@ -12,7 +13,7 @@ import {
   price,
   compose,
   presets,
-  zone,
+  zones,
   openTile,
   type Placement,
 } from "./state/muster";
@@ -64,8 +65,8 @@ export function Muster({ room }: { room: Snapshot }) {
   const type = troops[current?.[0] ?? buy];
   const busy = pending.value || !connected.value || room.status === "closed";
   const locked = busy || d.ready;
-  const available = (i: number) =>
-    zone(side, i, m.field) && openTile(m.field, rules, i);
+  const zone = zones(m.field);
+  const available = (i: number) => zone(side, i) && openTile(m.field, rules, i);
   function submit(army: Placement[], ready = false) {
     tell("");
     if (!busy) void saveDraft({ army, ready, revision: d.revision });
@@ -81,9 +82,7 @@ export function Muster({ room }: { room: Snapshot }) {
     tell("");
     if (!available(i))
       return tell(
-        zone(side, i, m.field)
-          ? "Местность непроходима"
-          : "Гекс вне вашей зоны",
+        zone(side, i) ? "Местность непроходима" : "Гекс вне вашей зоны",
       );
     if (d.army.some((p) => p[1] === i)) {
       select(i);
@@ -344,6 +343,20 @@ export function Muster({ room }: { room: Snapshot }) {
             {d.army.filter((p) => p[0] === (current?.[0] ?? buy)).length} в
             строю
           </button>
+          <Rosters
+            army={d.army.map(([i]) => troops[i].id)}
+            apply={
+              locked
+                ? undefined
+                : (r) => {
+                    try {
+                      submit(compose(m, side, r));
+                    } catch (e) {
+                      tell((e as Error).message);
+                    }
+                  }
+            }
+          />
           <button disabled={!d.army.length} onClick={download}>
             Скачать состав
           </button>

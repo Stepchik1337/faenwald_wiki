@@ -79,26 +79,33 @@ export function encodeField(f: Field) {
 function coordinate(field: Field, i: number) {
   return i < 195 ? (i % 13) + "," + Math.floor(i / 13) : field.extra![i - 195];
 }
-export function zone(side: Side, i: number, field?: Field) {
+export function zones(field: Field) {
+  const marks = field.marks;
   if (
-    field &&
-    field.marks &&
-    Object.values(field.marks).some(
-      (m) => m.kind === "blue" || m.kind === "red",
-    )
+    marks &&
+    Object.values(marks).some((m) => m.kind === "blue" || m.kind === "red")
   )
-    return (
+    return (side: Side, i: number) =>
       Number.isInteger(i) &&
       i >= 0 &&
       i < field.cells.length &&
-      field.marks[coordinate(field, i)]?.kind === side
-    );
-
+      marks[coordinate(field, i)]?.kind === side;
+  return zone;
+}
+export function zone(side: Side, i: number) {
   return (
     Number.isInteger(i) &&
     i >= 0 &&
     i < 195 &&
     (side === "red" ? i < 39 : i >= 156)
+  );
+}
+export function capacities(field: Field, rules: BattleRuleset) {
+  const has = zones(field);
+  return (["blue", "red"] as const).map(
+    (side) =>
+      field.cells.filter((_, i) => has(side, i) && openTile(field, rules, i))
+        .length,
   );
 }
 export function openTile(f: Field, r: BattleRuleset, i: number) {
@@ -129,14 +136,7 @@ export function fieldMuster(
 ): Muster {
   if (!budgets.some((b) => b.gold === gold)) throw Error("Неверный бюджет");
   const rules = edition?.rules ?? defaults;
-  if (
-    !validField(field) ||
-    !(["red", "blue"] as const).every((side) =>
-      field.cells.some(
-        (_, i) => zone(side, i, field) && openTile(field, rules, i),
-      ),
-    )
-  )
+  if (!validField(field) || capacities(field, rules).includes(0))
     throw Error("Нужны свободные клетки для обеих сторон");
   if (!rules.troops.some((t) => t.cost !== null && t.cost <= gold))
     throw Error("Нет доступных отрядов");
@@ -152,6 +152,7 @@ export function price(
   const rules = m.edition?.rules ?? defaults;
   if (!Array.isArray(army) || army.length > 39)
     throw Error("Некорректный состав");
+  const has = zones(m.field);
   let spent = 0;
   const taken = new Set<number>();
   for (const p of army) {
@@ -162,7 +163,7 @@ export function price(
     if (!Number.isInteger(type) || cost == null)
       throw Error("Отряд недоступен");
     if (
-      !zone(side, i, m.field) ||
+      !has(side, i) ||
       taken.has(i) ||
       !openTile(m.field, rules, i) ||
       ![0, 60, 120, 180, 240, 300].includes(angle)
@@ -229,9 +230,10 @@ export function compose(
   )
     throw Error("Неверный шаблон состава");
   const rules = m.edition?.rules ?? defaults;
+  const has = zones(m.field);
   const slots = m.field.cells
     .map((_, i) => i)
-    .filter((i) => zone(side, i, m.field) && openTile(m.field, rules, i));
+    .filter((i) => has(side, i) && openTile(m.field, rules, i));
   if (slots.length < raw.troops.length)
     throw Error("Недостаточно места в зоне");
   const army: Placement[] = raw.troops.map((id, i) => [

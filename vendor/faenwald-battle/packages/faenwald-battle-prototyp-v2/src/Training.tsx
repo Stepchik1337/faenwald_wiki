@@ -1,7 +1,7 @@
 import { Replay } from "./Replay";
 import { timeline } from "./state/timeline";
 import { field } from "./state/grid-state";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveTraining, restoreTraining } from "./state/battle-state";
 import { decodeBattle, MAX_BYTES } from "./state/battle-save";
 import { SCENARIOS } from "./state/scenario-state";
@@ -15,6 +15,12 @@ export function Training({ onRestore }: { onRestore: () => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("training")) {
+      dialog.current?.showModal();
+      run(() => preview(localStorage.getItem(slot)));
+    }
+  }, []);
   function run(fn: () => string) {
     setPending("");
     try {

@@ -8,6 +8,7 @@ import {
   type Field,
   standardBoard,
 } from "../../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/grid-state";
+import { capacities } from "../../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/muster";
 import { publishedRules } from "./battle-rules";
 import { defaults } from "@/domain/battle-rules";
 type Meta = {
@@ -85,6 +86,8 @@ async function prepare(
   const cells = new Map(
     [...standardBoard, ...(field.extra ?? [])].map((k, i) => [k, i]),
   );
+  if (publicItem && s.type === "muster" && capacities(field, rules).includes(0))
+    throw new RequestError(400, "Нужны проходимые зоны сбора для обеих сторон");
   const cost = { red: 0, blue: 0 };
   for (const u of s.units) {
     const t = rules.troops.find((v) => v.id === u.troop);

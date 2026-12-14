@@ -1,3 +1,4 @@
+import { Rosters } from "./Rosters";
 import { useEffect, useState } from "react";
 import { request, type Snapshot } from "./state/network";
 import { SCENARIOS } from "./state/scenario-state";
@@ -81,6 +82,16 @@ export function RecentRooms() {
           Обновить
         </button>
       </header>
+      <div>
+        <a target="_parent" href="/battle?mode=field">
+          Карты и сценарии
+        </a>{" "}
+        ·{" "}
+        <a target="_parent" href="/battle?mode=training">
+          Тренировка в браузере
+        </a>
+      </div>
+      <Rosters />
       <p>Поиск по загруженным партиям · {rooms.length}</p>
       {cursor && (
         <button
@@ -138,54 +149,71 @@ export function RecentRooms() {
                 : "")}
       </p>
       {found.map((r) => (
-        <a
-          target="_parent"
-          href={"/battle?room=" + r.room}
-          key={r.room}
-          className={styles.match}
-        >
-          <div>
-            <strong>
-              {scenario(r)}
-              {!r.gold && r.mapName ? " · " + r.mapName : ""}
-            </strong>
-            <span>
-              {r.side === "blue" ? "Синие" : "Красные"}
-              {r.opponent ? " · " + r.opponent : ""}
-            </span>
-            <small>
-              № {r.room.slice(0, 8)} ·{" "}
-              {new Date(r.updated).toLocaleString("ru-RU", {
-                dateStyle: "short",
-                timeStyle: "short",
-              })}
-            </small>
-          </div>
-          <div>
-            <b data-turn={r.turn}>
-              {r.finished
-                ? "Бой завершён"
-                : r.needsDeployment
-                  ? "Ваша расстановка"
-                  : r.turn
-                    ? r.interrupt
-                      ? "Ваш оппортун"
-                      : "Ваш ход"
-                    : titles[r.status]}
-            </b>
-            {r.round > 0 && <span>Раунд {r.round}</span>}
-            <small>
-              {r.status === "closed" || r.finished
-                ? "Посмотреть · Хроника и итоги"
-                : r.needsDeployment
-                  ? "К расстановке"
-                  : r.status === "active"
-                    ? "Продолжить"
-                    : "Открыть"}{" "}
-              →
-            </small>
-          </div>
-        </a>
+        <div key={r.room}>
+          <a
+            target="_parent"
+            href={"/battle?room=" + r.room}
+            key={r.room}
+            className={styles.match}
+          >
+            <div>
+              <strong>
+                {scenario(r)}
+                {!r.gold && r.mapName ? " · " + r.mapName : ""}
+              </strong>
+              <span>
+                {r.side === "blue" ? "Синие" : "Красные"}
+                {r.opponent ? " · " + r.opponent : ""}
+              </span>
+              <small>
+                № {r.room.slice(0, 8)} ·{" "}
+                {new Date(r.updated).toLocaleString("ru-RU", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
+              </small>
+            </div>
+            <div>
+              <b data-turn={r.turn}>
+                {r.finished
+                  ? "Бой завершён"
+                  : r.needsDeployment
+                    ? "Ваша расстановка"
+                    : r.turn
+                      ? r.interrupt
+                        ? "Ваш оппортун"
+                        : "Ваш ход"
+                      : titles[r.status]}
+              </b>
+              {r.round > 0 && <span>Раунд {r.round}</span>}
+              <small>
+                {r.status === "closed" || r.finished
+                  ? "Посмотреть · Хроника и итоги"
+                  : r.needsDeployment
+                    ? "К расстановке"
+                    : r.status === "active"
+                      ? "Продолжить"
+                      : "Открыть"}{" "}
+                →
+              </small>
+            </div>
+          </a>
+          {r.status === "waiting" && (
+            <button
+              onClick={async () => {
+                const link = location.origin + "/battle?room=" + r.room;
+                try {
+                  await navigator.clipboard.writeText(link);
+                  notify("Приглашение скопировано");
+                } catch {
+                  notify(link);
+                }
+              }}
+            >
+              Копировать приглашение
+            </button>
+          )}
+        </div>
       ))}
     </section>
   );
