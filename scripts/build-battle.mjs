@@ -24,7 +24,7 @@ for (const ext of ["js", "css", "mp3", "png"]) {
   if (
     !assets.length ||
     (["js", "css"].includes(ext) &&
-      !assets.every((name) => html.includes('"' + name + '"')))
+      !assets.every((name) => html.includes('"' + name + '"') || (ext==="js" && /^ai-worker\.[a-f0-9]+\.js$/.test(name))))
   )
     throw Error("Invalid battle assets: " + ext);
 }

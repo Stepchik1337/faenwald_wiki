@@ -1,3 +1,5 @@
+import { localArmy } from "./ai-muster";
+import type { Computer } from "./ai";
 import { fromCatalog } from "./muster";
 import { configure } from "./campaign";
 import { validField, standardBoard, type Field } from "./grid-state";
@@ -10,7 +12,8 @@ import {
 export const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_COMMANDS = 10000;
 export type BattleSave = {
-  version: 1 | 2 | 3;
+  version: 1 | 2 | 3 | 4;
+  computer?: Computer;
   field?: Field;
   state: BattleState;
   commands: BattleCommand[];
@@ -22,12 +25,17 @@ export function encodeBattle(
   state: BattleState,
   commands: BattleCommand[],
   field?: Field,
+  computer?: Computer,
 ) {
   const save: BattleSave = state.system
     ? { version: 3, state, commands }
     : field
       ? { version: 2, state, commands, field }
       : { version: 1, state, commands };
+  if (computer) {
+    save.version = 4;
+    save.computer = computer;
+  }
   const json = JSON.stringify(save);
   if (
     commands.length > MAX_COMMANDS ||
@@ -76,6 +84,24 @@ export function decodeBattle(
   } catch {
     throw Error("Не удалось прочитать JSON");
   }
+  const ai = data?.version === 4;
+  const computer: Computer | undefined = ai ? data.computer : undefined;
+  if (ai) {
+    check(
+      computer?.version === 1 &&
+        ["blue", "red"].includes(computer.side) &&
+        [0, 1, 2].includes(computer.level) &&
+        [0, 1, 2, 3, 4].includes(computer.style) &&
+        Number.isSafeInteger(computer.seed),
+    );
+    check(
+      computer.mode === "muster"
+        ? data.state?.scenarioId === "muster" && computer.roster
+        : computer.mode === "training" && !computer.roster,
+    );
+    delete data.computer;
+    data.version = data.state?.system ? 3 : 2;
+  }
   check(
     (data?.version === 1 || data?.version === 2 || data?.version === 3) &&
       Array.isArray(data.commands) &&
@@ -92,14 +118,21 @@ export function decodeBattle(
     : standardBoard;
   const custom = data.state.scenarioId === "catalog";
   if (custom) check(expanded || data.version === 3);
-  let state = custom
-    ? fromCatalog(
-        data.state.origin,
-        expanded ? data.field : data.state.system?.field,
-        expanded ? null : data.state.system?.edition,
+  let state = computer?.roster
+    ? localArmy(
+        computer.roster,
+        expanded ? data.field : data.state.system.field,
+        expanded ? null : data.state.system.edition,
         data.state.battleId,
       )
-    : initialBattle(data.state.scenarioId, data.state.battleId);
+    : custom
+      ? fromCatalog(
+          data.state.origin,
+          expanded ? data.field : data.state.system?.field,
+          expanded ? null : data.state.system?.edition,
+          data.state.battleId,
+        )
+      : initialBattle(data.state.scenarioId, data.state.battleId);
   if (data.version === 3) {
     const sys = data.state.system;
     check(
@@ -111,7 +144,8 @@ export function decodeBattle(
         Array.isArray(sys.leaders) &&
         validField(sys.field),
     );
-    if (!custom) configure(state, sys.edition, sys.field, sys.leaders);
+    if (!custom && !computer?.roster)
+      configure(state, sys.edition, sys.field, sys.leaders);
   }
   let index = 0;
   visit?.(state, 0, data.commands.length);
@@ -141,7 +175,8 @@ export function decodeBattle(
       matches(state, data.state),
   );
   return {
-    version: data.version,
+    version: ai ? 4 : data.version,
+    computer,
     state,
     commands: data.commands,
     field: state.system?.field ?? (expanded ? data.field : undefined),

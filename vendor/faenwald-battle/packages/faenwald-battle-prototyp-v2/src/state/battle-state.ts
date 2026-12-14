@@ -1,3 +1,23 @@
+import {current,type Computer} from './ai'
+import {timeline} from './timeline'
+export const computer=signal<Computer|undefined>(undefined)
+export const botTurn=computed(()=>!!computer.value&&current(view.value)?.side===computer.value.side&&!view.value.system?.result)
+export function playComputer(c:BattleCommand,source:BattleState){
+ if(network||game!==source||!botTurn.value||actor(game)!==c.actorId||game.revision!==c.revision||game.battleId!==c.battleId)return false
+ return dispatch(c.action,true)
+}
+export function startComputer(s:BattleState,map:Field,c:Computer){
+ if(network)return
+ field.value=structuredClone(map)
+ install(s,[],c)
+}
+export function rewind(restart:boolean){
+ if(network||computer.value?.mode!=='training')return
+ const t=timeline(saveTraining())
+ let i=restart?0:Math.max(0,commands.length-1)
+ while(i>0&&current(t.frame(i))?.side===computer.value.side)i--
+ install(t.frame(i),commands.slice(0,i),{...computer.value})
+}
 import {fromCatalog,type Pinned} from "./muster"
 import { horizon, marchOrders, type Route } from "./horizon";
 import { allowed, network, send, snapshot, type Snapshot } from "./network";
@@ -79,7 +99,7 @@ const localArmy = computed<BattleUnit[]>(() =>
   ),
 );
 
-function newBattleId() {
+export function newBattleId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) =>
     x.toString(16).padStart(8, "0"),
   ).join("");
@@ -740,7 +760,7 @@ const localTurn = computed(() => activeUnit.value.side === LOCAL_SIDE);
 // Оппортун. The window belongs to the unit holding the swing, and every order
 // waits until the swing is answered.
 const takingOrders = computed(
-  () => !marching.value && !view.value.system?.result && !opportunityOpen.value,
+  () => !botTurn.value && !marching.value && !view.value.system?.result && !opportunityOpen.value,
 );
 
 // Arms the active unit for a move, or calls the move off if it is already
@@ -937,7 +957,8 @@ export function issue(action: Action) {
   stopMarch();
   void dispatch(action);
 }
-function dispatch(action: Action) {
+function dispatch(action: Action,bot=false) {
+ if(computer.value&&(current(game)?.side===computer.value.side)!==bot)return;
   if (
     strike.value &&
     opportunityOpen.value &&
@@ -984,7 +1005,7 @@ function project(next: BattleState, command: BattleCommand) {
     action.type === "attack" || action.type === "volley"
       ? action.targetId
       : before.opportunities[0].victimId;
-  const target = targetsForUnit(before, actorId).find(
+  const target = (action.type==="volley"&&before.system?targets({...before,system:before.system},actorId,true):targetsForUnit(before, actorId)).find(
     (t) => t.unitId === targetId,
   )!;
   const attacker = before.units.find((u) => u.id === actorId)!;
@@ -1033,7 +1054,7 @@ function project(next: BattleState, command: BattleCommand) {
   }, overMs);
 }
 
-function install(state: BattleState, history: BattleCommand[]) {
+function install(state: BattleState, history: BattleCommand[],ai?:Computer) {
   stopMarch();
   batch(() => {
     window.clearTimeout(impactTimer);
@@ -1044,7 +1065,7 @@ function install(state: BattleState, history: BattleCommand[]) {
     cancelActions();
     hoverCell(null);
     showCanopyCone.value = false;
-    game = state;
+    computer.value=ai; game = state;
     commands = history;
     selectedScenarioId.value = state.scenarioId;
     view.value = state;
@@ -1060,16 +1081,16 @@ export function saveTraining() {
   return encodeBattle(
     game,
     commands,
-    game.origin || field.value.extra?.length
+    computer.value || game.origin || field.value.extra?.length
       ? { ...field.value, name: field.value.name.trim() || "Поле" }
-      : undefined,
+      : undefined,computer.value,
   );
 }
 export function restoreTraining(json: string) {
-  const { state, commands: history, field: restored } = decodeBattle(json);
+  const { state, commands: history, computer: ai,field: restored } = decodeBattle(json);
   if (restored || field.value.extra?.length)
     field.value = restored ?? { name: "Исходное поле", cells: standard };
-  install(state, history);
+  install(state, history,ai);
 }
 // Arms the active unit for an attack, or calls the attack off if it is already
 // armed. Gated the way a move is — the enemy's units are watched, not played,
@@ -1211,7 +1232,7 @@ export function launchCatalog(pin:Pinned,map:Field,edition:Edition|null){
  install(state,[])
 }
 export function changeField(next: Field) {
- if(game.origin){
+ if(game.origin||computer.value){
  if(!confirm("Выйти из сценария и начать обычную тренировку на изменённой карте?"))return false
  const base=initialBattle("line-clash",newBattleId())
  if(game.system)configure(base,game.system.edition,next)

@@ -39,6 +39,7 @@ export function Training({ onRestore }: { onRestore: () => void }) {
     setPending(json);
     return (
       (state.origin?.name ??
+        (state.scenarioId === "muster" ? "Сбор войска" : undefined) ??
         SCENARIOS.find((s) => s.id === state.scenarioId)!.name) +
       " · раунд " +
       state.round +

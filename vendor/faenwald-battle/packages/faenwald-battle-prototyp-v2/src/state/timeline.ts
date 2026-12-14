@@ -178,7 +178,14 @@ export function timeline(json: string | Recording, fallback?: Field) {
     final = save.state;
   const report = {
     ...outcome(final, recording?.closed ?? false),
-    players: recording?.players,
+    players:
+      recording?.players ??
+      ("computer" in save && save.computer
+        ? {
+            blue: save.computer.side === "blue" ? "Компьютер" : "Игрок",
+            red: save.computer.side === "red" ? "Компьютер" : "Игрок",
+          }
+        : undefined),
     catalog: recording?.catalog,
     armies: (["blue", "red"] as const).map((side) => {
       const army = first.units.filter((u) => u.side === side);

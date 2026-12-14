@@ -1,3 +1,4 @@
+import {botTurn} from "../../state/battle-state"
 import {allowed,network,connected} from "../../state/network";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
@@ -164,7 +165,7 @@ function ActiveBattlePage() {
     if (network && !online) stopMarch();
   }, [online]);
   const commandable =
-    allowed.value && !marching.value && !view.value.system?.result && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
+    !botTurn.value && allowed.value && !marching.value && !view.value.system?.result && selected !== null && !opportunityOpen.value && selected.id === activeUnit.value.id;
 
   // Accelerate is the one order that is asked about before it is carried out: it
   // spends morale, and morale does not come back the way an armed move does. The
@@ -475,7 +476,7 @@ function CompactOrders({
         </button>
       )}
       <div>
-        {!allowed.value ? null : victim ? (
+        {botTurn.value || !allowed.value ? null : victim ? (
           <>
             <button onClick={() => strikeUnit(victim)}>Оппортун</button>
             <button onClick={endTurn}>Пропустить</button>
@@ -797,7 +798,7 @@ function TurnButton() {
     .join(" ");
 
   return (
-    <button disabled={!allowed.value} className={className} onClick={handOn} style={FILL_TIMING} type="button">
+    <button disabled={!allowed.value||botTurn.value} className={className} onClick={handOn} style={FILL_TIMING} type="button">
       {/* Under the label, which is why the label is positioned too: the bar is
           positioned and would otherwise be painted over the words it runs
           behind. */}

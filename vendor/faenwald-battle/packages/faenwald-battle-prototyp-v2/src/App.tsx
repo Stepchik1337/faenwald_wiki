@@ -1,3 +1,5 @@
+import { ComputerSetup, ComputerTurn } from "./Computer";
+import { computer } from "./state/battle-state";
 import { ConstitutionLog } from "./ConstitutionLog";
 import { fresh, view } from "./state/battle-state";
 import { useEffect } from "react";
@@ -55,6 +57,9 @@ function App() {
           <a className={styles.tab} href="#/guide">
             Руководство
           </a>
+          <a className={styles.tab} href="#/computer">
+            Против ИИ
+          </a>
           {PAGES.map((entry) => (
             <a
               className={
@@ -77,8 +82,13 @@ function App() {
         </nav>
       </header>
 
+      {page.id === "active-battle" && computer.value && (
+        <ComputerTurn key={view.value.battleId} config={computer.value} />
+      )}
       <main className={styles.main}>
-        {route.value === "guide" || !route.value ? (
+        {route.value === "computer" ? (
+          <ComputerSetup />
+        ) : route.value === "guide" || !route.value ? (
           <Guide />
         ) : (
           <Current key={epoch} />

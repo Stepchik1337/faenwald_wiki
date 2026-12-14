@@ -1,0 +1,114 @@
+.setup {
+  display: grid;
+  grid-template-columns: minmax(280px, 365px) minmax(0, 570px);
+  gap: clamp(12px, 4vw, 70px);
+  justify-content: center;
+  align-items: start;
+  padding: clamp(10px, 3vw, 42px);
+  overflow: auto;
+  background: radial-gradient(ellipse at 75% 40%, #312f27, #151619 70%);
+  height: 100%;
+  color: #e3ddcf;
+}
+.setup > div {
+  display: grid;
+  gap: 12px;
+  background: #201f20;
+  border: 1px solid #554736;
+  border-radius: 6px;
+  padding: 20px;
+}
+.setup h2,
+.setup figcaption {
+  font:
+    24px Georgia,
+    serif;
+  color: #e0bf8a;
+  margin: 0;
+}
+.setup label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #cab796;
+}
+.setup figure {
+  margin: 0;
+  text-align: center;
+}
+.setup figcaption {
+  font-size: 18px;
+}
+.setup p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #c5beb0;
+  margin: 0;
+}
+.setup :is(select, button),
+.strip :is(button, select),
+.draft > div:first-child button {
+  cursor: pointer;
+  background: #171719;
+  color: #e3ddcf;
+  border: 1px solid #60513f;
+  border-radius: 4px;
+  padding: 8px;
+  min-height: 38px;
+  min-width: 0;
+}
+.setup button {
+  background: #742c36;
+  border-color: #97674c;
+  font-weight: bold;
+}
+.setup button:hover,
+.strip button:hover,
+.strip button[aria-pressed="true"] {
+  border-color: #e4ba80;
+}
+.strip,
+.draft > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #e6c997;
+}
+.strip {
+  max-height: 28dvh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.strip span {
+  margin-right: auto;
+}
+.strip details {
+  width: 100%;
+}
+.strip p {
+  margin: 3px;
+}
+.draft {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  gap: 6px;
+}
+@media (max-width: 680px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup > div {
+    padding: 12px;
+    gap: 7px;
+  }
+  .strip :is(button, select) {
+    padding: 4px;
+    min-height: 32px;
+  }
+  .strip {
+    font-size: 12px;
+  }
+}

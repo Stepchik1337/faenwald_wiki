@@ -1,0 +1,42 @@
+import { test, expect } from "@playwright/test";
+test("Компьютер · передача хода, пауза, сохранение, хроника и набор", async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/battle");
+  const game = page.frameLocator('iframe[title="Тактические сражения"]');
+  const button = (name: string | RegExp) => game.getByRole("button", { name });
+  await game.getByText("Против ИИ", { exact: true }).click();
+  await expect(game.getByLabel("Сложность")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("setup.png") });
+  await button("Начать тренировку").click();
+  await game.getByLabel("Скорость ИИ").selectOption("30");
+  await button("Пауза ИИ").click();
+  await button(/^Завершить ход/).click();
+  await expect(game.getByText(/ИИ на паузе/)).toBeVisible();
+  await button("Продолжить").click();
+  await expect(game.getByText(/Ваш ход ·/)).toBeVisible({ timeout: 20000 });
+  await button("Подсказки").click();
+  await expect(game.getByText(/Совет ·/)).toBeVisible();
+  await button("Сохранения").click();
+  await game.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await button("Закрыть").click();
+  await page.reload();
+  await game.getByText("Сражение", { exact: true }).click();
+  await button("Сохранения").click();
+  await button("Загрузить").click();
+  await button("Восстановить").click();
+  await button("Итоги и хроника").click();
+  await expect(game.getByLabel("Шаг хроники")).toBeVisible();
+  await expect(game.getByText(/Красные · Компьютер/).first()).toBeVisible();
+  await page.goto("/battle-runtime/index.html#/computer");
+  await page.getByLabel("Режим").selectOption("muster");
+  await page.getByRole("button", { name: "Собрать войско" }).click();
+  await page.getByRole("button", { name: "Нанять на свободный гекс" }).click();
+  await page.screenshot({ path: info.outputPath("army.png") });
+  await page.getByRole("button", { name: "Готов к бою" }).click();
+  await expect(page.getByLabel("Скорость ИИ")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Подсказки" })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
