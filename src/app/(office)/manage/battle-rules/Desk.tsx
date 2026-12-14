@@ -68,9 +68,25 @@ function diff(a: unknown, b: unknown, path = ""): string[] {
   }
   return [path + " · " + JSON.stringify(a) + " → " + JSON.stringify(b)];
 }
-export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
+export function Desk({
+  data: loaded,
+}: {
+  data: Awaited<ReturnType<typeof ruleDesk>>;
+}) {
   const router = useRouter();
-  const [r, set] = useState(data.draft),
+  const [data, updateDesk] = useState(loaded);
+  const [conflict, compare] = useState(false);
+  const [initial] = useState(() => {
+    const rules = structuredClone(data.draft);
+    if (rules.params.ratio < 0) rules.params.ratio = 60;
+    rules.inclusive ??= true;
+    return rules;
+  });
+  const [past, back] = useState<BattleRuleset[]>([]);
+  const [future, forward] = useState<BattleRuleset[]>([]);
+  const [attack, simulate] = useState(10);
+  const [health, testHealth] = useState(50);
+  const [r, replace] = useState(initial),
     [tab, show] = useState(0),
     [q, query] = useState(""),
     [reason, explain] = useState(""),
@@ -78,11 +94,26 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     [busy, lock] = useState(false),
     [filter, group] = useState(""),
     [base, choose] = useState("ЛКо");
-  const source = data.current?.rules ?? defaults;
+  const source = conflict ? data.draft : (data.current?.rules ?? defaults);
   const changes = diff(source, r);
   const issues = publicationIssues(r);
   const valid = validRules(r),
-    dirty = JSON.stringify(data.draft) !== JSON.stringify(r);
+    dirty = JSON.stringify(initial) !== JSON.stringify(r);
+  function set(next: BattleRuleset) {
+    back([...past.slice(-39), r]);
+    forward([]);
+    replace(next);
+  }
+  const weakened =
+    health < r.params.threshold ||
+    (health === r.params.threshold && r.inclusive);
+  const summary =
+    "Мораль " +
+    r.params.ratio +
+    "% · ослабление " +
+    (r.inclusive ? "≤ " : "< ") +
+    r.params.threshold +
+    "%";
   const match = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
   function edit(f: (copy: BattleRuleset) => void) {
     const copy = structuredClone(r);
@@ -91,14 +122,15 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     notify("");
   }
   async function save(publish = false) {
-    if (!reason.trim() || !valid || busy) {
-      notify("Проверьте значения и укажите причину");
+    if (!valid || busy || (publish && issues.length)) {
+      notify("Проверьте значения в редакции");
       return;
     }
     if (
       publish &&
       !confirm(
-        "Опубликовать экспериментальные правила для новых сражений? Геометрия прямой наводки, прорыв и снабжение ещё требуют согласования. Открытые комнаты сохранят свою редакцию.",
+        summary +
+          "\nПрименить редакцию ко всем текущим и новым боям? При наборе армий готовность сбросится. Недоступные отряды будут сняты с расстановки.",
       )
     )
       return;
@@ -110,15 +142,37 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
         body: JSON.stringify({
           revision: data.revision,
           rules: r,
-          reason,
+          reason:
+            reason.trim() ||
+            (publish ? "Публикация · " : "Черновик · ") + summary,
           publish,
         }),
       });
       const result = await res.json();
+      if (res.status === 409) {
+        const latest = await fetch("/api/battle-rules?version=latest", {
+          cache: "no-store",
+        });
+        if (latest.ok) {
+          const snapshot = await latest.json();
+          if (snapshot.revision > data.revision) {
+            updateDesk(snapshot);
+            compare(true);
+            throw Error(
+              "Сохранена другая редакция. Ваши правки остались в форме.",
+            );
+          }
+        }
+      }
       if (!res.ok) throw Error(result.error);
+      notify(
+        (publish ? "Опубликована редакция № " : "Сохранён черновик № ") +
+          result.id,
+      );
+      window.scrollTo(0, 0);
       router.refresh();
     } catch (e) {
-      notify(String(e));
+      notify(e instanceof Error ? e.message : String(e));
       lock(false);
     }
   }
@@ -146,7 +200,13 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
         aria-label={label}
         data-changed={old !== undefined && n !== old}
         value={
-          Number.isFinite(n) && !(n === -1 && label.includes("решен")) ? n : ""
+          Number.isFinite(n) &&
+          !(
+            n === -1 &&
+            (label.includes("решен") || label.startsWith("База морали"))
+          )
+            ? n
+            : ""
         }
         placeholder="Решение"
         onChange={(e) => update(e.target.valueAsNumber)}
@@ -158,6 +218,14 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
   );
   return (
     <section className="game-office constitution">
+      {data.history[0] && (
+        <div className="br-receipt">
+          {data.history[0].published
+            ? "Опубликована редакция"
+            : "Сохранён черновик"}{" "}
+          №{data.revision} · {data.history[0].reason}
+        </div>
+      )}
       <header>
         <span>Игровые механики · Ординарий</span>
         <h1>Боевая конституция</h1>
@@ -202,8 +270,8 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
               ))}
             </div>
             <p>
-              Черновик видит только Ординарий. Публикация изменит правила новых
-              боёв. В открытых комнатах останется прежняя редакция.
+              Редакция применяется ко всем масштабам сражений, включая открытые
+              комнаты и тренировки. Завершённые бои сохраняют результат.
             </p>
             <p>
               Экспериментальная редакция. Прорыв, снабжение и стратегические
@@ -214,12 +282,18 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
         )}
         {(tab === 0 || tab === 1) && (
           <>
-            <h2>Для публикации</h2>
+            <h2>Мораль и ослабление</h2>
+            {(data.draft.params.ratio < 0 || data.draft.inclusive === null) && (
+              <p>
+                Для пустых полей предложены стартовые значения. Проверьте их
+                перед публикацией.
+              </p>
+            )}
             <div className="br-grid">
               <label>
                 База морали от атаки · %
                 {number(
-                  labels.ratio,
+                  "База морали от атаки · %",
                   r.params.ratio,
                   (v) =>
                     edit((x) => (x.params.ratio = Number.isNaN(v) ? -1 : v)),
@@ -229,6 +303,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
               <label>
                 Ослабление
                 <select
+                  aria-label="Ослабление"
                   value={String(r.inclusive)}
                   onChange={(e) =>
                     edit(
@@ -240,22 +315,68 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
                     )
                   }
                 >
-                  <option value="null">Не определено</option>
+                  {r.inclusive === null && (
+                    <option value="null">Выберите условие</option>
+                  )}
                   <option value="true">На пороге и ниже</option>
                   <option value="false">Строго ниже</option>
                 </select>
               </label>
+              <label>
+                Порог здоровья · %
+                {number(
+                  "Порог здоровья",
+                  r.params.threshold,
+                  (v) => edit((x) => (x.params.threshold = v)),
+                  source.params.threshold,
+                )}
+              </label>
             </div>
-            <p>
-              Например, при 60% и атаке 10 базовый урон по морали равен 6 до
-              поправок. При выборе «На пороге и ниже» ослабление действует уже
-              при {r.params.threshold}% здоровья. При выборе «Строго ниже» на
-              самом пороге штрафа нет.
-            </p>
-            <p>
-              Укажите причину внизу страницы и нажмите «Опубликовать». Сохранять
-              черновик перед этим необязательно.
-            </p>
+            <div className="br-sim">
+              <div>
+                <strong>Проверка на примере</strong>
+                <p>Двигайте ползунки. Значения примера не сохраняются.</p>
+              </div>
+              <label>
+                Атака · {attack}
+                <input
+                  type="range"
+                  min="1"
+                  max="100"
+                  value={attack}
+                  onChange={(e) => simulate(+e.target.value)}
+                />
+              </label>
+              <label>
+                Здоровье · {health}%
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={health}
+                  onChange={(e) => testHealth(+e.target.value)}
+                />
+              </label>
+              <output aria-live="polite">
+                {r.params.ratio >= 0
+                  ? ((attack * r.params.ratio) / 100).toLocaleString("ru-RU")
+                  : "—"}{" "}
+                урона по морали до поправок
+                <br />
+                {weakened ? "Отряд ослаблен" : "Без ослабления"}
+              </output>
+            </div>
+            {tab === 0 && (
+              <div className="br-shortcuts">
+                <button onClick={() => show(2)}>Настроить отряды →</button>
+                <button onClick={() => show(6)}>
+                  Проверить бой в лаборатории →
+                </button>
+                <button onClick={() => show(5)}>
+                  Вернуть прошлую редакцию →
+                </button>
+              </div>
+            )}
           </>
         )}
         {[1, 2, 3, 4].includes(tab) && (
@@ -289,7 +410,9 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             </button>
             <div className="br-grid">
               {keys(labels)
-                .filter((k) => k !== "ratio" && match(labels[k]))
+                .filter(
+                  (k) => k !== "ratio" && k !== "threshold" && match(labels[k]),
+                )
                 .map((k) => (
                   <label key={k}>
                     {labels[k]}
@@ -688,11 +811,33 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             ))}
           </>
         )}
-        <details>
+        {conflict && (
+          <div role="alert">
+            <h2>Появилась редакция № {data.revision}</h2>
+            <p>
+              Проверьте отличия ниже. Повторное сохранение создаст новую
+              редакцию со всеми значениями из формы.
+            </p>
+            <button
+              onClick={() => {
+                set(data.draft);
+                compare(false);
+                notify("");
+              }}
+            >
+              Загрузить последнюю редакцию
+            </button>
+          </div>
+        )}
+        <details key={String(conflict)} open={conflict || undefined}>
           <summary>
             Изменения относительно{" "}
-            {data.current ? "№ " + data.current.id : "исходного ТЗ"} ·{" "}
-            {changes.length}
+            {conflict
+              ? "№ " + data.revision
+              : data.current
+                ? "№ " + data.current.id
+                : "исходного ТЗ"}{" "}
+            · {changes.length}
           </summary>
           {changes.map((c, i) => (
             <p key={i}>{c}</p>
@@ -716,13 +861,44 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
                 К обязательным полям
               </button>
             )}
-          {!reason.trim() && (
-            <p>Для сохранения и публикации укажите причину изменения.</p>
-          )}
         </div>
         <footer>
+          <div className="br-state">
+            <strong>
+              {busy
+                ? "Сохраняем…"
+                : !valid
+                  ? "Проверьте поля"
+                  : issues.length
+                    ? "Публикация недоступна"
+                    : "Готово к публикации"}
+            </strong>
+            <span>Изменений · {changes.length}</span>
+            <button
+              disabled={!past.length}
+              onClick={() => {
+                forward([r, ...future]);
+                replace(past[past.length - 1]);
+                back(past.slice(0, -1));
+                notify("");
+              }}
+            >
+              ↶ Назад
+            </button>
+            <button
+              disabled={!future.length}
+              onClick={() => {
+                back([...past, r]);
+                replace(future[0]);
+                forward(future.slice(1));
+                notify("");
+              }}
+            >
+              ↷ Повторить
+            </button>
+          </div>
           <input
-            placeholder="Причина изменения"
+            placeholder="Комментарий к редакции (необязательно)"
             aria-label="Причина изменения"
             value={reason}
             maxLength={300}
@@ -734,18 +910,18 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
           <button
             disabled={!dirty}
             onClick={() => {
-              set(data.draft);
+              set(initial);
               notify("");
               explain("");
             }}
           >
-            Отменить
+            Сбросить
           </button>
           <button disabled={!valid} onClick={() => save()}>
             Сохранить черновик
           </button>
           <button
-            disabled={!valid || issues.length > 0 || !reason.trim()}
+            disabled={!valid || issues.length > 0}
             onClick={() => save(true)}
           >
             Опубликовать

@@ -148,3 +148,77 @@
 .game-office.constitution .br-scroll input[type="number"] {
   width: 90px;
 }
+.constitution .br-sim {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 18px;
+  align-items: center;
+  background: #141a1b;
+  border: 1px solid #3a504b;
+  padding: 18px;
+  margin: 16px 0;
+  border-radius: 10px;
+}
+.constitution .br-sim p {
+  font-size: 14px;
+  color: #b5c3c0;
+  margin: 6px 0;
+}
+.constitution .br-sim input {
+  width: 100%;
+  display: block;
+  accent-color: #deb575;
+  padding: 0;
+  margin: 12px 0;
+}
+.constitution .br-sim output,
+.constitution .br-state strong {
+  color: #a7e0c3;
+}
+.constitution .br-state,
+.constitution .br-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-basis: 100%;
+}
+.constitution .br-state span {
+  margin-right: auto;
+}
+.constitution .br-receipt {
+  color: #c6e1d7;
+  border-left: 3px solid #75b596;
+  padding: 8px 12px;
+  background: #1a2726;
+  overflow-wrap: anywhere;
+}
+.game-office.constitution footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  box-shadow: 0 -8px 22px #0004;
+  align-items: center;
+  border-radius: 10px;
+  border-color: #554933;
+}
+.game-office.constitution footer > button:last-of-type {
+  background: #d9b677;
+  color: #20190f;
+  font-weight: 700;
+}
+.game-office.constitution button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.game-office.constitution button:focus-visible {
+  outline: 2px solid #f4cb85;
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .game-office.constitution footer {
+    position: static;
+  }
+  .constitution .br-state strong {
+    width: 100%;
+  }
+}

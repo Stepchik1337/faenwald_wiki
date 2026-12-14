@@ -195,3 +195,25 @@ export function musterBattle(m: Muster, battleId: string) {
   if (m.edition) configure(s, m.edition, m.field, [], types);
   return s;
 }
+
+export function updateMuster(m: Muster, edition: Edition) {
+  const previous = m.edition?.rules ?? defaults;
+  m.edition = edition;
+  for (const side of ["red", "blue"] as const) {
+    const team = m.teams[side];
+    const army: Placement[] = [];
+    for (const [index, cell, facing] of team.army) {
+      const type = edition.rules.troops.findIndex(
+        (t) => t.id === previous.troops[index]?.id,
+      );
+      const entry: Placement = [type, cell, facing];
+      try {
+        price(m, side, [...army, entry]);
+        army.push(entry);
+      } catch {
+        // Invalid placements are refunded before either side confirms the new prices.
+      }
+    }
+    m.teams[side] = { army, ready: false, revision: team.revision + 1 };
+  }
+}

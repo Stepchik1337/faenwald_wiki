@@ -6,9 +6,12 @@ export async function GET(req: Request) {
   try {
     const version = new URL(req.url).searchParams.get("version");
     const result =
-      version === null
-        ? await publishedRules()
-        : (await ruleDesk((await requireAccount()).id, Number(version))).draft;
+      version === "latest"
+        ? await ruleDesk((await requireAccount()).id)
+        : version === null
+          ? await publishedRules()
+          : (await ruleDesk((await requireAccount()).id, Number(version)))
+              .draft;
     return Response.json(result, {
       headers: { "Cache-Control": "private, no-store" },
     });

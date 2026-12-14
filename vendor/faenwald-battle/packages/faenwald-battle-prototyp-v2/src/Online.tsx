@@ -1,6 +1,6 @@
 import { Muster, choices, roomTitle } from "./Muster";
 import { budgets, encodeField, zone, openTile } from "./state/muster";
-import { defaults } from "./state/constitution";
+import { defaults, type Edition } from "./state/constitution";
 import { field } from "./state/grid-state";
 import { ConstitutionLog } from "./ConstitutionLog";
 import { useEffect, useState, useRef } from "react";
@@ -32,9 +32,33 @@ export function Online() {
   );
   const [side, setSide] = useState<"blue" | "red">("blue");
   const [gold, budget] = useState(300000);
-  const [maps] = useState(choices);
-  const [map, pick] = useState(0);
   const [joined, setJoined] = useState(false);
+  const [maps] = useState(choices);
+  const [published, setPublished] = useState<Edition | null>(null);
+  useEffect(() => {
+    if (network !== "new" || joined) return;
+    let stopped = false;
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch("/api/battle-rules", {
+          cache: "no-store",
+        });
+        if (!response.ok) throw Error();
+        const value: Edition | null = await response.json();
+        if (!stopped) setPublished(value);
+      } catch {
+        if (!stopped) message.value = "Не удалось обновить правила комнаты";
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 15000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [joined]);
+  const [map, pick] = useState(0);
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const r = snapshot.value;
@@ -85,7 +109,8 @@ export function Online() {
   const slots = (["blue", "red"] as const).map(
     (s) =>
       maps[map].cells.filter(
-        (_, i) => zone(s, i) && openTile(maps[map], defaults, i),
+        (_, i) =>
+          zone(s, i) && openTile(maps[map], published?.rules ?? defaults, i),
       ).length,
   );
   if (!r)
@@ -138,14 +163,10 @@ export function Online() {
                         ))}
                       </select>
                       <p>
-                        Пример за этот бюджет ·{" "}
-                        {budgets.find((b) => b.gold === gold)?.example}. Мест по
-                        базовым правилам (синие / красные) · {slots.join(" / ")}
-                        . До начала боя состав скрыт.
-                        {Math.min(...slots) <
-                          (budgets.find((b) => b.gold === gold)?.count ?? 0) &&
-                          " На этом поле пример может не поместиться."}{" "}
-                        Можно выбрать свои сохранённые поля 13×15.
+                        {published ? "Устав № " + published.id : "Прототип"} ·
+                        Свободных мест (синие / красные) · {slots.join(" / ")}.
+                        До начала боя состав скрыт. Можно выбрать свои
+                        сохранённые поля 13×15.
                       </p>
                     </>
                   ) : (
@@ -287,7 +308,11 @@ export function Online() {
         </form>
       </dialog>
       <main className={styles.main}>
-        {r.draft ? <Muster room={r} /> : <ActiveBattlePage />}
+        {r.draft ? (
+          <Muster key={r.draft.edition?.id} room={r} />
+        ) : (
+          <ActiveBattlePage />
+        )}
       </main>
     </div>
   );

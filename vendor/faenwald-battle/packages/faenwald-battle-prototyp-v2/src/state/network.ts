@@ -91,7 +91,10 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
     if (data.mode && !prev) field.value = data.mode.field;
     if (
       !data.draft &&
-      (!prev || prev.draft || prev.state.revision !== data.state.revision)
+      (!prev ||
+        prev.draft ||
+        prev.state.revision !== data.state.revision ||
+        prev.state.system?.edition.id !== data.state.system?.edition.id)
     )
       apply(data);
     snapshot.value = data;
@@ -190,7 +193,9 @@ export function connect(room: string, apply: (s: Snapshot) => void) {
   document.addEventListener("visibilitychange", resume);
   window.addEventListener("offline", offline);
   open();
+  const poll = window.setInterval(resume, 15000);
   return () => {
+    clearInterval(poll);
     stopped = true;
     clearTimeout(timer);
     socket?.close();

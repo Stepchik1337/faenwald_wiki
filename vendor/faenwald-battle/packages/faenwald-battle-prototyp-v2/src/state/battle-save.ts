@@ -1,4 +1,5 @@
-import { configure } from "./campaign";
+import type { Edition } from "./constitution";
+import { configure, adoptEdition } from "./campaign";
 import { validField, standardBoard, type Field } from "./grid-state";
 import {
   applyCommand,
@@ -8,7 +9,9 @@ import {
 } from "./battle-engine";
 export const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_COMMANDS = 10000;
+export type Switch = { at: number; previous: Edition | null };
 export type BattleSave = {
+  switches?: Switch[];
   version: 1 | 2 | 3;
   field?: Field;
   state: BattleState;
@@ -21,12 +24,14 @@ export function encodeBattle(
   state: BattleState,
   commands: BattleCommand[],
   field?: Field,
+  switches: Switch[] = [],
 ) {
   const save: BattleSave = state.system
     ? { version: 3, state, commands }
     : field
       ? { version: 2, state, commands, field }
       : { version: 1, state, commands };
+  if (switches.length) save.switches = switches;
   const json = JSON.stringify(save);
   if (
     commands.length > MAX_COMMANDS ||
@@ -75,11 +80,29 @@ export function decodeBattle(json: string): BattleSave {
     typeof data.state?.scenarioId === "string" &&
       typeof data.state.battleId === "string",
   );
+  const switches: Switch[] = data.switches ?? [];
+  check(
+    Array.isArray(switches) &&
+      switches.length <= 256 &&
+      switches.every(
+        (v, i) =>
+          data.version === 3 &&
+          Number.isInteger(v?.at) &&
+          v.at >= 0 &&
+          v.at <= data.commands.length &&
+          (!i || v.at >= switches[i - 1].at) &&
+          (v.previous === null ? i === 0 : v.previous?.rules),
+      ),
+  );
   const expanded = data.version === 2;
   if (expanded) check(validField(data.field));
-  const cells = expanded
-    ? new Set<string>([...standardBoard, ...(data.field.extra ?? [])])
-    : standardBoard;
+  const cells =
+    expanded || switches.length
+      ? new Set<string>([
+          ...standardBoard,
+          ...((expanded ? data.field : data.state.system.field).extra ?? []),
+        ])
+      : standardBoard;
   let state = initialBattle(data.state.scenarioId, data.state.battleId);
   if (data.version === 3) {
     const sys = data.state.system;
@@ -92,9 +115,22 @@ export function decodeBattle(json: string): BattleSave {
         Array.isArray(sys.leaders) &&
         validField(sys.field),
     );
-    configure(state, sys.edition, sys.field, sys.leaders);
+    const first = switches.length ? switches[0].previous : sys.edition;
+    if (first) configure(state, first, sys.field, sys.leaders);
   }
-  for (const cmd of data.commands) {
+  let cursor = 0;
+  for (let i = 0; i <= data.commands.length; i++) {
+    while (switches[cursor]?.at === i) {
+      cursor++;
+      const edition =
+        cursor === switches.length
+          ? data.state.system.edition
+          : switches[cursor].previous;
+      check(edition);
+      state = adoptEdition(state, edition, data.state.system.field);
+    }
+    if (i === data.commands.length) break;
+    const cmd = data.commands[i];
     const a = cmd?.action;
     check(a && typeof a.type === "string" && Object.hasOwn(a, "type"));
     const extra =
@@ -115,11 +151,12 @@ export function decodeBattle(json: string): BattleSave {
     state = next;
   }
   check(
-    Object.keys(data).length === (expanded ? 4 : 3) &&
+    Object.keys(data).length === (expanded || switches.length ? 4 : 3) &&
       matches(state, data.state),
   );
   return {
     version: data.version,
+    ...(switches.length ? { switches } : {}),
     state,
     commands: data.commands,
     field: state.system?.field ?? (expanded ? data.field : undefined),

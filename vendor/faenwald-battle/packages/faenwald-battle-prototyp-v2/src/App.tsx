@@ -1,5 +1,5 @@
 import { ConstitutionLog } from "./ConstitutionLog";
-import { fresh, view } from "./state/battle-state";
+import { fresh, view, syncTraining } from "./state/battle-state";
 import { useEffect } from "react";
 import { network } from "./state/network";
 import { Online } from "./Online";
@@ -39,6 +39,21 @@ function App() {
       .then(() => start("ok"))
       .catch((e) => start(String(e)));
   }, []);
+  useEffect(() => {
+    if (
+      network ||
+      ready !== "ok" ||
+      new URLSearchParams(location.search).has("draft")
+    )
+      return;
+    const sync = () => void syncTraining().catch(console.warn);
+    const timer = window.setInterval(sync, 15000);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [ready]);
   if (!network && ready !== "ok") return <p>{ready || "Загрузка устава…"}</p>;
   if (network) return <Online />;
   const page = pageFor(route.value);

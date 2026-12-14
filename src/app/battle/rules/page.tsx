@@ -29,6 +29,11 @@ export default async function Page() {
             {r.priority.map((g) => groups[g]).join(" → ")}. Первыми при
             равенстве ходят {r.blueFirst ? "синие" : "красные"}.
           </p>
+          <p>
+            Действует во всех активных и новых боях. Ослабление{" "}
+            {r.inclusive ? "на пороге и ниже" : "строго ниже порога"} ·{" "}
+            {r.params.threshold}% здоровья.
+          </p>
           <h2>Отряды · 100 человек</h2>
           {r.troops.map((t) => (
             <details key={t.id}>

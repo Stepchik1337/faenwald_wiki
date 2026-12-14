@@ -15,7 +15,7 @@ import {
   type Opportunity,
   type OpportunityTrigger,
 } from "./battle-engine";
-import { encodeBattle, decodeBattle } from "./battle-save";
+import { encodeBattle, decodeBattle, type Switch } from "./battle-save";
 import { batch, computed, signal } from "@preact/signals-react";
 import { cellKey } from "../hex/hex-layout";
 import {
@@ -83,9 +83,40 @@ function newBattleId() {
     x.toString(16).padStart(8, "0"),
   ).join("");
 }
-import { configure, canBoost, rotationCost, impact, targets } from "./campaign";
+import {
+  adoptEdition,
+  configure,
+  canBoost,
+  rotationCost,
+  impact,
+  targets,
+} from "./campaign";
 import type { Edition } from "./constitution";
 let latest: Edition | null = null;
+let switches: Switch[] = [];
+function refreshTraining() {
+  if (
+    !latest ||
+    game.system?.result ||
+    (latest.id === game.system?.edition.id &&
+      latest.hash === game.system.edition.hash)
+  )
+    return;
+  const next = adoptEdition(game, latest, field.value);
+  install(next, commands, [
+    ...switches,
+    { at: commands.length, previous: game.system?.edition ?? null },
+  ]);
+}
+export async function syncTraining() {
+  if (network || document.hidden || latest?.id === 0) return;
+  const response = await fetch("/api/battle-rules", { cache: "no-store" });
+  if (!response.ok) throw Error("Не удалось обновить устав");
+  const edition: Edition | null = await response.json();
+  if (!edition || (latest && edition.id <= latest.id)) return;
+  latest = edition;
+  refreshTraining();
+}
 export async function fresh(
   id: string,
   leaders: string[] = [],
@@ -1032,7 +1063,11 @@ function project(next: BattleState, command: BattleCommand) {
   }, overMs);
 }
 
-function install(state: BattleState, history: BattleCommand[]) {
+function install(
+  state: BattleState,
+  history: BattleCommand[],
+  timeline: Switch[] = [],
+) {
   stopMarch();
   batch(() => {
     window.clearTimeout(impactTimer);
@@ -1045,6 +1080,7 @@ function install(state: BattleState, history: BattleCommand[]) {
     showCanopyCone.value = false;
     game = state;
     commands = history;
+    switches = timeline;
     selectedScenarioId.value = state.scenarioId;
     view.value = state;
     selectUnit(activeUnit.value.id);
@@ -1068,13 +1104,20 @@ export function saveTraining() {
     field.value.extra?.length
       ? { ...field.value, name: field.value.name.trim() || "Поле" }
       : undefined,
+    switches,
   );
 }
 export function restoreTraining(json: string) {
-  const { state, commands: history, field: restored } = decodeBattle(json);
+  const {
+    state,
+    commands: history,
+    field: restored,
+    switches: timeline,
+  } = decodeBattle(json);
   if (restored || field.value.extra?.length)
     field.value = restored ?? { name: "Исходное поле", cells: standard };
-  install(state, history);
+  install(state, history, timeline);
+  refreshTraining();
 }
 // Arms the active unit for an attack, or calls the attack off if it is already
 // armed. Gated the way a move is — the enemy's units are watched, not played,

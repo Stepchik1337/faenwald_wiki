@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("BTL-RULES · Ординарий, лаборатория и изоляция редакций", async ({
+test("BTL-RULES · Ординарий, лаборатория и обновление редакций", async ({
   page,
   baseURL,
 }, info) => {
@@ -34,10 +34,7 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
   await shot("catalog");
   await click("Параметры");
   await page.getByLabel("База морали от атаки", { exact: false }).fill("60");
-  await page
-    .locator("select")
-    .filter({ has: page.locator('option[value="null"]') })
-    .selectOption("true");
+  await page.getByLabel("Ослабление", { exact: true }).selectOption("true");
   await click("Лаборатория");
   await expect(page.getByText(/37 здоровья/).first()).toBeVisible();
   await expect
@@ -55,7 +52,9 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
   ).toBeVisible();
   await preview.close();
   if (info.project.name === "mobile") return;
-  await page.getByLabel("Причина изменения").fill("Локальная проверка");
+  await expect(
+    page.getByRole("button", { name: "Опубликовать", exact: true }),
+  ).toBeEnabled();
   page.on("dialog", (d) => d.accept());
   const response = page.waitForResponse(
     (r) =>
@@ -93,8 +92,20 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
   expect(publish.ok()).toBe(true);
   expect(
     (await room({ type: "sync", room: before.room })).state.system.edition.id,
-  ).toBe(id);
+  ).toBe(id + 1);
   expect((await room(create)).state.system.edition.id).toBe(id + 1);
+  await page.getByLabel("База морали от атаки", { exact: false }).fill("65");
+  await click("Опубликовать");
+  await expect(
+    page.getByRole("heading", { name: "Появилась редакция № " + (id + 1) }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("База морали от атаки", { exact: false }),
+  ).toHaveValue("65");
+  await click("↶ Назад");
+  await expect(
+    page.getByLabel("База морали от атаки", { exact: false }),
+  ).toHaveValue("60");
   await page.goto("/battle");
   const game = page.frameLocator("iframe");
   await game.getByText("Сражение", { exact: true }).click();

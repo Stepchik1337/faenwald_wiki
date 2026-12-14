@@ -1,3 +1,4 @@
+import { SCENARIOS } from "./scenario-state";
 import type { BattleState, BattleCommand, Action } from "./battle-engine";
 import { type Edition, type Land, validRules } from "./constitution";
 import {
@@ -84,7 +85,8 @@ export function configure(
   edition: Edition,
   field: Field = { name: "Исходное поле", cells: standard },
   leaders: string[] = [],
-  hired?: Record<string,string>,
+  hired?: Record<string, string>,
+  continuing = false,
 ) {
   if (
     !validRules(edition.rules) ||
@@ -126,8 +128,8 @@ export function configure(
   const st = s as State,
     r = rules(st);
   for (const u of s.units) {
-    const t = hired ? r.troops.find(v=>v.id===hired[u.id]) : troop(st, u);
-    if (!t || !landAt(st, u.cell)?.pass)
+    const t = hired ? r.troops.find((v) => v.id === hired[u.id]) : troop(st, u);
+    if (!t || (!continuing && !landAt(st, u.cell)?.pass))
       throw Error("Недоступная стартовая позиция " + u.cell);
     u.stats = {
       health: t.health,
@@ -149,6 +151,12 @@ export function configure(
       start: u.cell,
     };
   }
+  sortInitiative(st);
+  return s;
+}
+function sortInitiative(st: State) {
+  const s = st,
+    r = rules(st);
   s.order = [...s.units]
     .sort(
       (a, b) =>
@@ -159,8 +167,91 @@ export function configure(
           Number(a.side === (r.blueFirst ? "blue" : "red")),
     )
     .map((u) => u.id);
-  return s;
 }
+
+/** Keep the current turn and spent resources. Reorder only at the round boundary. */
+export function adoptEdition(
+  before: BattleState,
+  edition: Edition,
+  field?: Field,
+  hired?: Record<string, string>,
+) {
+  const old = before.system;
+  if (
+    old?.result ||
+    !before.units.length ||
+    (old?.edition.id === edition.id && old.edition.hash === edition.hash)
+  )
+    return before;
+  const next = structuredClone(before);
+  const scenario = SCENARIOS.find((s) => s.id === before.scenarioId);
+  const types = old
+    ? Object.fromEntries(
+        before.units.map((u) => {
+          const id = old.flags[u.id].type;
+          const code = scenario?.deployment.find((d) => d.unit.id === u.id)
+            ?.unit.code;
+          if (code && old.edition.rules.lineup[code] === id)
+            return [u.id, edition.rules.lineup[code]];
+          const base = old.edition.rules.troops.find((t) => t.id === id)?.base;
+          return [
+            u.id,
+            edition.rules.troops.some((t) => t.id === id) ? id : base || u.code,
+          ];
+        }),
+      )
+    : hired;
+  configure(next, edition, old?.field ?? field, old?.leaders, types, true);
+  const generated = next.system!;
+  if (old) next.system = structuredClone(old);
+  const sys = next.system!;
+  sys.edition = generated.edition;
+  if (before.revision > 0) next.order = [...before.order];
+  for (const [i, u] of next.units.entries()) {
+    const prev = before.units[i],
+      k = sys.flags[u.id];
+    const prior = old?.edition.rules.troops.find((t) => t.id === k.type);
+    k.type = generated.flags[u.id].type;
+    if (prior && old) {
+      const leader = old.leaders.some((id) =>
+        before.units.some((v) => v.id === id && v.side === u.side),
+      );
+      u.stats.health =
+        prev.stats.health <= 0
+          ? prev.stats.health
+          : Math.max(
+              1,
+              u.stats.health - Math.max(0, prior.health - prev.stats.health),
+            );
+      u.stats.morale =
+        prev.stats.morale <= 0
+          ? prev.stats.morale
+          : Math.max(
+              1,
+              u.stats.morale +
+                prev.stats.morale -
+                prior.morale -
+                (leader ? old.edition.rules.params.leader : 0),
+            );
+      if (prior.group === "bow")
+        k.arrows = Math.max(
+          0,
+          generated.flags[u.id].arrows -
+            Math.max(0, old.edition.rules.params.arrows - k.arrows),
+        );
+      else k.arrows = generated.flags[u.id].arrows;
+    } else if (before.revision) {
+      u.stats.health = Math.min(prev.stats.health, u.stats.health);
+      u.stats.morale = Math.min(prev.stats.morale, u.stats.morale);
+      k.done = before.order.indexOf(u.id) < before.turnIndex;
+      k.reacted = before.spent.includes(u.id);
+    }
+    u.left = Math.max(0, u.total - Math.max(0, prev.total - prev.left));
+  }
+  note(next as State, "Действует редакция № " + edition.id);
+  return next;
+}
+
 function roll(s: State, n: number) {
   s.system.seed = (Math.imul(1664525, s.system.seed) + 1013904223) >>> 0;
   return Math.floor((s.system.seed * n) / 4294967296) + 1;
@@ -404,6 +495,7 @@ function finish(s: State) {
     if (++s.turnIndex === s.order.length) {
       s.turnIndex = 0;
       s.round++;
+      sortInitiative(s);
       s.spent = [];
       for (const v of s.units) {
         const k = f(s, v);

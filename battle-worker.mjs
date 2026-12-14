@@ -1,5 +1,6 @@
 import {
   newMuster,
+  updateMuster,
   revise,
   musterBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/muster";
@@ -8,7 +9,10 @@ import {
   applyCommand,
   initialBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine";
-import { configure } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign";
+import {
+  configure,
+  adoptEdition,
+} from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign";
 import { SCENARIOS } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/scenario-state";
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
@@ -152,12 +156,6 @@ export async function battleGateway(request, env, identity) {
       return fail("Проверьте сценарий и сторону");
     const quota = await call(account, { type: "reserve" });
     if (!quota.ok) return quota;
-    const publication = await identity(
-      new Request(new URL("/api/battle-rules", url)),
-    );
-    if (!publication.ok)
-      return fail("Не удалось получить боевую конституцию", 503);
-    input.edition = await publication.json();
     input.room = crypto.randomUUID();
   }
   if (typeof input.room !== "string" || !uuid.test(input.room))
@@ -178,6 +176,14 @@ export async function battleGateway(request, env, identity) {
     )
   )
     return fail("Лишние поля");
+  if (input.type !== "close") {
+    const publication = await identity(
+      new Request(new URL("/api/battle-rules", url)),
+    );
+    if (!publication.ok)
+      return fail("Не удалось получить боевую конституцию", 503);
+    input.edition = await publication.json();
+  }
   const response = await call(input.room, input);
   if (response.ok && ["join", "create"].includes(input.type))
     await call(account, { type: "remember", room: input.room });
@@ -327,6 +333,26 @@ export class BattleRoomDO {
     }
     if (type !== "sync" && this.limited(side, 35))
       return { code: 429, error: "Слишком частые запросы" };
+    const current = r.state.system?.edition ?? r.muster?.edition;
+    const edition = input.edition;
+    if (
+      edition &&
+      (!current || current.id < edition.id) &&
+      r.status !== "closed" &&
+      !r.state.system?.result
+    ) {
+      if (r.muster && !r.state.units.length) updateMuster(r.muster, edition);
+      else {
+        const hired =
+          r.muster && !r.state.system
+            ? Object.fromEntries(r.state.units.map((u) => [u.id, u.code]))
+            : undefined;
+        r.state = adoptEdition(r.state, edition, r.muster?.field, hired);
+        r.rules = 2;
+        r.last = undefined;
+      }
+      changed = true;
+    }
     let error,
       privateEdit = false;
     if (type === "draft") {
