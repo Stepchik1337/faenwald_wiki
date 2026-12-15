@@ -84,6 +84,14 @@ export function initialBattle(
 export function actor(s: BattleState) {
   return s.opportunities[0]?.attackerId ?? s.order[s.turnIndex];
 }
+// Timing identifies the authoritative right to act, not arbitrary revisions.
+export function activationKey(s: BattleState) {
+  const id = actor(s);
+  if (!id || s.system?.result) return "";
+  const reaction = s.opportunities[0];
+  return JSON.stringify([s.battleId, s.round, s.turnIndex, id,
+    reaction?.victimId ?? "", reaction?.trigger ?? ""]);
+}
 function fighter(s: BattleState, id: string) {
   return s.units.find((u) => u.id === id)!;
 }

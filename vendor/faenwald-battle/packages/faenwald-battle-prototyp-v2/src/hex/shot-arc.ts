@@ -34,7 +34,7 @@ type ShotArc = {
   arcY: number;
 };
 
-function shotArc(from: ShotPoint, to: ShotPoint): ShotArc {
+function shotArc(from: ShotPoint, to: ShotPoint, straight = false): ShotArc {
   const chordX = to.x - from.x;
   const chordY = to.y - from.y;
   const distance = Math.hypot(chordX, chordY);
@@ -42,7 +42,7 @@ function shotArc(from: ShotPoint, to: ShotPoint): ShotArc {
   // Square to the flight, and to the same side of it every time. A shot with
   // nowhere to travel has no side to bow to either, and is drawn as the straight
   // line it is.
-  const lift = distance * ARC_LIFT;
+  const lift = straight ? 0 : distance * ARC_LIFT;
   const arcX = distance === 0 ? 0 : (chordY / distance) * lift;
   const arcY = distance === 0 ? 0 : (-chordX / distance) * lift;
 

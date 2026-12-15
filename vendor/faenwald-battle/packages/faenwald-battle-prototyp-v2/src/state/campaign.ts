@@ -16,7 +16,7 @@ import {
   forwardCone,
   flankDirections,
 } from "../hex/hex-layout";
-import { resolve, mounted, type Contact } from "./resolution";
+import { resolve, mounted, strength, fightingStrength, type Contact } from "./resolution";
 type Unit = BattleState["units"][number];
 function flags() {
   return {
@@ -36,7 +36,12 @@ function flags() {
     status: "active" as "active" | "flee" | "dead",
   };
 }
+export type CombatRevision = {
+  version: 1;
+  counts: Record<string, number>;
+};
 export type System = {
+  combat?: CombatRevision;
   edition: Edition;
   mapVersion: 1;
   field: Field;
@@ -87,6 +92,10 @@ export function configure(
   leaders: string[] = [],
   hired?: Record<string, string>,
   continuing = false,
+  combat: CombatRevision | null = {
+    version: 1,
+    counts: Object.fromEntries(s.units.map((u) => [u.id, 100])),
+  },
 ) {
   if (
     !validRules(edition.rules) ||
@@ -106,8 +115,16 @@ export function configure(
       leaders.length
   )
     throw Error("Проверьте назначение правителей");
+  if (combat && (
+    combat.version !== 1 || Object.keys(combat).length !== 2 ||
+    !combat.counts || typeof combat.counts !== "object" || Array.isArray(combat.counts) ||
+    Object.keys(combat.counts).length !== s.units.length ||
+    s.units.some((u) => !Number.isInteger(combat.counts[u.id]) ||
+      combat.counts[u.id] < 1 || combat.counts[u.id] > 100)
+  )) throw Error("Численность отряда должна быть от 1 до 100");
   const keys = [...standardBoard, ...(field.extra ?? [])];
   const sys: System = {
+    ...(combat ? { combat: structuredClone(combat) } : {}),
     edition: structuredClone(edition),
     mapVersion: 1,
     field: structuredClone(field),
@@ -131,11 +148,12 @@ export function configure(
     const t = hired ? r.troops.find((v) => v.id === hired[u.id]) : troop(st, u);
     if (!t || (!continuing && !landAt(st, u.cell)?.pass))
       throw Error("Недоступная стартовая позиция " + u.cell);
+    const full = combat ? strength(t, combat.counts[u.id]) : t;
     u.stats = {
-      health: t.health,
-      attack: t.attack,
+      health: full.health,
+      attack: full.attack,
       morale:
-        t.morale +
+        full.morale +
         (leaders.some((id) => at(st, id).side === u.side)
           ? r.params.leader
           : 0),
@@ -175,6 +193,7 @@ export function adoptEdition(
   edition: Edition,
   field?: Field,
   hired?: Record<string, string>,
+  combat: CombatRevision | null = before.system?.combat ?? null,
 ) {
   const old = before.system;
   if (
@@ -201,7 +220,7 @@ export function adoptEdition(
         }),
       )
     : hired;
-  configure(next, edition, old?.field ?? field, old?.leaders, types, true);
+  configure(next, edition, old?.field ?? field, old?.leaders, types, true, combat);
   const generated = next.system!;
   if (old) next.system = structuredClone(old);
   const sys = next.system!;
@@ -213,6 +232,7 @@ export function adoptEdition(
     const prior = old?.edition.rules.troops.find((t) => t.id === k.type);
     k.type = generated.flags[u.id].type;
     if (prior && old) {
+      const priorFull = old.combat ? strength(prior, old.combat.counts[u.id]) : prior;
       const leader = old.leaders.some((id) =>
         before.units.some((v) => v.id === id && v.side === u.side),
       );
@@ -220,8 +240,8 @@ export function adoptEdition(
         prev.stats.health <= 0
           ? prev.stats.health
           : Math.max(
-              1,
-              u.stats.health - Math.max(0, prior.health - prev.stats.health),
+              Math.min(1, u.stats.health),
+              u.stats.health - Math.max(0, priorFull.health - prev.stats.health),
             );
       u.stats.morale =
         prev.stats.morale <= 0
@@ -230,7 +250,7 @@ export function adoptEdition(
               1,
               u.stats.morale +
                 prev.stats.morale -
-                prior.morale -
+                priorFull.morale -
                 (leader ? old.edition.rules.params.leader : 0),
             );
       if (prior.group === "bow")
@@ -387,7 +407,7 @@ function shotPath(s: State, u: Unit, target: string, distance: number) {
   }
   return ring.has(target);
 }
-export function targets(s: State, id: string) {
+function historicalTargets(s: State, id: string) {
   const u = at(s, id),
     a = troop(s, u),
     k = f(s, u),
@@ -440,6 +460,89 @@ export function targets(s: State, id: string) {
     ];
   });
 }
+type FieldTarget = { key: string; direction: number; mode: Contact["mode"] };
+
+// The same terrain/facing/line-of-sight calculation feeds empty-cell
+// highlighting and actual target validation. Direct fire follows the two
+// straight front rays; a blocked ray cannot resume behind an obstacle.
+export function fireArea(s: State, id: string, facing?: number): FieldTarget[] {
+  const original = at(s, id);
+  const a = troop(s, original), k = f(s, original), p = rules(s).params;
+  if (!alive(s, original) || s.system.result || !k.arrows ||
+      (!a.abilities.includes("arc") && !a.abilities.includes("direct")))
+    return [];
+  const u = { ...original, facing: facing ?? original.facing };
+  const { col, row } = geometry(u.cell);
+  const base = s.system.combat ? a.base || a.id : a.id;
+  const horse = base === "КЛуч";
+  const range = horse ? p.mounted : p.range + landAt(s, u.cell).height;
+  const result = new Map<string, FieldTarget>();
+  function add(key: string, mode: Contact["mode"]) {
+    const dest = geometry(key);
+    result.set(key, { key, mode,
+      direction: bearingBetween(col, row, dest.col, dest.row) });
+  }
+  if (a.abilities.includes("arc")) {
+    for (const cell of forwardCone(col, row, u.facing, Math.max(0, range))) {
+      const key = cell.col + "," + cell.row;
+      // The first ring remains melee for foot archers, not a lobbed shot.
+      if (cell.distance > 1 && landAt(s, key)?.arc && shotPath(s, u, key, cell.distance))
+        add(key, "arc");
+    }
+  }
+  if (a.abilities.includes("direct")) {
+    if (horse) {
+      if (!s.system.combat || k.steps > 0) for (const key of around(u.cell))
+        if (landAt(s, key)?.direct) add(key, "direct");
+    } else if (s.system.combat) {
+      const height = landAt(s, u.cell).height;
+      const limit = base === "Арб" ? 3 : 2;
+      for (const direction of frontDirections(u.facing)) {
+        let key = u.cell;
+        for (let distance = 1; distance <= limit; distance++) {
+          key = nextTo(key, direction);
+          const land = landAt(s, key);
+          if (!land?.direct || tile(s, key) === "mountain") break;
+          const forest = tile(s, key) === "forest";
+          if (distance > 1 && !(tile(s, u.cell) === "forest" && forest))
+            add(key, "direct");
+          // A target on this hex can be hit, but units at the same or greater
+          // height and forest stop the ray from reaching the next hex.
+          if (forest || (occupied(s, key) && land.height >= height)) break;
+        }
+      }
+    }
+  }
+  return [...result.values()];
+}
+
+export function targets(s: State, id: string) {
+  if (!s.system.combat) return historicalTargets(s, id);
+  const u = at(s, id), a = troop(s, u), k = f(s, u), p = rules(s).params;
+  if (!alive(s, u) || s.system.result || k.attacks >= p.attacks ||
+      k.reacted || k.cooldown > s.round) return [];
+  const { col, row } = geometry(u.cell);
+  const cells = new Map<string, FieldTarget>();
+  const horse = (a.base || a.id) === "КЛуч";
+  const melee = horse ? around(u.cell) : frontDirections(u.facing).map(d => nextTo(u.cell, d));
+  for (const key of melee) if (landAt(s, key)) {
+    const pos = geometry(key);
+    cells.set(key, { key, mode: "melee", direction: bearingBetween(col, row, pos.col, pos.row) });
+  }
+  for (const cell of fireArea(s, id)) cells.set(cell.key, cell);
+  return [...cells.values()].flatMap(cell => {
+    const b = occupied(s, cell.key);
+    if (!b || b.side === u.side ||
+        (cell.mode === "melee" && (troop(s, b).base || troop(s, b).id) === "КЛуч" &&
+          b.cell !== f(s, b).start)) return [];
+    return [{ ...cell, unitId: b.id }];
+  });
+}
+
+export function unitStrength(s: State, id: string) {
+  const u = at(s, id);
+  return fightingStrength(troop(s, u), s.system.combat?.counts[id] ?? 100, u.stats.health);
+}
 export function impact(s: State, u: Unit, v: Unit, mode: Contact["mode"]) {
   const a = geometry(u.cell),
     b = geometry(v.cell);
@@ -460,8 +563,9 @@ export function impact(s: State, u: Unit, v: Unit, mode: Contact["mode"]) {
   return resolve(rules(s), {
     a: troop(s, u),
     b: troop(s, v),
-    count: 100,
+    count: s.system.combat?.counts[u.id] ?? 100,
     health: u.stats.health,
+    linear: !!s.system.combat,
     face: angle < 60 ? "front" : angle > 120 ? "rear" : "flank",
     mode,
     run: f(s, u).run,
@@ -555,7 +659,7 @@ function resume(s: State, u: Unit) {
     if (die <= chance * 100) {
       u.stats.health = Math.max(
         0,
-        amount(u.stats.health - (t.health * p.iceLoss) / 100),
+        amount(u.stats.health - ((s.system.combat ? strength(t, s.system.combat.counts[u.id]).health : t.health) * p.iceLoss) / 100),
       );
       morale(s);
       return;
@@ -609,7 +713,7 @@ export function perform(before: State, c: BattleCommand): BattleState {
       k.run = 0;
       k.progress = 0;
       u.stats.health = amount((dest.health * u.stats.health) / t.health);
-      u.stats.attack = dest.attack;
+      u.stats.attack = s.system.combat ? strength(dest, s.system.combat.counts[u.id]).attack : dest.attack;
       u.title = (s.system.leaders.includes(u.id) ? "♛ " : "") + dest.name;
       u.code = dest.id as Unit["code"];
       u.kind = dest.group === "horse" ? "sword" : dest.group;
@@ -680,7 +784,8 @@ export function perform(before: State, c: BattleCommand): BattleState {
         delete s.system.horses[u.cell];
         k.attacks++;
         if (target.mode !== "melee") k.arrows--;
-        if (troop(s, u).id === "Арб") k.cooldown = s.round + 2;
+        if ((s.system.combat ? (troop(s, u).base || troop(s, u).id) : troop(s, u).id) === "Арб")
+          k.cooldown = s.round + 2;
         if (a.type === "opportunity") {
           k.reacted = true;
           s.spent.push(u.id);

@@ -1,4 +1,5 @@
 import {allowed,network,connected} from "../../state/network";
+import { TurnStatus } from "./TurnStatus";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
 import {
@@ -75,6 +76,8 @@ import {
   setCanopyCone,
   showCanopyCone,
   statsOf,
+  strengthOf,
+  customizeStrength,
   strike,
   strikeUnit,
   toggleMove,
@@ -237,7 +240,7 @@ function ActiveBattlePage() {
       <ArmyPanel onUnitClick={selectFromRoster} />
 
       <div className={styles.center}>
-        {!network && <BattleHeader />}
+        <BattleHeader />
 
         <div className={styles.canvas} style={CANVAS_TIMINGS}>
           <HexCanvas
@@ -311,6 +314,7 @@ function ActiveBattlePage() {
               onRotate={toggleRotate}
               rotating={rotatingUnitId.value === selected.id}
               unit={selected}
+              strength={strengthOf(selected.id) ?? undefined}
             />
           )}
           <HexInfoPanel modifiersOf={modifiersOf} threat={threat} unitAt={battleUnitAt} />
@@ -454,6 +458,12 @@ function CompactOrders({
         <h3>{unit.title}</h3>
         Здоровье {stats.health} · Мораль {stats.morale} · Атака {stats.attack} · Инициатива{" "}
         {unit.initiative}
+        {strengthOf(unit.id) && <p>Боеспособные: {strengthOf(unit.id)!.effectiveCount} / {strengthOf(unit.id)!.count}</p>}
+        {unit.kind === "bow" && <button aria-pressed={showCanopyCone.value} onClick={() => {
+          selectUnit(unit.id);
+          setCanopyCone(!showCanopyCone.value);
+          details.current?.close();
+        }}>Сектор обстрела</button>}
         {modifiersOf(unit.id).map((m) => (
           <p key={m.id}>
             {m.label} · {m.hint}
@@ -593,7 +603,9 @@ function onUnitCardClick(unitId: string): void {
 function BattleHeader() {
   return (
     <div className={styles.header}>
-      <ScenariosDrawer />
+      {!network && <ScenariosDrawer />}
+      {!network && <StrengthSetup />}
+      <TurnStatus />
     </div>
   );
 }
@@ -605,6 +617,40 @@ function BattleHeader() {
 //
 // The drawer is closed on a pick: the answer to it is the board behind it, and
 // leaving the panel open would hide the position it just laid out.
+function StrengthSetup() {
+  useSignals();
+  const s = view.value;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [values, setValues] = useState<Record<string, number>>({});
+  const [error, setError] = useState("");
+  if (!s.system?.combat || s.revision !== 0 || s.system.result) return null;
+  return <>
+    <button className={styles.strengthButton} onClick={() => {
+      setValues({ ...s.system!.combat!.counts }); setError(""); dialog.current?.showModal();
+    }} type="button">Численность</button>
+    <dialog ref={dialog} className={styles.strengthDialog}>
+      <h3>Численность перед боем</h3>
+      <p>От 1 до 100 бойцов. Изменения создают новую тренировку.</p>
+      <form onSubmit={e => {
+        e.preventDefault();
+        try { customizeStrength(values); dialog.current?.close(); }
+        catch (e) { setError(String(e)); }
+      }}>
+        {s.units.map(u => <label key={u.id}>
+          <span>{u.side === "blue" ? "Синие" : "Красные"} · {u.title}</span>
+          <input type="number" min={1} max={100} step={1} required value={values[u.id] ?? 100}
+            onChange={e => { const count = e.currentTarget.valueAsNumber; setValues(old => ({ ...old, [u.id]: count })); }} />
+        </label>)}
+        {error && <p role="alert">{error}</p>}
+        <div className={styles.strengthActions}>
+          <button type="button" onClick={() => dialog.current?.close()}>Отмена</button>
+          <button type="submit">Начать тренировку</button>
+        </div>
+      </form>
+    </dialog>
+  </>;
+}
+
 function ScenariosDrawer() {
   useSignals();
 
@@ -843,6 +889,7 @@ function ArmyRow({ onClick, unit }: { onClick: (unitId: string) => void; unit: B
         </span>
         <span className={styles.unitStats}>
           {stats.health} ❤️ {stats.attack} ⚔️ {stats.morale} 🎺
+          {strengthOf(unit.id) && <span className={styles.strengthCount}>Боеспособные: {strengthOf(unit.id)!.effectiveCount}/{strengthOf(unit.id)!.count}</span>}
         </span>
       </span>
     </button>

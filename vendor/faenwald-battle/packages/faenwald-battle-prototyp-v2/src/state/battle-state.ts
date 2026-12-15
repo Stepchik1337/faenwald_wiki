@@ -90,6 +90,8 @@ import {
   rotationCost,
   impact,
   targets,
+  fireArea,
+  unitStrength,
 } from "./campaign";
 import type { Edition } from "./constitution";
 let latest: Edition | null = null;
@@ -216,6 +218,7 @@ type Strike = {
   // Which attack landed it. A blow by hand is a lunge, a volley is an arrow in
   // the air, and the two are drawn nothing like each other.
   kind: AttackKind;
+  direct?: boolean;
   // The hexes the blow travels between. A lunge only needs the direction below,
   // but a shot has a whole flight to draw across the board.
   fromKey: string;
@@ -556,7 +559,13 @@ const selectedAttack = computed<AttackStrategy | null>(() => {
     return null;
   }
 
-  return attackStrategyFor(unit.kind);
+  const strategy = attackStrategyFor(unit.kind);
+  const s = view.value;
+  if (s.system?.combat && unit.kind === "bow") {
+    const t = s.system.edition.rules.troops.find(v => v.id === s.system!.flags[unit.id]?.type);
+    return { ...strategy, label: t && (t.base || t.id) === "Арб" ? "Стрельба / ближний бой" : "Атака" };
+  }
+  return strategy;
 });
 
 // The hexes a canopy shot from the selected unit could come down on, or nothing
@@ -586,10 +595,12 @@ const canopyConeKeys = computed<string[]>(() => {
   // The facing a hovered rotation handle stands for wins over the stored one, so
   // the cone swings round with the marker while the handles are out — the same
   // preview `markerFor` draws, answered by the hexes the unit would shoot.
-  if (view.value.system)
-    return targets({ ...view.value, system: view.value.system }, unit.id)
-      .filter((t) => t.mode !== "melee")
-      .map((t) => t.key);
+  if (view.value.system) {
+    const s = { ...view.value, system: view.value.system };
+    // Empty cells, friendly formations and rotation preview are geometry,
+    // not the current list of attackable enemies.
+    return fireArea(s, unit.id, facingOf(unit.id)).map((t) => t.key);
+  }
   return canopyCone(cell.col, cell.row, facingOf(unit.id))
     .map((coneCell) => cellKey(coneCell.col, coneCell.row))
     .filter((key) => cellOf(key) !== null);
@@ -726,10 +737,26 @@ function attackStrategyOf(unitId: string): AttackStrategy {
 // Health and morale as the battle has left them. The scenario numbers are the
 // fallback, which is what a unit nobody has touched yet still carries.
 function statsOf(unitId: string): UnitStats {
-  return (
-    statsByUnitId.value[unitId] ??
-    unitsById.value.get(unitId)?.stats ?? { health: 0, attack: 0, morale: 0 }
-  );
+  const stats = statsByUnitId.value[unitId] ??
+    unitsById.value.get(unitId)?.stats ?? { health: 0, attack: 0, morale: 0 };
+  const strength = strengthOf(unitId);
+  return strength ? { ...stats, attack: Math.round(strength.attack * 100) / 100 } : stats;
+}
+export function strengthOf(id: string) {
+  const s = view.value;
+  if (!s.system?.combat || !s.units.some(u => u.id === id)) return null;
+  return unitStrength({ ...s, system: s.system }, id);
+}
+// Start a new local battle with chosen strengths, without modifying an existing
+// journal or affecting paid multiplayer hiring.
+export function customizeStrength(counts: Record<string, number>) {
+  if (network || !latest || !game.system?.combat || game.revision !== 0 ||
+      game.system.result || game.scenarioId === "muster")
+    throw Error("Численность можно задать до начала новой тренировки");
+  const state = initialBattle(game.scenarioId, newBattleId());
+  configure(state, latest, game.system.field, game.system.leaders, undefined,
+    false, { version: 1, counts });
+  install(state, []);
 }
 
 // What the unit has left of its allowance this turn. Read during a render that
@@ -955,7 +982,8 @@ function showResult(before: BattleState, next: BattleState) {
       movement.value = null;
     }, STEP_MS + STEP_TAIL_MS);
   }
-  if (before.turnIndex !== next.turnIndex) selectUnit(activeUnit.value.id);
+  if (before.round !== next.round || before.order[before.turnIndex] !== next.order[next.turnIndex])
+    selectUnit(activeUnit.value.id);
   if (next.opportunities.length) {
     cancelActions();
     attackingUnitId.value = actor(next);
@@ -1018,13 +1046,16 @@ function project(next: BattleState, command: BattleCommand) {
     (t) => t.unitId === targetId,
   )!;
   const attacker = before.units.find((u) => u.id === actorId)!;
-  const kind = attackStrategyFor(attacker.kind).kind;
+  const kind = before.system?.combat && target.mode
+    ? target.mode === "melee" ? "melee" : "canopy"
+    : attackStrategyFor(attacker.kind).kind;
   const flying = kind === "canopy";
   const seq = ++strikeSeq;
   strike.value = {
     attackerId: actorId,
     targetId,
     kind,
+    direct: !!before.system?.combat && target.mode === "direct",
     fromKey: attacker.cell,
     toKey: target.key,
     direction: target.direction,

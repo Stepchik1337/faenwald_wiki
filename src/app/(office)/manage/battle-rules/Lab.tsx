@@ -20,6 +20,7 @@ export function Lab({
     [b, defend] = useState("СПо");
   const [c, change] = useState<Omit<Contact, "a" | "b">>({
     count: 100,
+    linear: true,
     health: 120,
     mode: "melee",
     face: "front",
@@ -59,18 +60,19 @@ export function Lab({
       {label}
       <input
         type="number"
+        step={label.startsWith("Здоровье") || label === "Мораль цели" ? "any" : 1}
         min={0}
         max={max}
         value={value}
         onChange={(e) =>
-          update(Math.max(0, Math.min(max, Math.floor(+e.target.value))))
+          update(Math.max(0, Math.min(max, +e.target.value)))
         }
       />
     </label>
   );
   const get = (r: BattleRuleset, id: string) =>
     r.troops.find((v) => v.id === id)!;
-  const valid = c.count > 0 && victim.count > 0 && rank !== 1;
+  const valid = Number.isInteger(c.count) && c.count > 0 && Number.isInteger(victim.count) && victim.count > 0 && Number.isInteger(rank) && rank !== 1 && Number.isInteger(c.run) && Number.isInteger(c.cover);
   function result(r: BattleRuleset, label: string) {
     const src = get(r, a),
       dest = get(r, b);
@@ -117,11 +119,13 @@ export function Lab({
           attack(id);
           change({
             ...c,
-            health: get(rules, id).health,
+            health: get(rules, id).health * c.count / 100,
             run: get(rules, id).group === "horse" ? 2 : 0,
           });
         })}
-        {number("Человек", c.count, (count) => change({ ...c, count }))}
+        {number("Человек", c.count, (count) => change({
+          ...c, count, health: c.count > 0 ? c.health * count / c.count : get(rules, a).health * count / 100
+        }))}
         {number(
           "Здоровье атаки",
           c.health,
@@ -131,10 +135,13 @@ export function Lab({
         {choices("Цель", roster, b, (id) => {
           defend(id);
           const t = get(rules, id);
-          set({ ...victim, health: t.health, morale: t.morale });
+          set({ ...victim, health: t.health * victim.count / 100, morale: t.morale * victim.count / 100 });
         })}
         {number("Человек в цели", victim.count, (count) =>
-          set({ ...victim, count }),
+          set({ ...victim, count,
+            health: victim.count ? victim.health * count / victim.count : get(rules,b).health * count / 100,
+            morale: victim.count ? victim.morale * count / victim.count : get(rules,b).morale * count / 100
+          }),
         )}
         {number(
           "Здоровье цели",
@@ -197,7 +204,7 @@ export function Lab({
                         <td key={v.id}>
                           {u.cost
                             ? (
-                                (resolve(rules, { ...c, a: u, b: v }).health *
+                                (resolve(rules, { ...c, a: u, b: v, health: Math.min(1, c.health / strength(get(rules,a), c.count).health) * strength(u,c.count).health }).health *
                                   10000) /
                                 u.cost
                               ).toFixed(2)

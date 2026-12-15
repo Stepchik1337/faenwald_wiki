@@ -6,6 +6,7 @@ import {
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/muster";
 import {
   actor,
+  activationKey,
   applyCommand,
   initialBattle,
 } from "./vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine";
@@ -411,6 +412,13 @@ export class BattleRoomDO {
         }
       }
     }
+    // Wall-clock metadata is persisted outside deterministic battle snapshots.
+    const clockKey = r.status === "active" ? activationKey(r.state) : "";
+    if (clockKey !== (r.clockKey || "") || (clockKey && !r.turnStartedAt)) {
+      r.clockKey = clockKey;
+      r.turnStartedAt = clockKey ? Date.now() : null;
+      changed = true;
+    }
     if (changed) {
       r.updated = Math.max(Date.now(), (r.updated || 0) + 1);
       this.db.put("room", r);
@@ -449,6 +457,9 @@ export class BattleRoomDO {
             }
           : undefined,
       last: r.last,
+      clockKey: r.clockKey || "",
+      turnStartedAt: r.turnStartedAt ?? null,
+      serverTime: Date.now(),
       updated: r.updated,
       changed,
       op,

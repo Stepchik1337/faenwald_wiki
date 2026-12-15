@@ -30,6 +30,7 @@ type Moves = {
 
 type UnitActionsPanelProps = {
   unit: ActionsUnit;
+  strength?: { count: number; effectiveCount: number };
   // Whether this unit is already waiting for the hex to move to.
   moving: boolean;
   // Whether its rotation handles are already out.
@@ -83,6 +84,7 @@ type UnitActionsPanelProps = {
 // Prop-driven, so the page decides which unit it belongs to.
 function UnitActionsPanel({
   unit,
+  strength,
   moving,
   rotating,
   attacking = false,
@@ -173,6 +175,9 @@ function UnitActionsPanel({
           <span>{unit.stats.attack} ⚔️</span>
           <span>{unit.stats.morale} 🎺</span>
         </div>
+        {strength && <div className={styles.stats}>
+          <span title="Эквивалент боеспособных бойцов; не окончательные потери кампании">Боеспособные: {strength.effectiveCount} / {strength.count}</span>
+        </div>}
         {/* Between the stats and the turn: a modifier is something about the unit
             rather than about what it has left to spend, and the rule under it is
             already drawn by the row below. */}

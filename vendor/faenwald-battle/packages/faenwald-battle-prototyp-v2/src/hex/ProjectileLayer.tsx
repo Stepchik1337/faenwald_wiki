@@ -44,7 +44,7 @@ function ProjectileLayer({ strike }: { strike: Strike | null }) {
     return null;
   }
 
-  const arc = shotArc(from, to);
+  const arc = shotArc(from, to, strike.direct);
 
   const motionStyle = {
     "--shot-dx": `${arc.chordX.toFixed(2)}px`,

@@ -104,16 +104,7 @@ export function Desk({
     forward([]);
     replace(next);
   }
-  const weakened =
-    health < r.params.threshold ||
-    (health === r.params.threshold && r.inclusive);
-  const summary =
-    "Мораль " +
-    r.params.ratio +
-    "% · ослабление " +
-    (r.inclusive ? "≤ " : "< ") +
-    r.params.threshold +
-    "%";
+  const summary = "Мораль " + r.params.ratio + "% · плавная боеспособность";
   const match = (s: string) => s.toLowerCase().includes(q.trim().toLowerCase());
   function edit(f: (copy: BattleRuleset) => void) {
     const copy = structuredClone(r);
@@ -282,7 +273,9 @@ export function Desk({
         )}
         {(tab === 0 || tab === 1) && (
           <>
-            <h2>Мораль и ослабление</h2>
+            <h2>Мораль и боеспособность</h2>
+            <p>В новых боях действует плавное снижение атаки по численности и здоровью.
+              Порог и штраф ниже сохранены для совместимости старых боёв.</p>
             {(data.draft.params.ratio < 0 || data.draft.inclusive === null) && (
               <p>
                 Для пустых полей предложены стартовые значения. Проверьте их
@@ -301,7 +294,7 @@ export function Desk({
                 )}
               </label>
               <label>
-                Ослабление
+                Историческое ослабление
                 <select
                   aria-label="Ослабление"
                   value={String(r.inclusive)}
@@ -359,11 +352,11 @@ export function Desk({
               </label>
               <output aria-live="polite">
                 {r.params.ratio >= 0
-                  ? ((attack * r.params.ratio) / 100).toLocaleString("ru-RU")
+                  ? ((attack * health * r.params.ratio) / 10000).toLocaleString("ru-RU")
                   : "—"}{" "}
                 урона по морали до поправок
                 <br />
-                {weakened ? "Отряд ослаблен" : "Без ослабления"}
+                {(attack * health / 100).toLocaleString("ru-RU")} атаки до поправок
               </output>
             </div>
             {tab === 0 && (
