@@ -30,6 +30,9 @@
   padding: 0 16px;
   border-bottom: 2px solid transparent;
 }
+@media (min-width: 781px) {
+  .state-nav a:last-child { margin-left: auto; }
+}
 .state-nav a:hover {
   color: var(--text);
   text-decoration: none;
@@ -175,18 +178,6 @@
   margin: 3px 0 0;
   color: var(--muted);
   font-size: 13px;
-}
-.state-seal {
-  display: grid;
-  place-items: center;
-  align-self: start;
-  height: 42px;
-  background: #49222a;
-  color: #edd3a3;
-  font:
-    600 22px Georgia,
-    serif;
-  clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
 }
 .state-go {
   color: var(--bronze);

@@ -1,19 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, Fragment } from "react";
-import type { PlatformResults } from "@/domain/platform-search";
+import { StateSeal } from "./player/StateSeal";
+import { currentState } from "./player/StateContext";
+import type { PlatformResult, PlatformResults } from "@/domain/platform-search";
 import { WorkspaceIcon } from "./ui/WorkspaceIcon";
 
-export function GlobalSearch({ close }: { close: () => void }) {
+export function GlobalSearch({
+  close,
+  accountId,
+}: {
+  accountId?: string;
+  close: () => void;
+}) {
   const modal = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const selector = useRef<HTMLSelectElement>(null);
+  const [choosing, choose] = useState<PlatformResult>();
   const [query, setQuery] = useState("");
-  const [state, setState] = useState(
-    () =>
-      document.querySelector<HTMLElement>(".player-space[data-state-id]")
-        ?.dataset.stateId ?? "",
-  );
+  const [state] = useState(() => currentState(accountId));
   const [data, setData] = useState<PlatformResults>();
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(0);
@@ -30,7 +34,11 @@ export function GlobalSearch({ close }: { close: () => void }) {
         try {
           const response = await fetch(
             "/api/platform-search?" + new URLSearchParams({ q: query, state }),
-            { signal: controller.signal, cache: "no-store" },
+            {
+              signal: controller.signal,
+              cache: "no-store",
+              headers: accountId ? { "X-Context-Account": accountId } : {},
+            },
           );
           if (!response.ok) throw Error();
           const next: PlatformResults = await response.json();
@@ -45,20 +53,41 @@ export function GlobalSearch({ close }: { close: () => void }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, state]);
+  }, [query, state, accountId]);
   function reset() {
+    choose(undefined);
     setFailed(false);
     setData(undefined);
     setActive(0);
   }
-  const items = data?.results ?? [];
+  function pick(command?: PlatformResult) {
+    choose(command);
+    setActive(0);
+    field.current?.focus();
+  }
+  const items: PlatformResult[] =
+    choosing?.destinations?.map((d) => ({
+      id: d.id,
+      href: d.href,
+      title: d.name,
+      detail: choosing.title,
+      icon: "flag",
+      group: "Действия" as const,
+    })) ??
+    data?.results ??
+    [];
   const option = (i: number) => "command-" + i;
   return (
     <dialog
       ref={modal}
       className="global-search"
       aria-label="Поиск по платформе"
-      onCancel={close}
+      onCancel={(e) => {
+        if (choosing) {
+          e.preventDefault();
+          pick();
+        } else close();
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -105,30 +134,16 @@ export function GlobalSearch({ close }: { close: () => void }) {
             <WorkspaceIcon name="close" />
           </button>
         </div>
-        {data && data.states.length > 1 && (
-          <select
-            ref={selector}
-            aria-label="Государство для поиска"
-            value={state}
-            onChange={(e) => {
-              setState(e.target.value);
-              reset();
-              field.current?.focus();
-            }}
-          >
-            <option value="">Выберите государство</option>
-            {data.states.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+        {choosing && (
+          <button className="command-back" onClick={() => pick()}>
+            ← Назад · Выберите государство
+          </button>
         )}
         <div
           id="commands"
           role="listbox"
           aria-label="Результаты"
-          key={query + state}
+          key={query + state + choosing?.id}
         >
           {items.map((r, i) => {
             const props = {
@@ -140,7 +155,11 @@ export function GlobalSearch({ close }: { close: () => void }) {
             };
             const row = (
               <>
-                <WorkspaceIcon name={r.icon} />
+                {choosing ? (
+                  <StateSeal name={r.title} />
+                ) : (
+                  <WorkspaceIcon name={r.icon} />
+                )}
                 <span>
                   {r.title}
                   <small>{r.detail}</small>
@@ -151,27 +170,38 @@ export function GlobalSearch({ close }: { close: () => void }) {
             return (
               <Fragment key={r.id}>
                 {items[i - 1]?.group !== r.group && <h2>{r.group}</h2>}
-                {r.href ? (
-                  <Link
-                    {...props}
-                    href={r.href}
-                    prefetch={false}
-                    onClick={() => {
-                      if (
-                        r.href?.startsWith("/admin/guide#") &&
-                        location.pathname === "/admin/guide"
-                      )
-                        location.hash = r.href.split("#")[1];
-                      close();
-                    }}
-                  >
-                    {row}
-                  </Link>
-                ) : (
-                  <button {...props} onClick={() => selector.current?.focus()}>
-                    {row}
-                  </button>
-                )}
+                <div role="presentation" className="command-row">
+                  {r.href ? (
+                    <Link
+                      {...props}
+                      href={r.href}
+                      prefetch={false}
+                      onClick={() => {
+                        if (
+                          r.href?.startsWith("/admin/guide#") &&
+                          location.pathname === "/admin/guide"
+                        )
+                          location.hash = r.href.split("#")[1];
+                        close();
+                      }}
+                    >
+                      {row}
+                    </Link>
+                  ) : (
+                    <button {...props} onClick={() => pick(r)}>
+                      {row}
+                    </button>
+                  )}
+                  {r.href && r.destinations && r.destinations.length > 1 && (
+                    <button
+                      className="command-change"
+                      aria-label={"Сменить государство · " + r.title}
+                      onClick={() => pick(r)}
+                    >
+                      Сменить
+                    </button>
+                  )}
+                </div>
               </Fragment>
             );
           })}
@@ -186,7 +216,7 @@ export function GlobalSearch({ close }: { close: () => void }) {
           </p>
         )}
         <div className="command-keys">
-          ↑ ↓ Выбор　 Enter Открыть　 Esc Закрыть
+          ↑ ↓ Выбор　 Enter Открыть　 Esc {choosing ? "Назад" : "Закрыть"}
         </div>
       </div>
     </dialog>

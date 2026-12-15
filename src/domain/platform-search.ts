@@ -2,6 +2,7 @@ import type { OfficeIcon } from "./office-navigation";
 
 export type ResultGroup =
   "Действия" | "Разделы" | "Энциклопедия" | "Руководства";
+export type Destination = { id: string; name: string; href: string };
 export type PlatformResult = {
   id: string;
   title: string;
@@ -9,10 +10,10 @@ export type PlatformResult = {
   icon: OfficeIcon;
   href: string | null;
   group: ResultGroup;
+  destinations?: Destination[];
 };
 export type PlatformResults = {
   results: PlatformResult[];
-  states: { id: string; name: string }[];
 };
 
 export const playerGuides = [
@@ -36,8 +37,8 @@ export const playerGuides = [
   },
   {
     id: "economy",
-    title: "Как пользоваться экономическим калькулятором",
-    keywords: "экономика налоги казна",
-    text: "В разделе «Данные о государстве» откройте пробный калькулятор. Меняйте параметры домена и вассалов отдельно. Сверяйте производительность и эксплуатацию с допустимыми пределами. Изучите расчёт доходов и расходов в сводке. Пробные значения не изменяют государство.",
+    title: "Как открыть экономику государства",
+    keywords: "экономика калькулятор налоги казна",
+    text: "В «Моих государствах» выберите государство и откройте «Экономику». Для сохранения показателей нужны права на изменение.",
   },
 ];

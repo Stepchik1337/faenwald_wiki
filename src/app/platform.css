@@ -144,9 +144,39 @@ body:has(.global-search[open]) {
   width: 100%;
   font-size: 16px;
 }
-.global-search select {
-  width: calc(100% - 32px);
-  margin: 10px 16px 0;
+.state-seal {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  height: 42px;
+  background: #49222a;
+  color: #edd3a3;
+  font:
+    600 22px Georgia,
+    serif;
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
+}
+.command-row .state-seal {
+  flex: 0 0 26px;
+  height: 30px;
+  align-self: center;
+  font-size: 16px;
+}
+.command-row {
+  display: flex;
+  align-items: center;
+}
+.command-row [role="option"] {
+  flex: 1;
+  min-width: 0;
+}
+.global-search .command-change, .global-search .command-back {
+  color: #d7be92;
+  font-size: 13px;
+  padding: 12px;
+}
+.global-search .command-change:hover, .global-search .command-back:hover {
+  background: #302a28;
 }
 #commands {
   overflow: auto;

@@ -38,6 +38,7 @@ export default async function Layout({
             К содержимому
           </a>
           <GlobalHeader
+            accountId={account?.id}
             name={account?.name}
             administration={!!account && canManagePlatform(account)}
             wiki={!!account && allows(account, "wiki.article.read.restricted")}

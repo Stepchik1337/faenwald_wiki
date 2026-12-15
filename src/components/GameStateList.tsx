@@ -1,3 +1,4 @@
+import { StateSeal } from "./player/StateSeal";
 import { EmptyState, StatusBadge } from "./ui/Workspace";
 import Link from "next/link";
 import { stateStatusNames } from "@/domain/game-states";
@@ -22,11 +23,7 @@ export function GameStateList({
     <ul className={manage ? "game-state-list" : "state-records"}>
       {states.map((state) => (
         <li key={state.id}>
-          {!manage && (
-            <span className="state-seal" aria-hidden>
-              {state.name.slice(0, 1)}
-            </span>
-          )}
+          {!manage && <StateSeal name={state.name} />}
           <div>
             <Link
               href={

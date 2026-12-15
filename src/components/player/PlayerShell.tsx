@@ -1,3 +1,4 @@
+import { StateContext } from "./StateContext";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -41,8 +42,11 @@ export async function PlayerShell({
     <div
       className="player-space"
       data-state-id={id ?? undefined}
-      data-release="UX-05.2"
+      data-release="UX-06"
     >
+      {state && state.status !== "ARCHIVED" && (
+        <StateContext account={data.account.id} id={state.id} />
+      )}
       <div className="player-grid">
         <div className="player-rail">
           {state && (

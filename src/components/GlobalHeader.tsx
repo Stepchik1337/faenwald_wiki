@@ -10,10 +10,12 @@ import { PlatformNavigation } from "./PlatformNavigation";
 import { GlobalSearch } from "./GlobalSearch";
 
 export function GlobalHeader({
+  accountId,
   name,
   administration,
   wiki,
 }: {
+  accountId?: string;
   name?: string;
   administration: boolean;
   wiki: boolean;
@@ -112,7 +114,13 @@ export function GlobalHeader({
           </>
         )}
       </header>
-      {open && <GlobalSearch key={path} close={() => setOpen(false)} />}
+      {open && (
+        <GlobalSearch
+          accountId={accountId}
+          key={path + accountId}
+          close={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
