@@ -5,7 +5,7 @@ const url = new URL(
   "/states",
   "https://faenwald-wiki.stepadmitriev18.workers.dev",
 );
-const marker = 'data-release="UX-05.2"';
+const marker = 'data-release="UX-06"';
 const attempts = 24;
 
 for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -32,13 +32,23 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
         new URL("/api/platform-search?q=экономика", url),
         { signal: AbortSignal.timeout(10000) },
       );
+      if (!search.ok) throw new Error("Platform search unavailable");
+      const { results } = await search.json();
       if (
-        !search.ok ||
-        !(await search.json()).results.some(
-          (item) => item.href === "/states/calculator",
-        )
+        !results.some((item) => item.href === "/help#economy") ||
+        results.some((item) => item.href === "/states/calculator") ||
+        html.includes('href="/states/calculator"')
       )
-        throw new Error("Missing public calculator");
+        throw new Error("Unexpected public economy navigation");
+      const calculator = await fetch(new URL("/states/calculator", url), {
+        signal: AbortSignal.timeout(10000),
+        redirect: "manual",
+      });
+      if (
+        !calculator.ok ||
+        !(await calculator.text()).includes("Экономический калькулятор")
+      )
+        throw new Error("Diagnostic calculator unavailable");
       for (const path of ["/manage", "/admin", "/profile", "/states/new"]) {
         const response = await fetch(new URL(path, url), {
           redirect: "manual",
@@ -57,7 +67,7 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
       console.log(
         "Production management, profile and creation pages require authentication.",
       );
-      console.log("Production /states is serving UX-05.2.");
+      console.log("Production /states is serving UX-06.");
       console.log("Active Worker version: " + version);
       await checkBattle(url);
       process.exitCode = 0;
@@ -66,8 +76,8 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
     console.log(
       `Production smoke attempt ${attempt}: HTTP ${response.status}, release marker absent.`,
     );
-  } catch {
-    console.log(`Production smoke attempt ${attempt}: request failed.`);
+  } catch (error) {
+    console.log(`Production smoke attempt ${attempt}: ${error.message}`);
   }
   process.exitCode = 1;
   if (attempt < attempts) await delay(5_000);
