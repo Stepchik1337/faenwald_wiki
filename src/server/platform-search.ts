@@ -16,7 +16,11 @@ import { readPlayer, type Player } from "./player-workspace";
 import { search } from "./search";
 import { searchWords, searchStem, oneEditApart } from "./search-terms";
 
-type Command = PlatformResult & { keywords?: string; indexed?: boolean };
+type Command = PlatformResult & {
+  keywords?: string;
+  phrases?: readonly string[];
+  indexed?: boolean;
+};
 export function rankCommands(
   commands: Command[],
   query: string,
@@ -28,10 +32,13 @@ export function rankCommands(
     if (!q) return 1;
     const title = normalize(c.title),
       aliases = normalize(c.keywords ?? "");
-    if (title === q) return 100;
-    if (aliases === q) return c.href === "/states/calculator" ? 100 : 90;
+    if (title === q || c.phrases?.some((phrase) => normalize(phrase) === q))
+      return 100;
+    if (aliases === q) return 90;
     if (title.includes(q)) return 80;
-    const words = searchWords(title + " " + aliases);
+    const words = searchWords(
+      [title, aliases, ...(c.phrases ?? []).map(normalize)].join(" "),
+    );
     if (
       terms.length &&
       terms.every((t) =>
@@ -68,6 +75,7 @@ export function rankCommands(
         group: c.group,
         detail: c.detail.slice(0, 120),
         href: c.href,
+        destinations: c.destinations,
       });
     groups.set(c.group, list);
   }
@@ -98,79 +106,109 @@ export function commandsFor(player: Player | null, context: string): Command[] {
     );
   if (player) {
     const { choices, access, cycles, account } = player;
-    // Without an explicit selection expose only the union of permitted destinations.
-    const choose = !context && choices.length > 1;
-    const scoped = new Map<string, Command>();
+    const scoped = new Map<
+      string,
+      Command & Required<Pick<PlatformResult, "destinations">>
+    >();
+    const nextTurns = new Map(cycles.map((c) => [c.state_id, c.next_id]));
     for (const state of choices) {
-      if (context && state.id !== context) continue;
-      const base = "/states/" + state.id;
+      if (state.status === "ARCHIVED") continue;
       function destination(
+        id: string,
         path: string,
         title: string,
         icon: Command["icon"],
-        keywords = "",
-        action = false,
+        phrases: readonly string[],
+        group: Command["group"] = "Разделы",
       ) {
-        scoped.set((action ? "action" : "section") + path, {
-          id: (action ? "action:" : "state:") + path,
-          group: action ? "Действия" : "Разделы",
-          icon,
+        const command = scoped.get(id) ?? {
+          id,
           title,
-          keywords,
-          detail: choose ? "Выберите государство" : state.name,
-          href: choose ? null : base + path,
+          icon,
+          phrases,
+          group,
+          href: null,
+          detail: "Выберите государство",
+          destinations: [],
+        };
+        command.destinations.push({
+          id: state.id,
+          name: state.name,
+          href: "/states/" + state.id + path,
         });
+        scoped.set(id, command);
       }
       for (const [key, title, path, icon] of navigation(player, state)) {
-        destination(
-          path,
-          title,
-          icon,
-          key === "orders"
-            ? "государственная канцелярия приказы"
-            : key === "reports"
-              ? "государственная отчётность отчёты"
-              : key === "overview"
-                ? "государство " + state.name
-                : "",
-        );
+        const phrases = {
+          orders: [
+            "открыть канцелярию",
+            "государственная канцелярия",
+            "приказы",
+          ],
+          reports: [
+            "просмотреть отчётность",
+            "государственная отчётность",
+            "отчёты",
+          ],
+          effects: ["просмотреть игровые модификаторы"],
+          overview: ["открыть кабинет государства"],
+          economy: [
+            "калькулятор",
+            "государственный калькулятор",
+            "посчитать экономику",
+            "данные экономики",
+            "открыть экономику",
+          ],
+          settings: [],
+        }[key];
+        destination("state:" + key, path, title, icon, phrases);
       }
       if (
-        access.orders &&
-        allows(account, "orders.create") &&
-        state.status !== "ARCHIVED"
+        allows(account, "orders.read.own") &&
+        allows(account, "orders.create")
       )
         destination(
+          "action:order",
           "/orders/new",
-          "Написать приказ",
+          "Составить приказ",
           "plus",
-          "подать новый приказ",
-          true,
+          [
+            "написать приказ",
+            "создать приказ",
+            "подать приказ",
+            "новый приказ",
+          ],
+          "Действия",
         );
-      const cycle = cycles.find((c) => c.state_id === state.id);
+      const next = nextTurns.get(state.id);
       if (
         access.reports &&
         allows(account, "reports.submit") &&
         state.status === "ACTIVE" &&
-        cycle?.next_id
+        next
       )
         destination(
-          choose ? "/reports" : "/reports/" + cycle.next_id,
+          "action:report",
+          "/reports/" + next,
           "Составить отчёт",
           "scroll",
-          "заполнить отчёт",
-          true,
+          ["заполнить отчёт"],
+          "Действия",
         );
     }
-    commands.push(...scoped.values());
+    for (const command of scoped.values()) {
+      const list = command.destinations;
+      const chosen =
+        list.length === 1 ? list[0] : list.find((s) => s.id === context);
+      if (chosen) {
+        command.href = chosen.href;
+        command.detail = "Государство · " + chosen.name;
+      }
+      if (command.id === "state:overview")
+        command.keywords = list.map((s) => s.name).join(" ");
+      commands.push(command);
+    }
   }
-  add(
-    "/states/calculator",
-    "Экономический калькулятор",
-    "Пробный расчёт без сохранения",
-    "scales",
-    "экономика",
-  );
   for (const s of Object.values(platformSections))
     add(
       s.href,
@@ -258,8 +296,10 @@ export function commandsFor(player: Player | null, context: string): Command[] {
 export async function platformSearch(
   q: string,
   context: string,
-): Promise<PlatformResults> {
+  owner: string | null,
+): Promise<PlatformResults | null> {
   const account = await currentAccount();
+  if (owner && owner !== account?.id) return null;
   const [player, hits, cats] = await Promise.all([
     account ? readPlayer(account.id, null, false) : null,
     q ? search({ q }, await actor()) : null,
@@ -288,6 +328,5 @@ export async function platformSearch(
     });
   return {
     results: rankCommands(commands, q),
-    states: player?.choices.map(({ id, name }) => ({ id, name })) ?? [],
   };
 }
