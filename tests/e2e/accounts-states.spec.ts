@@ -525,6 +525,7 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   );
   await page.keyboard.press("Enter");
   await expect(page.locator("#command-0")).toContainText("Вольный город Арден");
+  await expect(page.locator("#commands .state-seal")).toHaveText(["В", "К"]);
   await page.screenshot({ path: info.outputPath("ux06-picker.png") });
   await page.keyboard.press("Enter");
   await expect(

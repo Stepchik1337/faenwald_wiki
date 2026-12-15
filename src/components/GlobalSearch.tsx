@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, Fragment } from "react";
+import { StateSeal } from "./player/StateSeal";
 import { currentState } from "./player/StateContext";
 import type { PlatformResult, PlatformResults } from "@/domain/platform-search";
 import { WorkspaceIcon } from "./ui/WorkspaceIcon";
@@ -154,7 +155,11 @@ export function GlobalSearch({
             };
             const row = (
               <>
-                <WorkspaceIcon name={r.icon} />
+                {choosing ? (
+                  <StateSeal name={r.title} />
+                ) : (
+                  <WorkspaceIcon name={r.icon} />
+                )}
                 <span>
                   {r.title}
                   <small>{r.detail}</small>
@@ -211,7 +216,7 @@ export function GlobalSearch({
           </p>
         )}
         <div className="command-keys">
-          ↑ ↓ Выбор　 Enter Открыть　 Esc Закрыть
+          ↑ ↓ Выбор　 Enter Открыть　 Esc {choosing ? "Назад" : "Закрыть"}
         </div>
       </div>
     </dialog>
