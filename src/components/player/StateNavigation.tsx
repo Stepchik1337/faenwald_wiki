@@ -15,9 +15,8 @@ export function StateNavigation({
   const links = [
     ["/states", "Каталог", "flag"],
     ["/profile#my-states", "Мои государства", "layers"],
-    ["/states/analytics", "Мировая статистика", "chart"],
-    ["/states/calculator", "Калькулятор", "scales"],
     ["/states/reforms", "Справочник реформ", "book"],
+    ["/states/analytics", "Мировая статистика", "chart"],
   ] as const;
   return (
     <nav className="state-nav" aria-label="Каталог государств">
@@ -41,7 +40,6 @@ export function StateNavigation({
                     flag: "Каталог",
                     layers: "Мои",
                     chart: "Статистика",
-                    scales: "Расчёт",
                     book: "Реформы",
                   }[icon]
                 }

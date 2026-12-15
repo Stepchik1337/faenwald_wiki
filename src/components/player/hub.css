@@ -30,6 +30,9 @@
   padding: 0 16px;
   border-bottom: 2px solid transparent;
 }
+@media (min-width: 781px) {
+  .state-nav a:last-child { margin-left: auto; }
+}
 .state-nav a:hover {
   color: var(--text);
   text-decoration: none;

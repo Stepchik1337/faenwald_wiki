@@ -43,7 +43,7 @@ test("a player can register, save a state, log out and reload private data", asy
   const denied = await page.request.get("/api/platform-search?q=роли");
   expect(denied.ok()).toBe(true);
   expect(await denied.text()).not.toContain("/manage");
-  await page.keyboard.press("Control+k");
+  await page.getByRole("button", { name: "Поиск по платформе" }).click();
   await page.locator("#global-search").fill("создать государство");
   await expect(page.locator("#command-0")).toHaveAttribute(
     "href",
@@ -162,6 +162,40 @@ test("a player can register, save a state, log out and reload private data", asy
     await login(stranger, outsider);
     await expect(stranger).toHaveURL("/profile");
     expect((await other.request.get(api)).status()).toBe(404);
+    // Simulate an account switch on the same device without sharing authentication.
+    const preference = await page.evaluate(() =>
+      Object.entries(localStorage).find(([key]) =>
+        key.startsWith("faenwald.state."),
+      ),
+    );
+    expect(preference?.[1]).toBe(id);
+    await stranger.evaluate(
+      ([key, value]) => localStorage.setItem(key, value),
+      preference!,
+    );
+    const lookup = stranger.waitForRequest(
+      (req) => new URL(req.url()).pathname === "/api/platform-search",
+    );
+    await stranger.getByRole("button", { name: "Поиск по платформе" }).click();
+    expect(new URL((await lookup).url()).searchParams.get("state")).toBe("");
+    const forged = await other.request.get(
+      "/api/platform-search?state=" + id + "&q=приказ",
+    );
+    expect(forged.ok()).toBe(true);
+    expect(await forged.text()).not.toContain(id);
+    expect(
+      (
+        await other.request.get("/api/platform-search", {
+          headers: {
+            "X-Context-Account": preference![0].slice("faenwald.state.".length),
+          },
+        })
+      ).status(),
+    ).toBe(409);
+    await stranger.goto(statePath + "/orders/new");
+    await expect(
+      stranger.getByRole("heading", { name: "Составить приказ" }),
+    ).toHaveCount(0);
     expect(
       (
         await other.request.put(api, {
@@ -446,6 +480,16 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   ).toBeVisible();
   await layouts("profile");
   const hub = page.getByRole("navigation", { name: "Каталог государств" });
+  expect(
+    await hub
+      .getByRole("link")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("aria-label"))),
+  ).toEqual([
+    "Каталог",
+    "Мои государства",
+    "Справочник реформ",
+    "Мировая статистика",
+  ]);
   await hub.getByRole("link", { name: "Каталог", exact: true }).click();
   await expect(page).toHaveURL("/states");
   await expect(page.locator(".state-records")).toContainText(
@@ -479,11 +523,28 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   await expect(page.locator("#command-0")).toContainText(
     "Выберите государство",
   );
-  await page.getByLabel("Государство для поиска").selectOption(ids[1]);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#command-0")).toContainText("Вольный город Арден");
+  await page.screenshot({ path: info.outputPath("ux06-picker.png") });
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Составить приказ" }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(ids[1] + "/orders/new"));
+  await page.goto("/profile");
+  await page.keyboard.press("Control+k");
+  await page.locator("#global-search").fill("Создать приказ");
   await expect(page.locator("#command-0")).toHaveAttribute(
     "href",
     "/states/" + ids[1] + "/orders/new",
   );
+  await page
+    .getByRole("button", { name: "Сменить государство · Составить приказ" })
+    .click();
+  await expect(page.locator("#command-1")).toContainText(
+    "Княжество Северных Марок",
+  );
+  await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page
     .getByRole("link", { name: "Княжество Северных Марок", exact: true })
@@ -500,9 +561,16 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   );
   await expect(
     page.locator('#commands [href="/states/calculator"]'),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(page.locator('#commands [href="/help#economy"]')).toBeVisible();
-  await page.keyboard.press("Escape");
+  await page.locator("#global-search").fill("Калькулятор");
+  await expect(page.locator("#command-0")).toHaveAttribute(
+    "href",
+    "/states/" + ids[0] + "?module=economy",
+  );
+  await page.screenshot({ path: info.outputPath("ux06-economy.png") });
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/states/" + ids[0] + "?module=economy");
   for (const [label, name] of [
     ["Канцелярия", "orders"],
     ["Игровые модификаторы", "effects"],

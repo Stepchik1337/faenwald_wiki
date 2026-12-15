@@ -182,7 +182,7 @@ test("shared header, guest guides and keyboard search", async ({
   await input.fill("экономка");
   await expect(page.locator("#command-0")).toHaveAttribute(
     "href",
-    "/states/calculator",
+    "/help#economy",
   );
   await input.fill("как создать государство");
   await expect(page.locator("#command-0")).toHaveAttribute(
