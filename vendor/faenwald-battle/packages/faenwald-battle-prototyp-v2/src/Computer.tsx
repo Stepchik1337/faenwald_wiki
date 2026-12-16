@@ -110,7 +110,7 @@ export function ComputerSetup() {
     try {
       const c: Computer = {
         ...settings,
-        version: 1,
+        version: 2,
         mode,
         side,
         seed: crypto.getRandomValues(new Uint32Array(1))[0],
@@ -350,6 +350,7 @@ export function ComputerTurn({ config }: { config: Computer }) {
           worker.postMessage({
             state: s,
             settings: {
+              version: config.version,
               seed: config.seed,
               level: config.level,
               style: config.style,
@@ -362,7 +363,12 @@ export function ComputerTurn({ config }: { config: Computer }) {
     };
     worker.postMessage({
       state: s,
-      settings: { seed: config.seed, level: config.level, style: config.style },
+      settings: {
+        version: config.version,
+        seed: config.seed,
+        level: config.level,
+        style: config.style,
+      },
       side: unit.side,
       cells: board.value,
     });
@@ -439,7 +445,8 @@ export function ComputerTurn({ config }: { config: Computer }) {
             <p key={i}>
               {label(command.action)} · оценка {plan.toFixed(1)} · урон{" "}
               {value.damage.toFixed(1)} · мораль {value.morale.toFixed(1)} ·
-              позиция {value.pos.toFixed(1)} · риск {value.risk}
+              позиция {value.pos.toFixed(1)} · маршрут {value.route.toFixed(1)}{" "}
+              · риск {value.risk}
             </p>
           ))}
         </details>

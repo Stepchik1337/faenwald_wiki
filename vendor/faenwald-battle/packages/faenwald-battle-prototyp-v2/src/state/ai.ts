@@ -1,3 +1,4 @@
+import { approach, coordination, type Plan } from "./ai-plan";
 import {
   actor,
   MOVE_ALLOWANCE,
@@ -21,9 +22,14 @@ export const styles = [
   "Манёвренный",
   "Осторожный",
 ] as const;
-export type Settings = { level: number; style: number; seed: number };
+export type Settings = {
+  level: number;
+  style: number;
+  seed: number;
+  version?: 1 | 2;
+};
 export type Computer = Settings & {
-  version: 1;
+  version: 1 | 2;
   side: Side;
   mode: "training" | "muster";
   roster?: { gold: number; blue: Placement[]; red: Placement[] };
@@ -149,7 +155,14 @@ function position(s: BattleState, u: Unit, w: Weights) {
     exposure * w.safety
   );
 }
-function score(s: BattleState, n: BattleState, u: Unit, a: Action, w: Weights) {
+function score(
+  s: BattleState,
+  n: BattleState,
+  u: Unit,
+  a: Action,
+  w: Weights,
+  p?: Plan,
+) {
   const next = n.units.find((x) => x.id === u.id)!;
   let damage = 0,
     morale = 0,
@@ -157,7 +170,8 @@ function score(s: BattleState, n: BattleState, u: Unit, a: Action, w: Weights) {
   s.units.forEach((v, i) => {
     const b = n.units[i],
       sign = v.side === u.side ? -w.safety : 1;
-    damage += sign * (v.stats.health - b.stats.health);
+    if (!p || v.code === b.code)
+      damage += sign * (v.stats.health - b.stats.health);
     morale += sign * (v.stats.morale - b.stats.morale);
     if (living(s, v) && !living(n, b)) loss += sign * 60;
   });
@@ -167,6 +181,10 @@ function score(s: BattleState, n: BattleState, u: Unit, a: Action, w: Weights) {
   const progress = now && old && now.progress > old.progress ? 2 : 0;
   const ammo = old && now && now.arrows < old.arrows ? 1 : 0;
   const pos = position(n, next, w) - position(s, u, w);
+  const route =
+    p && (a.type === "move" || a.type === "rotate")
+      ? coordination(p, n, next, w) - coordination(p, s, u, w)
+      : 0;
   const resource =
     progress -
     ammo +
@@ -177,10 +195,11 @@ function score(s: BattleState, n: BattleState, u: Unit, a: Action, w: Weights) {
     morale * w.morale * 0.35 +
     loss +
     pos +
+    route +
     resource -
     risk * w.safety +
     (a.type === "breakthrough" ? 4 : 0);
-  return { total, damage, morale, pos, risk, resource, loss };
+  return { total, damage, morale, pos, route, risk, resource, loss };
 }
 type Branch = {
   state: BattleState;
@@ -206,6 +225,10 @@ export function decide(
   if (s.system)
     s.system.seed = (c.seed ^ Math.imul(s.revision + 1, 2654435761)) >>> 0;
   const seen = new Set<string>();
+  const plan =
+    c.version === 1 || c.level === 0 || s.opportunities.length
+      ? undefined
+      : approach(s, u, cells);
   const variants: {
     command: BattleCommand;
     value: ReturnType<typeof score>;
@@ -237,7 +260,7 @@ export function decide(
           visited.includes(key)
         )
           continue;
-        const value = score(b, n, current(b)!, action, w);
+        const value = score(b, n, current(b)!, action, w, plan);
         const total = (branch?.score ?? 0) + value.total * Math.pow(0.84, i);
         const first = branch?.first ?? command;
         if (!branch) variants.push({ command, value, plan: total });

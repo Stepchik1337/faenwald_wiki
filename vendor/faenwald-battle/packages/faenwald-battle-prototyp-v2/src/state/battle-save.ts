@@ -88,7 +88,7 @@ export function decodeBattle(
   const computer: Computer | undefined = ai ? data.computer : undefined;
   if (ai) {
     check(
-      computer?.version === 1 &&
+      (computer?.version === 1 || computer?.version === 2) &&
         ["blue", "red"].includes(computer.side) &&
         [0, 1, 2].includes(computer.level) &&
         [0, 1, 2, 3, 4].includes(computer.style) &&
