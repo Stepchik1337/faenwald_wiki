@@ -18,7 +18,7 @@ export async function POST(
       actor.id,
       id,
       orderId,
-      await boundedJson(request),
+      await boundedJson(request, 1024 * 1024),
     );
     return Response.json(updated, {
       headers: { "Cache-Control": "private, no-store" },
