@@ -10,15 +10,25 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
     !process.env.LOCAL_E2E || !process.env.E2E_ORDINARY,
     "Requires an isolated order fixture",
   );
-  const credentials = readFileSync(".local-credentials.txt", "utf8");
+  const credentials = process.env.E2E_ORDER_ENV
+    ? ""
+    : readFileSync(".local-credentials.txt", "utf8");
   const origin = new URL(baseURL!).origin;
   await page.goto("/login");
   await page
     .getByLabel("Логин или email", { exact: true })
-    .fill(credentials.match(/Email: (.+)/)![1]);
+    .fill(
+      process.env.E2E_ORDER_ENV
+        ? process.env.ADMIN_EMAIL!
+        : credentials.match(/Email: (.+)/)![1],
+    );
   await page
     .getByLabel("Пароль", { exact: true })
-    .fill(credentials.match(/Password: (.+)/)![1]);
+    .fill(
+      process.env.E2E_ORDER_ENV
+        ? process.env.ADMIN_PASSWORD!
+        : credentials.match(/Password: (.+)/)![1],
+    );
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await expect(page).toHaveURL("/profile");
   await page.goto("/manage/turns");
@@ -138,6 +148,36 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
     .click();
   await expect(
     page.getByRole("heading", { name: "Вердикт администрации", exact: true }),
+  ).toBeVisible();
+  const bell = page.getByRole("button", { name: /^Уведомления/ });
+  await bell.click();
+  const panel = page.locator("#inbox");
+  await expect(
+    panel.getByText("Вердикт опубликован", { exact: false }).first(),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath("bell.png") });
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toBeVisible();
+  await bell.click();
+  await panel.getByText("Все уведомления").click();
+  await page.getByLabel("Тип уведомления").selectOption("publish");
+  await page.getByLabel("Государство", { exact: true }).selectOption(state);
+  await expect(page.locator("main article a").first()).toHaveAttribute(
+    "href",
+    "/states/" + state + "/orders/" + id,
+  );
+  await page
+    .locator("main")
+    .getByText("Отметить прочитанным", { exact: true })
+    .first()
+    .click();
+  await page
+    .locator("main")
+    .getByText("Отметить все прочитанными")
+    .first()
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Уведомления · 0" }),
   ).toBeVisible();
   await page.goto("/profile");
   await page

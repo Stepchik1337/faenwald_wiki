@@ -6,6 +6,7 @@ import { migrateTurso } from "../scripts/turso-migrations";
 process.env.TURSO_DATABASE_URL = "file::memory:";
 const { db, sql, rows } = await import("@/server/db");
 const { changeOrder, readOrder } = await import("@/server/game-orders");
+const { inbox } = await import("@/server/notifications");
 const { changeReformSettings, readReformGuide } =
   await import("@/server/reforms");
 const { changeEffect, listEffects, readEffectHistory, modifiersForTurn } =
@@ -355,6 +356,15 @@ it("assigns and schedules independent modifiers, preserving past turns after an 
     confirmed: true,
   });
   expect((await active(3)).map((item) => item.effect_id)).toEqual([permanent]);
+  expect(
+    await rows(
+      db,
+      sql`SELECT kind FROM game_notifications WHERE recipient=${owner} AND source=${id} ORDER BY version`,
+    ),
+  ).toEqual([{ kind: "grant" }, { kind: "effect" }, { kind: "revoke" }]);
+  expect((await inbox(owner, { kind: "revoke", state })).items[0].href).toBe(
+    "/states/" + state + "/effects",
+  );
   expect((await active(2)).map((item) => item.effect_id)).toContain(id);
   expect((await active(40)).map((item) => item.effect_id)).toEqual([permanent]);
   expect(
