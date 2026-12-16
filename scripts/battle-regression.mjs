@@ -1,3 +1,4 @@
+import {counterURL} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/units/heraldry.ts";
 import {
   standard,
   standardBoard,
@@ -213,8 +214,10 @@ import { defaults } from "../vendor/faenwald-battle/packages/faenwald-battle-pro
   const off = applyCommand(s, cmd(s, { type: "dismount" }));
   assert.equal(off.units.find((v) => v.id === id).stats.health, 80);
   assert.equal(off.system.horses[u.cell], "ЛКа");
+  assert.match(counterURL(off.units.find(v=>v.id===id).code,u.side),/spearman_light/);
   const on = applyCommand(off, cmd(off, { type: "remount" }));
   assert.equal(on.units.find((v) => v.id === id).stats.health, 70);
+  assert.match(counterURL(on.units.find(v=>v.id===id).code,u.side),/cavalry_light/);
 }
 {
   const rules = structuredClone(defaults);

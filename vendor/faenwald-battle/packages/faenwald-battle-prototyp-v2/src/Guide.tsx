@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UNIT_AVATARS } from "./units/unit-avatars";
+import { CounterIcon } from "./units/HeraldicCounter";
 import styles from "./guide.module.css";
 const steps = [
   [
@@ -74,9 +74,9 @@ export function Guide() {
                 onClick={() => set(i + 1)}
               >
                 {i === (step < 2 ? 0 : 1) ? (
-                  <img src={UNIT_AVATARS["ЛКо"]} alt="" />
+                  <CounterIcon code="ЛКо" side="blue"/>
                 ) : i === 2 ? (
-                  <img src={UNIT_AVATARS["ТПо"]} alt="" />
+                  <CounterIcon code="ТПо" side="red"/>
                 ) : i === 1 ? (
                   "→"
                 ) : null}

@@ -17,9 +17,22 @@ function yarn(...args) {
 yarn("install", "--immutable");
 if (process.argv.includes("--check")) yarn("typecheck");
 yarn("build");
+const counters = resolve("public/battle-counters");
+for (const side of ["red", "blue", "neutral"]) {
+  const tokens = readdirSync(resolve(counters, "tokens", side));
+  if (
+    tokens.length !== 16 ||
+    tokens.some(
+      (name) =>
+        !name.endsWith(".webp") ||
+        !statSync(resolve(counters, "tokens", side, name)).size,
+    )
+  )
+    throw Error("Incomplete battle counters: " + side);
+}
 const files = readdirSync(dist);
 const html = readFileSync(resolve(dist, "index.html"), "utf8");
-for (const ext of ["js", "css", "mp3", "png"]) {
+for (const ext of ["js", "css", "mp3"]) {
   const assets = files.filter((name) => name.endsWith("." + ext));
   if (
     !assets.length ||

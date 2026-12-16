@@ -12,16 +12,23 @@ type UnitStats = {
 };
 
 type Unit = {
+  // Derived presentation only. Never serialized as a Fighter.
+  maximum?: Pick<UnitStats,"health"|"morale">;
+  done?:boolean;
+  leader?:boolean;
+  title?:string;
+  left?:number;
+  speed?:number;
   id: string;
   cellKey: string;
   kind: UnitKind;
   side: UnitSide;
   // Short code from the roster — `ТКо` for тяжелый копейщик, `Луч` for лучник,
-  // and so on. Shown on the marker itself and on the first row of the info
+  // and so on. Used by the heraldic registry and the first row of the info
   // panel. A roster keeps the full title alongside its code and passes only the
   // code through to here.
   name: string;
-  // Clockwise degrees the glyph is turned by, on top of the upright pose the
+  // Clockwise degrees the pointer is turned by, on top of the upright pose the
   // icon itself defines. One hex neighbour is 60 degrees away. Absent means
   // upright.
   facing?: number;

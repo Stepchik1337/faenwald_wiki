@@ -8,6 +8,25 @@ export async function checkBattle(origin) {
     !(await page.text()).includes('src="/battle-runtime/index.html"')
   )
     throw Error("Missing battle frame");
+  for (const name of [
+    "tokens/red/spearman_light",
+    "tokens/blue/infantry_medium",
+    "tokens/neutral/custom_unit",
+    "ruler",
+    "dismounted_horses",
+  ]) {
+    const path = "/battle-counters/" + name + ".webp";
+    const response = await fetch(new URL(path, origin), {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (
+      !response.ok ||
+      !Buffer.from(await response.arrayBuffer()).equals(
+        await readFile("public" + path),
+      )
+    )
+      throw Error("Invalid battle counter: " + path);
+  }
   const files = await readdir("public/battle-runtime");
   if (!files.includes("index.html")) throw Error("Missing local runtime");
   for (let i = 0; i < files.length; i += 5) {

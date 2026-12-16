@@ -245,6 +245,10 @@ test("Сбор войска · частные составы, возврат, п
   await expect(red.getByText("Ход противника")).toBeVisible();
   const active = await api(a);
   expect(active.state.units).toHaveLength(3);
+  for(const client of [blue,red]){
+    await expect(client.locator('[data-counter][data-side="blue"]')).toHaveCount(2);
+    await expect(client.locator('[data-counter][data-side="red"]')).toHaveCount(1);
+  }
   expect(active.state.order[0]).toBe("blue-162");
   await blue.getByText("Завершить ход", { exact: true }).click();
   await expect.poll(async () => (await api(b)).state.revision).toBe(1);
