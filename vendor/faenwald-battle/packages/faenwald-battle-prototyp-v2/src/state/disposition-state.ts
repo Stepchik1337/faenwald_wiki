@@ -257,6 +257,7 @@ function markerFor(unit: RosterUnit, cellKey: string): Unit {
     kind: unit.kind,
     side: PLAYER_SIDE,
     name: unit.code,
+    title: unit.title,
     facing: preview ?? facingByUnitId.value[unit.id] ?? 0,
     stats: unit.stats,
   };

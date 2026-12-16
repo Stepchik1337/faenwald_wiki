@@ -72,6 +72,7 @@ function HexInfoPanel({
           <StatValue icon="📯" loss={damage?.morale ?? 0} value={unit.stats.morale} />
         </InfoPanel.Row>
       )}
+      {unit?.left!==undefined&&<InfoPanel.Row><span>ОД {unit.left} · Скорость {unit.speed}</span></InfoPanel.Row>}
       {/* Under the stats, the same order the card on the other side of the board
           lists them in — so a modifier is found in the same place whichever panel
           the unit is being read off. */}
@@ -103,7 +104,7 @@ function StatValue({ icon, loss, value }: { icon: string; loss: number; value: n
 
 function titleFor(cell: HexCell | null, unit: Unit | null): string {
   if (unit !== null) {
-    return unit.name;
+    return unit.title ? unit.title+" · "+unit.name : unit.name;
   }
   if (cell === null) {
     return EMPTY_LABEL;

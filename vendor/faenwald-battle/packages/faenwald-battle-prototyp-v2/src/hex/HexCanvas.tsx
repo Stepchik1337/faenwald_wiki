@@ -10,7 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Bounds } from "./hex-layout";
+import {detail} from "../units/heraldry";
+import { HEX_SIZE,hexWidth,type Bounds } from "./hex-layout";
 import styles from "./hex-canvas.module.css";
 
 const MIN_SCALE = 0.25;
@@ -657,7 +658,7 @@ function HexCanvas({ children, handleRef, onCellClick, onCellHover, world,overvi
         xmlns="http://www.w3.org/2000/svg"
       >
         <g
-          transform={`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`}
+          data-hex-detail={detail(hexWidth(HEX_SIZE)*view.k)} transform={`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`}
         >
           {children}
         </g>

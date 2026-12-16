@@ -1,3 +1,4 @@
+import {counters,counterAt} from "../../units/counter-view";
 import {allowed,network,connected} from "../../state/network";
 import { AlertDialog, Drawer, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
@@ -32,8 +33,6 @@ import {
   attackTargets,
   attackUnit,
   attackingUnitId,
-  battleUnitAt,
-  battleUnits,
   canAccelerate,
   canAttack,
   cancelActions,
@@ -88,7 +87,7 @@ import { SCENARIOS, selectedScenario } from "../../state/scenario-state";
 import { players } from "../../state/session-state";
 import { InfoIcon } from "../../ui/icons";
 import { isInOverlay, isTyping } from "../../ui/keyboard";
-import { UNIT_AVATARS } from "../../units/unit-avatars";
+import {CounterIcon} from "../../units/HeraldicCounter";
 import { UnitActionsPanel } from "../../units/UnitActionsPanel";
 import { UnitLayer } from "../../units/UnitLayer";
 import styles from "./active-battle-page.module.css";
@@ -262,7 +261,8 @@ function ActiveBattlePage() {
               {/* Before the markers, so a unit is never drawn under the hexes
                   its neighbour may step onto. */}
               <MoveTargetLayer targets={moveTargets.value} />
-              <UnitLayer
+              <UnitLayer selected={selectedKey.value} active={opportunityAttackerId.value??activeUnit.value.id}
+                horses={view.value.system?.horses} targets={attackTargets.value}
                 movement={movement.value}
                 onFacingHover={hoverFacing}
                 onFacingPick={rotateUnit}
@@ -272,7 +272,7 @@ function ActiveBattlePage() {
                 strike={strike.value}
                 threatenedDamage={pendingDamage.value?.damage ?? null}
                 threatenedUnitId={hoveredTargetId.value}
-                units={battleUnits.value}
+                units={counters.value}
               />
               {/* After the markers: the arrows point at units, and a unit the
                   attack may hit takes the pointer through the hex drawn here
@@ -313,7 +313,7 @@ function ActiveBattlePage() {
               unit={selected}
             />
           )}
-          <HexInfoPanel modifiersOf={modifiersOf} threat={threat} unitAt={battleUnitAt} />
+          <HexInfoPanel modifiersOf={modifiersOf} threat={threat} unitAt={counterAt} />
           <OpportunityBanner />
         </div>
 
@@ -447,7 +447,7 @@ function CompactOrders({
   return (
     <section className={styles.orders}>
       <button onClick={() => details.current?.showModal()}>
-        <img width="34" height="34" alt="" src={UNIT_AVATARS[unit.code]} />
+        <CounterIcon width="34" height="34" alt="" code={unit.code} side={unit.side} />
         {unit.code} · ♥ {stats.health} · 📯 {stats.morale} · ОД {left}/{movesTotalOf(unit.id)} ▴
       </button>
       <dialog ref={details}>
@@ -835,7 +835,7 @@ function ArmyRow({ onClick, unit }: { onClick: (unitId: string) => void; unit: B
 
   return (
     <button className={className} onClick={() => onClick(unit.id)} type="button">
-      <img alt="" className={styles.unitAvatar} src={UNIT_AVATARS[unit.code]} />
+      <CounterIcon alt="" className={styles.unitAvatar} code={unit.code} side={unit.side} />
       <span className={styles.unitBody}>
         <span className={styles.unitName}>
           {unit.title}
@@ -1263,14 +1263,12 @@ function TurnCardFace({ unit }: { unit: BattleUnit }) {
           drawn at full strength over a slot the strip has already left. A
           portrait decoded a frame late would show as a hole there, so this one
           is decoded before the frame it belongs to goes out. */}
-      <img
+      <CounterIcon
         alt={unit.title}
         className={styles.turnAvatar}
         decoding="sync"
-        src={UNIT_AVATARS[unit.code]}
+        code={unit.code} side={unit.side}
       />
-      {/* Four portraits stand in for seven units, so the code is what tells two
-          cards of the same type apart. */}
       <span className={styles.turnCode}>{unit.code}</span>
     </>
   );

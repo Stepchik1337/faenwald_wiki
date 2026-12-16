@@ -1,3 +1,4 @@
+import {CounterIcon} from "../../units/HeraldicCounter";
 import { Button, Tooltip } from "@hw/faenwald-uikit";
 import { useSignals } from "@preact/signals-react/runtime";
 import type { CSSProperties } from "react";
@@ -83,7 +84,7 @@ function UnitsDispositionPage() {
                 other the hexes that refuse it. */}
             <BlockedLayer cellKeys={blockedCellKeys.value} />
             <PlacementLayer cellKeys={placeableCellKeys.value} />
-            <UnitLayer
+            <UnitLayer selected={selectedKey.value}
               movement={movements.value}
               onFacingHover={hoverFacing}
               onFacingPick={rotateUnit}
@@ -209,7 +210,7 @@ function RosterRow({ unit }: { unit: RosterUnit }) {
 
   return (
     <button className={className} onClick={() => onRosterClick(unit.id)} type="button">
-      <span className={styles.unitName}>
+      <span className={styles.unitName}><CounterIcon code={unit.code} side="blue" width={25} height={25}/>
         {unit.title}
         {placed ? <span className={styles.unitBadge}>на поле</span> : null}
       </span>

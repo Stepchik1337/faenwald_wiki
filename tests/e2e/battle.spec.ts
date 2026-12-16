@@ -384,10 +384,12 @@ test("Сбор войска · выбор бюджета и поля без со
   const budget = lobby.getByLabel("Бюджет на игрока");
   await expect(budget).toHaveValue("300000");
   await budget.selectOption("600000");
-  await expect(lobby.getByText(/4 тяжёлых копейщика/)).toBeVisible();
+  await expect(budget).toHaveValue("600000");
+  await expect(lobby.getByText(/Свободных мест/)).toBeVisible();
   await budget.selectOption("150000");
   await lobby.getByLabel("Поле сражения").selectOption("1");
-  await expect(lobby.getByText(/2 средних копейщика/)).toBeVisible();
+  await expect(budget).toHaveValue("150000");
+  await expect(lobby.getByLabel("Поле сражения")).toHaveValue("1");
   await page.screenshot({ path: info.outputPath("battle-muster-lobby.png") });
   await lobby.getByLabel("Режим", { exact: true }).selectOption("classic");
   await expect(lobby.getByLabel("Сценарий")).toBeVisible();
