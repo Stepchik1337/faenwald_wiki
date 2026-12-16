@@ -2,15 +2,19 @@
 import { VisualEditor } from "@/components/VisualEditor";
 import { useState } from "react";
 import { Markdown } from "@/components/Markdown";
-import { documentLimit } from "@/domain/game-orders";
+import { verdictLimit } from "@/domain/game-orders";
 
 export function DocumentEditor({
   value,
   change,
+  immersive,
+  disabled,
   label,
 }: {
   value: string;
   change: (value: string) => void;
+  immersive?: boolean;
+  disabled?: boolean;
   label: string;
 }) {
   const [mode, setMode] = useState<"edit" | "preview" | "split">("edit");
@@ -37,21 +41,26 @@ export function DocumentEditor({
         >
           Предпросмотр
         </button>
-        <button
-          className="order-split-toggle"
-          type="button"
-          aria-pressed={mode === "split"}
-          onClick={() => setMode("split")}
-        >
-          Рядом
-        </button>
-        <button
-          type="button"
-          aria-pressed={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? "Свернуть" : "На весь экран"}
-        </button>
+        {!immersive && (
+          <>
+            {" "}
+            <button
+              className="order-split-toggle"
+              type="button"
+              aria-pressed={mode === "split"}
+              onClick={() => setMode("split")}
+            >
+              Рядом
+            </button>
+            <button
+              type="button"
+              aria-pressed={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? "Свернуть" : "На весь экран"}
+            </button>
+          </>
+        )}
       </div>
       <div className={mode === "split" ? "order-editor-split" : undefined}>
         <div hidden={mode === "preview"}>
@@ -60,7 +69,9 @@ export function DocumentEditor({
             label={label}
             value={value}
             change={change}
-            limit={documentLimit}
+            writing={immersive}
+            disabled={disabled}
+            limit={immersive ? Infinity : verdictLimit}
           />
         </div>
         {mode !== "edit" && (
@@ -79,10 +90,12 @@ export function DocumentEditor({
           </div>
         )}
       </div>
-      <small>
-        {value.length.toLocaleString("ru-RU")} /{" "}
-        {documentLimit.toLocaleString("ru-RU")} символов
-      </small>
+      {!immersive && (
+        <small>
+          {value.length.toLocaleString("ru-RU")} /{" "}
+          {verdictLimit.toLocaleString("ru-RU")} символов
+        </small>
+      )}
     </div>
   );
 }

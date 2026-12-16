@@ -178,3 +178,286 @@
     display: none;
   }
 }
+
+.player-space .order-title h1,
+.chancery-reading .order-title h1 {
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  line-height: 1.15;
+}
+.order-title small {
+  margin-right: auto;
+  color: #bcac91;
+}
+.chancery-list,
+.chancery-drafts ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.chancery-drafts li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.chancery-drafts h2 {
+  font: 500 0.9rem var(--font-ui, sans-serif);
+  color: #bac1cb;
+}
+.chancery-drafts li > button {
+  font-size: 0.8rem;
+}
+.order-office a.chancery-row {
+  display: grid;
+  grid-template-columns: 2.65rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.85rem 0.55rem;
+  border-bottom: 1px solid #ac966d40;
+  color: #e6dfd0;
+  text-decoration: none;
+}
+.order-office a.chancery-row:is(:hover, :focus-visible) {
+  background: #29282a;
+}
+.chancery-row strong {
+  font:
+    600 1.18rem Georgia,
+    serif;
+}
+.chancery-row small {
+  display: block;
+  color: #b5aea2;
+  margin-top: 0.25rem;
+  font-size: 0.81rem;
+}
+.order-seal {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #322927;
+  color: #dbbf8f;
+  border: 1px solid #796449;
+  border-radius: 5px;
+  font:
+    1.65rem Georgia,
+    serif;
+}
+.chancery-drafts .order-seal,
+.chancery-drafts .chancery-row strong {
+  color: #b4bdcb;
+  border-color: #494d57;
+}
+.chancery-drafts .order-seal,
+.order-chip {
+  background: #282c32;
+  color: #c3cbd7;
+}
+.order-chip {
+  display: inline-block;
+  font:
+    500 0.8rem/1.35 Arial,
+    sans-serif;
+  padding: 0.28rem 0.56rem;
+  border-radius: 4px;
+}
+.order-chip[data-state="REVIEW"] {
+  color: #b9d1e6;
+  background: #233340;
+}
+.order-chip[data-state="RESOLVED"] {
+  color: #bcd3ad;
+  background: #283728;
+}
+.order-chip[data-state="SUBMITTED"] {
+  color: #e3c296;
+  background: #382e23;
+}
+.order-chip[data-state="RETURNED"] {
+  color: #f3cd81;
+  background: #4a351b;
+}
+.order-chip[data-state="WITHDRAWN"] {
+  color: #e2afaf;
+  background: #41282b;
+}
+.player-space .chancery-reading {
+  max-width: 78ch;
+  margin-inline: auto;
+}
+.chancery-reading .prose,
+.order-workspace .prose {
+  font:
+    1.125rem/1.72 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.chancery-reading .prose :is(h1, h2, h3),
+.order-workspace .prose :is(h1, h2, h3) {
+  line-height: 1.25;
+  margin-block: 1.25em 0.6em;
+}
+.chancery-reading .prose h1,
+.order-workspace .prose h1 {
+  font-size: 1.75em;
+}
+.chancery-reading .prose h2,
+.order-workspace .prose h2 {
+  font-size: 1.42em;
+}
+.chancery-reading .prose h3,
+.order-workspace .prose h3 {
+  font-size: 1.18em;
+}
+body:has(.order-workspace) :is(.global-bar, .state-nav, .player-rail) {
+  display: none;
+}
+body:has(.order-workspace) .player-grid {
+  display: block;
+}
+body:has(.order-workspace) {
+  overflow: hidden;
+}
+.order-office .order-workspace {
+  position: fixed;
+  inset: 0;
+  z-index: 91;
+  background: #17191d;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  scroll-padding-block: 8rem;
+}
+.order-office .order-workspace fieldset {
+  width: min(100%, 48rem);
+  margin: auto;
+  padding: 0 clamp(0.75rem, 3vw, 2rem) 32dvh;
+  grid-template-columns: minmax(0, 1fr);
+}
+.order-workspace .order-toolbar {
+  top: 0;
+  bottom: auto;
+  background: #1c1e23;
+  z-index: 6;
+  border: 0;
+  border-bottom: 1px solid #ac966d66;
+  font-size: 0.83rem;
+  padding: 0.65rem 0;
+}
+.order-workspace .order-toolbar p {
+  font-size: 0.8rem;
+}
+.order-workspace .writing-title input {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #66563d;
+  color: #eee3cf;
+  padding: 0.6rem 0;
+  width: 100%;
+  font:
+    600 clamp(1.55rem, 4vw, 2.35rem) Georgia,
+    serif;
+}
+.order-workspace label:has(select) {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.order-workspace .visual-page,
+.order-workspace .order-editor-preview,
+.order-workspace textarea {
+  min-height: 60dvh;
+  background: transparent;
+  border: 0;
+  padding: 1rem 0.25rem;
+  max-height: none;
+  overflow: visible;
+}
+.order-workspace .visual-editor[data-tools="false"] .formatting-toolbar {
+  display: none;
+}
+.order-workspace .visual-caption,
+.order-workspace .game-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.order-workspace button:not(.button) {
+  padding: 0.38rem 0.55rem;
+  font-size: 0.88rem;
+}
+.writing-tools,
+.order-workspace .visual-address {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background: #222630;
+  border: 1px solid #927952;
+  border-radius: 5px;
+  max-width: calc(100vw - 14px);
+  padding: 0.18rem;
+}
+.writing-tools span {
+  display: contents;
+}
+.order-workspace .writing-tools button {
+  border: 0;
+  min-height: 34px;
+  padding: 0.3rem 0.46rem;
+}
+.order-workspace .writing-tools button:hover,
+.order-workspace .writing-tools [aria-pressed="true"] {
+  background: #59402f;
+}
+.order-workspace .visual-address {
+  top: 22dvh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96%, 34rem);
+}
+.order-workspace .visual-address input {
+  flex: 1 1 11rem;
+}
+@media (max-width: 640px) {
+  .order-office a.chancery-row {
+    grid-template-columns: 2.3rem minmax(0, 1fr);
+    gap: 0.35rem 0.7rem;
+  }
+  .chancery-row .order-chip {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .order-workspace .order-toolbar {
+    gap: 0.35rem;
+  }
+  .order-workspace .order-toolbar p {
+    order: 5;
+  }
+  .order-workspace button:not(.button) {
+    font-size: 0.8rem;
+  }
+}
+.order-workspace .order-toolbar .button {
+  background: #772d36;
+  border-color: #91404a;
+  margin-left: auto;
+}
+.order-workspace[data-collapsed="true"]
+  :is(.visual-caption, .order-editor > .game-actions, label:has(select)) {
+  display: none;
+}
+.order-workspace .visual-page:focus-visible {
+  outline: 0;
+  border-left: 1px solid #756348;
+}
+.order-workspace .visual-editor .visual-page {
+  font-size: 1.13rem;
+  line-height: 1.72;
+}
+.chancery-reading .order-title time {
+  white-space: nowrap;
+}

@@ -6,15 +6,21 @@ export const orderStatuses = {
   SUBMITTED: "Подан",
   REVIEW: "На рассмотрении",
   RETURNED: "Возвращён на доработку",
-  RESOLVED: "Рассмотрен",
+  RESOLVED: "Отсужен",
   WITHDRAWN: "Отозван",
 } as const;
 export type OrderStatus = keyof typeof orderStatuses;
-export const documentLimit = 24000;
+export const verdictLimit = 24000;
 
 const version = z.int().positive();
 const title = z.string().trim().min(1).max(160);
-const body = z.string().trim().min(1).max(documentLimit);
+const body = z
+  .string()
+  .refine(
+    (value) => !!value.trim() && !value.includes("\0"),
+    "Проверьте текст приказа.",
+  );
+const verdict = z.string().trim().min(1).max(verdictLimit);
 
 export const orderCommand = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("submit"), turn: z.uuid(), title, body }),
@@ -29,12 +35,12 @@ export const orderCommand = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("draft"),
     version,
-    body: z.string().max(documentLimit),
+    body: z.string().max(verdictLimit),
   }),
   z.strictObject({
     action: z.enum(["publish", "correct"]),
     version,
-    body,
+    body: verdict,
     evaluation: evaluationSchema.optional(),
     modifier: reformEffectOptions.optional(),
     effectCorrectionReason: z.string().trim().min(1).max(2000).optional(),

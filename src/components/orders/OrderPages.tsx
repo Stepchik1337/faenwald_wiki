@@ -1,8 +1,8 @@
+import { OrderRow } from "./OrderRow";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import {
   DataTable,
   FilterBar,
-  PageHeading,
   SearchField,
   Tabs,
   StatusBadge,
@@ -49,66 +49,56 @@ export function OrderRegister({
   };
   return (
     <section className="game-office order-office">
-      {state && <Link href={`/states/${state.id}`}>← {state.name}</Link>}
-      <PageHeading
-        title={state ? "Государственная канцелярия" : "Игровые приказы"}
-        actions={
-          data.canCreate && (
-            <Link className="button" href={path + "/new"}>
-              Составить приказ
-            </Link>
-          )
-        }
-      >
-        <p>
-          {state?.name}
-          {state && " · "}
-          {active
-            ? `Ход ${active.number}`
-            : "Игровой календарь ещё не настроен"}
-        </p>
-      </PageHeading>
-      <Tabs className="order-counts" label="Очереди приказов">
-        <Link
-          href={lane("")}
-          aria-current={
-            !draftsOnly && !filter.status && !filter.mine ? "page" : undefined
-          }
-        >
-          Все{" "}
-          <strong>{counts.reduce((sum, item) => sum + item.count, 0)}</strong>
-        </Link>
-        {state && data.actorId && (
+      <header className="order-title">
+        <h1>{state ? "Канцелярия" : "Игровые приказы"}</h1>
+        {active && <small>Ход {active.number}</small>}
+        {draftsOnly && <Link href={path}>Все приказы</Link>}
+        {data.canCreate && (
           <Link
-            href={path + "?view=drafts"}
-            aria-current={draftsOnly ? "page" : undefined}
-          >
-            Локальные черновики
-          </Link>
-        )}
-        {Object.entries(orderStatuses).map(([key, title]) => (
-          <Link
-            key={key}
-            href={lane(key)}
-            aria-current={
-              filter.status === key && !filter.mine ? "page" : undefined
+            className="button"
+            href={
+              path +
+              "/new?" +
+              new URLSearchParams({ registryFrom: page(filter.page) })
             }
           >
-            {title}{" "}
-            <strong>
-              {counts.find((item) => item.status === key)?.count ?? 0}
-            </strong>
+            Составить приказ
           </Link>
-        ))}
-        {!state && (
+        )}
+      </header>
+      {!state && (
+        <Tabs className="order-counts" label="Очереди приказов">
+          <Link
+            href={lane("")}
+            aria-current={
+              !draftsOnly && !filter.status && !filter.mine ? "page" : undefined
+            }
+          >
+            Все{" "}
+            <strong>{counts.reduce((sum, item) => sum + item.count, 0)}</strong>
+          </Link>
+          {Object.entries(orderStatuses).map(([key, title]) => (
+            <Link
+              key={key}
+              href={lane(key)}
+              aria-current={
+                filter.status === key && !filter.mine ? "page" : undefined
+              }
+            >
+              {title}{" "}
+              <strong>
+                {counts.find((item) => item.status === key)?.count ?? 0}
+              </strong>
+            </Link>
+          ))}
           <Link
             href={lane("", "1")}
             aria-current={filter.mine ? "page" : undefined}
           >
             Назначены мне
           </Link>
-        )}
-      </Tabs>
+        </Tabs>
+      )}
       {!draftsOnly && (
         <FilterBar
           action={path}
@@ -218,7 +208,7 @@ export function OrderRegister({
       )}
       {!draftsOnly && (
         <section>
-          <h2>{state ? "Реестр распоряжений" : "Очередь рассмотрения"}</h2>
+          {!state && <h2>Очередь рассмотрения</h2>}
           {!items.length ? (
             <EmptyState>
               {Object.keys(filter).some(
@@ -229,6 +219,25 @@ export function OrderRegister({
                   ? "В реестре ещё нет приказов. Составьте первое распоряжение."
                   : "В реестре пока нет приказов."}
             </EmptyState>
+          ) : state ? (
+            <div className="chancery-list">
+              {items.slice(0, 30).map((item) => (
+                <OrderRow
+                  key={item.id}
+                  title={item.title}
+                  date={item.submitted_at}
+                  turn={item.turn}
+                  status={item.status}
+                  href={
+                    path +
+                    "/" +
+                    item.id +
+                    "?" +
+                    new URLSearchParams({ registryFrom: page(filter.page) })
+                  }
+                />
+              ))}
+            </div>
           ) : (
             <DataTable label="Таблица приказов">
               <thead>
@@ -259,28 +268,6 @@ export function OrderRegister({
                         {item.title}
                       </Link>
                       <small>{item.author}</small>
-                      {state &&
-                        (item.status === "RESOLVED" ||
-                          item.status === "RETURNED") && (
-                          <Link
-                            href={
-                              path +
-                              "/" +
-                              item.id +
-                              "?" +
-                              new URLSearchParams({
-                                registryFrom: page(filter.page),
-                              }) +
-                              (item.status === "RESOLVED"
-                                ? "#verdict"
-                                : "#history")
-                            }
-                          >
-                            {item.status === "RESOLVED"
-                              ? "К вердикту"
-                              : "К возврату"}
-                          </Link>
-                        )}
                     </td>
                     {!state && (
                       <td>
@@ -331,18 +318,44 @@ export function OrderDocument({
   admin = false,
   officeBack,
   registryBack,
+  editing,
   turns = [],
 }: {
   data: NonNullable<Awaited<ReturnType<typeof readOrder>>>;
   admin?: boolean;
   officeBack?: string | null;
   registryBack?: string | null;
+  editing?: boolean;
   turns?: { id: string; number: number; status: string }[];
 }) {
   const { order, revisions, history, verdicts } = data;
   const path = `/states/${order.state_id}/orders`;
+  const editable = !admin && order.status === "RETURNED" && data.canRevise;
+  if (editing && editable && data.actorId)
+    return (
+      <div className="order-office">
+        <PlayerDraft
+          back={registryBack}
+          key={order.version}
+          actor={data.actorId}
+          state={order.state_id}
+          id={order.id}
+          turns={turns}
+          initial={{
+            turn: order.turn_id,
+            version: order.version,
+            title: order.title,
+            body: order.body,
+          }}
+        />
+      </div>
+    );
   return (
-    <section className="game-office order-office">
+    <section
+      className={
+        "game-office order-office" + (admin ? "" : " chancery-reading")
+      }
+    >
       <div className="game-actions">
         <Link
           href={officeBack ?? registryBack ?? (admin ? "/manage/orders" : path)}
@@ -354,6 +367,20 @@ export function OrderDocument({
               ? "Очередь приказов"
               : "Канцелярия"}
         </Link>
+        {editable && (
+          <Link
+            id="revision"
+            href={
+              "?" +
+              new URLSearchParams({
+                edit: "1",
+                registryFrom: registryBack ?? path,
+              })
+            }
+          >
+            Редактировать
+          </Link>
+        )}
         {admin && data.next && (
           <Link
             href={
@@ -380,13 +407,19 @@ export function OrderDocument({
           <h1>{order.title}</h1>
           <p>
             <Link href={`/states/${order.state_id}`}>{order.state}</Link> · Ход{" "}
-            {order.turn} · {order.author} ·{" "}
+            {order.turn} · {(admin || data.actorId) && order.author + " · "}
+            {!admin &&
+              data.actorId &&
+              order.assignee &&
+              "Вердер " + order.assignee + " · "}{" "}
             <time dateTime={order.submitted_at}>
               {order.submitted_at.slice(0, 10)} UTC
             </time>
           </p>
           <p>
-            {orderStatuses[order.status]}
+            <span className="order-chip" data-state={order.status}>
+              {orderStatuses[order.status]}
+            </span>
             {admin &&
               ` · ${order.assignee ?? "Ответственный не назначен"} · ${order.visibility === "PUBLIC" ? "Публичный" : "Закрытый"}`}
           </p>
@@ -395,40 +428,63 @@ export function OrderDocument({
       <div className={admin ? "order-review-grid" : undefined}>
         <div className="order-document">
           <section>
-            <h2>Приказ</h2>
+            {admin && <h2>Приказ</h2>}
             <Markdown contents source={order.body} />
             <CopyDocument text={order.body} label="Копировать приказ" />
           </section>
-          {revisions.length > 0 && (
-            <section>
-              <h2>Редакции приказа</h2>
-              {revisions.map((revision) => (
-                <details key={revision.revision}>
-                  <summary>
-                    Редакция {revision.revision} · {revision.author} ·{" "}
-                    {revision.created_at.slice(0, 10)}
-                  </summary>
-                  <h3>{revision.title}</h3>
-                  <Markdown contents source={revision.body} />
-                </details>
-              ))}
-            </section>
-          )}
-          {history.length > 0 && (
-            <section>
-              <h2 id="history">История статусов</h2>
-              <ol>
-                {history.map((event) => (
-                  <li key={event.version}>
-                    {orderStatuses[event.status]} ·{" "}
-                    <time dateTime={event.created_at}>
-                      {event.created_at.slice(0, 16).replace("T", " ")} UTC
-                    </time>
-                    {event.reason && <p>{event.reason}</p>}
-                  </li>
-                ))}
-              </ol>
-            </section>
+          {!admin &&
+            order.status === "RETURNED" &&
+            history.find(
+              (item) => item.status === "RETURNED" && item.reason,
+            ) && (
+              <p>
+                Причина возврата ·{" "}
+                {
+                  history.find(
+                    (item) => item.status === "RETURNED" && item.reason,
+                  )?.reason
+                }
+              </p>
+            )}
+          {(revisions.length > 0 || history.length > 0) && (
+            <details id="history">
+              <summary>История и редакции</summary>
+              {revisions.length > 0 && (
+                <section>
+                  <h2>Редакции приказа</h2>
+                  {revisions.map((revision) => (
+                    <details key={revision.revision}>
+                      <summary>
+                        Редакция {revision.revision} · {revision.author} ·{" "}
+                        {revision.created_at.slice(0, 10)}
+                      </summary>
+                      <h3>{revision.title}</h3>
+                      {revision.revision === order.revision ? (
+                        <p>Текущая редакция</p>
+                      ) : (
+                        <Markdown contents source={revision.body} />
+                      )}
+                    </details>
+                  ))}
+                </section>
+              )}
+              {history.length > 0 && (
+                <section>
+                  <h2>История статусов</h2>
+                  <ol>
+                    {history.map((event) => (
+                      <li key={event.version}>
+                        {orderStatuses[event.status]} ·{" "}
+                        <time dateTime={event.created_at}>
+                          {event.created_at.slice(0, 16).replace("T", " ")} UTC
+                        </time>
+                        {event.reason && <p>{event.reason}</p>}
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+            </details>
           )}
         </div>
         <div className="order-document">
@@ -487,7 +543,7 @@ export function OrderDocument({
               changeVisibility={data.canVisibility}
             />
           )}
-          {!admin && data.canWithdraw && order.status === "SUBMITTED" && (
+          {!admin && data.canWithdraw && (
             <OfficeActions
               state={order.state_id}
               id={order.id}
@@ -499,27 +555,6 @@ export function OrderDocument({
           )}
         </div>
       </div>
-      {!admin &&
-        order.status === "RETURNED" &&
-        data.canRevise &&
-        data.actorId && (
-          <section id="revision">
-            <h2>Доработка приказа</h2>
-            <PlayerDraft
-              key={order.version}
-              actor={data.actorId}
-              state={order.state_id}
-              id={order.id}
-              turns={turns}
-              initial={{
-                turn: order.turn_id,
-                version: order.version,
-                title: order.title,
-                body: order.body,
-              }}
-            />
-          </section>
-        )}
     </section>
   );
 }

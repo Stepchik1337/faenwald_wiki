@@ -126,7 +126,7 @@ it("preserves order and verdict revisions, rights, audit, economy and history ac
   ).toEqual([id]);
   await changeOrder(judge, state, id, { action: "review", version: 2 });
   await expect(
-    changeOrder(owner, state, id, { action: "withdraw", version: 3 }),
+    changeOrder(owner, state, id, { action: "withdraw", version: 2 }),
   ).rejects.toMatchObject({ status: 409 });
   await changeOrder(admin, state, id, {
     action: "draft",
@@ -236,4 +236,103 @@ it("preserves order and verdict revisions, rights, audit, economy and history ac
     }),
   ).toHaveLength(1);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);
+});
+
+it("round-trips extended orders, including replay, revision and surrogate boundaries", async () => {
+  const id = randomUUID(),
+    body = "Я".repeat(23999) + "🦅" + "ю".repeat(226001) + "\n";
+  const submit = { action: "submit", title: "Указ", body, turn };
+  await changeOrder(owner, state, id, submit);
+  await changeOrder(owner, state, id, submit);
+  await changeOrder(admin, state, id, { action: "review", version: 1 });
+  await changeOrder(admin, state, id, {
+    action: "return",
+    version: 2,
+    reason: "Уточнить",
+  });
+  await changeOrder(owner, state, id, {
+    action: "revise",
+    version: 3,
+    title: "Указ",
+    body: body + "Конец",
+  });
+  const result = await readOrder(owner, id, state);
+  expect(result?.order.body).toBe(body + "Конец");
+  expect(result?.revisions[1].body).toBe(body);
+  expect(await readOrder(outsider, id, state)).toBeNull();
+});
+it("allows only one decision and preserves the private verdict when withdrawn", async () => {
+  const id = randomUUID();
+  await changeOrder(owner, state, id, {
+    action: "submit",
+    title: "Запрос",
+    body: "Текст",
+    turn,
+  });
+  await changeOrder(admin, state, id, { action: "review", version: 1 });
+  await changeOrder(admin, state, id, {
+    action: "draft",
+    version: 2,
+    body: "Секрет",
+  });
+  await expect(
+    changeOrder(outsider, state, id, { action: "withdraw", version: 3 }),
+  ).rejects.toMatchObject({ status: 403 });
+  const publish = {
+    action: "publish",
+    body: "Итог",
+    confirmed: true,
+    version: 3,
+  };
+  const results = await Promise.allSettled([
+    changeOrder(owner, state, id, { action: "withdraw", version: 3 }),
+    changeOrder(admin, state, id, publish),
+    changeOrder(admin, state, id, {
+      action: "return",
+      reason: "Уточнить",
+      version: 3,
+    }),
+  ]);
+  expect(results.map((x) => x.status)).toEqual([
+    "fulfilled",
+    "rejected",
+    "rejected",
+  ]);
+  for (const r of results.slice(1))
+    expect(r).toMatchObject({ reason: { status: 409 } });
+  await expect(
+    changeOrder(admin, state, id, { ...publish, version: 4 }),
+  ).rejects.toMatchObject({ status: 409 });
+  const doc = await readOrder(owner, id, state);
+  expect(doc?.order.status).toBe("WITHDRAWN");
+  expect(doc?.draft).toBe("");
+  expect(doc?.verdicts).toEqual([]);
+  expect((await readOrder(admin, id, undefined, true))?.draft).toBe("Секрет");
+});
+
+it("bundles the same additive migration for the Worker and local installs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { createClient } = await import("@libsql/client");
+  const { ensureOrderSchema, orderTable, orderSchemaVersion } =
+    await import("@/server/migrations/orders");
+  expect(
+    (await readFile("migrations/" + orderSchemaVersion, "utf8")).trim(),
+  ).toBe(orderTable);
+  const client = createClient({ url: "file::memory:" });
+  try {
+    await client.executeMultiple(
+      "CREATE TABLE migrations(name TEXT PRIMARY KEY); CREATE TABLE game_order_revisions(order_id TEXT,revision INTEGER,PRIMARY KEY(order_id,revision)); INSERT INTO game_order_revisions VALUES('old',1);",
+    );
+    await ensureOrderSchema(client);
+    await ensureOrderSchema(client);
+    await client.execute(
+      "INSERT INTO game_order_continuations VALUES ('old',1,'текст')",
+    );
+    expect(
+      (await client.execute("SELECT * FROM migrations")).rows,
+    ).toHaveLength(1);
+    expect((await client.execute("pragma foreign_key_check")).rows).toEqual([]);
+  } finally {
+    client.close();
+  }
 });

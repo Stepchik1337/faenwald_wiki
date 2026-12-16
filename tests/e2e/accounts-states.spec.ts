@@ -194,7 +194,7 @@ test("a player can register, save a state, log out and reload private data", asy
     ).toBe(409);
     await stranger.goto(statePath + "/orders/new");
     await expect(
-      stranger.getByRole("heading", { name: "Составить приказ" }),
+      stranger.getByRole("textbox", { name: "Заголовок", exact: true }),
     ).toHaveCount(0);
     expect(
       (
@@ -529,7 +529,7 @@ test("player keeps the section across states and can cancel a dirty switch", asy
   await page.screenshot({ path: info.outputPath("ux06-picker.png") });
   await page.keyboard.press("Enter");
   await expect(
-    page.getByRole("heading", { name: "Составить приказ" }),
+    page.getByRole("textbox", { name: "Заголовок", exact: true }),
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(ids[1] + "/orders/new"));
   await page.goto("/profile");

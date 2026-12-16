@@ -10,19 +10,21 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ id: string; orderId: string }>;
-  searchParams: Promise<{ registryFrom?: string }>;
+  searchParams: Promise<{ registryFrom?: string; edit?: string }>;
 }) {
   const { id, orderId } = await params;
   const account = await currentAccount();
   const data = await readOrder(account?.id ?? null, orderId, id);
   if (!data) notFound();
+  const editing = (await searchParams).edit === "1";
   const turns =
-    data.canRevise && data.order.status === "RETURNED"
+    editing && data.canRevise && data.order.status === "RETURNED"
       ? (await listOrders(account?.id ?? null, id, {}))?.turns
       : undefined;
   return (
     <PlayerShell id={id} section="orders">
       <OrderDocument
+        editing={editing}
         data={data}
         turns={turns}
         registryBack={registryReturn(

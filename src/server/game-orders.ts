@@ -52,6 +52,7 @@ const started = sql`status IN ('ACTIVE','COMPLETED')`;
 const turnOptions = sql`SELECT id,number,status FROM game_turns WHERE ${started} ORDER BY number DESC LIMIT 100`;
 type TurnOption = { id: string; number: number; status: string };
 const readFields = sql`o.*,r.title,s.name AS state,u.name AS author,j.name AS assignee,t.number AS turn`;
+const fullBody = sql`r.body || coalesce((SELECT continuation FROM game_order_continuations c WHERE c.order_id=r.order_id AND c.revision=r.revision),'') AS body`;
 const joins = sql`FROM game_orders o JOIN game_order_revisions r ON r.order_id=o.id AND r.revision=o.revision
   JOIN game_states s ON s.id=o.state_id JOIN users u ON u.id=o.author_id
   LEFT JOIN users j ON j.id=o.assignee_id JOIN game_turns t ON t.id=o.turn_id`;
@@ -101,11 +102,13 @@ export async function listOrders(
       sql`SELECT ${readFields} ${joins} WHERE ${match}
       ORDER BY o.submitted_at ${filter.sort ? sql`ASC` : sql`DESC`},o.id LIMIT 31 OFFSET ${(filter.page - 1) * 30}`,
     );
-    const counts = await rows<{ status: OrderStatus; count: number }>(
-      tx,
-      sql`SELECT o.status,count(*) AS count
+    const counts = state
+      ? []
+      : await rows<{ status: OrderStatus; count: number }>(
+          tx,
+          sql`SELECT o.status,count(*) AS count
       FROM game_orders o WHERE ${scope} GROUP BY o.status`,
-    );
+        );
     return {
       items,
       counts,
@@ -137,7 +140,7 @@ export async function readOrder(
     const actor = actorId ? await loadAccount(actorId, tx) : null;
     const [order] = await rows<Item & { state_status: string; body: string }>(
       tx,
-      sql`SELECT ${readFields},s.status AS state_status,r.body
+      sql`SELECT ${readFields},s.status AS state_status,${fullBody}
       ${joins} WHERE o.id=${id}`,
     );
     if (!order || (stateId && stateId !== order.state_id)) return null;
@@ -158,7 +161,7 @@ export async function readOrder(
     const revisions = full
       ? await rows<Revision>(
           tx,
-          sql`SELECT r.revision,r.title,r.body,r.created_at,u.name AS author
+          sql`SELECT r.revision,r.title,${fullBody},r.created_at,u.name AS author
       FROM game_order_revisions r JOIN users u ON u.id=r.author_id WHERE r.order_id=${id}
       ORDER BY r.revision DESC`,
         )
@@ -256,6 +259,7 @@ export async function readOrder(
         state?.status !== "ARCHIVED" &&
         owns(actor, state?.membership, "orders.revise"),
       canWithdraw:
+        ["SUBMITTED", "REVIEW"].includes(order.status) &&
         state?.status !== "ARCHIVED" &&
         owns(actor, state?.membership, "orders.withdraw"),
       canReview: office && allows(actor, "orders.review"),
@@ -302,11 +306,26 @@ export async function changeOrder(
     } else {
       requirePermission(actor, "orders.read.all");
     }
+    async function appendRevision(
+      revision: number,
+      title: string,
+      body: string,
+    ) {
+      // Preserve the original CHECK and never split a UTF-16 surrogate pair.
+      const cut = /[\uD800-\uDBFF]/.test(body.charAt(23999)) ? 23999 : 24000;
+      await tx.execute(
+        sql`INSERT INTO game_order_revisions VALUES(${id},${revision},${actorId},${title},${body.slice(0, cut)},${now})`,
+      );
+      if (body.length > cut)
+        await tx.execute(
+          sql`INSERT INTO game_order_continuations VALUES(${id},${revision},${body.slice(cut)})`,
+        );
+    }
     if (cmd.action === "submit") {
       if (order) {
         const [first] = await rows<{ title: string; body: string }>(
           tx,
-          sql`SELECT title,body FROM game_order_revisions WHERE order_id=${id} AND revision=1`,
+          sql`SELECT title,${fullBody} FROM game_order_revisions r WHERE order_id=${id} AND revision=1`,
         );
         if (
           order.author_id !== actorId ||
@@ -328,9 +347,7 @@ export async function changeOrder(
         throw new RequestError(400, "Выберите начавшийся игровой ход.");
       await tx.execute(sql`INSERT INTO game_orders(id,state_id,turn_id,author_id,status,created_at,submitted_at)
         VALUES(${id},${stateId},${cmd.turn},${actorId},'SUBMITTED',${now},${now})`);
-      await tx.execute(
-        sql`INSERT INTO game_order_revisions VALUES(${id},1,${actorId},${cmd.title},${cmd.body},${now})`,
-      );
+      await appendRevision(1, cmd.title, cmd.body);
       await tx.execute(
         sql`INSERT INTO game_order_history VALUES(${id},1,${actorId},'SUBMITTED',NULL,${now})`,
       );
@@ -353,15 +370,13 @@ export async function changeOrder(
         if (status !== "RETURNED") conflict();
         status = "SUBMITTED";
         revision += 1;
-        await tx.execute(
-          sql`INSERT INTO game_order_revisions VALUES(${id},${revision},${actorId},${cmd.title},${cmd.body},${now})`,
-        );
+        await appendRevision(revision, cmd.title, cmd.body);
         await tx.execute(
           sql`UPDATE game_verdicts SET draft_body='' WHERE order_id=${id} AND revision=0`,
         );
         break;
       case "withdraw":
-        if (status !== "SUBMITTED") conflict();
+        if (status !== "SUBMITTED" && status !== "REVIEW") conflict();
         status = "WITHDRAWN";
         break;
       case "review":
