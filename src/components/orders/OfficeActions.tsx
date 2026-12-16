@@ -108,12 +108,18 @@ export function OfficeActions({
   return (
     <section className="order-actions">
       <fieldset disabled={busy}>
-        {status === "SUBMITTED" && (
+        {(status === "SUBMITTED" || (withdraw && status === "REVIEW")) && (
           <div className="game-actions">
             {withdraw && (
               <button
                 type="button"
-                onClick={() => void send("withdraw", {}, "Отозвать приказ?")}
+                onClick={() =>
+                  void send(
+                    "withdraw",
+                    {},
+                    "Отозвать приказ? После отзыва вердер не сможет опубликовать вердикт.",
+                  )
+                }
               >
                 Отозвать приказ
               </button>

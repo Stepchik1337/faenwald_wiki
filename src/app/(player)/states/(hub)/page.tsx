@@ -47,7 +47,7 @@ export default async function States({
     <section
       className="game-office state-directory"
       data-schema="010_world_analytics.sql"
-      data-release="UX-06"
+      data-release="UX-07"
     >
       <PageHeading
         title="Данные о государстве"

@@ -29,6 +29,7 @@ import {
   sinkListItem,
 } from "prosemirror-schema-list";
 import { createRoot } from "react-dom/client";
+import { WritingTools } from "./WritingTools";
 import { FormattingToolbar } from "./FormattingToolbar";
 import { Markdown, type LinkTarget } from "./Markdown";
 import { useMarkdownEditor } from "./useMarkdownEditor";
@@ -73,6 +74,7 @@ export function VisualEditor({
   label,
   contents = false,
   targets = [],
+  writing,
   limit = 200000,
   onPanel,
   disabled = false,
@@ -83,11 +85,14 @@ export function VisualEditor({
   label: string;
   contents?: boolean;
   targets?: LinkTarget[];
+  writing?: boolean;
   limit?: number;
   onPanel?: (open: boolean) => void;
   disabled?: boolean;
   ref?: Ref<VisualHandle>;
 }) {
+  const [adding, setAdding] = useState(false),
+    [tools, setTools] = useState(false);
   const mount = useRef<HTMLDivElement>(null),
     area = useRef<HTMLTextAreaElement>(null);
   const [source, setSource] = useState(false),
@@ -136,6 +141,7 @@ export function VisualEditor({
         "aria-label": label,
         "aria-multiline": "true",
       },
+      scrollMargin: writing ? { top: 135, bottom: 95, left: 0, right: 0 } : 5,
       nodeViews: {
         preserved(node) {
           const dom = document.createElement("div");
@@ -185,7 +191,7 @@ export function VisualEditor({
     return () => {
       editor.destroy();
     };
-  }, [source, label, limit]);
+  }, [source, label, limit, writing]);
   useEffect(() => {
     if (value !== current.current) {
       current.current = value;
@@ -199,6 +205,21 @@ export function VisualEditor({
     if (view && !view.isDestroyed)
       view.setProps({ editable: () => !disabled && !images });
   }, [view, disabled, images]);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!writing || source || !viewport || !view) return;
+    const reveal = () => {
+      if (view.isDestroyed || !view.hasFocus()) return;
+      const pos = view.state.selection.head;
+      if (
+        view.coordsAtPos(pos).bottom >
+        viewport.height + viewport.offsetTop - 45
+      )
+        view.dispatch(view.state.tr.scrollIntoView());
+    };
+    viewport.addEventListener("resize", reveal);
+    return () => viewport.removeEventListener("resize", reveal);
+  }, [writing, source, view]);
   function run(command: Command) {
     if (!view || view.isDestroyed) return;
     command(view.state, (tr) => view.dispatch(closeHistory(tr)), view);
@@ -367,9 +388,37 @@ export function VisualEditor({
         });
     });
   return (
-    <div className="visual-editor">
+    <div
+      className="visual-editor"
+      data-tools={tools || images || source}
+      onKeyDownCapture={(e) => {
+        if (
+          writing &&
+          !disabled &&
+          !images &&
+          (e.ctrlKey || e.metaKey) &&
+          e.code === "KeyK"
+        ) {
+          e.stopPropagation();
+          e.preventDefault();
+          if (source)
+            raw.insert("[" + (raw.selectedText() || "Текст") + "](https://)");
+          else setAddress(oldLink?.attrs.url ?? "");
+        }
+      }}
+    >
       <div className="visual-caption">
-        <strong>{label}</strong>
+        {writing ? (
+          <button
+            type="button"
+            aria-expanded={tools}
+            onClick={() => setTools(!tools)}
+          >
+            Форматирование
+          </button>
+        ) : (
+          <strong>{label}</strong>
+        )}
         <button
           type="button"
           disabled={images}
@@ -406,6 +455,114 @@ export function VisualEditor({
           ))}
         </details>
       )}
+      {writing &&
+        !source &&
+        !images &&
+        !disabled &&
+        view &&
+        !view.isDestroyed &&
+        sel &&
+        address === null &&
+        !(sel instanceof NodeSelection) &&
+        (!sel.empty || !sel.$from.parent.content.size) && (
+          <WritingTools view={view}>
+            {!sel.empty ? (
+              <>
+                {(["bold", "italic", "strike"] as const).map((kind, i) => (
+                  <button
+                    type="button"
+                    key={kind}
+                    aria-label={["Жирный", "Курсив", "Зачёркнутый"][i]}
+                    aria-pressed={active(kind)}
+                    onClick={() => format(kind)}
+                  >
+                    {[<b key="b">Ж</b>, <i key="i">К</i>, <s key="s">З</s>][i]}
+                  </button>
+                ))}
+                {[1, 2, 3].map((n) => (
+                  <button type="button" key={n} onClick={() => heading(n)}>
+                    H{n}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setAddress(oldLink?.attrs.url ?? "")}
+                >
+                  Ссылка
+                </button>
+                <button
+                  type="button"
+                  aria-label="Очистить форматирование"
+                  onClick={() => {
+                    run((s, dispatch) => {
+                      dispatch?.(
+                        s.tr.removeMark(s.selection.from, s.selection.to),
+                      );
+                      return true;
+                    });
+                    heading(0);
+                  }}
+                >
+                  Т×
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  aria-label="Добавить блок"
+                  aria-expanded={adding}
+                  onClick={() => setAdding(!adding)}
+                >
+                  ＋
+                </button>
+                {adding && (
+                  <span onClick={() => setAdding(false)}>
+                    {[1, 2, 3].map((n) => (
+                      <button type="button" key={n} onClick={() => heading(n)}>
+                        H{n}
+                      </button>
+                    ))}
+                    <button type="button" onClick={() => format("list")}>
+                      Список
+                    </button>
+                    <button type="button" onClick={() => format("numbered")}>
+                      1.
+                    </button>
+                    <button type="button" onClick={() => format("quote")}>
+                      Цитата
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        insert(
+                          "| Название | Значение |\n| --- | --- |\n| — | — |",
+                        )
+                      }
+                    >
+                      Таблица
+                    </button>
+                    <button type="button" onClick={() => insert("---")}>
+                      Черта
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        mount.current?.parentElement
+                          ?.querySelector<HTMLButtonElement>(
+                            '[aria-label="Изображение"]',
+                          )
+                          ?.click()
+                      }
+                    >
+                      Изображение
+                    </button>
+                  </span>
+                )}
+              </>
+            )}
+          </WritingTools>
+        )}
       <FormattingToolbar
         editor={
           source
@@ -554,7 +711,7 @@ export function VisualEditor({
           onBlur={raw.capture}
           onChange={raw.onTextChange}
           onKeyDown={raw.onKeyDown}
-          maxLength={limit}
+          maxLength={Number.isFinite(limit) ? limit : undefined}
         />
       ) : (
         <div ref={mount} />

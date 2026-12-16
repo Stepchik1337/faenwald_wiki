@@ -42,7 +42,7 @@ export async function PlayerShell({
     <div
       className="player-space"
       data-state-id={id ?? undefined}
-      data-release="UX-06"
+      data-release="UX-07"
     >
       {state && state.status !== "ARCHIVED" && (
         <StateContext account={data.account.id} id={state.id} />

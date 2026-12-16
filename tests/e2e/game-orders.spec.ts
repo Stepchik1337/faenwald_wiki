@@ -59,6 +59,9 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
     .fill("Приказ " + short);
   const area = page.getByLabel("Текст приказа", { exact: true });
   await area.fill("Распоряжение");
+  await page
+    .getByRole("button", { name: "Форматирование", exact: true })
+    .click();
   await page.getByLabel("Стиль абзаца").selectOption("2");
   await area.press("End");
   await area.press("Enter");
@@ -68,11 +71,8 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   await expect(
     page.getByRole("status").filter({ hasText: "Черновик на устройстве" }),
   ).toBeVisible();
-  await page
-    .getByRole("navigation", { name: "Разделы государства" })
-    .getByRole("link", { name: "Канцелярия" })
-    .click();
-  await page.getByRole("link", { name: "Локальные черновики" }).click();
+  await page.getByRole("link", { name: "Канцелярия" }).click();
+
   await page.getByRole("link", { name: new RegExp("Приказ " + short) }).click();
   await expect(
     page.getByRole("textbox", { name: "Текст приказа", exact: true }),
@@ -161,4 +161,73 @@ test("restores a local order, submits it, reviews it and publishes a verdict", a
   } finally {
     await anonymous.close();
   }
+  await page.goto(`/states/${state}/orders?sort=oldest&page=1`);
+  await page.screenshot({ path: info.outputPath("registry.png") });
+  await page.locator(".chancery-row").first().click();
+  await expect(page.locator(".order-chip")).toHaveText("Отсужен");
+  await page.screenshot({ path: info.outputPath("reading.png") });
+  await page.getByRole("link", { name: "← Канцелярия" }).click();
+  await expect(page).toHaveURL(/sort=oldest&page=1/);
+  await page.getByRole("link", { name: "Составить приказ" }).click();
+  await page
+    .getByRole("textbox", { name: "Заголовок", exact: true })
+    .fill("О проведении переписи");
+  await page.getByRole("button", { name: "Добавить блок" }).click();
+  await expect(
+    page.getByRole("button", { name: "Таблица", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Добавить блок" }).click();
+  await area.fill("Поручить канцелярии составить опись земель.");
+  await area.press("ControlOrMeta+a");
+  const tools = page.getByRole("group", { name: "Контекстные инструменты" });
+  await tools.getByRole("button", { name: "Жирный" }).click();
+  await expect(area.locator("strong")).toContainText("опись земель");
+  await page.screenshot({ path: info.outputPath("writing.png") });
+  await area.press("ControlOrMeta+k");
+  await expect(page.getByLabel("Адрес ссылки")).toBeVisible();
+  await page.getByLabel("Адрес ссылки").press("Escape");
+  if (info.project.name !== "chromium") return;
+  await page.getByRole("button", { name: /Исходный текст/ }).click();
+  const body = "Земля ".repeat(41666) + "Итог";
+  await area.fill(body);
+  await area.press("ControlOrMeta+s");
+  await expect(page.locator(".order-toolbar")).toContainText(
+    "Черновик на устройстве",
+  );
+  const key = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("faenwald:orders:"),
+    )!;
+    localStorage.setItem(
+      key.replace(/orders:[^:]+:/, "orders:foreign:"),
+      JSON.stringify({
+        ...JSON.parse(localStorage[key]),
+        title: "Чужой черновик",
+      }),
+    );
+    return key;
+  });
+  await page.reload();
+  await expect
+    .poll(() => area.textContent().then((s) => s?.length))
+    .toBe(body.length);
+  const local = await page.evaluate((k) => localStorage[k], key);
+  await page
+    .getByRole("button", { name: "Подать приказ", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "О проведении переписи" }),
+  ).toBeVisible();
+  expect(
+    await page.locator(".order-document .prose p").first().textContent(),
+  ).toBe(body);
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [key, local]);
+  const checked = page.waitForResponse(
+    (r) => r.request().method() === "POST" && r.url().includes("/orders"),
+  );
+  await page.getByRole("link", { name: "← Канцелярия" }).click();
+  expect((await checked).ok()).toBe(true);
+  await expect(page.locator(".chancery-row")).toHaveCount(2);
+  await expect(page.getByText("Чужой черновик")).toHaveCount(0);
 });
