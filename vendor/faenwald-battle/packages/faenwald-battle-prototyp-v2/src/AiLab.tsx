@@ -1,3 +1,4 @@
+import { pairStats } from "./state/ai-series";
 import { useEffect, useRef, useState } from "react";
 import { choices } from "./Muster";
 import { Profile, names } from "./Computer";
@@ -204,7 +205,14 @@ export function AiLab() {
   }
   function start() {
     const series = kind === "Сравнить" ? ["Черновик", "Действующая"] : [kind];
-    input.current = { format: "fw-ai-series-1", x, n, series, available };
+    input.current = {
+      format: "fw-ai-series-1",
+      algorithm: 2,
+      x,
+      n,
+      series,
+      available,
+    };
     const w = new Worker(new URL("./state/ai-worker.ts", import.meta.url));
     worker.current = w;
     run(true);
@@ -283,7 +291,13 @@ export function AiLab() {
         </label>
         <label>
           Партий на редакцию
-          <select value={n} onChange={(e) => count(+e.target.value)}>
+          <select
+            value={n}
+            onChange={(e) => {
+              count(+e.target.value);
+              if (+e.target.value === 1) set({ ...x, swap: false });
+            }}
+          >
             {[1, 10, 25, 50, 100].map((v) => (
               <option key={v}>{v}</option>
             ))}
@@ -315,10 +329,12 @@ export function AiLab() {
         <label>
           <input
             type="checkbox"
-            checked={x.swap}
+            disabled={n === 1}
+            checked={x.swap && n > 1}
             onChange={() => set({ ...x, swap: !x.swap })}
           />{" "}
-          Чередовать командиров и свои составы
+          Парные игры · одно начальное число, обмен командирами и своими
+          составами
         </label>
         {(["blue", "red"] as const).map((s) => (
           <section key={s}>
@@ -354,12 +370,13 @@ export function AiLab() {
             onClick={() =>
               download(
                 "ai.csv",
-                "Редакция,Число,Раунд,Команд,Итог,Урон синих,Урон красных,мс\n" +
+                "Редакция,Число,Командир синих,Раунд,Команд,Итог,Урон синих,Урон красных,мс\n" +
                   rows
                     .map((r) =>
                       [
                         r.edition,
                         r.seed,
+                        r.flipped ? "Б" : "А",
                         r.round,
                         r.steps,
                         r.result || r.stop,
@@ -379,6 +396,7 @@ export function AiLab() {
               wins = a.filter((r) => r.result === "Победа синих").length,
               red = a.filter((r) => r.result === "Победа красных").length,
               stops = a.filter((r) => r.stop).length;
+            const pairs = pairStats(a);
             return (
               <p key={k}>
                 {k} · выборка {a.length} · завершено {a.length - stops} ·
@@ -388,6 +406,15 @@ export function AiLab() {
                 {(a.reduce((n, r) => n + r.round, 0) / a.length).toFixed(1)}{" "}
                 раундов,{" "}
                 {Math.round(a.reduce((n, r) => n + r.ms, 0) / a.length)} мс
+                {a.some((r) => r.flipped) && (
+                  <>
+                    <br />
+                    Завершённых пар · {pairs.complete}. Обе партии выиграли
+                    синие · {pairs.blue}, красные · {pairs.red}. Обе партии
+                    выиграл командир А · {pairs.first}, Б · {pairs.second}. А
+                    начинает за синих, Б за красных.
+                  </>
+                )}
               </p>
             );
           })}
@@ -404,7 +431,8 @@ export function AiLab() {
               {rows.map((r, i) => (
                 <tr key={i}>
                   <td>
-                    {r.edition} · {r.seed} · {r.round} р.
+                    {r.edition} · {r.seed} · {r.round} р. · за синих{" "}
+                    {r.flipped ? "Б" : "А"}
                   </td>
                   <td>
                     {r.result || "Остановлено · " + r.stop}

@@ -25,7 +25,7 @@ export function simulate(
   index: number,
 ) {
   const start = performance.now(),
-    seed = (x.seed + index) >>> 0,
+    seed = (x.seed + (x.swap ? Math.floor(index / 2) : index)) >>> 0,
     id = "experiment-" + seed;
   const edition = rules ? { id: 0, hash: "experiment", rules } : null;
   const { field, scenario } = x;
@@ -109,4 +109,26 @@ export function simulate(
     blue: summary("blue"),
     red: summary("red"),
   };
+}
+
+export function pairStats(
+  rows: Pick<ReturnType<typeof simulate>, "result" | "flipped" | "seed">[],
+) {
+  let complete = 0,
+    blue = 0,
+    red = 0,
+    first = 0,
+    second = 0;
+  for (let i = 1; i < rows.length; i += 2) {
+    const a = rows[i - 1],
+      b = rows[i];
+    if (a.flipped || !b.flipped || a.seed !== b.seed || !a.result || !b.result)
+      continue;
+    complete++;
+    if (a.result === "Победа синих" && b.result === "Победа синих") blue++;
+    if (a.result === "Победа красных" && b.result === "Победа красных") red++;
+    if (a.result === "Победа синих" && b.result === "Победа красных") first++;
+    if (a.result === "Победа красных" && b.result === "Победа синих") second++;
+  }
+  return { complete, blue, red, first, second };
 }

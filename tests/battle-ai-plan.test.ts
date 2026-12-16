@@ -140,3 +140,43 @@ it("Загрузка v4 сохраняет вторую версию полит�
     decide(s, "blue", c),
   );
 });
+
+import {
+  pairStats,
+  simulate,
+} from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/ai-series";
+import { weights } from "../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/ai";
+it("Обмен командирами повторяет начальное число в паре", () => {
+  const first = { settings: config, weights: weights(config), troops: ["СПо"] };
+  const second = { ...first, troops: ["СКо"] };
+  const x = {
+    field: { name: "Поле", cells: Array(195).fill("plain") },
+    blue: first,
+    red: second,
+    scenario: "muster",
+    rounds: 1,
+    seed: 123,
+    swap: true,
+  };
+  const rows = [0, 1, 2].map((i) => simulate(x, null, i));
+  expect(rows.map((r) => r.seed)).toEqual([123, 123, 124]);
+  expect(rows[1].blue.initial).toEqual(rows[0].red.initial);
+  expect(pairStats(rows).complete).toBe(0);
+  expect(simulate({ ...x, swap: false }, null, 1).seed).toBe(124);
+});
+it("Победы стороны и командира разделены, неполные пары не засчитываются", () => {
+  const b = "Победа синих",
+    r = "Победа красных";
+  const rows = [b, b, r, r, b, r, r, b, b, null, b].map((result, i) => ({
+    result,
+    seed: i >> 1,
+    flipped: i % 2 === 1,
+  }));
+  expect(pairStats(rows)).toEqual({
+    complete: 4,
+    blue: 1,
+    red: 1,
+    first: 1,
+    second: 1,
+  });
+});

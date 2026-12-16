@@ -88,4 +88,14 @@ test("Игра до результата и сравнение испытани�
   await expect(lab.getByText(/Выполнено 2/).first()).toBeVisible();
   await expect(lab.locator("tbody tr")).toHaveCount(2);
   await page.screenshot({ path: info.outputPath("lab.png") });
+  await lab.getByLabel("Редакция").selectOption("Черновик");
+  await lab.getByLabel("Партий на редакцию").selectOption("10");
+  await lab.getByLabel("Парные игры").check();
+  await lab.getByLabel("Раундов", { exact: true }).fill("1");
+  await lab.getByRole("button", { name: "Запустить серию" }).click();
+  await expect(lab.locator("tbody tr")).toHaveCount(10);
+  await expect(lab.getByText(/Завершённых пар · 0/)).toBeVisible();
+  await expect(lab.locator("tbody tr").nth(1)).toContainText("за синих Б");
+  await expect(lab.locator("tbody tr").nth(2)).toContainText("Черновик · 2");
+  await page.screenshot({ path: info.outputPath("pairs.png") });
 });
