@@ -1,4 +1,4 @@
-import { Tooltip } from "@hw/faenwald-uikit";
+import {Portrait} from "./Counter";import { Tooltip } from "@hw/faenwald-uikit";
 import { useEffect, type ReactNode } from "react";
 import type { UnitModifier } from "../state/formations";
 import type { UnitStats } from "../state/units-state";
@@ -17,7 +17,7 @@ import styles from "./unit-actions-panel.module.css";
 // Only what the card shows. Each page keeps its own unit shape — a roster entry
 // before the battle, a deployed unit during it — and both answer this much.
 type ActionsUnit = {
-  title: string;
+code:string;side?:"blue"|"red";title: string;
   stats: UnitStats;
 };
 
@@ -29,7 +29,7 @@ type Moves = {
 };
 
 type UnitActionsPanelProps = {
-  unit: ActionsUnit;
+unit: ActionsUnit;details?:ReactNode;
   // Whether this unit is already waiting for the hex to move to.
   moving: boolean;
   // Whether its rotation handles are already out.
@@ -81,7 +81,7 @@ type UnitActionsPanelProps = {
 // What a selected unit can be told to do. Overlays a canvas corner, so it needs
 // a positioned box around the canvas — same requirement as `InfoPanel`.
 // Prop-driven, so the page decides which unit it belongs to.
-function UnitActionsPanel({
+function UnitActionsPanel({details,
   unit,
   moving,
   rotating,
@@ -167,7 +167,8 @@ function UnitActionsPanel({
   return (
     <div className={styles.panel}>
       <div className={styles.card}>
-        <div className={styles.title}>{unit.title}</div>
+        <div className={styles.title}><Portrait width={28} height={28} alt="" side={unit.side??"blue"} code={unit.code} style={{verticalAlign:"middle"}}/> {unit.title}</div>
+ {details}
         <div className={styles.stats}>
           <span>{unit.stats.health} ❤️</span>
           <span>{unit.stats.attack} ⚔️</span>

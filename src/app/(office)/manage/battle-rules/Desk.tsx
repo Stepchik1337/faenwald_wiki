@@ -67,6 +67,43 @@ function diff(a: unknown, b: unknown, path = ""): string[] {
   }
   return [path + " · " + JSON.stringify(a) + " → " + JSON.stringify(b)];
 }
+function Differences({
+  base,
+  draft,
+}: {
+  base: BattleRuleset;
+  draft: BattleRuleset;
+}) {
+  const sections: Record<string, string> = {
+    params: "Параметры",
+    terrain: "Местность",
+    troops: "Отряды",
+    mods: "Модификаторы",
+    lineup: "Состав",
+  };
+  function keyed(r: BattleRuleset) {
+    return { ...r, troops: Object.fromEntries(r.troops.map((t) => [t.id, t])) };
+  }
+  const a = keyed(base),
+    b = keyed(draft);
+  return (
+    <>
+      {(Object.keys(b) as (keyof typeof b)[]).map((k) => {
+        const lines = diff(a[k], b[k]);
+        return lines.length ? (
+          <details key={k}>
+            <summary>
+              {sections[k] ?? k} · {lines.length}
+            </summary>
+            {lines.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
+          </details>
+        ) : null;
+      })}
+    </>
+  );
+}
 export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
   const router = useRouter();
   const [r, set] = useState(data.draft),
@@ -77,6 +114,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
     [busy, lock] = useState(false),
     [filter, group] = useState(""),
     [base, choose] = useState("ЛКо");
+  const [versions, compare] = useState<Record<string, BattleRuleset>>({});
   const source = data.current?.rules ?? defaults;
   const changes = diff(source, r);
   const valid = validRules(r),
@@ -632,7 +670,64 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
         )}
         {tab === 6 &&
           (valid ? (
-            <Lab rules={r} current={data.current?.rules} />
+            <>
+              <details>
+                <summary>Сравнить редакции с черновиком</summary>
+                <select
+                  aria-label="Добавить редакцию"
+                  value=""
+                  onChange={async (e) => {
+                    const id = e.currentTarget.value;
+                    if (!id) return;
+                    try {
+                      const response = await fetch(
+                        "/api/battle-rules?version=" + id,
+                      );
+                      if (!response.ok) throw Error();
+                      const value = await response.json();
+                      if (!validRules(value)) throw Error();
+                      compare((prev) => ({ ...prev, [id]: value }));
+                    } catch {
+                      notify("Не удалось открыть редакцию");
+                    }
+                  }}
+                >
+                  <option value="">Добавить для сравнения</option>
+                  {data.history
+                    .filter((h) => !h.legacy && !versions[h.id])
+                    .map((h) => (
+                      <option key={h.id} value={h.id}>
+                        №{h.id} · {h.reason}
+                      </option>
+                    ))}
+                </select>
+                {Object.entries(versions).map(([id, v]) => (
+                  <section key={id}>
+                    <h3>
+                      № {id} → Черновик · {diff(v, r).length}
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        compare((prev) =>
+                          Object.fromEntries(
+                            Object.entries(prev).filter(([k]) => k !== id),
+                          ),
+                        )
+                      }
+                    >
+                      Убрать № {id}
+                    </button>
+                    <Differences base={v} draft={r} />
+                  </section>
+                ))}
+              </details>
+              <Lab
+                rules={r}
+                current={data.current?.rules}
+                versions={versions}
+              />
+            </>
           ) : (
             <p>Исправьте параметры черновика.</p>
           ))}
@@ -675,9 +770,7 @@ export function Desk({ data }: { data: Awaited<ReturnType<typeof ruleDesk>> }) {
             {data.current ? "№ " + data.current.id : "исходного ТЗ"} ·{" "}
             {changes.length}
           </summary>
-          {changes.map((c, i) => (
-            <p key={i}>{c}</p>
-          ))}
+          <Differences base={source} draft={r} />
         </details>
         <footer>
           <input

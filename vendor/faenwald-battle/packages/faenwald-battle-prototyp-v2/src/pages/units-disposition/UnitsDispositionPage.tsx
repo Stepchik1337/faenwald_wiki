@@ -46,7 +46,7 @@ import { focusCell, grid, hoverCell, selectCell, selectedKey } from "../../state
 import { players } from "../../state/session-state";
 import { InfoIcon } from "../../ui/icons";
 import { UnitActionsPanel } from "../../units/UnitActionsPanel";
-import { UnitLayer } from "../../units/UnitLayer";
+import {Portrait} from "../../units/Counter";import { UnitLayer } from "../../units/UnitLayer";
 import styles from "./units-disposition-page.module.css";
 
 const ROSTER_HINT = "Выберите отряд из списка и нажмите на гекс";
@@ -210,7 +210,7 @@ function RosterRow({ unit }: { unit: RosterUnit }) {
   return (
     <button className={className} onClick={() => onRosterClick(unit.id)} type="button">
       <span className={styles.unitName}>
-        {unit.title}
+        <Portrait code={unit.code} side="blue" width={26} height={26} alt=""/> {unit.title}
         {placed ? <span className={styles.unitBadge}>на поле</span> : null}
       </span>
       <span className={styles.unitStats}>

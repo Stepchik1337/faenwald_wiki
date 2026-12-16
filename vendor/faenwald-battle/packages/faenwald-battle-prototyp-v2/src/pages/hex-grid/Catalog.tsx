@@ -1,3 +1,4 @@
+import { Counter, Horses, type Insignia } from "../../units/Counter";
 import { capacities } from "../../state/muster";
 import { neighbours } from "../../state/grid-state";
 import { launchCatalog } from "../../state/battle-state";
@@ -21,6 +22,8 @@ export const types = {
   lab: "Лаборатория",
 };
 type Unit = {
+  code?: string;
+  info?: Insignia;
   side: "blue" | "red";
   troop: string;
   cell: string;
@@ -62,10 +65,12 @@ export function Preview({
   field,
   units,
   place,
+  horses,
   paths,
 }: {
   field: Field;
   units: Unit[];
+  horses?: Record<string, string>;
   paths?: { from: string; to: string; attack: boolean }[];
   place?: (cell: string) => void;
 }) {
@@ -171,14 +176,14 @@ export function Preview({
                 <circle r={8} fill="#dfb880" />
               ))}
             {u && (
-              <path
-                d="M0 -34 L24 20 L0 11 L-24 20Z"
-                transform={"rotate(" + u.facing + ")"}
-                fill={u.side === "blue" ? "#297ae3" : "#be3030"}
-                stroke="white"
-                strokeWidth={3}
+              <Counter
+                code={u.code ?? u.troop}
+                side={u.side}
+                angle={u.facing}
+                {...u.info}
               />
             )}
+            {horses?.[c.key] && <Horses occupied={!!u} />}
             <title>
               {c.key +
                 " " +
@@ -547,7 +552,13 @@ export function Catalog({
                 </strong>
                 <Preview
                   field={current}
-                  units={scene?.units ?? []}
+                  units={
+                    scene?.units.map((u) => ({
+                      ...u,
+                      code:
+                        troops.find((t) => t.id === u.troop)?.base || u.troop,
+                    })) ?? []
+                  }
                   place={scene ? place : undefined}
                 />
                 <div className={css.bar}>

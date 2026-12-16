@@ -249,23 +249,6 @@
   }
 }
 
-/* The turn: the glyph comes round to the new facing. The angle is set inline,
-   this only says how it gets there. It is the group around the glyph that turns,
-   and `fill-box` is what makes the middle of that group the point it turns
-   about — see the anchor circle in `UnitLayer`. */
-.iconTurn {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--unit-turn, 260ms) cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-/* Geometry only: it is in the group to hold the turning point steady, and must
-   never be seen. */
-.iconAnchor {
-  fill: none;
-  stroke: none;
-}
-
 /* The unit the blow lands on: knocked off its feet for a moment. Same direction
    as the lunge, so it is thrown the way it was hit, and then shaken. */
 .struck {
@@ -441,85 +424,4 @@
     animation: none;
     fill-opacity: 0.22;
   }
-}
-
-/* One outline, in one colour, whatever the board is asking of the unit. Nothing
-   repaints it, so there is nothing for a transition to carry. */
-.body {
-  stroke: var(--unit-outline);
-  stroke-width: 2;
-}
-
-.red {
-  fill: var(--unit-red);
-}
-
-.blue {
-  fill: var(--unit-blue);
-}
-
-.icon {
-  fill: var(--unit-glyph);
-}
-
-.barTrack {
-  fill: var(--unit-bar-track);
-}
-
-/* Drawn full height and squashed to the value it stands for, which is what lets
-   it slide down as a blow lands. Scaled from the foot of the bar, so the fill
-   still grows out of the bottom. */
-.barFill {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transition: transform var(--unit-punch, 420ms) ease-out;
-}
-
-/* The slice of the fill a hovered blow would take, blinking between the fill
-   underneath it and the empty track. */
-.barDoomed {
-  animation: doomed 620ms ease-in-out infinite;
-  fill: var(--unit-bar-track);
-}
-
-@keyframes doomed {
-  0% {
-    opacity: 0.15;
-  }
-
-  50% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0.15;
-  }
-}
-
-.barFrame {
-  fill: none;
-  stroke: var(--unit-outline);
-  stroke-width: 1;
-}
-
-.plate {
-  fill: var(--unit-bar-track);
-  stroke: var(--unit-outline);
-  stroke-width: 1;
-}
-
-.plateText {
-  dominant-baseline: central;
-  fill: var(--unit-glyph);
-  font-family: var(--uk-font-sans);
-  font-weight: 700;
-  text-anchor: middle;
-}
-
-.health {
-  fill: var(--unit-health);
-}
-
-.morale {
-  fill: var(--unit-morale);
 }

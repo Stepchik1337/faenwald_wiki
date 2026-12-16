@@ -1,0 +1,41 @@
+.pointer {
+  transform-origin: 0 0;
+  transition: transform var(--unit-turn, 260ms) cubic-bezier(0.3, 0, 0.2, 1);
+}
+.fill {
+  transition: transform 240ms ease-out;
+}
+.loss {
+  animation: pulse 900ms ease-in-out 2;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.2;
+  }
+}
+.points {
+  display: none;
+  fill: #fff0c8;
+  stroke: #20160e;
+  stroke-width: 2px;
+  paint-order: stroke;
+  font:
+    700 8px Georgia,
+    serif;
+}
+[data-detail="close"] [data-selected] .points {
+  display: block;
+}
+[data-detail="far"] .bars,
+[data-detail="far"] .rank {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pointer,
+  .fill {
+    transition: none;
+  }
+  .loss {
+    animation: none;
+  }
+}

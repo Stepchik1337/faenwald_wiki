@@ -49,6 +49,7 @@ test("BTL-RULES · Ординарий, лаборатория и изоляци�
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByText(/Серия испытаний/).click();
   await click("Добавить пробу");
+  await expect(page.getByRole("meter", { name: "Урон" }).first()).toBeVisible();
   await expect(page.getByText(/Серия испытаний/)).toContainText("1 из 24");
   for (const ext of ["CSV", "JSON"]) {
     const download = page.waitForEvent("download");

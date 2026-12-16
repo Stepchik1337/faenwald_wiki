@@ -4,8 +4,7 @@ import { useSignals } from "@preact/signals-react/runtime";
 import { HexCanvas } from "./hex/HexCanvas";
 import { HexGridLayer } from "./hex/HexGridLayer";
 import { HEX_FILL_POINTS } from "./hex/hex-layout";
-import { UNIT_AVATARS } from "./units/unit-avatars";
-import type { AvatarCode } from "./state/avatar-code";
+import { Counter, Portrait } from "./units/Counter";
 import { grid, validField, type Field } from "./state/grid-state";
 import { abilities, groups, defaults, type Troop } from "./state/constitution";
 import {
@@ -21,7 +20,6 @@ import { connected, pending, saveDraft, type Snapshot } from "./state/network";
 import css from "./muster.module.css";
 
 const money = (n: number) => n.toLocaleString("ru-RU");
-const portrait = (t: Troop) => UNIT_AVATARS[(t.base || t.id) as AvatarCode];
 export function choices(): Field[] {
   try {
     const saved = JSON.parse(
@@ -202,7 +200,7 @@ export function Muster({
                     tell("");
                   }}
                 >
-                  <img alt="" src={portrait(t)} />
+                  <Portrait alt="" code={t.id} base={t.base} side={side} />
                   <span>
                     {t.name}
                     <small>{reason(t) || money(t.cost!) + " зол."}</small>
@@ -245,18 +243,12 @@ export function Muster({
                     />
                     {p && (
                       <g data-hired={key}>
-                        <image
-                          x={-23}
-                          y={-23}
-                          width={46}
-                          height={46}
-                          href={portrait(troops[p[0]])}
-                        />
-                        <path
-                          transform={"rotate(" + p[2] + ")"}
-                          d="M0 -39 L10 -25 L-10 -25Z"
-                          fill="#ffe1a0"
-                          stroke="#181714"
+                        <Counter
+                          code={troops[p[0]].id}
+                          base={troops[p[0]].base}
+                          side={side}
+                          angle={p[2]}
+                          selected={selected === i}
                         />
                       </g>
                     )}
