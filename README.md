@@ -1,5 +1,7 @@
 # FAENWALD WPG
 
+[F-13 · Персональные уведомления](docs/game-orders.md)
+
 ## BTL-VISUAL-01 · [Геральдические жетоны войск](docs/BTL-VISUAL-01.md)
 
 ## UX-07 · [Государственная канцелярия](docs/game-orders.md)

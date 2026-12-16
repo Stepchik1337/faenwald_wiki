@@ -1,3 +1,4 @@
+import { inbox } from "@/server/notifications";
 import { randomUUID } from "node:crypto";
 import { beforeAll, expect, it } from "vitest";
 import { migrateTurso } from "../scripts/turso-migrations";
@@ -221,6 +222,23 @@ it("preserves order and verdict revisions, rights, audit, economy and history ac
   expect(await readOrder(null, id, state)).toBeNull();
   await advanceDueTurns(start + 48 * 3_600_000);
   expect((await readOrder(owner, id, state))?.order.turn_id).toBe(turn);
+  const feed = await inbox(owner);
+  expect(feed.items.map((i) => i.kind)).toEqual([
+    "correct",
+    "publish",
+    "review",
+    "return",
+    "review",
+  ]);
+  expect(feed.count).toBe(5);
+  expect((await inbox(judge)).items.map((i) => i.kind)).toEqual([
+    "revise",
+    "assign",
+  ]);
+  expect((await inbox(outsider, {}, "all")).count).toBe(0);
+  expect((await inbox(owner, {}, feed.items[0].id)).count).toBe(4);
+  expect((await inbox(owner, {}, "all")).count).toBe(0);
+  expect((await inbox(admin)).count).toBe(0);
   const withdrawn = randomUUID();
   await changeOrder(owner, state, withdrawn, submit);
   await changeOrder(owner, state, withdrawn, {
@@ -335,4 +353,28 @@ it("bundles the same additive migration for the Worker and local installs", asyn
   } finally {
     client.close();
   }
+});
+it("limits withdrawal to the assigned reviewer and rechecks access", async () => {
+  const id = randomUUID();
+  await changeOrder(owner, state, id, {
+    action: "submit",
+    turn,
+    title: "Стража",
+    body: "Текст",
+  });
+  await changeOrder(admin, state, id, {
+    action: "assign",
+    assignee: judge,
+    version: 1,
+  });
+  await changeOrder(owner, state, id, { action: "withdraw", version: 2 });
+  expect((await inbox(judge, { kind: "withdraw", state })).items[0].href).toBe(
+    "/manage/orders/" + id,
+  );
+  await db.execute(
+    sql`DELETE FROM game_user_permissions WHERE user_id=${judge} AND permission_id='orders.review'`,
+  );
+  expect((await inbox(judge)).count).toBe(0);
+  await db.execute(sql`UPDATE users SET suspended=1 WHERE id=${judge}`);
+  await expect(inbox(judge)).rejects.toMatchObject({ status: 403 });
 });
