@@ -6,9 +6,11 @@ import styles from "./battle.module.css";
 export function BattleRoom({
   room,
   muster,
+  manage,
 }: {
   room: string | null;
   muster: boolean;
+  manage: boolean;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [full, setFull] = useState(false);
@@ -41,6 +43,12 @@ export function BattleRoom({
         <a href="/battle?room=new" aria-current={room ? "page" : undefined}>
           <ActionIcon name="users" /> Сетевая игра
         </a>
+        {manage && (
+          <a href="/battle/rooms">
+            <ActionIcon name="shield" />
+            Управление
+          </a>
+        )}
         <button
           type="button"
           aria-pressed={full}

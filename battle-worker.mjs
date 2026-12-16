@@ -98,6 +98,8 @@ export async function battleGateway(request, env, identity) {
         "close",
         "list",
         "lobby",
+        "operations",
+        "retire",
       ].includes(input.type)
     )
       return fail("Версия протокола");
@@ -108,7 +110,7 @@ export async function battleGateway(request, env, identity) {
     }),
   );
   if (!auth.ok) return fail("Войдите в аккаунт", 401);
-  const user = await auth.json();
+  const { manage, ...user } = await auth.json();
   const stub = (name) => env.BATTLES.get(env.BATTLES.idFromName(name));
   const call = (name, data) =>
     stub(name).fetch("https://room/internal", {
@@ -116,6 +118,69 @@ export async function battleGateway(request, env, identity) {
       body: JSON.stringify({ input: data, user }),
     });
   const account = "account:" + user.id;
+  const directory = "operations:v1";
+  // Index only authenticated, successful room reads. Never trust a client-supplied summary.
+  const index = async (rows) => {
+    if (!rows.length) return;
+    try {
+      await call(directory, {
+        type: "index",
+        rows: rows.map((r) => ({
+          room: r.room,
+          updated: r.updated,
+          status: r.status,
+          finished: r.finished || !!r.state?.system?.result,
+        })),
+      });
+    } catch {
+      /* repaired on the next lobby or room read */
+    }
+  };
+  if (input.type === "operations" || input.type === "retire") {
+    if (!manage) return fail("Нет права управления комнатами", 403);
+    if (input.type === "retire") {
+      if (
+        !keys(input, "confirm revision room type updated v visit") ||
+        input.confirm !== true ||
+        typeof input.room !== "string" ||
+        !uuid.test(input.room) ||
+        ![input.revision, input.updated, input.visit].every(
+          Number.isSafeInteger,
+        )
+      )
+        return fail("Проверьте подтверждение");
+      const res = await call(input.room, input);
+      if (res.ok) await index([await res.clone().json()]);
+      return res;
+    }
+    if (
+      !keys(input, "filter page type v") ||
+      !["all", "waiting", "active", "finished", "idle"].includes(
+        input.filter,
+      ) ||
+      !Number.isSafeInteger(input.page) ||
+      input.page < 1 ||
+      input.page > 1000000
+    )
+      return fail("Проверьте фильтр");
+    const { ids, more } = await (
+      await call(directory, {
+        type: "directory",
+        page: input.page,
+        filter: input.filter,
+      })
+    ).json();
+    const rooms = await Promise.all(
+      ids.map(async (room) => {
+        try {
+          const res = await call(room, { type: "inspect", room });
+          if (res.ok) return await res.json();
+        } catch {}
+        return { room, missing: true };
+      }),
+    );
+    return reply({ rooms, more });
+  }
   if (input.type === "lobby") {
     if (!keys(input, "type v")) return fail("Лишние поля");
     const { rooms } = await (await call(account, { type: "list" })).json();
@@ -135,6 +200,7 @@ export async function battleGateway(request, env, identity) {
         else missing++;
       }
     }
+    await index(summaries);
     return reply({
       rooms: summaries.sort(
         (a, b) => b.updated - a.updated || a.room.localeCompare(b.room),
@@ -187,6 +253,13 @@ export async function battleGateway(request, env, identity) {
   const response = await call(input.room, input);
   if (response.ok && ["join", "create"].includes(input.type))
     await call(account, { type: "remember", room: input.room });
+  const metadata = response.headers.get("x-room-index");
+  if (metadata) {
+    await index([JSON.parse(metadata)]);
+    const publicResponse = new Response(response.body, response);
+    publicResponse.headers.delete("x-room-index");
+    return publicResponse;
+  }
   return response;
 }
 
@@ -239,6 +312,7 @@ export class BattleRoomDO {
       if (this.ctx.getWebSockets().length >= 8 || this.limited("connect", 12))
         return fail("Лимит подключений", 429);
       const [client, server] = Object.values(new WebSocketPair());
+      this.db.put("visit", (this.db.get("visit") || 0) + 1);
       this.ctx.acceptWebSocket(server, [id]);
       this.notify({ type: "presence" });
       return new Response(null, { status: 101, webSocket: client });
@@ -253,10 +327,61 @@ export class BattleRoomDO {
         result.privateEdit ? user.id : undefined,
       );
 
-    return reply(result, result.code || 200);
+    const response = reply(result, result.code || 200);
+    if (result.state && (result.changed || input.type === "join")) {
+      response.headers.set(
+        "x-room-index",
+        JSON.stringify({
+          room: result.room,
+          updated: result.updated,
+          status: result.status,
+          finished: !!result.state.system?.result,
+        }),
+      );
+    }
+    return response;
   }
   process(input, user) {
     const { type, room, op, command } = input;
+    if (type === "directory" || type === "index") {
+      const sql = this.ctx.storage.sql;
+      sql.exec(
+        "CREATE TABLE IF NOT EXISTS rooms(id TEXT PRIMARY KEY, updated INTEGER, status TEXT)",
+      );
+      sql.exec(
+        "CREATE INDEX IF NOT EXISTS by_status ON rooms(status,updated DESC,id)",
+      );
+      sql.exec("CREATE INDEX IF NOT EXISTS by_date ON rooms(updated DESC,id)");
+      if (type === "index") {
+        for (const row of input.rows)
+          sql.exec(
+            "INSERT INTO rooms VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET updated=excluded.updated,status=excluded.status WHERE excluded.updated>rooms.updated",
+            row.room,
+            row.updated ?? 0,
+            row.finished || row.status === "closed" ? "finished" : row.status,
+          );
+        return {};
+      }
+      const where = {
+        all: "1",
+        waiting: "status='waiting'",
+        active: "status IN ('active','deploying')",
+        finished: "status='finished'",
+        idle:
+          "status='waiting' AND updated>0 AND updated<" +
+          (Date.now() - 7 * 86400000),
+      }[input.filter];
+      const ids = sql
+        .exec(
+          "SELECT id FROM rooms WHERE " +
+            where +
+            " ORDER BY updated DESC,id LIMIT 13 OFFSET ?",
+          (input.page - 1) * 12,
+        )
+        .toArray()
+        .map((x) => x.id);
+      return { ids: ids.slice(0, 12), more: ids.length > 12 };
+    }
     if (type === "reserve") {
       const times = (this.db.get("times") || []).filter(
         (t) => Date.now() - t < 86400000,
@@ -305,6 +430,63 @@ export class BattleRoomDO {
       changed = true;
     }
     if (!r) return { code: 404, error: "Комната не найдена" };
+    if (type === "inspect" || type === "retire") {
+      const visit = this.db.get("visit") || 0;
+      const online = this.ctx
+        .getWebSockets()
+        .filter((ws) => ws.readyState === 1).length;
+      const revision = r.state.revision;
+      const finished = !!r.state.system?.result;
+      const eligible =
+        r.status === "waiting" &&
+        !finished &&
+        Object.keys(r.players).length === 1 &&
+        !online &&
+        !!r.updated;
+      if (type === "inspect")
+        return {
+          room,
+          created: r.created,
+          updated: r.updated,
+          revision,
+          visit,
+          online,
+          eligible,
+          title: r.muster
+            ? "Наём · " + r.muster.field.name
+            : (SCENARIOS.find((x) => x.id === r.state.scenarioId)?.name ??
+              r.state.scenarioId),
+          players: Object.values(r.players).map((p) => p.name),
+          status: finished ? "finished" : r.status,
+        };
+      if (r.status === "closed")
+        return {
+          room,
+          updated: r.updated,
+          status: r.status,
+          message: "Уже закрыта",
+        };
+      if (
+        !eligible ||
+        input.visit !== visit ||
+        input.updated !== r.updated ||
+        input.revision !== revision
+      )
+        return { code: 409, error: "Комната изменилась или занята" };
+      const previous = r.updated;
+      r.status = "closed";
+      r.updated = Math.max(Date.now(), previous + 1);
+      this.db.put("room", r);
+      this.db.put("audit:retire", {
+        actor: user.id,
+        room,
+        previous,
+        revision,
+        visit,
+        at: r.updated,
+      });
+      return { room, status: r.status, updated: r.updated, message: "Закрыта" };
+    }
     let side = Object.keys(r.players).find((s) => r.players[s].id === user.id);
     if (!side && type === "join" && r.status === "waiting") {
       side = r.players.blue ? "red" : "blue";
@@ -312,6 +494,8 @@ export class BattleRoomDO {
       r.status = r.muster ? "deploying" : "active";
       changed = true;
     }
+    if (side && type === "join" && !changed && r.status === "waiting")
+      this.db.put("visit", (this.db.get("visit") || 0) + 1);
     if (!side)
       return { code: 403, error: "Свободного места нет или доступ закрыт" };
     if (type === "summary") {
@@ -321,6 +505,7 @@ export class BattleRoomDO {
         side,
         status: r.status,
         updated: r.updated,
+        finished: !!r.state.system?.result,
         scenario: r.state.scenarioId,
         gold: r.muster?.gold,
         mapName: r.muster?.field.name,
@@ -374,10 +559,10 @@ export class BattleRoomDO {
         error = e.message;
       }
     }
-    if (type === "close" && r.owner === user.id) {
+    if (type === "close" && r.owner === user.id && r.status !== "closed") {
       r.status = "closed";
       changed = true;
-    } else if (type === "close")
+    } else if (type === "close" && r.owner !== user.id)
       return { code: 403, error: "Закрыть может создатель" };
     if (type === "command") {
       const state = r.state;

@@ -21,6 +21,12 @@ export const roleNames: Record<string, string> = {
 };
 
 export const permissionCatalog = {
+  "battle.rooms.manage": {
+    group: "Тактические сражения",
+    name: "Управление комнатами",
+    description:
+      "Просмотр реестра и закрытие пустующих комнат до начала битвы.",
+  },
   "effects.read.own": {
     group: "Игровые модификаторы",
     name: "Чтение модификаторов своего государства",

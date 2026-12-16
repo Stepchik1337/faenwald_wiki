@@ -1,0 +1,74 @@
+.registry {
+  max-width: 1180px;
+  padding: 24px 3vw;
+  margin: auto;
+  font:
+    14px/1.5 Arimo,
+    Arial,
+    sans-serif;
+}
+.registry h1 {
+  font:
+    600 clamp(28px, 4vw, 40px) "Cormorant Garamond",
+    serif;
+  margin: 12px 0;
+}
+.registry p,
+.registry small {
+  color: #b4b1ac;
+  display: block;
+}
+.registry nav,
+.tools {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.registry nav a,
+.tools button {
+  padding: 7px 12px;
+  border: 1px solid #49484b;
+  border-radius: 4px;
+  color: #ddc497;
+  background: #202125;
+}
+.registry nav a[aria-current],
+.tools button:last-child:enabled {
+  background: #812430;
+  color: #fff;
+}
+.tools button:disabled {
+  opacity: 0.55;
+}
+.registry label {
+  display: grid;
+  grid-template-columns: 24px 1.25fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid #39393c;
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
+}
+.registry label:has(:checked) {
+  background: #292420;
+}
+.registry input {
+  accent-color: #b49256;
+  width: 18px;
+  height: 18px;
+}
+.registry strong {
+  color: #ddc497;
+}
+.registry label > span:only-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 800px) {
+  .registry label {
+    grid-template-columns: 24px 1fr;
+  }
+  .registry label span {
+    grid-column: 2;
+  }
+}
