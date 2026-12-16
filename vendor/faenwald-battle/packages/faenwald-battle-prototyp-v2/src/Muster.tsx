@@ -37,7 +37,13 @@ export function roomTitle(gold: number) {
   return budgets.find((b) => b.gold === gold)?.name + " · " + money(gold);
 }
 
-export function Muster({ room }: { room: Snapshot }) {
+export function Muster({
+  room,
+  local,
+}: {
+  room: Pick<Snapshot, "mode" | "draft" | "side" | "status">;
+  local?: (draft: import("./state/muster").Draft) => void;
+}) {
   useSignals();
   const [buy, choose] = useState(() =>
     Math.max(
@@ -61,12 +67,14 @@ export function Muster({ room }: { room: Snapshot }) {
     left = m.gold - cost;
   const current = d.army.find((p) => p[1] === selected);
   const type = troops[current?.[0] ?? buy];
-  const busy = pending.value || !connected.value || room.status === "closed";
+  const busy =
+    !local && (pending.value || !connected.value || room.status === "closed");
   const locked = busy || d.ready;
   const zone = zones(m.field);
   const available = (i: number) => zone(side, i) && openTile(m.field, rules, i);
   function submit(army: Placement[], ready = false) {
     tell("");
+    if (local) return local({ army, ready, revision: d.revision });
     if (!busy) void saveDraft({ army, ready, revision: d.revision });
   }
   function replace(index: number, angle: number) {

@@ -4,7 +4,7 @@ import {
   readTrials,
   type Trial,
 } from "@/domain/battle-trials";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   groups,
   faces,
@@ -25,6 +25,26 @@ export function Lab({
   rules: BattleRuleset;
   current?: BattleRuleset;
 }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [automatic, open] = useState(false);
+  useEffect(() => {
+    function ready(e: MessageEvent) {
+      const target = frame.current?.contentWindow;
+      if (
+        target &&
+        e.source === target &&
+        e.origin === location.origin &&
+        e.data?.type === "fw-ai-ready"
+      ) {
+        target.postMessage(
+          { type: "fw-lab", payload: { draft: rules, current } },
+          location.origin,
+        );
+      }
+    }
+    window.addEventListener("message", ready);
+    return () => window.removeEventListener("message", ready);
+  }, [rules, current]);
   const [a, attack] = useState("ТКа"),
     [b, defend] = useState("СПо");
   const [c, change] = useState<Omit<Contact, "a" | "b">>({
@@ -156,6 +176,18 @@ export function Lab({
   return (
     <>
       <h2>Лаборатория баланса</h2>
+      <button type="button" onClick={() => open(!automatic)}>
+        {automatic ? "Закрыть испытания" : "ИИ против ИИ"}
+      </button>
+      {automatic && (
+        <iframe
+          key={JSON.stringify([rules, current])}
+          ref={frame}
+          title="Автоматические сражения"
+          style={{ width: "100%", height: "78vh", border: 0 }}
+          src="/battle-runtime/index.html?aiLab=1"
+        />
+      )}
       <p>
         Сравнение одного удара. Доступность цели и геометрию проверяйте в
         тестовом бою. Выбранные условия можно моделировать отдельно.

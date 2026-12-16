@@ -1,7 +1,7 @@
 import { breakthroughs, targets } from "./state/campaign";
 import { useSignals } from "@preact/signals-react/runtime";
 import { useRef, useState } from "react";
-import { view, issue, fresh } from "./state/battle-state";
+import { view, issue, fresh, computer, botTurn } from "./state/battle-state";
 import { network, allowed } from "./state/network";
 import styles from "./app.module.css";
 export function ConstitutionLog() {
@@ -31,7 +31,7 @@ export function ConstitutionLog() {
           Редакция {x.edition.id || "для испытаний"} ·{" "}
           {x.edition.hash.slice(0, 10)} · {x.field.name}
         </p>
-        {!x.result && allowed.value && !s.opportunities.length && (
+        {!x.result && !botTurn.value && allowed.value && !s.opportunities.length && (
           <div>
             {(["retreat", "surrender", "agree"] as const).map((type, i) => {
               const text = [
@@ -63,7 +63,7 @@ export function ConstitutionLog() {
             })}
           </div>
         )}
-        {!x.result && allowed.value && !s.opportunities.length && (
+        {!x.result && !botTurn.value && allowed.value && !s.opportunities.length && (
           <div>
             {x.edition.rules.troops
               .find((v) => v.id === x.flags[unit.id].type)
@@ -89,7 +89,7 @@ export function ConstitutionLog() {
             )}
           </div>
         )}
-        {allowed.value &&
+        {!botTurn.value && allowed.value &&
           breakthroughs(s).map((path) => {
             const key = path[path.length - 2].key;
             return (
@@ -105,7 +105,7 @@ export function ConstitutionLog() {
             );
           })}
         {!x.result &&
-          allowed.value &&
+          !botTurn.value && allowed.value &&
           !s.opportunities.length &&
           x.edition.rules.algorithm === 3 &&
           targets({ ...s, system: x }, unit.id, true).map((t) => (
@@ -146,7 +146,7 @@ export function ConstitutionLog() {
             </p>
           );
         })}
-        {!network && (
+        {!network && !computer.value && (
           <>
             <h3>Правители новой тренировки</h3>
             {["blue", "red"].map((key) => (

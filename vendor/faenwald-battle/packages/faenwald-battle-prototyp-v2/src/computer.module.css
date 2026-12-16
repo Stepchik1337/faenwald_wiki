@@ -1,0 +1,210 @@
+.setup {
+  display: grid;
+  grid-template-columns: minmax(280px, 365px) minmax(0, 570px);
+  gap: clamp(12px, 4vw, 70px);
+  justify-content: center;
+  align-items: start;
+  padding: clamp(10px, 3vw, 42px);
+  overflow: auto;
+  background: radial-gradient(ellipse at 75% 40%, #312f27, #151619 70%);
+  height: 100%;
+  color: #e3ddcf;
+}
+.setup > div {
+  display: grid;
+  gap: 12px;
+  background: #201f20;
+  border: 1px solid #554736;
+  border-radius: 6px;
+  padding: 20px;
+}
+.setup h2,
+.setup figcaption {
+  font:
+    24px Georgia,
+    serif;
+  color: #e0bf8a;
+  margin: 0;
+}
+.setup label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: #cab796;
+}
+.setup figure {
+  margin: 0;
+  text-align: center;
+}
+.setup figcaption {
+  font-size: 18px;
+}
+.setup p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #c5beb0;
+  margin: 0;
+}
+.setup :is(select, button),
+.strip :is(button, select),
+.draft > div:first-child button {
+  cursor: pointer;
+  background: #171719;
+  color: #e3ddcf;
+  border: 1px solid #60513f;
+  border-radius: 4px;
+  padding: 8px;
+  min-height: 38px;
+  min-width: 0;
+}
+.setup button {
+  background: #742c36;
+  border-color: #97674c;
+  font-weight: bold;
+}
+.setup button:hover,
+.strip button:hover,
+.strip button[aria-pressed="true"] {
+  border-color: #e4ba80;
+}
+.strip,
+.draft > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #e6c997;
+}
+.strip {
+  max-height: 28dvh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.strip span {
+  margin-right: auto;
+}
+.strip details {
+  width: 100%;
+}
+.strip p {
+  margin: 3px;
+}
+.draft {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  gap: 6px;
+}
+@media (max-width: 680px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup > div {
+    padding: 12px;
+    gap: 7px;
+  }
+  .strip :is(button, select) {
+    padding: 4px;
+    min-height: 32px;
+  }
+  .strip {
+    font-size: 12px;
+  }
+}
+.lab {
+  height: 100%;
+  overflow: auto;
+  color: #e3ddcf;
+  padding: 12px;
+  background: #1a1b1e;
+  font: 14px/1.5 system-ui;
+}
+.lab fieldset {
+  border: 1px solid #554736;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+}
+.lab label {
+  display: block;
+}
+.lab :is(input, button, select) {
+  padding: 7px;
+  margin: 4px;
+  background: #242427;
+  border: 1px solid #79644b;
+  color: #e3ddcf;
+  max-width: 95%;
+}
+.lab :is(h2, h3, summary) {
+  color: #e0bf8a;
+}
+.lab table {
+  width: 100%;
+  text-align: left;
+}
+.lab td {
+  border-top: 1px solid #554736;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.lab summary,
+.lab button {
+  cursor: pointer;
+}
+@media (min-width: 681px) {
+  .setup > div {
+    grid-template-columns: 1fr 1fr;
+  }
+  .setup :is(h2, p, button) {
+    grid-column: 1/-1;
+  }
+  .setup label {
+    min-width: 0;
+  }
+  .setup select {
+    width: 100%;
+  }
+  .setup {
+    grid-template-columns: minmax(350px, 445px) minmax(0, 570px);
+  }
+}
+
+.lab fieldset {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lab fieldset section {
+  grid-column: span 2;
+  border-top: 1px solid #554736;
+}
+.lab fieldset section:first-of-type {
+  grid-column: 1/3;
+}
+.lab fieldset section h3 {
+  margin: 8px 0;
+}
+.lab fieldset select {
+  display: block;
+}
+.lab fieldset section label {
+  display: inline-grid;
+  max-width: 100%;
+}
+@media (max-width: 780px) {
+  .lab fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab fieldset section {
+    grid-column: 1/-1;
+  }
+  .lab fieldset {
+    min-width: 0;
+  }
+  .lab :is(select, input) {
+    width: 95%;
+  }
+  .lab input[type="checkbox"] {
+    width: auto;
+  }
+}

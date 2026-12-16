@@ -114,7 +114,9 @@ export type Field = {
   extra?: string[];
 };
 export const field = signal<Field>({ name: "Моё поле", cells: standard });
-export const palette = computed(() => field.value.cells);
+export const stagingMap=signal<Field|undefined>(undefined);
+const renderedField=computed(()=>stagingMap.value??field.value);
+export const palette = computed(() => renderedField.value.cells);
 export const MAX_EXTRA = 1000;
 const original = new Set(base.cells.map((c) => c.key));
 export function neighbours(col: number, row: number) {
@@ -200,7 +202,7 @@ export function boundsOf(cells: HexCell[]) {
     height: Math.max(...ys) + HEX_SIZE - y,
   };
 }
-const extras = computed(() => field.value.extra);
+const extras = computed(() => renderedField.value.extra);
 const layout = computed(() => {
   const cells = extras.value?.length
     ? [...base.cells, ...extras.value.map(geometry)]
