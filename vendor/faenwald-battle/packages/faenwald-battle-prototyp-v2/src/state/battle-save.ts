@@ -97,7 +97,7 @@ export function decodeBattle(json: string): BattleSave {
   const expanded = data.version === 2;
   if (expanded) check(validField(data.field));
   const cells =
-    expanded || switches.length
+    expanded || data.version === 3
       ? new Set<string>([
           ...standardBoard,
           ...((expanded ? data.field : data.state.system.field).extra ?? []),
@@ -116,7 +116,7 @@ export function decodeBattle(json: string): BattleSave {
         validField(sys.field),
     );
     const first = switches.length ? switches[0].previous : sys.edition;
-    if (first) configure(state, first, sys.field, sys.leaders);
+    if (first) configure(state, first, sys.field, sys.leaders, undefined, false, sys.combat ?? null);
   }
   let cursor = 0;
   for (let i = 0; i <= data.commands.length; i++) {
@@ -127,7 +127,7 @@ export function decodeBattle(json: string): BattleSave {
           ? data.state.system.edition
           : switches[cursor].previous;
       check(edition);
-      state = adoptEdition(state, edition, data.state.system.field);
+      state = adoptEdition(state, edition, data.state.system.field, undefined, data.state.system.combat ?? null);
     }
     if (i === data.commands.length) break;
     const cmd = data.commands[i];

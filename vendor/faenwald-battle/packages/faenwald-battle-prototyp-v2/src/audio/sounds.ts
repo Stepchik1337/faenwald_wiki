@@ -25,3 +25,30 @@ function playUnitSelect(): void {
 }
 
 export { playUnitSelect };
+
+// A short original two-tone chime; no asset/network dependency. Unlock only
+// after a real browser gesture, and tolerate browsers without Web Audio.
+let context: AudioContext | undefined;
+export function unlockTurnSound() {
+  try {
+    context ??= new AudioContext();
+    if (context.state === "suspended") void context.resume().catch(() => {});
+  } catch { /* browser blocks or does not support audio */ }
+}
+export function playTurnSound() {
+  if (!context || context.state !== "running") return;
+  const now = context.currentTime;
+  [440, 660].forEach((frequency, index) => {
+    const oscillator = context!.createOscillator();
+    const gain = context!.createGain();
+    const start = now + index * 0.13;
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(0.13, start + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+    oscillator.connect(gain); gain.connect(context!.destination);
+    oscillator.start(start); oscillator.stop(start + 0.27);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+  });
+}

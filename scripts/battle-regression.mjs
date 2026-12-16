@@ -313,3 +313,166 @@ for (const cancel of [ui.stopMarch, () => ui.restoreTraining(json)]) {
   assert.equal(ui.marching.value, false);
   assert.equal(ui.saveTraining(), stopped);
 }
+
+// Turn UI uses an activation key independent of movement, damage and revision.
+{
+  const { activationKey } = await import("../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/battle-engine.ts");
+  const s = initialBattle("line-clash", "turn-clock");
+  const start = activationKey(s);
+  s.revision++;
+  assert.equal(activationKey(s), start);
+  const reaction = structuredClone(s);
+  reaction.opportunities.push({ attackerId: s.order[1], victimId: s.order[0], trigger: "leave" });
+  assert.notEqual(activationKey(reaction), start);
+  s.round++;
+  assert.notEqual(activationKey(s), start);
+}
+
+// Current combat revision: partial squads, proportional damage, deterministic
+// save/replay, and explicit compatibility with historical v3.
+{
+  const { impact, unitStrength } = await import("../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign.ts");
+  const { resolve } = await import("../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/resolution.ts");
+  const rules = structuredClone(defaults);
+  rules.params.ratio = 60;
+  rules.inclusive = true;
+  const edition = { id: 12, hash: "linear", rules };
+  const s = initialBattle("melee-lock", "strength-test");
+  const id = "blue-lpo";
+  const counts = Object.fromEntries(s.units.map(u => [u.id, u.id === id ? 50 : 100]));
+  configure(s, edition, undefined, [], undefined, false, { version: 1, counts });
+  const a = s.units.find(u => u.id === id);
+  const d = s.units.find(u => u.side !== a.side);
+  assert.equal(a.stats.health, 30);
+  assert.equal(a.stats.attack, 10);
+  assert.equal(a.stats.morale, 35);
+  assert.equal(a.total, 3);
+  assert.equal(unitStrength(s, id).effectiveCount, 50);
+  const aType = rules.troops.find(t => t.id === "ЛПо");
+  const dType = rules.troops.find(t => t.id === "СПо");
+  const contact = { a: aType, b: dType, count: 50, health: 15, face: "front", mode: "melee", run: 0, cover: 0, origin: "plain", target: "plain", linear: true };
+  assert.deepEqual(resolve(rules, contact).raw, [5, 3]);
+  assert.deepEqual(resolve(rules, { ...contact, health: 0 }).raw, [0, 0]);
+  assert.deepEqual(resolve(rules, { ...contact, health: 30 }).raw, [10, 6]);
+  assert.deepEqual(resolve(rules, { ...contact, health: 7.5 }).raw, [2.5, 1.5]);
+  assert.equal(resolve(rules, { ...contact, health: 7.5, linear: false }).raw[0], 5);
+  a.stats.health = 15;
+  assert.equal(unitStrength(s, id).effectiveCount, 25);
+  assert.equal(unitStrength(s, id).attack, 5);
+  assert.ok(impact(s, a, d, "melee").trace.some(line => line.includes("Боеспособность")));
+  a.stats.health = 30;
+  const c = cmd(s, { type: "endTurn" });
+  const next = applyCommand(s, c);
+  assert.deepEqual(decodeBattle(encodeBattle(next, [c])).state, next);
+  const old = configure(initialBattle("melee-lock", "old-v3"), edition, undefined, [], undefined, false, null);
+  const oldCommand = cmd(old, { type: "endTurn" });
+  const oldNext = applyCommand(old, oldCommand);
+  assert.equal(oldNext.system.combat, undefined);
+  assert.deepEqual(decodeBattle(encodeBattle(oldNext, [oldCommand])).state, oldNext);
+  assert.throws(() => configure(initialBattle("melee-lock", "bad-count"), edition, undefined, [], undefined, false, {version: 1, counts: {...counts, [id]: 101}}));
+}
+
+// All six facings, both row parities, empty cells, direct-fire obstruction,
+// terrain/height, ammunition and crossbow cooldown use the same geometry.
+{
+  const { fireArea, targets } = await import("../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/state/campaign.ts");
+  const { forwardCone, frontDirections, neighborCell, cellKey } = await import("../vendor/faenwald-battle/packages/faenwald-battle-prototyp-v2/src/hex/hex-layout.ts");
+  const rules = structuredClone(defaults);
+  rules.params.ratio = 60;
+  rules.inclusive = true;
+  const edition = {id: 13, hash: "sector", rules};
+  const field = { name: "Пустая равнина", cells: standard.map(() => "plain") };
+  const s = configure(initialBattle("ranged-test", "sector-test"), edition, field);
+  const unit = s.units[0];
+  const enemy = s.units.find(u => u.side !== unit.side);
+  // Remove unrelated blockers while retaining valid state shape.
+  for (const u of s.units) s.system.flags[u.id].status = u === unit || u === enemy ? "active" : "dead";
+  enemy.cell = "0,0";
+  const setType = type => { s.system.flags[unit.id].type = type; s.system.flags[unit.id].arrows = 8; };
+  const ray = (key, direction, distance) => {
+    let [col, row] = key.split(",").map(Number);
+    for(let i=0;i<distance;i++) ({col,row}=neighborCell(col,row,direction));
+    return cellKey(col,row);
+  };
+  for (const row of [6,7]) for (const facing of [0,60,120,180,240,300]) {
+    unit.cell = "6," + row; unit.facing = facing;
+    for (const type of ["Луч","Лонг"]) {
+      setType(type);
+      const keys = new Set(fireArea(s, unit.id).map(t => t.key));
+      const expected = new Set(forwardCone(6,row,facing,4).filter(c=>c.distance>1).map(c=>cellKey(c.col,c.row)));
+      assert.deepEqual(keys, expected);
+    }
+    setType("Арб");
+    const direct = fireArea(s,unit.id);
+    assert.equal(direct.length,4);
+    assert.ok(direct.every(t=>t.mode === "direct"));
+    const direction = frontDirections(facing)[0];
+    enemy.cell = ray(unit.cell,direction,2);
+    assert.equal(targets(s,unit.id).find(t=>t.unitId === enemy.id).mode,"direct");
+    assert.ok(!fireArea(s,unit.id).some(t=>t.key === ray(unit.cell,direction,3)));
+    enemy.cell = "0,0";
+    setType("КЛуч");
+    s.system.flags[unit.id].steps=0;
+    assert.equal(fireArea(s,unit.id).length,3);
+    s.system.flags[unit.id].steps=1;
+    assert.equal(fireArea(s,unit.id).length,9);
+    s.system.flags[unit.id].steps=0;
+  }
+  unit.cell="6,7"; unit.facing=0; setType("Арб");
+  const direction=frontDirections(0)[0], near=ray(unit.cell,direction,1), far=ray(unit.cell,direction,2);
+  s.system.tiles[near]="mountain";
+  assert.ok(!fireArea(s,unit.id).some(t=>t.key===far));
+  s.system.tiles[near]="plain";
+  setType("Луч");
+  s.system.tiles[far]="arcane";
+  assert.ok(!fireArea(s,unit.id).some(t=>t.key===far && t.mode==="arc"));
+  s.system.tiles[far]="plain";
+  s.system.tiles[unit.cell]="hills";
+  assert.ok(fireArea(s,unit.id).some(t=>t.key===ray(unit.cell,direction,5)));
+  s.system.flags[unit.id].arrows=0;
+  assert.deepEqual(fireArea(s,unit.id),[]);
+  s.system.flags[unit.id].arrows=8;
+  assert.notDeepEqual(fireArea(s,unit.id,60),fireArea(s,unit.id,0));
+}
+console.log("New combat: activation keys, strength, legacy replay and firing sectors passed");
+
+// Durable Object stores the epoch once per activation, survives sync/reconnect
+// and does not trust a timestamp supplied by the client.
+{
+  const { BattleRoomDO } = await import("../battle-worker.mjs");
+  const values = new Map();
+  const ctx = { storage: { kv: {
+    get: key => structuredClone(values.get(key)),
+    put: (key,value) => values.set(key,structuredClone(value)),
+  } }, getWebSockets: () => [] };
+  const room = "test", blue = {id:"b",name:"B"}, red = {id:"r",name:"R"};
+  let time = 1700000000000;
+  const now = Date.now;
+  Date.now = () => time;
+  try {
+    const worker = new BattleRoomDO(ctx);
+    const open = worker.process({ type:"create", room, scenario:"line-clash", side:"blue" },blue);
+    assert.equal(open.turnStartedAt,null);
+    time+=3000;
+    const joined = worker.process({type:"join",room},red);
+    assert.equal(joined.turnStartedAt,time);
+    const start = joined.turnStartedAt;
+    time+=2000;
+    const sync = new BattleRoomDO(ctx).process({type:"sync",room},blue);
+    assert.equal(sync.turnStartedAt,start);
+    assert.equal(sync.serverTime,time);
+    const side = joined.state.units.find(u=>u.id===actor(joined.state)).side;
+    const user = side==="blue"?blue:red;
+    const command = cmd(joined.state,{type:"endTurn"});
+    const next = worker.process({type:"command",room,op:crypto.randomUUID(),command},user);
+    assert.equal(next.state.revision,1);
+    assert.equal(next.turnStartedAt,time);
+    assert.notEqual(next.clockKey,joined.clockKey);
+    time+=1000;
+    const retry=worker.process({type:"command",room,op:crypto.randomUUID(),command},user);
+    assert.equal(retry.turnStartedAt,next.turnStartedAt);
+    const closed=worker.process({type:"close",room},blue);
+    assert.equal(closed.turnStartedAt,null);
+  } finally { Date.now=now; }
+}
+console.log("Authoritative network activation clock passed");

@@ -17,6 +17,9 @@ export type Snapshot = {
   state: BattleState;
   last?: BattleCommand;
   updated: number;
+  clockKey?: string;
+  turnStartedAt?: number | null;
+  serverTime?: number;
   error?: string;
 };
 type RequestBody =

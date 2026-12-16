@@ -22,6 +22,7 @@ type AttackTarget = {
   unitId: string;
   key: string;
   direction: number;
+  mode?: "melee" | "arc" | "direct";
 };
 
 // What one blow takes off the defender.

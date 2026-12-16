@@ -967,3 +967,33 @@
 .page[data-online="true"] {grid-template-columns:280px minmax(0,1fr)}
 .page[data-online="true"] .right{display:none}
 @media(max-height:550px) and (min-width:600px){.page[data-online="true"] .orders{grid-row:1/3;grid-column:2}}
+
+/* Current activation, always visible independently of the turn queue. */
+.turnStatus{display:flex;align-items:center;gap:8px;min-width:0;margin-inline-start:auto;flex:1}
+.turnStatusText{display:flex;flex-direction:column;min-width:0;gap:2px;flex:1}
+.turnStatusText strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turnStatusText small{font-size:11px;color:var(--uk-fg-subtle);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turnIndicator{width:7px;height:7px;border-radius:50%;background:#a99675;flex-shrink:0}
+.turnStatus[data-side="blue"] .turnIndicator{background:#75a7d8}
+.turnStatus[data-side="red"] .turnIndicator{background:#dc7983}
+.turnClock{font:600 16px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;color:#c7b492}
+.soundButton,.strengthButton{background:transparent;color:var(--uk-fg);border:1px solid var(--uk-border-strong);border-radius:var(--uk-radius);padding:5px 8px;min-height:32px;cursor:pointer;flex-shrink:0;font:inherit;font-size:12px}
+.soundButton[aria-pressed="false"]{opacity:.65}
+.strengthCount{display:block;color:var(--uk-fg-subtle);font-size:11px;margin-top:3px}
+.strengthDialog{background:var(--uk-panel);color:var(--uk-fg);border:1px solid var(--uk-border);border-radius:10px;width:min(440px,94vw);max-height:85dvh;overflow:auto;margin:auto;padding:16px}
+.strengthDialog::backdrop{background:#10101788}
+.strengthDialog form{display:grid;gap:8px}
+.strengthDialog label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strengthDialog input{max-width:76px;background:var(--uk-panel);color:var(--uk-fg);border:1px solid var(--uk-border-strong);padding:8px;border-radius:4px}
+.strengthActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.strengthActions button{background:var(--uk-panel);color:var(--uk-fg);border:1px solid var(--uk-border-strong);border-radius:4px;padding:8px;cursor:pointer}
+@media(max-width:1100px),(max-height:550px){
+ .header{gap:4px;padding:4px;flex-wrap:wrap}
+ .turnStatus{min-width:150px;flex:1 1 150px}
+ .turnStatusText strong{font-size:12px}.turnStatusText small{font-size:10px}
+ .soundButton,.strengthButton{min-height:36px;padding:4px 6px}
+}
+@media(max-height:550px) and (min-width:600px){
+ .header{grid-area:1/2/2/3}
+ .page[data-online="true"] .orders{grid-row:2/3;grid-column:2}
+}

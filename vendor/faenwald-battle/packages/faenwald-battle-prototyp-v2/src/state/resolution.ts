@@ -11,6 +11,8 @@ export type Contact = {
   b: Troop;
   count: number;
   health: number;
+  // Old saved battles retain the historical threshold calculation.
+  linear?: boolean;
   face: keyof typeof faces;
   mode: keyof typeof modes;
   run: number;
@@ -25,6 +27,16 @@ export function strength(t: Troop, n: number) {
     health: (t.health * n) / 100,
     morale: (t.morale * n) / 100,
     attack: (t.attack * n) / 100,
+  };
+}
+export function fightingStrength(t: Troop, count: number, health: number) {
+  const full = strength(t, count);
+  const fraction = Math.max(0, Math.min(1, health / full.health));
+  return {
+    count,
+    effectiveCount: Math.max(0, Math.ceil(count * fraction - 1e-10)),
+    attack: full.attack * fraction,
+    fraction,
   };
 }
 export const mounted = (t: Troop) =>
@@ -58,10 +70,10 @@ export function resolve(r: BattleRuleset, c: Contact) {
     );
   };
   trace.push("Мораль " + (p.ratio < 0 ? "не определена" : p.ratio + "%"));
-  if (
+  if (!c.linear && (
     health * 100 < full.health * p.threshold ||
     (r.inclusive && health * 100 === full.health * p.threshold)
-  )
+  ))
     scale("Ослабление", p.weak);
   if (a.group === "bow") {
     if (mode === "direct" && (a.base || a.id) !== "Арб")
@@ -116,26 +128,31 @@ export function resolve(r: BattleRuleset, c: Contact) {
     if (m.stat !== "health") morale = adjust(morale, (base * p.ratio) / 100);
     trace.push(m.name + " · " + m.value);
   }
+  // Scale after the constitution modifiers, so even flat bonuses and
+  // overrides cannot restore damage lost to reduced fighting strength.
+  const readiness = c.linear ? Math.max(0, Math.min(1, health / full.health)) : 1;
+  scale("Боеспособность", readiness);
+  const effectiveCap = cap * readiness;
   const raw = [physical, p.ratio < 0 ? null : morale];
   const cavalry = a.group === "horse";
   const round = (n: number) => Math.floor(Math.max(0, n) + 0.5 + 1e-10);
   const result = {
-    health: round(Math.min(cap, physical)),
+    health: round(Math.min(effectiveCap, physical)),
     morale:
-      p.ratio < 0 ? null : round(cavalry ? morale : Math.min(cap, morale)),
+      p.ratio < 0 ? null : round(cavalry ? morale : Math.min(effectiveCap, morale)),
     reflected:
       wall && charge
         ? p.reflection < 0
           ? null
-          : round((base * charge * p.reflection) / 100)
+          : round((base * charge * p.reflection * readiness) / 100)
         : 0,
   };
   trace.push(
     "До округления " + raw.join(" / "),
-    "Предел " + cap + (cavalry ? " · мораль без предела" : ""),
+    "Предел " + effectiveCap + (cavalry ? " · мораль без предела" : ""),
     "Итог " + result.health + " / " + (result.morale ?? "—"),
   );
-  return { ...result, trace, raw, cap };
+  return { ...result, trace, raw, cap: effectiveCap };
 }
 export function casualties(
   r: BattleRuleset,

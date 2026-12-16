@@ -66,7 +66,7 @@ function AttackTargetLayer({
           from={from}
           hovered={target.unitId === hoveredUnitId}
           key={target.unitId}
-          lobbed={kind === "canopy"}
+          lobbed={target.mode ? target.mode !== "melee" : kind === "canopy"}
           onHover={onHover}
           onPick={onPick}
           target={target}
@@ -107,7 +107,7 @@ function AttackArrow({
   // The flight a volley would take, drawn only under the pointer: a shot four
   // hexes up the board needs the whole line said out loud, and every target
   // saying it at once would bury the board in arcs.
-  const flight = lobbed && hovered ? shotArc(from, cell) : null;
+  const flight = lobbed && hovered ? shotArc(from, cell, target.mode === "direct") : null;
 
   // Handlers on the group, so the hex and the arrow are one target between them:
   // a pointer crossing from one onto the other must not read as leaving. The
