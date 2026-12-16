@@ -1,3 +1,4 @@
+import {notify} from "./notifications";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { allows, type Account } from "@/domain/accounts";
@@ -253,6 +254,7 @@ export async function registerReformModifier(
         ? "Условия опубликованного вердикта"
         : "Результат опубликованной реформы"),
   });
+  await notify(tx,!previous?"grant":!grant?"revoke":"effect",stateId,id,version);
   await audit(
     tx,
     actorId,
@@ -334,6 +336,7 @@ export async function changeEffect(actorId: string, raw: unknown) {
         },
         { turn, actorId, reason: cmd.reason },
       );
+      await notify(tx,"grant",cmd.stateId,cmd.id,1);
       await audit(tx, actorId, "effect.grant", cmd.stateId, {
         effectId: cmd.id,
         version: 1,
@@ -403,6 +406,7 @@ export async function changeEffect(actorId: string, raw: unknown) {
       actorId,
       reason: cmd.reason,
     });
+    await notify(tx,cmd.action==="revoke"?"revoke":"effect",header.state_id,header.id,version);
     await audit(
       tx,
       actorId,

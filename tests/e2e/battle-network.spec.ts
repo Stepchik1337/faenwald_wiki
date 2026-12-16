@@ -245,9 +245,13 @@ test("Сбор войска · частные составы, возврат, п
   await expect(red.getByText("Ход противника")).toBeVisible();
   const active = await api(a);
   expect(active.state.units).toHaveLength(3);
-  for(const client of [blue,red]){
-    await expect(client.locator('[data-counter][data-side="blue"]')).toHaveCount(2);
-    await expect(client.locator('[data-counter][data-side="red"]')).toHaveCount(1);
+  for (const client of [blue, red]) {
+    await expect(
+      client.locator('[data-counter][data-side="blue"]'),
+    ).toHaveCount(2);
+    await expect(client.locator('[data-counter][data-side="red"]')).toHaveCount(
+      1,
+    );
   }
   expect(active.state.order[0]).toBe("blue-162");
   await blue.getByText("Завершить ход", { exact: true }).click();
@@ -259,4 +263,91 @@ test("Сбор войска · частные составы, возврат, п
   expect(errors).toEqual([]);
   await a.close();
   await b.close();
+});
+
+test("BTL-OPS · полномочия, конфликт и подтверждённое закрытие", async ({
+  page,
+  browser,
+}, info) => {
+  test.skip(
+    process.env.BATTLE_LOCAL !== "1" || !process.env.E2E_ORDER_ENV,
+    "Изолированный Worker и Ординарий",
+  );
+  const player = await browser.newPage(),
+    other = await browser.newPage();
+  await account(player);
+  await account(other);
+  const csrfToken = (
+    await (await page.request.get(site + "/api/auth/csrf")).json()
+  ).csrfToken;
+  await page.request.post(site + "/api/auth/callback/credentials", {
+    form: {
+      csrfToken,
+      login: process.env.ADMIN_EMAIL!,
+      password: process.env.ADMIN_PASSWORD!,
+      json: "true",
+    },
+  });
+  const api = (p: Page, type: string, data: object = {}) =>
+    p.request.post(origin + "/api/battle-room", {
+      headers: { origin },
+      data: { v: 1, type, ...data },
+    });
+  const list = { page: 1, filter: "waiting" };
+  expect((await api(player, "operations", list)).status()).toBe(403);
+  await player.goto(origin + "/battle?room=new");
+  await expect(player.locator('a[href="/battle/rooms"]')).toHaveCount(0);
+  const create = async () => {
+    const r = await api(player, "create", {
+      side: "blue",
+      scenario: "melee-lock",
+    });
+    expect(r.ok(), await r.text()).toBeTruthy();
+    return (await r.json()).room as string;
+  };
+  const first = await create(),
+    second = await create(),
+    third = await create(),
+    returned = await create();
+  const res = await api(page, "operations", list);
+  expect(res.ok(), await res.text()).toBeTruthy();
+  const rows = (await res.json()).rooms;
+  function confirmRoom(id: string) {
+    const { room, visit, updated, revision } = rows.find(
+      (x: { room: string }) => x.room === id,
+    );
+    return { room, visit, updated, revision, confirm: true };
+  }
+  const beforeReturn = confirmRoom(returned);
+  expect((await api(player, "join", { room: returned })).ok()).toBe(true);
+  expect((await api(page, "retire", beforeReturn)).status()).toBe(409);
+  const stale = confirmRoom(first),
+    repeat = confirmRoom(second);
+  expect((await api(player, "retire", repeat)).status()).toBe(403);
+  await page.goto(origin + "/battle?room=new");
+  await page.locator('a[href="/battle/rooms"]').click();
+  for (const id of [first, second, third])
+    await page
+      .locator("label")
+      .filter({ hasText: id })
+      .locator("input")
+      .check();
+  await page.screenshot({ path: info.outputPath("rooms.png"), fullPage: true });
+  expect((await api(other, "join", { room: first })).ok()).toBe(true);
+  expect((await api(page, "retire", stale)).status()).toBe(409);
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Закрыть выбранные", { exact: false }).click();
+  await expect(page.getByRole("status").getByText(/изменилась/)).toBeVisible();
+  await expect(page.getByRole("status").getByText(/— Закрыта/)).toHaveCount(2);
+  expect((await (await api(page, "retire", repeat)).json()).message).toBe(
+    "Уже закрыта",
+  );
+  expect(
+    (await (await api(player, "sync", { room: second })).json()).status,
+  ).toBe("closed");
+  expect(
+    (await (await api(player, "sync", { room: first })).json()).status,
+  ).toBe("active");
+  await player.close();
+  await other.close();
 });

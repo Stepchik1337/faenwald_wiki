@@ -1,3 +1,4 @@
+import {notify} from "./notifications";
 import { reformCatalog, saveReformResult } from "./reforms";
 import type { ReformResult } from "@/domain/reforms";
 import { randomUUID } from "node:crypto";
@@ -397,6 +398,7 @@ export async function changeOrder(
             400,
             "У сотрудника нет доступа к рассмотрению.",
           );
+        if(assignee===cmd.assignee)return {id,version:order.version};
         assignee = cmd.assignee;
         break;
       }
@@ -481,6 +483,7 @@ export async function changeOrder(
       WHERE id=${id} AND version=${cmd.version} RETURNING version`,
     );
     if (!updated) conflict();
+    if(cmd.action!=="draft"&&cmd.action!=="visibility")await notify(tx,cmd.action,stateId,id,updated.version,assignee);
     if (status !== order.status)
       await tx.execute(sql`INSERT INTO game_order_history
       VALUES(${id},${updated.version},${actorId},${status},${reason},${now})`);

@@ -1,0 +1,95 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: #dcc7a2;
+}
+.bell b {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  background: #a32b39;
+  color: white;
+  font: bold 11px/16px Arial;
+  min-width: 16px;
+  border-radius: 10px;
+  padding: 0 3px;
+}
+.popup {
+  position: fixed;
+  inset: calc(var(--platform-height) + 4px) 1vw auto auto;
+  margin: 0;
+  width: min(410px, 98vw);
+  max-height: 80dvh;
+  overflow: auto;
+  background: #191c22;
+  border: 1px solid #786649;
+  border-radius: 5px;
+  color: #e1ddd4;
+  white-space: normal;
+  padding: 14px;
+}
+.popup strong {
+  font:
+    600 24px "Cormorant Garamond",
+    serif;
+  color: #ddc497;
+}
+.list {
+  font:
+    14px/1.45 Arimo,
+    Arial,
+    sans-serif;
+}
+.list article,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #39393c;
+}
+.list article[data-new="true"] {
+  background: #222733;
+  border-left: 3px solid #bb995f;
+  padding-left: 12px;
+}
+.list a {
+  color: #e1ddd4;
+  overflow-wrap: anywhere;
+}
+.list small {
+  display: block;
+  color: #b1aea7;
+  margin-top: 3px;
+}
+.tools {
+  justify-content: flex-start;
+}
+.list button,
+.list select {
+  background: #24252a;
+  color: #e1ddd4;
+  border: 1px solid #4d4942;
+  padding: 6px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+  max-width: 100%;
+}
+.list button[aria-pressed="true"] {
+  background: #862734;
+}
+.list a:hover,
+.list button:hover {
+  color: #f3cd87;
+}
+@media (max-width: 390px) {
+  .bell {
+    padding: 3px;
+  }
+}

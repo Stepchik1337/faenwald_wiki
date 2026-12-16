@@ -1,4 +1,5 @@
 "use client";
+import {NotificationCenter} from "./NotificationCenter";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -95,6 +96,7 @@ export function GlobalHeader({
         >
           <WorkspaceIcon name="help" />
         </Link>
+        {accountId && <NotificationCenter quick key={accountId}/>}
         {name ? (
           <AccountMenu
             name={name}

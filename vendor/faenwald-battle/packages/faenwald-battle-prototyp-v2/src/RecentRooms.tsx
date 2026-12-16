@@ -118,13 +118,6 @@ export function RecentRooms() {
               {r.side === "blue" ? "Синие" : "Красные"}
               {r.opponent ? " · " + r.opponent : ""}
             </span>
-            <small>
-              № {r.room.slice(0, 8)} ·{" "}
-              {new Date(r.updated).toLocaleString("ru-RU", {
-                dateStyle: "short",
-                timeStyle: "short",
-              })}
-            </small>
           </div>
           <div>
             <b data-turn={r.turn}>
