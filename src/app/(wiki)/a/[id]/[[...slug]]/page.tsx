@@ -1,3 +1,5 @@
+import { WikiFeedback } from "@/components/WikiFeedback";
+import { feedbackFor } from "@/server/wiki-feedback";
 import { articleDetail, linkArticle } from "@/server/article-index";
 import { allows } from "@/domain/accounts";
 import { actor, currentAccount } from "@/server/auth";
@@ -26,6 +28,7 @@ export default async function ArticlePage({
     actor().then((reader) => articleDetail(id, reader)),
   ]);
   const [editor, account] = await Promise.all([actor(), currentAccount()]);
+  const moderator = allows(account, "wiki.article.publish");
   const canEdit = allows(account, "wiki.article.edit");
   const canCreate = allows(account, "wiki.article.create");
   const a = linkArticle(all, id, detail);
@@ -41,6 +44,12 @@ export default async function ArticlePage({
   if (requestedSlug !== a.content.slug) redirect(articleUrl(a));
   const c = a.content,
     category = cats.find((x) => x.id === c.categoryId);
+  const facts = Object.entries(c.metadata).filter(
+    ([k, v]) =>
+      !["atlas", "subtype", "bibliography"].includes(k) &&
+      v !== "" &&
+      (!Array.isArray(v) || v.length > 0),
+  );
   const headings = outline(c.markdown);
   const { backlinks } = a;
   const linked = new Set(wikiTokens(c.markdown).map((token) => token.target));
@@ -82,9 +91,27 @@ export default async function ArticlePage({
             </span>
           ))}
         </nav>
-        <p className="eyebrow work-only">
-          {a.public_id} · {label(c.type)}
-        </p>
+        <p className="eyebrow work-only">{a.public_id}</p>
+        <Link
+          className="article-type"
+          href={"/catalog?type=" + encodeURIComponent(c.type)}
+        >
+          {label(c.type)}
+        </Link>
+        {typeof c.metadata.subtype === "string" && (
+          <Link
+            className="article-type"
+            href={
+              "/catalog?type=" +
+              encodeURIComponent(c.type) +
+              "&subtype=" +
+              encodeURIComponent(c.metadata.subtype)
+            }
+          >
+            {" "}
+            · {c.metadata.subtype}
+          </Link>
+        )}
         <h1>{c.title}</h1>
         <p className="lead">{c.description}</p>
         <div className="badges work-only">
@@ -142,6 +169,23 @@ export default async function ArticlePage({
             alt={"Иллюстрация к статье " + c.title}
           />
         )}
+        {c.aliases.length > 0 && <p>Другие названия: {c.aliases.join(", ")}</p>}
+        {(facts.length > 0 || !!c.metadata.atlas) && (
+          <section className="infobox">
+            <h2>Информационная карточка</h2>
+            <dl>
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{label(k)}</dt>
+                  <dd>{renderValue(v, targets)}</dd>
+                </div>
+              ))}
+            </dl>
+            {!!c.metadata.atlas && (
+              <Link href={"/map?focus=" + id}>Показать на карте →</Link>
+            )}
+          </section>
+        )}
         <Markdown
           source={c.markdown}
           headings={headings}
@@ -149,20 +193,22 @@ export default async function ArticlePage({
             (t) => linked.has(t.id) || linked.has(t.title),
           )}
         />
-        {Object.keys(c.metadata).length > 0 && (
-          <section className="infobox">
-            <h2>Информационная карточка</h2>
-            <dl>
-              {Object.entries(c.metadata).map(([k, v]) => (
-                <div key={k}>
-                  <dt>{label(k)}</dt>
-                  <dd>{renderValue(v, targets)}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-        {c.aliases.length > 0 && <p>Другие названия: {c.aliases.join(", ")}</p>}
+        {typeof c.metadata.bibliography === "string" &&
+          c.metadata.bibliography && (
+            <section>
+              <h2>Источники и литература</h2>
+              <p style={{ whiteSpace: "pre-wrap" }}>
+                {c.metadata.bibliography}
+              </p>
+            </section>
+          )}
+        <Link
+          className="network-link"
+          prefetch={false}
+          href={"/connections?focus=" + id}
+        >
+          Карта связей →
+        </Link>
         <section className={c.relations.length ? undefined : "work-only"}>
           <h2>Связанные объекты</h2>
           {c.relations.map((r, i) => (
@@ -177,7 +223,7 @@ export default async function ArticlePage({
           ))}
         </section>
         <section className={backlinks.length ? undefined : "work-only"}>
-          <h2>Обратные ссылки</h2>
+          <h2>Обратные ссылки · {backlinks.length}</h2>
           {backlinks.length ? (
             backlinks.map((b) => (
               <div key={b.id} className="backlink">
@@ -196,11 +242,28 @@ export default async function ArticlePage({
           Редакция {a.revision} · Опубликовано{" "}
           {new Date(a.published_at!).toLocaleDateString("ru-RU")}
         </p>
+        {a.access === "Public" && (
+          <WikiFeedback
+            key={id + "-" + a.revision}
+            items={await feedbackFor(
+              id,
+              a.revision,
+              account?.id ?? null,
+              moderator,
+            )}
+            article={id}
+            revision={a.revision}
+            moderator={moderator}
+            signedIn={!!account}
+          />
+        )}
       </article>
       <aside className="toc">
-        <h3>На этой странице</h3>
-        <TableOfContents headings={headings} />
-        <h3>Связанные статьи</h3>
+        <details open>
+          <summary>На этой странице</summary>
+          <TableOfContents headings={headings} />
+        </details>
+        {related.length > 0 && <h3>Связанные статьи</h3>}
         {related.map((b) => (
           <Link key={b.id} href={articleUrl(b)}>
             {b.content.title}

@@ -209,6 +209,16 @@ export function commandsFor(player: Player | null, context: string): Command[] {
       commands.push(command);
     }
   }
+  add("/connections", "Карта связей", "Связанные статьи и родство", "book");
+  add("/sections", "Типы материалов", "Разделы энциклопедии", "book");
+  add("/chronicle", "Хронология", "События и войны", "book");
+  add(
+    "/recent",
+    "Недавние публикации",
+    "Последние материалы энциклопедии",
+    "book",
+  );
+  add("/random", "Случайная статья", "Открыть статью энциклопедии", "book");
   for (const s of Object.values(platformSections))
     add(
       s.href,

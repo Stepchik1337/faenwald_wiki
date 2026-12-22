@@ -9,8 +9,7 @@ import { articleUrl, categories } from "@/server/articles";
 import { label } from "@/domain/i18n";
 import { platformSections } from "@/domain/platform";
 import { LocalLibrary } from "@/components/Controls";
-import { DecorativePlate } from "@/components/DecorativePlate";
-import { Monogram } from "@/components/Monogram";
+
 export default async function Home() {
   const [articles, cats, editor, account, selection] = await Promise.all([
     visibleArticles(),
@@ -32,21 +31,25 @@ export default async function Home() {
   const roots = cats.filter((c) => c.space === "Lore" && !c.parent_id);
   return (
     <div className="landing-page" data-selection="featured">
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <p className="landing-kicker">ВСЕЛЕННАЯ ФЕНВАЛЬДА</p>
-        <h1 id="landing-title" className="landing-title">
-          <span>FAENWALD</span>
-          <span>WPG</span>
-        </h1>
-        <div className="landing-hero-plate">
-          <DecorativePlate />
-          <div className="landing-hero-copy">
-            <p>Цифровая энциклопедия мира Фенвальда</p>
-            <Link className="landing-cta" href="/catalog">
-              Исследовать энциклопедию <span>→</span>
-            </Link>
-          </div>
-        </div>
+      <section className="copper-hero" aria-labelledby="landing-title">
+        <p className="landing-kicker">FAENWALD WPG · ЭНЦИКЛОПЕДИЯ</p>
+        <h1 id="landing-title">Мир Фенвальда</h1>
+        <p>
+          Статей в энциклопедии — {articles.length} · Категорий — {cats.length}
+        </p>
+        <form
+          action="/catalog"
+          role="search"
+          aria-label="Поиск по энциклопедии"
+        >
+          <ActionIcon name="search" />
+          <input
+            name="q"
+            aria-label="Найти статью"
+            placeholder="Название статьи, имя или термин"
+          />
+          <button>Найти</button>
+        </form>
       </section>
       <section className="landing-spaces" aria-label="Разделы платформы">
         {Object.values(platformSections).map((section) => (
@@ -142,7 +145,6 @@ export default async function Home() {
             <Link href="/catalog">Смотреть все →</Link>
           </div>
           <div className="landing-featured-layout">
-            <DecorativePlate variant={1} />
             <div className="landing-featured-list">
               {introductory.map((a, i) => (
                 <Link
@@ -164,7 +166,7 @@ export default async function Home() {
         <section className="landing-recent">
           <div className="landing-section-header">
             <h2>Недавно опубликовано</h2>
-            <Link href="/catalog">Весь каталог →</Link>
+            <Link href="/recent">Все публикации →</Link>
           </div>
           <div className="landing-recent-grid">
             {recent.map((a) => (
@@ -191,12 +193,6 @@ export default async function Home() {
           title: a.content.title,
         }))}
       />
-      <div className="landing-colophon" aria-hidden="true">
-        <span>FAENWALD</span>
-        <span>
-          WPG <Monogram />
-        </span>
-      </div>
     </div>
   );
 }

@@ -12,6 +12,8 @@ import {
   NodeSelection,
   type Command,
 } from "prosemirror-state";
+import { GridPanel } from "./GridPanel";
+import { readGrid } from "@/domain/wiki-table";
 import { EditorView } from "prosemirror-view";
 import { undo, redo, history, closeHistory } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
@@ -91,6 +93,7 @@ export function VisualEditor({
   disabled?: boolean;
   ref?: Ref<VisualHandle>;
 }) {
+  const [grid, setGrid] = useState<{ raw: string; pos?: number } | null>(null);
   const [adding, setAdding] = useState(false),
     [tools, setTools] = useState(false);
   const mount = useRef<HTMLDivElement>(null),
@@ -146,7 +149,9 @@ export function VisualEditor({
         preserved(node) {
           const dom = document.createElement("div");
           dom.className = "visual-preserved";
-          dom.title = "Изменить в режиме исходного текста";
+          dom.title = readGrid(node.attrs.raw)
+            ? "Изменить таблицу"
+            : "Изменить в режиме исходного текста";
           const root = createRoot(dom);
           root.render(<Markdown source={node.attrs.raw} />);
           return {
@@ -157,6 +162,15 @@ export function VisualEditor({
         },
       },
       handleClickOn(v, _pos, node, pos, _event, direct) {
+        if (
+          v.editable &&
+          node.type === nodes.preserved &&
+          readGrid(node.attrs.raw) &&
+          !(_event.target as Element).closest("a")
+        ) {
+          setGrid({ raw: node.attrs.raw, pos });
+          return true;
+        }
         if (direct && node.type === nodes.image) {
           v.dispatch(
             v.state.tr.setSelection(NodeSelection.create(v.state.doc, pos)),
@@ -407,6 +421,30 @@ export function VisualEditor({
         }
       }}
     >
+      {grid && (
+        <GridPanel
+          source={grid.raw}
+          close={() => setGrid(null)}
+          apply={(text) => {
+            if (!view || view.isDestroyed || !view.editable) return;
+            if (grid.pos === undefined) insert(text);
+            else {
+              const node = view.state.doc.nodeAt(grid.pos);
+              if (node?.attrs.raw !== grid.raw) {
+                setError("Таблица изменилась. Откройте её заново.");
+                setGrid(null);
+                return;
+              }
+              view.dispatch(
+                closeHistory(view.state.tr).setNodeMarkup(grid.pos, undefined, {
+                  raw: text,
+                }),
+              );
+            }
+            setGrid(null);
+          }}
+        />
+      )}
       <div className="visual-caption">
         {writing ? (
           <button
@@ -532,14 +570,7 @@ export function VisualEditor({
                     <button type="button" onClick={() => format("quote")}>
                       Цитата
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        insert(
-                          "| Название | Значение |\n| --- | --- |\n| — | — |",
-                        )
-                      }
-                    >
+                    <button type="button" onClick={() => setGrid({ raw: "" })}>
                       Таблица
                     </button>
                     <button type="button" onClick={() => insert("---")}>
@@ -586,6 +617,25 @@ export function VisualEditor({
       >
         {!source && (
           <>
+            {!writing && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  disabled={disabled || images}
+                  onClick={() => setGrid({ raw: "" })}
+                >
+                  Таблица
+                </button>
+                <button
+                  type="button"
+                  disabled={disabled || images}
+                  onClick={() => insert("---")}
+                >
+                  Разделитель
+                </button>
+              </>
+            )}{" "}
             <select
               aria-label="Стиль абзаца"
               value={depth}

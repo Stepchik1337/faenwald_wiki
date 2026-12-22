@@ -1,0 +1,660 @@
+/* Wiki palette stays local to the encyclopedia and its authoring tools. */
+:root:has(.wiki-shell),
+:root:has(.visual-editor) {
+  --bg: #10161d;
+  --surface: #19222b;
+  --rail-bg: #131b23;
+  --line: #3a3837;
+  --text: #f0e5d6;
+  --muted: #b7afa5;
+  --copper: #e1a273;
+  --radius: 4px;
+}
+:root:has(.wiki-shell) .global-bar {
+  border-bottom: 1px solid #654936;
+}
+:root:has(.wiki-shell) .brand-monogram,
+.wiki-shell a:hover,
+.wiki-shell .eyebrow,
+.wiki-shell .sidebar h3,
+.wiki-shell .landing-kicker {
+  color: var(--copper);
+}
+.wiki-bar,
+.wiki-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px 24px;
+  flex-wrap: wrap;
+  font:
+    14px/1.5 Arimo,
+    sans-serif;
+  border-bottom: 1px solid var(--line);
+}
+.wiki-bar {
+  padding: 0 max(4%, calc((100% - 1328px) / 2));
+  background: #161c23;
+}
+.wiki-bar a,
+.wiki-tabs a {
+  padding: 12px 0;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.wiki-bar a:last-child {
+  margin-left: auto;
+  color: var(--copper);
+}
+.wiki-bar a:last-child:before {
+  content: "✧ ";
+  font-size: 18px;
+}
+:is(.wiki-bar, .wiki-tabs) a:is(:hover, [aria-current]) {
+  color: var(--copper);
+  border-color: currentColor;
+  text-decoration: none;
+}
+.wiki-tabs {
+  margin: 16px 0;
+}
+.wiki-tabs a:last-child:not([aria-current]) {
+  margin-left: auto;
+}
+.wiki-shell main {
+  min-width: 0;
+}
+.wiki-shell main > h1,
+.wiki-shell .wiki-article > h1 {
+  font:
+    600 clamp(32px, 4vw, 46px)/1.08 "Cormorant Garamond",
+    Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  margin: 10px 0 20px;
+}
+.wiki-shell .sidebar {
+  background: #121920;
+}
+.wiki-shell .tree-row button {
+  color: var(--copper);
+}
+.wiki-shell .article-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 17px 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.wiki-shell .article-row:hover {
+  background: #211e1d;
+  text-decoration: none;
+}
+.wiki-shell .article-row strong {
+  font:
+    600 25px/1.2 "Cormorant Garamond",
+    serif;
+  color: var(--text);
+}
+.wiki-shell .article-row small,
+.wiki-shell .article-type {
+  color: var(--copper);
+  font:
+    13px/1.6 Arimo,
+    sans-serif;
+}
+.wiki-cards,
+.type-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+  gap: 16px;
+}
+.wiki-cards .article-row,
+.type-index section {
+  background: var(--surface);
+  border-top: 2px solid var(--bronze);
+  padding: 20px;
+}
+.type-index h2 {
+  margin: 0 0 12px;
+  font:
+    600 25px/1.15 "Cormorant Garamond",
+    serif;
+}
+.type-index section > a {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  padding: 5px 0;
+}
+.type-index small {
+  color: var(--muted);
+  float: right;
+}
+.wiki-table {
+  overflow: auto;
+}
+.wiki-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.wiki-table :is(th, td) {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.wiki-table thead {
+  background: var(--surface);
+  color: var(--copper);
+}
+.wiki-shell .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.wiki-shell .filters label {
+  flex: 1 1 148px;
+  min-width: 0;
+}
+.wiki-shell .filters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.wiki-shell .filters label:first-of-type {
+  flex-basis: 240px;
+}
+.wiki-shell button.primary,
+.copper-hero button {
+  background: var(--copper);
+  color: #211711;
+  border: 0;
+  font-weight: bold;
+}
+.wiki-shell button.primary:hover,
+.copper-hero button:hover {
+  background: #f5bc8e;
+}
+.copper-hero {
+  position: relative;
+  isolation: isolate;
+  padding: 42px 0 52px;
+  border-bottom: 1px solid #694c36;
+}
+.copper-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/citadel.svg) right bottom / auto 96% no-repeat;
+  mask-image: linear-gradient(to right, transparent 28%, black 62%);
+}
+.copper-hero h1 {
+  font:
+    600 clamp(48px, 5.5vw, 82px)/1.05 "Cormorant Garamond",
+    Georgia,
+    serif;
+  margin: 14px 0;
+  color: #f5e4ce;
+  letter-spacing: -0.03em;
+}
+.copper-hero p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.copper-hero .landing-kicker {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+.copper-hero form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(510px, 100%);
+  background: var(--rail-bg);
+  padding: 5px 5px 5px 16px;
+  border: 1px solid #966647;
+  border-radius: 4px;
+  margin-top: 24px;
+  color: var(--copper);
+}
+.copper-hero form:focus-within {
+  border-color: var(--copper);
+}
+.copper-hero form svg {
+  width: 20px;
+  flex: none;
+}
+.copper-hero input {
+  background: transparent;
+  border: none;
+  min-width: 0;
+  flex: 1;
+  padding: 6px 0;
+  font-size: 15px;
+  color: var(--text);
+}
+.copper-hero button {
+  padding: 10px 22px;
+}
+.landing-page .landing-spaces {
+  margin: 28px 0 34px;
+  gap: 30px;
+}
+.landing-page .landing-space {
+  min-height: 0;
+  color: var(--copper);
+}
+.landing-page .landing-space h2 {
+  color: var(--text);
+  max-width: 100%;
+  font-size: clamp(25px, 2.1vw, 33px);
+  margin: 10px 0;
+}
+.landing-page .landing-space:hover h2 {
+  color: var(--copper);
+}
+.landing-page .landing-space p {
+  margin-bottom: 14px;
+}
+.landing-page .landing-number {
+  color: var(--copper);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.landing-page .landing-space-action {
+  border-color: #79543c;
+}
+.landing-page .landing-index {
+  padding: 32px 0;
+  gap: 32px;
+}
+.landing-page .landing-section-intro h2 {
+  font-size: 38px;
+  margin: 12px 0;
+}
+.landing-page .landing-category-list {
+  margin: 0;
+}
+.landing-page .landing-featured-layout {
+  display: block;
+}
+.landing-page .landing-section-header h2 {
+  font: 600 32px/1.1 var(--landing-serif);
+}
+.landing-page .landing-featured {
+  margin-bottom: 36px;
+}
+:root[data-mode="reading"]:has(.wiki-article) .wiki-bar {
+  display: none;
+}
+:root[data-mode="reading"]:has(.wiki-article) body {
+  background: #10161d;
+}
+:root[data-mode="reading"]:has(.wiki-article) .wiki-article > h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  margin: 8px 0 14px;
+  letter-spacing: normal;
+}
+:root[data-mode="reading"]:has(.wiki-article) .prose {
+  line-height: 1.72;
+}
+:root[data-mode="reading"]:has(.wiki-article) .lead {
+  margin-bottom: 16px;
+}
+.wiki-article .prose a,
+.wiki-article .infobox a {
+  color: var(--copper);
+  text-underline-offset: 3px;
+}
+.wiki-article .prose blockquote {
+  border-color: var(--copper);
+}
+.wiki-article .infobox {
+  padding: 12px;
+  font:
+    14px/1.55 Arimo,
+    sans-serif;
+  border-top: 2px solid var(--bronze);
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.wiki-article .infobox h2 {
+  font-size: 20px;
+  color: var(--copper);
+}
+.wiki-article .infobox dl > div {
+  grid-template-columns: 2fr 3fr;
+  padding: 7px 2px;
+  gap: 8px;
+}
+.wiki-article > .prose + section {
+  clear: both;
+}
+:root[data-mode="work"] .wiki-shell:has(.wiki-article) {
+  display: block;
+  max-width: 1370px;
+}
+:root[data-mode="work"] .wiki-shell:has(.wiki-article) .sidebar {
+  display: none;
+}
+.wiki-shell .wiki-article {
+  min-width: 0;
+}
+.wiki-shell .toc summary {
+  color: var(--copper);
+  cursor: pointer;
+  font-weight: bold;
+}
+.wiki-shell .toc a[aria-current] {
+  color: var(--text);
+  border-left: 2px solid var(--copper);
+  padding-left: 8px;
+}
+@media (min-width: 1000px) {
+  :root[data-mode="work"] .wiki-shell .article-layout {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 32px;
+  }
+  :root[data-mode="work"] .wiki-shell .toc {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+    max-height: calc(100vh - 110px);
+    overflow: auto;
+  }
+  :root[data-mode="work"] .wiki-shell .infobox {
+    float: right;
+    width: 285px;
+    margin: 4px 0 18px 24px;
+  }
+}
+.visual-editor .formatting-toolbar {
+  border-color: #966647;
+  background: #172029;
+}
+.visual-editor .formatting-toolbar button[aria-pressed="true"] {
+  background: #684531;
+  color: #fff4df;
+}
+@media (max-width: 900px) {
+  .copper-hero:before {
+    background-size: auto 78%;
+    background-position: right -100px bottom;
+    mask-image: linear-gradient(to right, transparent 40%, black);
+  }
+  .wiki-bar {
+    gap: 0 16px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 650px) {
+  .wiki-bar {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 0 5px;
+    padding: 6px 4%;
+  }
+  .wiki-bar a {
+    padding: 6px 0;
+    text-align: center;
+  }
+  .wiki-bar a:last-child {
+    margin: 0;
+  }
+  .wiki-bar a:last-child:before {
+    content: none;
+  }
+  .copper-hero {
+    padding: 22px 0 130px;
+  }
+  .copper-hero:before {
+    background-size: auto 128px;
+    background-position: 65% bottom;
+    mask-image: none;
+  }
+  .copper-hero h1 {
+    font-size: clamp(34px, 10.4vw, 48px);
+  }
+  .copper-hero p {
+    font-size: 12px;
+  }
+  .copper-hero form {
+    margin-top: 16px;
+    gap: 6px;
+    padding-left: 9px;
+  }
+  .copper-hero input {
+    font-size: 13px;
+  }
+  .copper-hero button {
+    padding: 10px 12px;
+  }
+  .landing-page .landing-spaces {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .landing-page .landing-space h2 {
+    margin: 5px 0;
+  }
+  .landing-page .landing-space p {
+    margin-bottom: 6px;
+  }
+  .wiki-tabs {
+    gap: 0 14px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 850px) {
+  .landing-page .landing-space .landing-number {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+@media (min-width: 851px) and (max-width: 1550px) {
+  :root:has(.wiki-article) .global-bar .search-trigger :is(span, kbd) {
+    display: none;
+  }
+  :root:has(.wiki-article) .global-bar [role="search"] {
+    flex: 0 0 36px;
+  }
+  :root:has(.wiki-article) .global-bar .search-trigger {
+    padding: 7px;
+  }
+}
+.wiki-shell .reading-invitation {
+  display: none;
+}
+.wiki-shell .wiki-article > .eyebrow {
+  float: right;
+  margin: 0;
+  font-size: 12px;
+}
+.wiki-shell .wiki-article .notice {
+  font:
+    14px/1.5 Arimo,
+    sans-serif;
+  padding: 8px 12px;
+  margin: 12px 0;
+  border-left: 2px solid var(--bronze);
+}
+.wiki-shell .article-actions {
+  margin: 10px 0;
+  justify-content: start;
+}
+.wiki-shell .wiki-article .breadcrumbs {
+  margin-bottom: 12px;
+}
+.wiki-shell .wiki-article .lead {
+  margin-bottom: 12px;
+}
+.wiki-shell .wiki-article .prose h2 {
+  margin-top: 1.2em;
+}
+.wiki-shell .article-row .row-type {
+  color: var(--copper);
+  font-size: 13px;
+}
+.wiki-fields {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0;
+  min-width: 0;
+}
+.wiki-fields :is(input, textarea, select) {
+  min-width: 0;
+  width: 100%;
+}
+.wiki-fields .relation-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.wiki-fields .relation-edit label {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+.context-dialog .wiki-table input {
+  min-width: 145px;
+}
+.context-dialog .wiki-table tr:first-child input {
+  border-color: var(--bronze);
+  font-weight: bold;
+}
+.visual-preserved[title="Изменить таблицу"] {
+  cursor: pointer;
+}
+.visual-preserved[title="Изменить таблицу"]:hover {
+  outline: 1px solid var(--bronze);
+}
+.auto-draft {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.auto-draft input {
+  width: auto;
+}
+.compare-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+}
+.compare-versions section {
+  min-width: 0;
+  max-height: 65vh;
+  overflow: auto;
+}
+.network-link {
+  clear: both;
+  display: block;
+  padding: 18px 0;
+  color: var(--copper);
+}
+.wiki-network {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.wiki-network section {
+  padding: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wiki-network section:nth-child(2) {
+  background: var(--surface);
+  border-top: 2px solid var(--bronze);
+}
+.wiki-network h2 {
+  margin: 6px 0;
+  font:
+    600 26px/1.2 "Cormorant Garamond",
+    serif;
+}
+.type-index {
+  margin-top: 24px;
+}
+.wiki-feedback {
+  border-block: 1px solid var(--line);
+  margin: 24px 0;
+  padding: 16px 0;
+  font:
+    15px/1.6 Arimo,
+    sans-serif;
+}
+.wiki-feedback summary {
+  cursor: pointer;
+  color: var(--copper);
+}
+.wiki-feedback p {
+  margin: 12px 0;
+}
+.wiki-feedback fieldset {
+  display: grid;
+  gap: 12px;
+  border: 0;
+  padding: 0;
+}
+.feedback-entry {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.feedback-entry p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px;
+  gap: 24px;
+}
+.atlas-layout label {
+  display: block;
+  margin: 10px 0;
+}
+.atlas-layout input[type="checkbox"] {
+  width: auto;
+  margin-right: 8px;
+}
+.atlas-grid {
+  position: relative;
+  aspect-ratio: 1.55;
+  margin: 22px;
+  border: 1px solid var(--bronze);
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(#ac966d40 1px, transparent 1px),
+    linear-gradient(90deg, #ac966d40 1px, transparent 1px);
+  background-size: 10% 10%;
+}
+.atlas-grid a {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #27211f;
+  color: var(--copper);
+  border: 1px solid currentColor;
+}
+.wiki-shell .atlas-grid a:is(:hover, :focus, [aria-current]) {
+  background: var(--copper);
+  color: #141b23;
+  z-index: 1;
+}
+@media (max-width: 850px) {
+  .atlas-layout {
+    grid-template-columns: 1fr;
+  }
+}
