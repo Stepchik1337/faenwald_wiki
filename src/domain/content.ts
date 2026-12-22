@@ -1,4 +1,3 @@
-import { atlasPosition } from "./atlas";
 import { z } from "zod";
 export const spaces = ["Lore", "Rules", "Archive"] as const;
 export const types = [
@@ -101,32 +100,6 @@ export const metadataSchemas = {
     participants: refs,
   }),
 };
-export function metadataSchemaFor(type: keyof typeof metadataSchemas) {
-  return metadataSchemas[type]
-    .extend({
-      subtype: z.string().trim().min(1).max(100).optional(),
-      bibliography: text.optional(),
-      atlas: atlasPosition.optional(),
-    })
-    .strict();
-}
-export const relationTypes = [
-  "rules",
-  "belongs_to",
-  "owns",
-  "practices",
-  "located_in",
-  "participated_in",
-  "dependent_on",
-  "parent_of",
-  "related_to",
-] as const;
-export function metadataFields(type: keyof typeof metadataSchemas) {
-  return Object.entries(metadataSchemas[type].shape).map(([key, schema]) => ({
-    key,
-    kind: schema === refs ? "many" : schema === ref ? "one" : "text",
-  }));
-}
 export const contentSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
@@ -156,7 +129,17 @@ export const contentSchema = z
       .array(
         z.object({
           target: z.string().regex(/^FW-[A-Z]+-\d+$/),
-          type: z.enum(relationTypes),
+          type: z.enum([
+            "rules",
+            "belongs_to",
+            "owns",
+            "practices",
+            "located_in",
+            "participated_in",
+            "dependent_on",
+            "parent_of",
+            "related_to",
+          ]),
           metadata: z.record(z.string(), z.unknown()).default({}),
           starts: z.string().max(100).optional(),
           ends: z.string().max(100).optional(),
@@ -166,7 +149,7 @@ export const contentSchema = z
       .default([]),
   })
   .superRefine((v, ctx) => {
-    const parsed = metadataSchemaFor(v.type).safeParse(v.metadata);
+    const parsed = metadataSchemas[v.type].strict().safeParse(v.metadata);
     if (!parsed.success)
       ctx.addIssue({
         code: "custom",

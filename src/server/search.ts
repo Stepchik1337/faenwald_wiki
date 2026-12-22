@@ -3,7 +3,6 @@ import { rows, sql, transaction } from "./db";
 import { readPredicate, accessibleArticles } from "./articles";
 import {
   normalize,
-  canons,
   spaces,
   types,
   type Actor,
@@ -17,9 +16,6 @@ export const searchSchema = z.object({
   category: z.uuid().optional(),
   tag: z.uuid().optional(),
   type: z.enum(types).optional(),
-  subtype: z.string().trim().max(100).optional(),
-  canon: z.enum(canons).optional(),
-  sort: z.enum(["relevance", "name", "newest"]).default("relevance"),
   page: z.coerce.number().int().min(1).max(10000).default(1),
 });
 
@@ -66,8 +62,6 @@ export async function search(input: unknown, actor?: Actor | null) {
         ${p.space ? sql`AND published->>'space'=${p.space}` : sql``}
         ${p.category ? sql`AND published_category_id=${p.category}` : sql``}
         ${p.tag ? sql`AND EXISTS(SELECT 1 FROM article_tags WHERE article_id=a.id AND tag_id=${p.tag})` : sql``}
-        ${p.subtype ? sql`AND published->>'$.metadata.subtype'=${p.subtype}` : sql``}
-        ${p.canon ? sql`AND published->>'canonicity'=${p.canon}` : sql``}
         ${p.type ? sql`AND published->>'type'=${p.type}` : sql``}`,
     );
 
@@ -94,15 +88,6 @@ export async function search(input: unknown, actor?: Actor | null) {
     const articles = (
       await accessibleArticles(tx, actor, [...matching.keys()])
     ).sort((a, b) => {
-      if (p.sort !== "relevance") {
-        return (
-          (p.sort === "newest"
-            ? String(b.published_at).localeCompare(String(a.published_at))
-            : 0) ||
-          a.content.title.localeCompare(b.content.title, "ru") ||
-          a.public_id.localeCompare(b.public_id)
-        );
-      }
       const first = priority(a.content, q, approximateTitle);
       const second = priority(b.content, q, approximateTitle);
       return (

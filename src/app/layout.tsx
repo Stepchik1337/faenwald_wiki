@@ -16,7 +16,6 @@ import { allows, canManagePlatform } from "@/domain/accounts";
 import "./globals.css";
 import "./platform.css";
 import "./visual.css";
-import "./copper.css";
 
 import "katex/dist/katex.min.css";
 

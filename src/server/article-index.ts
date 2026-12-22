@@ -1,8 +1,5 @@
-import { atlasPosition } from "@/domain/atlas";
-import { label } from "@/domain/i18n";
-import { metadataFields } from "@/domain/content";
 import type { Actor, Content, PublicArticle } from "@/domain/content";
-import { articleUrl, readPredicate, sanitizeContent } from "./articles";
+import { readPredicate, sanitizeContent } from "./articles";
 import { db, rows, sql, type Executor } from "./db";
 
 type Summary = Pick<
@@ -18,7 +15,6 @@ type Summary = Pick<
     | "space"
     | "tagIds"
     | "type"
-    | "canonicity"
   >;
 };
 
@@ -32,32 +28,15 @@ export async function articleIndex(
     ex,
     sql`
  SELECT id,public_id,status,access,published_at,
- json_extract(published,'$.title','$.slug','$.description','$.categoryId','$.space','$.tagIds','$.type','$.canonicity') AS fields
+ json_extract(published,'$.title','$.slug','$.description','$.categoryId','$.space','$.tagIds','$.type') AS fields
  FROM articles WHERE ${readPredicate(reader)} ORDER BY published->>'title',public_id`,
   );
   return records.map(({ fields, ...row }) => {
-    const [
-      title,
-      slug,
-      description,
-      categoryId,
-      space,
-      tagIds,
-      type,
-      canonicity,
-    ] = JSON.parse(fields);
+    const [title, slug, description, categoryId, space, tagIds, type] =
+      JSON.parse(fields);
     return {
       ...row,
-      content: {
-        title,
-        slug,
-        description,
-        categoryId,
-        space,
-        tagIds,
-        type,
-        canonicity,
-      },
+      content: { title, slug, description, categoryId, space, tagIds, type },
     };
   });
 }
@@ -112,84 +91,4 @@ export function linkArticle(
       labels.has(row.id) ? [{ ...row, label: labels.get(row.id) }] : [],
     ),
   };
-}
-
-export async function articleConnections(
-  index: Summary[],
-  node: NonNullable<ReturnType<typeof linkArticle>>,
-  reader: Actor | null,
-  family: boolean,
-) {
-  const id = node.public_id;
-  const incoming = await rows<{ public_id: string; kind: string }>(
-    db,
-    sql`
-  SELECT a.public_id, r.value->>'type' AS kind FROM articles a,
-  json_each(a.published,'$.relations') r
-  WHERE ${readPredicate(reader)} AND r.value->>'target'=${id}
- `,
-  );
-  const articles = new Map(index.map((a) => [a.public_id, a]));
-  const before = new Map<string, Set<string>>(),
-    after = new Map<string, Set<string>>();
-  function add(side: typeof before, target: string, kind: string) {
-    if (!articles.has(target) || target === id) return;
-    if (
-      family &&
-      !["parent_of", "dynasty", "founder", "relatives", "members"].includes(
-        kind,
-      )
-    )
-      return;
-    const kinds = side.get(target) ?? new Set();
-    kinds.add(label(kind));
-    side.set(target, kinds);
-  }
-  for (const item of incoming) add(before, item.public_id, item.kind);
-  for (const item of node.backlinks) add(before, item.public_id, "Упоминание");
-  for (const item of node.content.relations) add(after, item.target, item.type);
-  for (const { key, kind } of metadataFields(node.content.type)) {
-    const value = node.content.metadata[key];
-    if (kind === "one" && typeof value === "string") add(after, value, key);
-    if (kind === "many" && Array.isArray(value))
-      for (const target of value) add(after, target, key);
-  }
-
-  return { before, after, articles };
-}
-
-export async function atlasPoints(reader: Actor | null) {
-  const points = await rows<{
-    public_id: string;
-    title: string;
-    slug: string;
-    kind: string;
-    canon: string;
-    position: string;
-  }>(
-    db,
-    sql`
- SELECT public_id,published->>'title' AS title,published->>'slug' AS slug,published->>'type' AS kind,
- published->>'canonicity' AS canon,published->'$.metadata.atlas' AS position
- FROM articles WHERE ${readPredicate(reader)} AND json_type(published,'$.metadata.atlas')='object'
- ORDER BY title,public_id`,
-  );
-  return points.flatMap((p) => {
-    const parsed = atlasPosition.safeParse(JSON.parse(p.position));
-    return parsed.success
-      ? [
-          {
-            ...parsed.data,
-            id: p.public_id,
-            title: p.title,
-            url: articleUrl({
-              public_id: p.public_id,
-              content: { slug: p.slug },
-            }),
-            layer: label(p.kind),
-            canon: p.canon === "Canon",
-          },
-        ]
-      : [];
-  });
 }

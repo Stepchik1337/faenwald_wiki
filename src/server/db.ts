@@ -1,4 +1,3 @@
-import { ensureFeedbackSchema } from "./migrations/wiki-feedback";
 import { ensureOrderSchema } from "./migrations/orders";
 import { ensureAuditSchema } from "./migrations/audit";
 import { ensureRbacSchema } from "./migrations/rbac";
@@ -65,7 +64,6 @@ async function withClient<T>(
         await ensureRbacSchema(client);
         await ensureAuditSchema(client);
         await ensureOrderSchema(client);
-        await ensureFeedbackSchema(client);
         verifiedWorkerDatabase = env.TURSO_DATABASE_URL;
       }
       return await fn(client);

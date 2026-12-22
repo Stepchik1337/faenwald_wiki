@@ -1,4 +1,3 @@
-import { WikiBar } from "@/components/WikiBar";
 import { visibleArticles } from "@/server/reading";
 import { actor } from "@/server/auth";
 import { categories, articleUrl } from "@/server/articles";
@@ -17,8 +16,7 @@ export default async function WikiLayout({
   const authenticated = Boolean(editor);
   return (
     <>
-      <WikiBar />
-      <div className="shell wiki-shell">
+      <div className="shell">
         <aside className="sidebar">
           <Navigation
             categories={cats}

@@ -1,5 +1,4 @@
 "use client";
-import { ArticleFields } from "./ArticleFields";
 import { VisualEditor, type VisualHandle } from "@/components/VisualEditor";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { label } from "@/domain/i18n";
@@ -86,8 +85,12 @@ export function Editor({
     initial?.draft || initialContent || empty,
   );
   const [aliasesInput, setAliasesInput] = useState(content.aliases.join("; "));
-  const [compare, setCompare] = useState<number | null>(null);
-  const [autoSave, setAutoSave] = useState(false);
+  const [metadata, setMetadata] = useState(
+    JSON.stringify(content.metadata, null, 2),
+  );
+  const [relations, setRelations] = useState(
+    JSON.stringify(content.relations, null, 2),
+  );
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState(initialMessage);
   const [ready, setReady] = useState(false);
@@ -184,6 +187,8 @@ export function Editor({
               .split(";")
               .map((s) => s.trim())
               .filter(Boolean),
+            metadata: JSON.parse(metadata),
+            relations: JSON.parse(relations),
           },
         }),
       });
@@ -193,6 +198,8 @@ export function Editor({
         setArticle(result);
         setContent(result.draft);
         setAliasesInput(result.draft.aliases.join("; "));
+        setMetadata(JSON.stringify(result.draft.metadata, null, 2));
+        setRelations(JSON.stringify(result.draft.relations, null, 2));
       }
       setDirty(false);
       setMessage(
@@ -204,17 +211,11 @@ export function Editor({
         router.replace("/admin/edit/" + result.id + "?saved=" + action);
       else router.refresh();
     } catch (e) {
-      setAutoSave(false);
       setMessage(e instanceof Error ? e.message : "Ошибка");
     } finally {
       setBusy(false);
     }
   }
-  useEffect(() => {
-    if (!autoSave || !article || !dirty || busy || imagePanelOpen) return;
-    const timer = setTimeout(() => saveRef.current(), 5000);
-    return () => clearTimeout(timer);
-  }, [autoSave, article, dirty, busy, imagePanelOpen, content, aliasesInput]);
   saveRef.current = () => {
     if (!busy && ready) void save("save");
   };
@@ -247,16 +248,6 @@ export function Editor({
           </small>
         </div>
         <div className="actions">
-          {article && (
-            <label className="auto-draft">
-              <input
-                type="checkbox"
-                checked={autoSave}
-                onChange={(e) => setAutoSave(e.target.checked)}
-              />
-              Автосохранение черновика
-            </label>
-          )}
           <button
             disabled={imagePanelOpen}
             onClick={() => save("save")}
@@ -374,17 +365,12 @@ export function Editor({
             <select
               value={content.type}
               onChange={(e) => {
-                if (
-                  Object.keys(content.metadata).length &&
-                  !confirm("При смене типа карточка будет очищена. Продолжить?")
-                )
-                  return;
                 setContent({
                   ...content,
                   type: e.target.value as Content["type"],
                   metadata: {},
                 });
-
+                setMetadata("{}");
                 setDirty(true);
               }}
             >
@@ -486,7 +472,7 @@ export function Editor({
               insert("\n| Поле | Значение |\n| --- | --- |\n| … | … |\n")
             }
           >
-            Шаблон таблицы
+            Таблица
           </button>
           <button
             type="button"
@@ -575,12 +561,35 @@ export function Editor({
           </section>
         )}
       </div>
-      <ArticleFields
-        content={content}
-        update={update}
-        targets={targets}
-        advanced
-      />
+      <details className="editor-settings">
+        <summary>Карточка и связи · расширенные настройки</summary>
+        <div className="editor-grid">
+          <label>
+            Метаданные типа (JSON; схема в docs/DATA_MODEL.md)
+            <textarea
+              rows={7}
+              className="json-editor"
+              value={metadata}
+              onChange={(e) => {
+                setMetadata(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </label>
+          <label>
+            Типизированные отношения (JSON-массив)
+            <textarea
+              rows={7}
+              className="json-editor"
+              value={relations}
+              onChange={(e) => {
+                setRelations(e.target.value);
+                setDirty(true);
+              }}
+            />
+          </label>
+        </div>
+      </details>
       <label>
         Комментарий к редакции
         <input value={comment} onChange={(e) => setComment(e.target.value)} />
@@ -616,34 +625,6 @@ export function Editor({
             <pre className="revision-metadata">
               {JSON.stringify(r.snapshot.metadata, null, 2)}
             </pre>
-          </details>
-          <details
-            open={compare === r.number}
-            onToggle={(e) => {
-              if (e.currentTarget.open) setCompare(r.number);
-              else
-                setCompare((current) =>
-                  current === r.number ? null : current,
-                );
-            }}
-          >
-            <summary>Сравнить с рабочей версией</summary>
-            {compare === r.number && (
-              <div className="compare-versions">
-                <section>
-                  <h3>Редакция {r.number}</h3>
-                  <h4>{r.snapshot.title}</h4>
-                  <p>{r.snapshot.description}</p>
-                  <Markdown source={r.snapshot.markdown} targets={targets} />
-                </section>
-                <section>
-                  <h3>Рабочая версия</h3>
-                  <h4>{content.title}</h4>
-                  <p>{content.description}</p>
-                  <Markdown source={content.markdown} targets={targets} />
-                </section>
-              </div>
-            )}
           </details>
           {canPublish && (
             <button disabled={busy} onClick={() => save("restore", r.number)}>

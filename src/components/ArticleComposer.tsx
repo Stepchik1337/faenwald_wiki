@@ -1,5 +1,4 @@
 "use client";
-import { ArticleFields } from "./ArticleFields";
 import { VisualEditor } from "@/components/VisualEditor";
 import { ActionIcon } from "@/components/ui/WorkspaceIcon";
 import { useEffect, useRef, useState } from "react";
@@ -230,11 +229,6 @@ export default function Composer({
                 />
               </div>
             )}
-            <ArticleFields
-              content={content}
-              targets={targets}
-              update={update}
-            />
             <details className="composer-options">
               <summary>Тип, теги и публикация</summary>
               <div className="editor-fields">
