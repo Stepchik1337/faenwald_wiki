@@ -67,6 +67,7 @@
     "pg": "8.23.1",
     "prettier": "3.10.2",
     "rclone.js": "0.6.6",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
