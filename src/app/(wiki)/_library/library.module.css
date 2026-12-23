@@ -415,3 +415,33 @@
     grid-template-columns: 1fr;
   }
 }
+.track {
+  border-left: 2px solid var(--line);
+  margin: 24px 0 0 7px;
+}
+.point {
+  position: relative;
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 12px;
+  padding: 12px 20px;
+}
+.point:before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: -6px;
+  background: var(--tone);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.point small {
+  display: block;
+}
+@media (max-width: 600px) {
+  .point {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}
