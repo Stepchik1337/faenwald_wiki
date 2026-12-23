@@ -1,3 +1,4 @@
+import { Catalogue, type Params } from "../../_library/Catalogue";
 import { allows } from "@/domain/accounts";
 import { visibleArticles } from "@/server/reading";
 import { label } from "@/domain/i18n";
@@ -9,7 +10,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 export default async function Category({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<Params>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
@@ -22,9 +25,11 @@ export default async function Category({
   const canTaxonomy = editor && allows(account, "wiki.taxonomy.manage");
   const entries = all.filter((a) => a.content.categoryId === id);
   return (
-    <>
-      <p className="eyebrow">КАТЕГОРИЯ · {label(c.space)}</p>
-      <h1>{c.name}</h1>
+    <Catalogue
+      params={{ ...(await searchParams), category: id }}
+      title={c.name}
+    >
+      {" "}
       <p className="category-description">
         {entries.length
           ? `Статьи раздела «${c.name}». Откройте любую и продолжайте исследование мира.`
@@ -61,14 +66,6 @@ export default async function Category({
             {c.name}
           </Link>
         ))}
-      {all
-        .filter((a) => a.content.categoryId === id)
-        .map((a) => (
-          <Link className="article-row" href={articleUrl(a)} key={a.id}>
-            {a.content.title}
-            <small>{a.content.description}</small>
-          </Link>
-        ))}
-    </>
+    </Catalogue>
   );
 }
