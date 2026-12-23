@@ -1,0 +1,4073 @@
+{
+  "file": "Karta.psd",
+  "bytes": 171175926,
+  "sha256": "a9ffa839090afa5b7a0e048d854995473120a8627e1c3d197b09fef6e0d59635",
+  "width": 4381,
+  "height": 4381,
+  "mode": "RGB",
+  "bits": 8,
+  "channels": 3,
+  "alpha": false,
+  "icc": null,
+  "dpi": [
+    72,
+    72
+  ],
+  "origin": "top-left",
+  "axes": "x right, y down",
+  "scale": 1,
+  "order": "bottom-to-top",
+  "bounds": "top,left,bottom,right",
+  "layers": [
+    {
+      "index": 0,
+      "name": "Фон",
+      "id": 1,
+      "section": 0,
+      "bounds": [
+        0,
+        0,
+        4381,
+        4381
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": 0,
+          "bytes": 324196,
+          "sha256": "4bf8173f4579176d6b73ae81887e6237b91459f6f26752804fff5cb722d35392"
+        },
+        {
+          "id": 1,
+          "bytes": 324196,
+          "sha256": "382b61cb63de501ef14d29684269f1c5b55905aeecc01bdfc1b5eb7bcf7cc0d4"
+        },
+        {
+          "id": 2,
+          "bytes": 324196,
+          "sha256": "4f9f2c65c7b239ec7da89233f7030766b8056d079767beb8cc3436fb7207a19e"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "</Layer group>",
+      "id": 21,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "</Layer group>",
+      "id": 23,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Voda",
+      "id": 6,
+      "section": 0,
+      "bounds": [
+        0,
+        0,
+        4381,
+        4381
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 20,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 324196,
+          "sha256": "3eb0448af9423275eccbc7e20b77da6ecc835126130d80092e4a50789b3c5fa6"
+        },
+        {
+          "id": 0,
+          "bytes": 324196,
+          "sha256": "27e352c964f5d545a9d7a03d3f8eaa7bb5f5e89af2299fcb4f461e98eb4f8900"
+        },
+        {
+          "id": 1,
+          "bytes": 324196,
+          "sha256": "b578784b87d7ec89e3ee854227b6ffd0600e886d59d3a3b8b8310cb573670f05"
+        },
+        {
+          "id": 2,
+          "bytes": 324196,
+          "sha256": "1780679e66bbb8567c6ab56ec41b4ead04aeeb9678d58f94c4c6463f2190960f"
+        },
+        {
+          "id": -2,
+          "bytes": 3007924,
+          "sha256": "a72ede0f64f498c2c0eedc0e5a7d4b8e52f89814c26c300eb03861176d7c45ad"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Слой 3",
+      "id": 7,
+      "section": 0,
+      "bounds": [
+        0,
+        0,
+        4381,
+        4381
+      ],
+      "blend": "sLit",
+      "opacity": 128,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 20,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 332958,
+          "sha256": "7c7639946d3259cbad02d1adf9a5b34ba5770a118b0667fb06df70a16060bb3f"
+        },
+        {
+          "id": 0,
+          "bytes": 18165501,
+          "sha256": "b0c55a790d953dec0273425c730afd43fcf40f0b7f6bed82535aa3e39ba4639a"
+        },
+        {
+          "id": 1,
+          "bytes": 18165501,
+          "sha256": "b0c55a790d953dec0273425c730afd43fcf40f0b7f6bed82535aa3e39ba4639a"
+        },
+        {
+          "id": 2,
+          "bytes": 18165501,
+          "sha256": "b0c55a790d953dec0273425c730afd43fcf40f0b7f6bed82535aa3e39ba4639a"
+        },
+        {
+          "id": -2,
+          "bytes": 4465736,
+          "sha256": "78d456b1d0fec156b9b778b82f4c9b7de764f2899ab23b540eb42d117973d154"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Рыбка",
+      "id": 33,
+      "section": 0,
+      "bounds": [
+        3760,
+        3567,
+        4329,
+        4328
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 129234,
+          "sha256": "bc21233c18d984e2da34547053803654fb3f26334d21ef97cfab0d57a8c62c39"
+        },
+        {
+          "id": 0,
+          "bytes": 214411,
+          "sha256": "925766ddb07058a52d07035b3902f922cff6b833a13e7fa857335157342035bb"
+        },
+        {
+          "id": 1,
+          "bytes": 214411,
+          "sha256": "925766ddb07058a52d07035b3902f922cff6b833a13e7fa857335157342035bb"
+        },
+        {
+          "id": 2,
+          "bytes": 214411,
+          "sha256": "925766ddb07058a52d07035b3902f922cff6b833a13e7fa857335157342035bb"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Вода",
+      "id": 22,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "</Layer group>",
+      "id": 7247,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Земля",
+      "id": 7243,
+      "section": 0,
+      "bounds": [
+        541,
+        429,
+        4052,
+        4057
+      ],
+      "blend": "norm",
+      "opacity": 250,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 303180,
+          "sha256": "fe8e449e2692f0a66276db9b2baffe0f75254dc4c8cb6953b373d93101715654"
+        },
+        {
+          "id": 0,
+          "bytes": 346880,
+          "sha256": "459df7aa40d4c3ff86ce59dfdf85db1ad00515a3199bf5f487ea04c274c23c48"
+        },
+        {
+          "id": 1,
+          "bytes": 351259,
+          "sha256": "78e67f698030dfe1aad119f69e9e09e872d0636d542b8e15a03be4880f47475f"
+        },
+        {
+          "id": 2,
+          "bytes": 351403,
+          "sha256": "853baa1e25b19ecb446a40999a48270e426d18c006000d433b8e716625124a40"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "Пустынька",
+      "id": 17,
+      "section": 0,
+      "bounds": [
+        258,
+        179,
+        4360,
+        2958
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 1,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1914606,
+          "sha256": "dd4e37e14c20556455756edf346a7213adfe2133d4684090567dd1449f7d8aae"
+        },
+        {
+          "id": 0,
+          "bytes": 310764,
+          "sha256": "fdf9d08389eb6de82f0d27f94cb1973ca04a9126ef7f4b6fd1ed1e04817cac21"
+        },
+        {
+          "id": 1,
+          "bytes": 313924,
+          "sha256": "d99c391c2e4a11d0b016d3efef1a601d51380488924be60764bc5457f4968aaf"
+        },
+        {
+          "id": 2,
+          "bytes": 322661,
+          "sha256": "58fcd48ab92738f4b5401b2f4d2cdc3e2e797ef6f6f4245a2a97a62c6d3119ff"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "Земля",
+      "id": 7246,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "Слой 159",
+      "id": 7653,
+      "section": 0,
+      "bounds": [
+        541,
+        429,
+        4052,
+        4057
+      ],
+      "blend": "sLit",
+      "opacity": 102,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 20,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 303205,
+          "sha256": "c52f637e5baf1774589e5ab3b08c26e4cf75986b2c4a0e458463483975b89115"
+        },
+        {
+          "id": 0,
+          "bytes": 4695767,
+          "sha256": "b682efe0599ff01f941f090ba22c2155eb96c7c80fe36db9b2fde211e9b277c7"
+        },
+        {
+          "id": 1,
+          "bytes": 4695767,
+          "sha256": "b682efe0599ff01f941f090ba22c2155eb96c7c80fe36db9b2fde211e9b277c7"
+        },
+        {
+          "id": 2,
+          "bytes": 4695767,
+          "sha256": "b682efe0599ff01f941f090ba22c2155eb96c7c80fe36db9b2fde211e9b277c7"
+        },
+        {
+          "id": -2,
+          "bytes": 4678118,
+          "sha256": "7eab4560087097a30767f3ff83ce3ac26e2e54a3de0ca88fdc4a2585d0cefda7"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "Микрорельеф",
+      "id": 8060,
+      "section": 0,
+      "bounds": [
+        541,
+        429,
+        4052,
+        4057
+      ],
+      "blend": "lLit",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4125558,
+          "sha256": "2e976e35ca09d56e9c9d67ddaa529012190887b0f2e893498a0349b3e3b89dee"
+        },
+        {
+          "id": 0,
+          "bytes": 3549150,
+          "sha256": "bca605fec58b6e381a907956e925556f16996be43fae62edb53ac78731c8ba33"
+        },
+        {
+          "id": 1,
+          "bytes": 3549150,
+          "sha256": "bca605fec58b6e381a907956e925556f16996be43fae62edb53ac78731c8ba33"
+        },
+        {
+          "id": 2,
+          "bytes": 3549150,
+          "sha256": "bca605fec58b6e381a907956e925556f16996be43fae62edb53ac78731c8ba33"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "Субрельеф гор",
+      "id": 8908,
+      "section": 0,
+      "bounds": [
+        803,
+        467,
+        4052,
+        3590
+      ],
+      "blend": "lLit",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2257745,
+          "sha256": "4e1e6a136c16836639e2a7213c0e3eb6bddb1427e4faec5f2032d76bc4b6d65c"
+        },
+        {
+          "id": 0,
+          "bytes": 2494805,
+          "sha256": "564e1171263f41b96fe28c0977455a13bd2b380ea940319606f0332500fb1dec"
+        },
+        {
+          "id": 1,
+          "bytes": 2494805,
+          "sha256": "564e1171263f41b96fe28c0977455a13bd2b380ea940319606f0332500fb1dec"
+        },
+        {
+          "id": 2,
+          "bytes": 2494805,
+          "sha256": "564e1171263f41b96fe28c0977455a13bd2b380ea940319606f0332500fb1dec"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "Субрельеф",
+      "id": 8934,
+      "section": 0,
+      "bounds": [
+        548,
+        429,
+        3688,
+        4057
+      ],
+      "blend": "lLit",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3156234,
+          "sha256": "c77cc8096e53eda72ee3fd06c537b28f243f5250af6e8bab7fc9680feef60ca8"
+        },
+        {
+          "id": 0,
+          "bytes": 2772746,
+          "sha256": "c42ef61f464ef2f7e81be59525d604b054ca87924e1406e602bf6846cf8e0c1e"
+        },
+        {
+          "id": 1,
+          "bytes": 2772746,
+          "sha256": "c42ef61f464ef2f7e81be59525d604b054ca87924e1406e602bf6846cf8e0c1e"
+        },
+        {
+          "id": 2,
+          "bytes": 2772746,
+          "sha256": "c42ef61f464ef2f7e81be59525d604b054ca87924e1406e602bf6846cf8e0c1e"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "Реки",
+      "id": 8061,
+      "section": 0,
+      "bounds": [
+        805,
+        469,
+        3960,
+        3745
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 267903,
+          "sha256": "0b0aa74f455a9db81185ec30124b84626728035a9db5b445f13e9eee6394c46a"
+        },
+        {
+          "id": 0,
+          "bytes": 294239,
+          "sha256": "0ded138053ca07c54dd9c751bb15370bf46aa815fcf582392f1249071066ba88"
+        },
+        {
+          "id": 1,
+          "bytes": 294239,
+          "sha256": "0ded138053ca07c54dd9c751bb15370bf46aa815fcf582392f1249071066ba88"
+        },
+        {
+          "id": 2,
+          "bytes": 294239,
+          "sha256": "0ded138053ca07c54dd9c751bb15370bf46aa815fcf582392f1249071066ba88"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "</Layer group>",
+      "id": 573,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "name": "Слой 146",
+      "id": 559,
+      "section": 0,
+      "bounds": [
+        1770,
+        1957,
+        1804,
+        1986
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "name": "Слой 158",
+      "id": 577,
+      "section": 0,
+      "bounds": [
+        1794,
+        2075,
+        1837,
+        2282
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": false,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1112,
+          "sha256": "a957a97a87bb4607f3f16b384367466f5ccf60674e1cbef0306719ab5b6815d1"
+        },
+        {
+          "id": 0,
+          "bytes": 8575,
+          "sha256": "c6b695ac2e6559c234362b27f9b1a42e735cd36714bffd49e259afe425c2cf68"
+        },
+        {
+          "id": 1,
+          "bytes": 8542,
+          "sha256": "ed4c85d18138977ddc917d2b7b01dae6ed38e8def3a44c2eedb4fe81e37aad2b"
+        },
+        {
+          "id": 2,
+          "bytes": 8512,
+          "sha256": "930ae49c606cce1b7387de85a0a32f4f8d0e974e6c77de295246f4e0eba1b926"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "name": "г. Фенвальд",
+      "id": 578,
+      "section": 0,
+      "bounds": [
+        1803,
+        2106,
+        1825,
+        2255
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": false,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1994,
+          "sha256": "fe62503c4eef88c5ce0f23a253b0148f1e9f8c0706981c4297d73f49be890f56"
+        },
+        {
+          "id": 0,
+          "bytes": 1094,
+          "sha256": "93f437287118de704ecb8edd31ef507d8e9641fcb0bee5f0a79af2a140228804"
+        },
+        {
+          "id": 1,
+          "bytes": 1094,
+          "sha256": "4623335107de3bb32645a3671100dbdd7e8adc52a6295c9f13d3b60c7f926d8d"
+        },
+        {
+          "id": 2,
+          "bytes": 1094,
+          "sha256": "04c5591964141376cdb80bb674fbe9e129fc78a2b65df2d9ee77bc94c2a6d347"
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "name": "Слой 149",
+      "id": 565,
+      "section": 0,
+      "bounds": [
+        1793,
+        1984,
+        1827,
+        2013
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "name": "Слой 148",
+      "id": 564,
+      "section": 0,
+      "bounds": [
+        1787,
+        1959,
+        1821,
+        1988
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "name": "Слой 150",
+      "id": 566,
+      "section": 0,
+      "bounds": [
+        1801,
+        1967,
+        1835,
+        1996
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 23,
+      "name": "Слой 151",
+      "id": 567,
+      "section": 0,
+      "bounds": [
+        1786,
+        1940,
+        1820,
+        1969
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 24,
+      "name": "Слой 154",
+      "id": 571,
+      "section": 0,
+      "bounds": [
+        1770,
+        1979,
+        1804,
+        2008
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 25,
+      "name": "Слой 147",
+      "id": 560,
+      "section": 0,
+      "bounds": [
+        1812,
+        1983,
+        1845,
+        2010
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 486,
+          "sha256": "e9c16a07104dbac37afe9c4bd07f622e3a698a47513d7ed762ebdb84db203da9"
+        },
+        {
+          "id": 0,
+          "bytes": 893,
+          "sha256": "7ddaadc5f6f85ede6a876701a2db7d63cfb69e99e05441b1370e7caf94ad0574"
+        },
+        {
+          "id": 1,
+          "bytes": 893,
+          "sha256": "f1666a961b6c270c846d8c56e4d47734a84dc27d13d11660e8d23469876a3916"
+        },
+        {
+          "id": 2,
+          "bytes": 893,
+          "sha256": "8c7fe5eff8a6713dce9c624a5653ba0660dc74700248bfb2d8a12a8929e9283f"
+        }
+      ]
+    },
+    {
+      "index": 26,
+      "name": "Слой 155",
+      "id": 574,
+      "section": 0,
+      "bounds": [
+        1820,
+        1996,
+        1854,
+        2025
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 27,
+      "name": "Слой 156",
+      "id": 575,
+      "section": 0,
+      "bounds": [
+        1801,
+        2010,
+        1835,
+        2039
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 28,
+      "name": "Слой 157",
+      "id": 576,
+      "section": 0,
+      "bounds": [
+        1803,
+        2034,
+        1837,
+        2063
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 478,
+          "sha256": "263bf23449c4e85e73f3f1bc0c62376a823976e25737f48ca7f9ae991e41a73f"
+        },
+        {
+          "id": 0,
+          "bytes": 917,
+          "sha256": "8b9a8a9f981dc24ac27d9a3b35b71f3e89e6e65df960adcd73252acca896c12b"
+        },
+        {
+          "id": 1,
+          "bytes": 988,
+          "sha256": "1eadbe2e7a73ab18c7140f9f4e3dd0c35814772837df491a33ce0a4fe50fa848"
+        },
+        {
+          "id": 2,
+          "bytes": 918,
+          "sha256": "99707e8812664d3070f4efb9805a3c0f0c564131ca54e73416bb0ae8fbcbd559"
+        }
+      ]
+    },
+    {
+      "index": 29,
+      "name": "Фенвальд",
+      "id": 562,
+      "section": 0,
+      "bounds": [
+        1788,
+        1976,
+        1835,
+        2030
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 715,
+          "sha256": "d3e35b06413c6dcfaac4f39f9ac66cfd1065bec6e285618d1d3f5144810c9337"
+        },
+        {
+          "id": 0,
+          "bytes": 2540,
+          "sha256": "1958a69f2ab8b0a7dd96a16bfbfdc62d0137b393f05ffd0a8a39175049636f9d"
+        },
+        {
+          "id": 1,
+          "bytes": 2540,
+          "sha256": "cbd11836f311f2854e286db85c35c5304e30da3383598d3218ff6ad0dea293cd"
+        },
+        {
+          "id": 2,
+          "bytes": 2540,
+          "sha256": "facdaf53925b5907fff7b313ca5c5a116e8a4b933aa7757775b4002be5636902"
+        }
+      ]
+    },
+    {
+      "index": 30,
+      "name": "Фенвальд",
+      "id": 572,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 31,
+      "name": "</Layer group>",
+      "id": 9191,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 32,
+      "name": "Лес",
+      "id": 9184,
+      "section": 0,
+      "bounds": [
+        916,
+        439,
+        3184,
+        4057
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1038755,
+          "sha256": "aed7e53469bc15e152728dfedcc1a62670c630506a146665133fbb763c44a846"
+        },
+        {
+          "id": 0,
+          "bytes": 280801,
+          "sha256": "8aebdb6bb4714909f945dcc300c51f69402f96633d4015004b334e009f83e1d8"
+        },
+        {
+          "id": 1,
+          "bytes": 280785,
+          "sha256": "1ec6812977c978f5c059b38f1bc34b71233388e166d457edfaa76abd3151ee70"
+        },
+        {
+          "id": 2,
+          "bytes": 280788,
+          "sha256": "5cc53aad1487d29ae0e6660163746f18eb4d1299d68b837076f55658d053b6e8"
+        }
+      ]
+    },
+    {
+      "index": 33,
+      "name": "Болота",
+      "id": 9039,
+      "section": 0,
+      "bounds": [
+        909,
+        1072,
+        3278,
+        3785
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 317861,
+          "sha256": "419c91f21bd069a2e157e2e7a6766334545c02216ae78240eb3325b824d169f7"
+        },
+        {
+          "id": 0,
+          "bytes": 163983,
+          "sha256": "fddf48d2155945269eecd134cec3c4c87adc2fd960b7f2ae0ce1608766994d07"
+        },
+        {
+          "id": 1,
+          "bytes": 163983,
+          "sha256": "bcc2ebb4c57585f5bac2be0142c60a6e4d4e352041be638d39eafe008790168c"
+        },
+        {
+          "id": 2,
+          "bytes": 163983,
+          "sha256": "17aaf331882373b309c590da159039d4eb1eca31df7b87d6a1c0a83fc85248c0"
+        }
+      ]
+    },
+    {
+      "index": 34,
+      "name": "Снежный лес",
+      "id": 8942,
+      "section": 0,
+      "bounds": [
+        693,
+        629,
+        1661,
+        2699
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 107759,
+          "sha256": "b65e706b9e2eaa860c6bd30aa171c4e57c585cbad87dc4776838f2936f238abe"
+        },
+        {
+          "id": 0,
+          "bytes": 46000,
+          "sha256": "befe8bdf2281b35b635259c1f474096bd05bbfc1c03282318d4623e694f81689"
+        },
+        {
+          "id": 1,
+          "bytes": 46000,
+          "sha256": "1ffbfac76fb47f0d15468520cf56633b4bc64831fb858d17c8eb18514735748b"
+        },
+        {
+          "id": 2,
+          "bytes": 46000,
+          "sha256": "befe8bdf2281b35b635259c1f474096bd05bbfc1c03282318d4623e694f81689"
+        }
+      ]
+    },
+    {
+      "index": 35,
+      "name": "Леса и болота",
+      "id": 9190,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 36,
+      "name": "</Layer group>",
+      "id": 582,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 37,
+      "name": "Компас",
+      "id": 29,
+      "section": 0,
+      "bounds": [
+        62,
+        74,
+        808,
+        805
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 44532,
+          "sha256": "ca73735bdfb3c0a38f40b7ad41851b060f01f107c2af85100da7f54c55117f21"
+        },
+        {
+          "id": 0,
+          "bytes": 181461,
+          "sha256": "7b98ec3108e8669e6b500d1b93b4082334a7bdb13e4c959f7c67a02377dfc6d5"
+        },
+        {
+          "id": 1,
+          "bytes": 181461,
+          "sha256": "7b98ec3108e8669e6b500d1b93b4082334a7bdb13e4c959f7c67a02377dfc6d5"
+        },
+        {
+          "id": 2,
+          "bytes": 181461,
+          "sha256": "7b98ec3108e8669e6b500d1b93b4082334a7bdb13e4c959f7c67a02377dfc6d5"
+        }
+      ]
+    },
+    {
+      "index": 38,
+      "name": "Дополнительно",
+      "id": 581,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 39,
+      "name": "</Layer group>",
+      "id": 8716,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 40,
+      "name": "Рьюкаван холмы",
+      "id": 8714,
+      "section": 0,
+      "bounds": [
+        2858,
+        2143,
+        2953,
+        2433
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2814,
+          "sha256": "661326fdc7b4816176329396e9ceead701aa3579f6391db5cbdb36326b054f23"
+        },
+        {
+          "id": 0,
+          "bytes": 6599,
+          "sha256": "f7db859281a7ab5a9faa8e03e90630a52f602005f09f5b66330fee2f0e39485d"
+        },
+        {
+          "id": 1,
+          "bytes": 6603,
+          "sha256": "3b17c6994f07bd120bc9222cadba1ee8ddccb0cb5724a7a3eb1343898b50a7a4"
+        },
+        {
+          "id": 2,
+          "bytes": 6581,
+          "sha256": "29b3902560998de7a79e54408d82e74a151ff86900468a4f6b0a9b927651d67a"
+        }
+      ]
+    },
+    {
+      "index": 41,
+      "name": "Холмы юг",
+      "id": 8720,
+      "section": 0,
+      "bounds": [
+        2736,
+        1920,
+        2805,
+        2130
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2429,
+          "sha256": "1fc93e717773802e2971461f55b514d701275b428534efde5728daafc07640fb"
+        },
+        {
+          "id": 0,
+          "bytes": 6223,
+          "sha256": "69a5b6a50e04755001272035d590a86e4e9f1ac57047c75cd819d31721abfbd5"
+        },
+        {
+          "id": 1,
+          "bytes": 6225,
+          "sha256": "3a5332f77ea3732f3188093abe43ced1570906ddfe8d45f4f444df2cba4d3fdc"
+        },
+        {
+          "id": 2,
+          "bytes": 6205,
+          "sha256": "e812bb4105a4e52f32c0f8f2476b1f0a50bafff0dc0c63799279e238ea9cb716"
+        }
+      ]
+    },
+    {
+      "index": 42,
+      "name": "Холмы Домлок",
+      "id": 8727,
+      "section": 0,
+      "bounds": [
+        2454,
+        1808,
+        2656,
+        2038
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3627,
+          "sha256": "5f98e5634a7f6ac20fe5f7f1629d941d54564899569d62318fa8e534e6b9e423"
+        },
+        {
+          "id": 0,
+          "bytes": 7361,
+          "sha256": "a6f4e5023dc6dbd7ed1537f7bd24d345b68ad36344334879ff3dd525b5ddd32e"
+        },
+        {
+          "id": 1,
+          "bytes": 7364,
+          "sha256": "0ad46e4225a0dd6488a51f9ba301548b6506293a886fdd400fea3d52dcf3dbe3"
+        },
+        {
+          "id": 2,
+          "bytes": 7344,
+          "sha256": "57867dec650f30cfc40d9eb76c27c64af71bd628b97d4f1c01dde5e25611bb6a"
+        }
+      ]
+    },
+    {
+      "index": 43,
+      "name": "Холмы Солдунар 1",
+      "id": 8739,
+      "section": 0,
+      "bounds": [
+        2611,
+        1090,
+        2672,
+        1233
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1953,
+          "sha256": "a929b1ead324737ff514ac3662031fe8bd927c2ae0509f09d553820fdc858dc5"
+        },
+        {
+          "id": 0,
+          "bytes": 4799,
+          "sha256": "2c1c117f35731e009d80597a9d1e14cc01f932fb673304fd94a5715fccfaae1f"
+        },
+        {
+          "id": 1,
+          "bytes": 4802,
+          "sha256": "1dfc47565664c4fa52a92a1e605d1810a1c941e8f5ead177aaa6cfe58045d580"
+        },
+        {
+          "id": 2,
+          "bytes": 4787,
+          "sha256": "9925636c7bc4d8e5d462d3b15fc289c4e3657d63e7cfedbbefc6d870931fe2c2"
+        }
+      ]
+    },
+    {
+      "index": 44,
+      "name": "Холмы Отроги",
+      "id": 8937,
+      "section": 0,
+      "bounds": [
+        1348,
+        1574,
+        1519,
+        1706
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3572,
+          "sha256": "993befbf8d5e5fabb80d7a81f62056c5203a55cb000e6bd5909d279a2f338d32"
+        },
+        {
+          "id": 0,
+          "bytes": 8342,
+          "sha256": "17d9639017fc1f7b31d21ddf2acb8519d45c367bf49af33a17a9443ffde2b444"
+        },
+        {
+          "id": 1,
+          "bytes": 8347,
+          "sha256": "373eeb58fe1bb1c0c4d864b4ab71657a5c650207ec827302e1dd1da9702b4b3f"
+        },
+        {
+          "id": 2,
+          "bytes": 8322,
+          "sha256": "15d3f5c6b168757fb098aca287e38b0442839437806df3fff45adc26272d4c28"
+        }
+      ]
+    },
+    {
+      "index": 45,
+      "name": "Холмы Данкран",
+      "id": 8759,
+      "section": 0,
+      "bounds": [
+        1391,
+        2371,
+        1495,
+        2572
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2636,
+          "sha256": "632e2f81da947227c2c698e940f9962b59b537f6ae1dfa23617065c3571cc072"
+        },
+        {
+          "id": 0,
+          "bytes": 6436,
+          "sha256": "f63d2759021c2023c47f40c2c43fbd8caecea2de5d52eb89d987a45bcb5f3d68"
+        },
+        {
+          "id": 1,
+          "bytes": 6440,
+          "sha256": "83e9be15d27e505d6175af61392fb45319c1f6c08f6a8f389dd36eaffdcbacf8"
+        },
+        {
+          "id": 2,
+          "bytes": 6420,
+          "sha256": "ccc72bcb9cc7761412405bf86229074409b2e105d2eb2bb7b04660337f5585da"
+        }
+      ]
+    },
+    {
+      "index": 46,
+      "name": "Холмы наг",
+      "id": 8786,
+      "section": 0,
+      "bounds": [
+        1661,
+        2896,
+        2321,
+        3766
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 14903,
+          "sha256": "3596b0e059d72c97d5d28ecfbcf40012a4d35f90fa9211de271b297f9b098d6a"
+        },
+        {
+          "id": 0,
+          "bytes": 20935,
+          "sha256": "71fdcd7d0405bac2e4d1d0ee59643471c24279bf8c9f8f8a8f25d9be3254743f"
+        },
+        {
+          "id": 1,
+          "bytes": 20941,
+          "sha256": "d856257df89768df438261b5d0e140857cffd2a140664a0a7e47e2a5f2421d9d"
+        },
+        {
+          "id": 2,
+          "bytes": 20912,
+          "sha256": "8fefac083f565258960d5f6a353ccaa6f4d436eefd3307791825dfe221f8da12"
+        }
+      ]
+    },
+    {
+      "index": 47,
+      "name": "Домантерские холмы",
+      "id": 8796,
+      "section": 0,
+      "bounds": [
+        811,
+        2246,
+        1065,
+        2711
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 8089,
+          "sha256": "02898c2f5dc265b615f05a810d919d22673e9930a13f93f7e59fa95ee7907c4c"
+        },
+        {
+          "id": 0,
+          "bytes": 17523,
+          "sha256": "454c825c7dc686d79c4921ae61ccc2b58dedeaeb004b466190ee2a2a7d4d088b"
+        },
+        {
+          "id": 1,
+          "bytes": 17525,
+          "sha256": "87718cc6c1003aa974f6972e3a77de1530d80ea3aa2f1288c8bb776c0c15e9b9"
+        },
+        {
+          "id": 2,
+          "bytes": 17514,
+          "sha256": "4120918136b6307d62828341373ba7184543704cda487fd1a808e9046c20c376"
+        }
+      ]
+    },
+    {
+      "index": 48,
+      "name": "Холмы Лаурдьена",
+      "id": 8800,
+      "section": 0,
+      "bounds": [
+        1352,
+        1701,
+        1448,
+        2165
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2156,
+          "sha256": "34fcd2bd288ae4aff477fe7b399ddc9b7673bd3e2bbeccdccf760719e8f0553a"
+        },
+        {
+          "id": 0,
+          "bytes": 4062,
+          "sha256": "9db9070e280aedafd3a9cf3fb5f531fc674f2dd4ebb653e224f4637a76a07668"
+        },
+        {
+          "id": 1,
+          "bytes": 4064,
+          "sha256": "f2a2d1d886c0e711abf48ea83bf0316bf213de16fd4fb551179ce6e85f1fbe7d"
+        },
+        {
+          "id": 2,
+          "bytes": 4054,
+          "sha256": "1f7de7d38973c05e4da22d492cbe2b1fa1412843a2f4f733cd06341d0d76b446"
+        }
+      ]
+    },
+    {
+      "index": 49,
+      "name": "Холмы Фенвальда",
+      "id": 8806,
+      "section": 0,
+      "bounds": [
+        1558,
+        1431,
+        1730,
+        1857
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4562,
+          "sha256": "cca2301de4c64cbd395de50a134957c4a75d9e67c7d25e686622d316b7b0c4ef"
+        },
+        {
+          "id": 0,
+          "bytes": 9349,
+          "sha256": "a94cc5a71dd94d0f48e49eef12dc4ddf7cfb2ef31ee4da0da119d5fd7ad8aeb5"
+        },
+        {
+          "id": 1,
+          "bytes": 9353,
+          "sha256": "da7e5099e4345a685b4e16148655234b8506101308d2c824caf0c9db13b758ea"
+        },
+        {
+          "id": 2,
+          "bytes": 9329,
+          "sha256": "7bae74901f631aa482ad1e1887248d71e3cee6ff8c640990bf88f334fab6a6aa"
+        }
+      ]
+    },
+    {
+      "index": 50,
+      "name": "Холмы Силомбреля",
+      "id": 8831,
+      "section": 0,
+      "bounds": [
+        1861,
+        1010,
+        2500,
+        1398
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 8920,
+          "sha256": "d31453ec086b00bd34735a57bcaf4a9e23304a37c7c5077e6e347c64ef7c93ff"
+        },
+        {
+          "id": 0,
+          "bytes": 13831,
+          "sha256": "9138a7afce6d20b76947d04f07787554798e7e080880905055404bb5b01e30a8"
+        },
+        {
+          "id": 1,
+          "bytes": 13836,
+          "sha256": "0b0ec0caaa6d70e562c51a03e1338997ae80cdd3e233935edb5b9fcfeef9c855"
+        },
+        {
+          "id": 2,
+          "bytes": 13809,
+          "sha256": "ab7410d3d889b20b2013755643dba8fe96d43dd40b1464e66b81e4d199eed56f"
+        }
+      ]
+    },
+    {
+      "index": 51,
+      "name": "Холмы Долина",
+      "id": 8849,
+      "section": 0,
+      "bounds": [
+        2557,
+        1260,
+        2728,
+        1920
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 5415,
+          "sha256": "cc88f2d927b00e3b11d97f71f83004da0c0e32bd07692d492e91210f30730274"
+        },
+        {
+          "id": 0,
+          "bytes": 11350,
+          "sha256": "ab2ba6ee290989533ddfa38ffb131d4c9eaa83908879d4b8769595fccf5c719b"
+        },
+        {
+          "id": 1,
+          "bytes": 11355,
+          "sha256": "f5521db2cca7ac1063f67d2b935373979de0edc654aabb955f86f4d146f943c3"
+        },
+        {
+          "id": 2,
+          "bytes": 11325,
+          "sha256": "ebb72f69e21857b60089196c99659f8f85658fc18271c07a19547b5726a6d3ff"
+        }
+      ]
+    },
+    {
+      "index": 52,
+      "name": "Холмы Обломки",
+      "id": 8834,
+      "section": 0,
+      "bounds": [
+        1867,
+        1587,
+        2174,
+        2021
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 6435,
+          "sha256": "98768672b3e799054e082714eb553ceff53ac7dc395faf93c4584bd66bf0a4a4"
+        },
+        {
+          "id": 0,
+          "bytes": 12412,
+          "sha256": "3031e55c2dd2d416f257d59b29ddb9df5952d947d81252bde6688038aa666850"
+        },
+        {
+          "id": 1,
+          "bytes": 12404,
+          "sha256": "b4cbbcb63480a02ea975fbd24d5efc28e5d776eec9e51c9f0fa37df52210cf0f"
+        },
+        {
+          "id": 2,
+          "bytes": 12385,
+          "sha256": "b4f892f8fb62764a5435bfa1b5580c2febb02d54a539b893f3176b5687e50581"
+        }
+      ]
+    },
+    {
+      "index": 53,
+      "name": "Холмы Брегаллон",
+      "id": 8868,
+      "section": 0,
+      "bounds": [
+        1998,
+        2099,
+        2859,
+        2907
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 19861,
+          "sha256": "3829ae32eefd49330ef7228d8f247835cb659637d56be09ed47941ce93638dd5"
+        },
+        {
+          "id": 0,
+          "bytes": 31475,
+          "sha256": "73894eea5b47bf92d136a66a320831487d871ff54a9c017d2d8c0e7ec014a288"
+        },
+        {
+          "id": 1,
+          "bytes": 31487,
+          "sha256": "9632f5b3dd0652101f708e749985b344a9423a1474287de2af3418059cf38ca1"
+        },
+        {
+          "id": 2,
+          "bytes": 31423,
+          "sha256": "662d96a8f98ade0398ec54ad16241878c131945a8a6a8b4ec3a31c8aa2a00e80"
+        }
+      ]
+    },
+    {
+      "index": 54,
+      "name": "Холмы Перевалов",
+      "id": 8905,
+      "section": 0,
+      "bounds": [
+        1323,
+        810,
+        2137,
+        2499
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 29065,
+          "sha256": "33d45eed217e36ca9dbfc37211f993d08e7cfca360d3d45b4d81759d96934cfb"
+        },
+        {
+          "id": 0,
+          "bytes": 34721,
+          "sha256": "e655a549b6f4725025052366ccebddf6c862cc7762faa3da5f715fc078a2274a"
+        },
+        {
+          "id": 1,
+          "bytes": 34728,
+          "sha256": "95fe131496c59f26f3ca81c1c22a8ce45f0e3e6d1f9c7e09025d589eca5219de"
+        },
+        {
+          "id": 2,
+          "bytes": 34695,
+          "sha256": "315fe794cb43d032321a2dd871a5c7f372cf5d74583575a7768cf5e4fccef7e0"
+        }
+      ]
+    },
+    {
+      "index": 55,
+      "name": "Холмы",
+      "id": 8715,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 56,
+      "name": "</Layer group>",
+      "id": 8505,
+      "section": 3,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 57,
+      "name": "Норвегия",
+      "id": 8888,
+      "section": 0,
+      "bounds": [
+        1032,
+        626,
+        1671,
+        1070
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 24532,
+          "sha256": "8e1c523308f21d0cbd5b99076d5e3123dbe0dcb751c944b89c2348978608aa48"
+        },
+        {
+          "id": 0,
+          "bytes": 79445,
+          "sha256": "e3c281171027ab08b7a48d165092b5daae32dc2802eeadb7bedee0a84afdb75f"
+        },
+        {
+          "id": 1,
+          "bytes": 79445,
+          "sha256": "f1b6d29206a131b1900aa9999ddd2cbe6f2ce242156ace80d31c3f12ddc765c7"
+        },
+        {
+          "id": 2,
+          "bytes": 79445,
+          "sha256": "90e3012790caf15b281d96bc77fc979171ee553992d5424d7f11e43b171ae74d"
+        }
+      ]
+    },
+    {
+      "index": 58,
+      "name": "Северный остров",
+      "id": 8662,
+      "section": 0,
+      "bounds": [
+        805,
+        1040,
+        1019,
+        1446
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 7314,
+          "sha256": "84d0142fc07ad0791ddb014cbeed8f09105809d3f19a5b13829bedf54bf5f521"
+        },
+        {
+          "id": 0,
+          "bytes": 19408,
+          "sha256": "34f3911c4d1685639ca878c06755350549ec87da9e9db64cac0c490af3b66cec"
+        },
+        {
+          "id": 1,
+          "bytes": 19408,
+          "sha256": "34f3911c4d1685639ca878c06755350549ec87da9e9db64cac0c490af3b66cec"
+        },
+        {
+          "id": 2,
+          "bytes": 19408,
+          "sha256": "34f3911c4d1685639ca878c06755350549ec87da9e9db64cac0c490af3b66cec"
+        }
+      ]
+    },
+    {
+      "index": 59,
+      "name": "Дваровар 1",
+      "id": 8474,
+      "section": 0,
+      "bounds": [
+        1200,
+        1354,
+        1352,
+        1569
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4897,
+          "sha256": "a43100b99c1ac215441b99d7edce6ab0fd38b960a569da6ec1c3039dc3ecd45f"
+        },
+        {
+          "id": 0,
+          "bytes": 22975,
+          "sha256": "6b0cd8a6aced605ad8ad9bdeb66b264ae9d09fd616d387143e8c5679b4e3f669"
+        },
+        {
+          "id": 1,
+          "bytes": 22787,
+          "sha256": "fe07f414da32cd5839b8cd91dfc1f331f09bd1610d69e114afa240ddbe2151b9"
+        },
+        {
+          "id": 2,
+          "bytes": 22872,
+          "sha256": "aafa2951f739df041e2d3d1f40cf93def928e01fb566228bb31c183a783affc4"
+        }
+      ]
+    },
+    {
+      "index": 60,
+      "name": "Дваровар 2",
+      "id": 8938,
+      "section": 0,
+      "bounds": [
+        1323,
+        1411,
+        1458,
+        1596
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3507,
+          "sha256": "59194edb00d2822aad234a985aa206d309dd835f9f80e2224080d59fe33b40cc"
+        },
+        {
+          "id": 0,
+          "bytes": 16914,
+          "sha256": "f8c910b2340336f697099c8d38febafd824ec16b13708093773a29e722c3ccf8"
+        },
+        {
+          "id": 1,
+          "bytes": 16919,
+          "sha256": "3c8d1089d6543524afef31ff3c2d5dd78405a7859a12ff4d72f5a98a4322f437"
+        },
+        {
+          "id": 2,
+          "bytes": 16906,
+          "sha256": "bca187519e0e8bcbac840e87f7185040a02f2579caa6ea81d5a709ad8962a1ad"
+        }
+      ]
+    },
+    {
+      "index": 61,
+      "name": "Дваровар 3",
+      "id": 8900,
+      "section": 0,
+      "bounds": [
+        1423,
+        1270,
+        1574,
+        1677
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 6124,
+          "sha256": "c946bc93953f77c3889b82973ac9a59a60c45623cfebbf4dadc78c76a42a1827"
+        },
+        {
+          "id": 0,
+          "bytes": 37819,
+          "sha256": "3ecd0778283f08584e75027276e9333c9db546bca1e1dd04081a1d584e30813e"
+        },
+        {
+          "id": 1,
+          "bytes": 37651,
+          "sha256": "e3a40f101457c906eeee0010346e4e62aa2e6731c4a2c94ed6c17b8b876293f5"
+        },
+        {
+          "id": 2,
+          "bytes": 37794,
+          "sha256": "d8292f1e573347fa2c123df1667b3782fef0e0d979223a7e7d1a38ad73075eae"
+        }
+      ]
+    },
+    {
+      "index": 62,
+      "name": "Дваровар 4",
+      "id": 8483,
+      "section": 0,
+      "bounds": [
+        1487,
+        1098,
+        1640,
+        1336
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4702,
+          "sha256": "a7d23169fdc79a2117c7abbb50f154d95ac3c9cb5f2d052086c7e701e5f60cae"
+        },
+        {
+          "id": 0,
+          "bytes": 24378,
+          "sha256": "ab59103890371ef81bb724af0a313b9e7ce63c39abf2d709b662a928546a1f74"
+        },
+        {
+          "id": 1,
+          "bytes": 24392,
+          "sha256": "7d2ed9d0b78fd60697cc27e60fbd900e760850ae30158793fad35bfe0226e8bc"
+        },
+        {
+          "id": 2,
+          "bytes": 24387,
+          "sha256": "59a96878c4da7e1b66b678b17035c1f43352e8956a8b7116a4dd2db6779539bd"
+        }
+      ]
+    },
+    {
+      "index": 63,
+      "name": "Дваровар 5",
+      "id": 8486,
+      "section": 0,
+      "bounds": [
+        1619,
+        950,
+        1845,
+        1243
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 8404,
+          "sha256": "c2b9cdcc943bab4b65f6fbef672e9caa7cf3ab06b140a9c16759b41de22ec890"
+        },
+        {
+          "id": 0,
+          "bytes": 42975,
+          "sha256": "8284dd6743d6d8426131669c5b969d08e49ab45f5510f6df281a2ed88af3c353"
+        },
+        {
+          "id": 1,
+          "bytes": 42750,
+          "sha256": "9c60c33e9ffe5cd1e62d6b8883316078c03c52252ad0b320205c2ba9ba5862ad"
+        },
+        {
+          "id": 2,
+          "bytes": 42823,
+          "sha256": "647be081bc03394d4b279edd0ab9845ae28e12e82ada4c0f78f55a63c77e4932"
+        }
+      ]
+    },
+    {
+      "index": 64,
+      "name": "Дваровар 6",
+      "id": 8880,
+      "section": 0,
+      "bounds": [
+        1835,
+        791,
+        2105,
+        1130
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 9305,
+          "sha256": "398cfc3ba2de6f993af0419190f48603d0c5744041b2bf8e7da0571e82a7f5b3"
+        },
+        {
+          "id": 0,
+          "bytes": 43233,
+          "sha256": "4a1c4c7f87641de625386d9ed427c36d34db327efaf1637db29b1d97433a2679"
+        },
+        {
+          "id": 1,
+          "bytes": 43052,
+          "sha256": "39d0ec4e3ce961dedb6b3b365401e3a25ec63d18a754ce9d6d4f395cdb55bf0e"
+        },
+        {
+          "id": 2,
+          "bytes": 43139,
+          "sha256": "ad57d55f1a892e36f544be0ad722f5a56bb1c57ac18c049d6e0292170d384324"
+        }
+      ]
+    },
+    {
+      "index": 65,
+      "name": "Дваровар 7",
+      "id": 8482,
+      "section": 0,
+      "bounds": [
+        2098,
+        684,
+        2361,
+        927
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 8540,
+          "sha256": "fccfe3d6138efce3f8991e1c4321bdbb260e712b155538a6ffdc850d8a7e2003"
+        },
+        {
+          "id": 0,
+          "bytes": 42102,
+          "sha256": "7db11c38c4f4c13794c94664465e5c8592c076b2e6531b13be996f53e810d86f"
+        },
+        {
+          "id": 1,
+          "bytes": 42052,
+          "sha256": "65160a44d78a952660f838293e5653a68bfd75b2a53743413760a03de0ecd145"
+        },
+        {
+          "id": 2,
+          "bytes": 41985,
+          "sha256": "a4ce2816fdce091f1bb1013e8233bef81b7d04223f08263fb489149369956324"
+        }
+      ]
+    },
+    {
+      "index": 66,
+      "name": "Дваровар 8",
+      "id": 8481,
+      "section": 0,
+      "bounds": [
+        2297,
+        738,
+        2502,
+        980
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4828,
+          "sha256": "f14cae00e6f5e8ef4735325d94262febcd948eb49321c4f70c3f0d632b9d4ff2"
+        },
+        {
+          "id": 0,
+          "bytes": 30314,
+          "sha256": "29e47a9c1ca1a8c948b07771f0853481ebdd7540710c27a48eea6c1d954ca8e0"
+        },
+        {
+          "id": 1,
+          "bytes": 30329,
+          "sha256": "282b51c14842f505488173c4eaf1e8658e7bafa17374fafc2e4c827a1ea442f8"
+        },
+        {
+          "id": 2,
+          "bytes": 30319,
+          "sha256": "7731a83d549017fb3d02aa1c98553a6b89e3ea6d9f844aa70d5df4b579047d46"
+        }
+      ]
+    },
+    {
+      "index": 67,
+      "name": "Пустынные 1",
+      "id": 8498,
+      "section": 0,
+      "bounds": [
+        3702,
+        897,
+        3913,
+        1325
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 7561,
+          "sha256": "bc7b96f6595c4b23a02f6901e091c50af62c900ec4d720af0d3d012cd3df9162"
+        },
+        {
+          "id": 0,
+          "bytes": 56160,
+          "sha256": "2b13e1c69291e8abcff309a5e76c204bf1287a96229c6f8c27d0a509fa065861"
+        },
+        {
+          "id": 1,
+          "bytes": 56215,
+          "sha256": "14f9f705921ef41be5fc07ad3f8d54d0fb36cc21dd4c28e7996facb4a837f349"
+        },
+        {
+          "id": 2,
+          "bytes": 56742,
+          "sha256": "5757d6b1f86ae676d4e1a5352c6022b40d5ae3c70818c0cce25298fc6350332d"
+        }
+      ]
+    },
+    {
+      "index": 68,
+      "name": "Пустынные 2",
+      "id": 8499,
+      "section": 0,
+      "bounds": [
+        2962,
+        928,
+        3084,
+        1141
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3073,
+          "sha256": "b61c8c5dd4dd33a1d81e1d61eec9b14f5462c27628afaf40a0a8ce3f2ea7e664"
+        },
+        {
+          "id": 0,
+          "bytes": 14582,
+          "sha256": "bcb071b5961bedca0c654cf50c609e4fd90fb4a488594897cb6a70d1ca7090b2"
+        },
+        {
+          "id": 1,
+          "bytes": 14592,
+          "sha256": "1908b2c9d11ea69de403d383cfff71f0365537773c45ebdeb9bb299de6a18e5a"
+        },
+        {
+          "id": 2,
+          "bytes": 14638,
+          "sha256": "c880de5218de7d6ec7c1d2104c6e104dec186acf84e07ff7ac373d0b99f3809c"
+        }
+      ]
+    },
+    {
+      "index": 69,
+      "name": "Пустынные 3",
+      "id": 8500,
+      "section": 0,
+      "bounds": [
+        3397,
+        675,
+        3519,
+        888
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3058,
+          "sha256": "a96a47600f7ebe5cabcc1a8e00e6a9167f82f6ae4e8cf12ab406ca9ff0bec980"
+        },
+        {
+          "id": 0,
+          "bytes": 20012,
+          "sha256": "fa12645cc20caaf32a6a760f323f2e1c5bddeddadc2dc8b5541eff93a70e3b40"
+        },
+        {
+          "id": 1,
+          "bytes": 20046,
+          "sha256": "b9802cf48bac647dccf4d5f34c618ffd8b9db458ca49218726f1c2a55364ec6f"
+        },
+        {
+          "id": 2,
+          "bytes": 20276,
+          "sha256": "1cd0d6ced1d663da1773a6a762a7ff9cec2b00ab7f6a69c52557cd9975315648"
+        }
+      ]
+    },
+    {
+      "index": 70,
+      "name": "Пустынные 4",
+      "id": 8501,
+      "section": 0,
+      "bounds": [
+        3238,
+        1406,
+        3338,
+        1616
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2750,
+          "sha256": "524aaf4f0cb00f76f3bce2eb59217caf4b006596ed28e05a12c2abbefbaafa2a"
+        },
+        {
+          "id": 0,
+          "bytes": 16722,
+          "sha256": "57436e922f5ec9a3c0d81042dc144725507bbfafe6f216211f0c9de5dfcca3d6"
+        },
+        {
+          "id": 1,
+          "bytes": 16645,
+          "sha256": "008b8616d4f698d545dcc03338e6cccac73de6137f43175d40a280ffc3aa8816"
+        },
+        {
+          "id": 2,
+          "bytes": 16900,
+          "sha256": "c7fcda23d975901e4f7b2f6ba10aba3f3f28aa4d8c3d1d40ce6eb552612f0591"
+        }
+      ]
+    },
+    {
+      "index": 71,
+      "name": "Пустынные 5",
+      "id": 8516,
+      "section": 0,
+      "bounds": [
+        3783,
+        1208,
+        3866,
+        1347
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1962,
+          "sha256": "3682417a48cf4aec5216036f8ec16965df7c8c5908d4b410dde33c4e73882fb8"
+        },
+        {
+          "id": 0,
+          "bytes": 10646,
+          "sha256": "8597321bc57de8507e9b9f1d5a92d407053341d114a7c5d8ad054b1f45fc2199"
+        },
+        {
+          "id": 1,
+          "bytes": 10580,
+          "sha256": "d0815f3750408da2ffb6da40de9c7869ff56fbc359c25060fdbdb753b9f3e16b"
+        },
+        {
+          "id": 2,
+          "bytes": 10618,
+          "sha256": "789212638f4f16d95e8096e11ed17a9fddcdb1d1c40e26a3aab156fe65b879b6"
+        }
+      ]
+    },
+    {
+      "index": 72,
+      "name": "Пустынные 6",
+      "id": 8515,
+      "section": 0,
+      "bounds": [
+        3824,
+        1260,
+        3896,
+        1390
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1558,
+          "sha256": "60b0d558e2fe31c4d9cf1ad37c34d43e2f7c397e8a45f7ae1ec91fd8924d47ae"
+        },
+        {
+          "id": 0,
+          "bytes": 8660,
+          "sha256": "308eae869a47ff095cc11bfaf75a9a3614261ec9b2f6c553045b46a563c0179b"
+        },
+        {
+          "id": 1,
+          "bytes": 8680,
+          "sha256": "3e689ef7297709f1e76fe903e26528e60b591a763acd4e22712336b42e9a691f"
+        },
+        {
+          "id": 2,
+          "bytes": 8671,
+          "sha256": "4e4c3b5a15212db75f91ef8d7b15b70565d4ca641bd67bb3d6d8c223be34ccc2"
+        }
+      ]
+    },
+    {
+      "index": 73,
+      "name": "Пустынные 7",
+      "id": 8502,
+      "section": 0,
+      "bounds": [
+        3230,
+        927,
+        3345,
+        1137
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2966,
+          "sha256": "8f7d8cc7e2ad804ce7be75349a89e76c572574609c2237b493d1a884a567edd9"
+        },
+        {
+          "id": 0,
+          "bytes": 19276,
+          "sha256": "1a77ced33b3281a5d7dde14179f28b166d3f5402a83cd137fd12a988ed880693"
+        },
+        {
+          "id": 1,
+          "bytes": 19289,
+          "sha256": "0664fab64f12054bb1cc23b8ef508b543317d4cfc537d423cffb2932ecb01a43"
+        },
+        {
+          "id": 2,
+          "bytes": 19539,
+          "sha256": "df78dd192a7ca252178afbb0caf5816c41cae7303180c7dc27511bff506d7830"
+        }
+      ]
+    },
+    {
+      "index": 74,
+      "name": "Брегаллон 4",
+      "id": 8696,
+      "section": 0,
+      "bounds": [
+        2267,
+        2805,
+        2472,
+        3085
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4645,
+          "sha256": "4a2db409a9291a82141a8d49bde0676826668475426dae5e902591262c4df2fa"
+        },
+        {
+          "id": 0,
+          "bytes": 18833,
+          "sha256": "a2994c86c5a09b4c4c8421589f6e2ca0e7740deee64c51e176178785fce33b60"
+        },
+        {
+          "id": 1,
+          "bytes": 18666,
+          "sha256": "49d1ebcff213dcf74b0b06fe80ff86279f2507bd03fff641c62fe78855263ced"
+        },
+        {
+          "id": 2,
+          "bytes": 18588,
+          "sha256": "b1188630ca5f9e37d5e05f4eda5872fdbd221ba178044587ef79c9633dee962f"
+        }
+      ]
+    },
+    {
+      "index": 75,
+      "name": "Брегаллон 6",
+      "id": 8702,
+      "section": 0,
+      "bounds": [
+        2451,
+        2607,
+        2606,
+        2874
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 4820,
+          "sha256": "7bb5f42b751284e3d62045d07eece7ddf9de64abf549999778ddb083790ec0c4"
+        },
+        {
+          "id": 0,
+          "bytes": 26434,
+          "sha256": "3fcc2df7288cd9ca69c638f4108b9b1887b8c46e993d542d3d48a9e66678fe30"
+        },
+        {
+          "id": 1,
+          "bytes": 26393,
+          "sha256": "a2f92c76758d17a6c5bc8cca07282a60c2733a71393fe65e2d57af045a7f0f85"
+        },
+        {
+          "id": 2,
+          "bytes": 26408,
+          "sha256": "171959f2ba29c82258b1d6ed8469a53937ae84949db4c4d4ace1415d37864c3e"
+        }
+      ]
+    },
+    {
+      "index": 76,
+      "name": "Брегаллон 3",
+      "id": 8706,
+      "section": 0,
+      "bounds": [
+        2552,
+        2607,
+        2820,
+        2902
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 9387,
+          "sha256": "04ae6054a7ea772c3b4644d819907dbffc2d4093a57ef007e50af3faa2e5fd14"
+        },
+        {
+          "id": 0,
+          "bytes": 41972,
+          "sha256": "92d05b990c62f02aeab93090082a9b4e406158b8da6745eb27144689657e1240"
+        },
+        {
+          "id": 1,
+          "bytes": 41977,
+          "sha256": "6250a8b303e29a50fd56d28b1216f0f532c34b4910e45df333e4c0692da96241"
+        },
+        {
+          "id": 2,
+          "bytes": 41939,
+          "sha256": "630676c64d5b80907a040f878b507ca5a53e447e2712901276f8e7159d99eb48"
+        }
+      ]
+    },
+    {
+      "index": 77,
+      "name": "Наги 1",
+      "id": 8503,
+      "section": 0,
+      "bounds": [
+        2056,
+        3383,
+        2159,
+        3574
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2496,
+          "sha256": "d41522015446d20ebd3f186899856719f6babcdf9e9c4ccc3806d687416b4229"
+        },
+        {
+          "id": 0,
+          "bytes": 13934,
+          "sha256": "59546bac5bb4f49b96421fdf20e7ab9c14cfd4be86860341e9c2d08ed16e1d53"
+        },
+        {
+          "id": 1,
+          "bytes": 13941,
+          "sha256": "bab78d920033907354fb0c92bc945c5786d8e88b87d515ef60e36765555c085a"
+        },
+        {
+          "id": 2,
+          "bytes": 13928,
+          "sha256": "3411d86c8008d7ff50d21fc84e8f24f7e55f02a9bc6c62a51eafc26f18c80301"
+        }
+      ]
+    },
+    {
+      "index": 78,
+      "name": "Наги 2",
+      "id": 8507,
+      "section": 0,
+      "bounds": [
+        1487,
+        2791,
+        1554,
+        2912
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1458,
+          "sha256": "8150938a78968801e25e57a8fdb49e76889836ee16724cc300e46814fe1502fc"
+        },
+        {
+          "id": 0,
+          "bytes": 5912,
+          "sha256": "5902ff68756f43708f71e2075dc93af60b589e1acc99fa069c92e079a7515e0c"
+        },
+        {
+          "id": 1,
+          "bytes": 5878,
+          "sha256": "ff96daf16a680bf2aef0e1064c3c8e15e783101c1b9d51f80698751a9a2b881b"
+        },
+        {
+          "id": 2,
+          "bytes": 5865,
+          "sha256": "884852bf7cd2c44d2c89a066bfe9460d98937f42b37e40e14f1f60a4723dad79"
+        }
+      ]
+    },
+    {
+      "index": 79,
+      "name": "Судрахель 1",
+      "id": 8695,
+      "section": 0,
+      "bounds": [
+        2637,
+        907,
+        2785,
+        1156
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 6072,
+          "sha256": "bb96d7847655bc73324e04edebcafb92a2a429cf4a6b4f7d0de5538ed7e405a2"
+        },
+        {
+          "id": 0,
+          "bytes": 26383,
+          "sha256": "a66d8a03f044042fcaa9b30f8c75065a7c8b2f3c19a702fb0f09f6b5379dcea3"
+        },
+        {
+          "id": 1,
+          "bytes": 26415,
+          "sha256": "2434272545c5eda90408f3141717350818e3395d44fc008131993ca4588a43e1"
+        },
+        {
+          "id": 2,
+          "bytes": 26411,
+          "sha256": "57c248388076e573b231caac3ae47f35da156685be9e72d47036fe3f2c5e3c5e"
+        }
+      ]
+    },
+    {
+      "index": 80,
+      "name": "Судрахель 2",
+      "id": 8686,
+      "section": 0,
+      "bounds": [
+        2510,
+        1831,
+        2752,
+        2120
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 9055,
+          "sha256": "541b123260101510755aeeeac678f8645fb884851746433bc349ce3cfe06470c"
+        },
+        {
+          "id": 0,
+          "bytes": 36817,
+          "sha256": "89b6e257f47fb88cf84c78c9387618391d1ab5948b4fec560310959d8da3e966"
+        },
+        {
+          "id": 1,
+          "bytes": 36673,
+          "sha256": "b9971fccfbd695752c217b375f3198a122021952dc4a95c336a13a01e9e00d29"
+        },
+        {
+          "id": 2,
+          "bytes": 36779,
+          "sha256": "01dcd58916ddfb4afd30e9aaa1e4797940ed4fd67cfbd78a8e56592b2f4cf9fb"
+        }
+      ]
+    },
+    {
+      "index": 81,
+      "name": "Судрахель 3",
+      "id": 8497,
+      "section": 0,
+      "bounds": [
+        2680,
+        1596,
+        2815,
+        1909
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 5337,
+          "sha256": "edcb8936a0d8e4fe9f5ac857bd6561aca0da77f6c6cc28e0d2cfb860335adb3e"
+        },
+        {
+          "id": 0,
+          "bytes": 24624,
+          "sha256": "9308c7ec91c3b30c2d634b8e5d1b9310d9ef6b42f2931ddf26dc92ed95db48b9"
+        },
+        {
+          "id": 1,
+          "bytes": 24641,
+          "sha256": "6cbafa318ab12ffb1e11fea30c1b70e729bd91b92237d12323ba68cf10407f8d"
+        },
+        {
+          "id": 2,
+          "bytes": 24639,
+          "sha256": "f95d3e32847c09ed4794bd14e9a7bba9bb17ff1fb1af4d6f223ea1a3a0ee8660"
+        }
+      ]
+    },
+    {
+      "index": 82,
+      "name": "Судрахель 4",
+      "id": 8678,
+      "section": 0,
+      "bounds": [
+        2898,
+        1592,
+        3115,
+        1791
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 5590,
+          "sha256": "bacd23c4ea77edb9c9ed897e887215d8cc67b1e61da4ec31c9dfdbe166ef2de8"
+        },
+        {
+          "id": 0,
+          "bytes": 18132,
+          "sha256": "07cdc3b482c556a15b22eace0f6af72e5f803dea4ffda0a92d0257590317119b"
+        },
+        {
+          "id": 1,
+          "bytes": 18146,
+          "sha256": "493af65d636b05e61c180887280efa6fef126de117491d3258382e019d642c3a"
+        },
+        {
+          "id": 2,
+          "bytes": 18128,
+          "sha256": "4a7ea0b9c1693c5e44a5c82cced12a7da262597a93339a4e6cc03eedd6bf5869"
+        }
+      ]
+    },
+    {
+      "index": 83,
+      "name": "Судрахель 5",
+      "id": 8667,
+      "section": 0,
+      "bounds": [
+        2728,
+        1026,
+        2892,
+        1527
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 7733,
+          "sha256": "b62d4994596359c7d384034757f11bd4ea0ccb78010c52e06c7dd115e6715f4e"
+        },
+        {
+          "id": 0,
+          "bytes": 33906,
+          "sha256": "cdef8b1a873bb364671efefeb38d7086acac721f6c6f49bea3f989da75612a37"
+        },
+        {
+          "id": 1,
+          "bytes": 33920,
+          "sha256": "3a9fa803435a53769722e539a80b00130d87b71fa525b12db51292652acec966"
+        },
+        {
+          "id": 2,
+          "bytes": 33866,
+          "sha256": "526ced1d541713877a76aac2977ef3c8845238ee35036ad299441bd1aced79f0"
+        }
+      ]
+    },
+    {
+      "index": 84,
+      "name": "Данкранские",
+      "id": 8517,
+      "section": 0,
+      "bounds": [
+        1582,
+        1899,
+        1653,
+        2064
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1967,
+          "sha256": "c5b98245879fe24f79f68d9881345096da66dbda70d9fc77c7b75e471dc4ed87"
+        },
+        {
+          "id": 0,
+          "bytes": 8642,
+          "sha256": "aabe80ab3ed5418d2e2c801077169568862fa26e5020676d11658c0ac64e2da7"
+        },
+        {
+          "id": 1,
+          "bytes": 8620,
+          "sha256": "4b6d407f20cde5c79c6b5912f166a6a1f14d91e339b6cd504101f4b8ac044226"
+        },
+        {
+          "id": 2,
+          "bytes": 8610,
+          "sha256": "7ba1742847a2392a9eb67b6e321bfd31ecfc53736109e6d2b89ad214048e2061"
+        }
+      ]
+    },
+    {
+      "index": 85,
+      "name": "Море Обломков 1",
+      "id": 8508,
+      "section": 0,
+      "bounds": [
+        2191,
+        1887,
+        2258,
+        2008
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 1490,
+          "sha256": "7a3f0327862efad4cb277ecfbc3d82fdb4ee0deeedcee9ccecb1054998f5d48e"
+        },
+        {
+          "id": 0,
+          "bytes": 5929,
+          "sha256": "d15ede8ce30dbac5a8a5977e031f1f0a5b5c34db97477a1ea01659511a8c3890"
+        },
+        {
+          "id": 1,
+          "bytes": 5895,
+          "sha256": "505f49254f5032a481d9c5755b51213fabf236497451cdb1bf00a598c8dd1a66"
+        },
+        {
+          "id": 2,
+          "bytes": 5882,
+          "sha256": "458ce981618aa761fb66585977b3fd2e9b8d895532a10eb598b3fd5cbab16ca0"
+        }
+      ]
+    },
+    {
+      "index": 86,
+      "name": "Тор-Серпентар 4",
+      "id": 8530,
+      "section": 0,
+      "bounds": [
+        903,
+        1919,
+        1135,
+        2185
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 8375,
+          "sha256": "26dda5d32025932fc70812477101dd69fde6d3cdc367f092c0dc1d12dc78c43c"
+        },
+        {
+          "id": 0,
+          "bytes": 31074,
+          "sha256": "e6091d08d52d7e21ef09ff1973bba8205eb4a8a9ac60ea55c4edf9c5e74d893d"
+        },
+        {
+          "id": 1,
+          "bytes": 31080,
+          "sha256": "3fcbc95666368c2c1af8b5f5896edf3d9fcce74d8071a143cb87c5a775b1acfa"
+        },
+        {
+          "id": 2,
+          "bytes": 31058,
+          "sha256": "bf7830f3badf9ffd8735402772c96a7641c25e3fa33a2c23473a73cd527a53ad"
+        }
+      ]
+    },
+    {
+      "index": 87,
+      "name": "Тор-Серпентар 3",
+      "id": 8884,
+      "section": 0,
+      "bounds": [
+        1055,
+        2127,
+        1210,
+        2360
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 5457,
+          "sha256": "189af0fd2cdf160ea7d178829889c425ee7295952eb840593102665fafd9c5dd"
+        },
+        {
+          "id": 0,
+          "bytes": 25534,
+          "sha256": "90fce5497f15f0d173dae069995f0e587083ce0ecd278e98f28e57a2ca012125"
+        },
+        {
+          "id": 1,
+          "bytes": 25510,
+          "sha256": "3c0b69d42310ed93f6252fb8fd023a7368ac01a93a5e7b9a889dd0303bdd40bc"
+        },
+        {
+          "id": 2,
+          "bytes": 25549,
+          "sha256": "304c8f3275b8a24874f5f2b165328fe5dcd8e115fccf2777a58dab3b9ccd2550"
+        }
+      ]
+    },
+    {
+      "index": 88,
+      "name": "Тор-Серпентар 2",
+      "id": 8881,
+      "section": 0,
+      "bounds": [
+        1145,
+        2312,
+        1274,
+        2500
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 3619,
+          "sha256": "4acc5af6be0ef7f0a71ceae30fdd75770a43989508383a6c002620a1ba02aeee"
+        },
+        {
+          "id": 0,
+          "bytes": 15304,
+          "sha256": "5277a6b6acc0df930709ed5e51a78bfc4ba55f6a3dfb9adda844bb2f7dedb181"
+        },
+        {
+          "id": 1,
+          "bytes": 15306,
+          "sha256": "d249981bba54a1924fd3f7c36be859fa91a9a3d89af57d00a807c23a6ba1a952"
+        },
+        {
+          "id": 2,
+          "bytes": 15291,
+          "sha256": "19d976628a1efac9e1115ccd55d5f3a12b895ff16f29d75e11e4178403663292"
+        }
+      ]
+    },
+    {
+      "index": 89,
+      "name": "Тор-Серпентар 1",
+      "id": 8906,
+      "section": 0,
+      "bounds": [
+        1227,
+        2361,
+        1431,
+        2579
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 5594,
+          "sha256": "4053e952451a005e48732e9a5b624c7ae6851c2644cd63351d1b2f058915d6d3"
+        },
+        {
+          "id": 0,
+          "bytes": 21987,
+          "sha256": "13c01cbd7347d5a42ba86118cb5162aac656d7798f0731a1ed3ff95cb548c61c"
+        },
+        {
+          "id": 1,
+          "bytes": 21944,
+          "sha256": "63816cad4c97aa63524de5282394aebcbf3ae4d959407efa8dba88fd08de6f1c"
+        },
+        {
+          "id": 2,
+          "bytes": 21962,
+          "sha256": "6cfcfa0e5e5f345ebb20bf1a81d3c478a8bbd3b5960cf4e1e040442f6260ec80"
+        }
+      ]
+    },
+    {
+      "index": 90,
+      "name": "Горы",
+      "id": 8504,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 91,
+      "name": "Природное",
+      "id": 20,
+      "section": 2,
+      "bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 0,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 1,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        },
+        {
+          "id": 2,
+          "bytes": 2,
+          "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+        }
+      ]
+    },
+    {
+      "index": 92,
+      "name": "Провки резерв",
+      "id": 9194,
+      "section": 0,
+      "bounds": [
+        532,
+        420,
+        4061,
+        4066
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": false,
+      "effects": false,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 622035,
+          "sha256": "3f4b25adbde2e640a4127c7bbb619a4ab54fb8a0c364e829d3252f9867c2e93d"
+        },
+        {
+          "id": 0,
+          "bytes": 361436,
+          "sha256": "428195448f445085c9f7ce826a418263c366f34950ad259f7e2dbd28e84259fd"
+        },
+        {
+          "id": 1,
+          "bytes": 361436,
+          "sha256": "428195448f445085c9f7ce826a418263c366f34950ad259f7e2dbd28e84259fd"
+        },
+        {
+          "id": 2,
+          "bytes": 361436,
+          "sha256": "428195448f445085c9f7ce826a418263c366f34950ad259f7e2dbd28e84259fd"
+        }
+      ]
+    },
+    {
+      "index": 93,
+      "name": "Провки",
+      "id": 9193,
+      "section": 0,
+      "bounds": [
+        532,
+        420,
+        4061,
+        4066
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 622411,
+          "sha256": "6f942ac625fac29136e45234f3664a3eb152622f78987c373424b52e725c5854"
+        },
+        {
+          "id": 0,
+          "bytes": 346984,
+          "sha256": "bf18ab24632f81630f2b89497e93e485baca63e98e9649654fdb3c3e4968dae8"
+        },
+        {
+          "id": 1,
+          "bytes": 346984,
+          "sha256": "c29a6b1b6c5998c7698fca94afa897b1ad52704c56727379d55a26537faac5b8"
+        },
+        {
+          "id": 2,
+          "bytes": 346984,
+          "sha256": "8849820d4ddc210c35aab18dfe2d6932cae2de6f51562b1788df0053c9b28e40"
+        }
+      ]
+    },
+    {
+      "index": 94,
+      "name": "Граница Фенвальда",
+      "id": 9197,
+      "section": 0,
+      "bounds": [
+        927,
+        1172,
+        2050,
+        2644
+      ],
+      "blend": "norm",
+      "opacity": 255,
+      "clip": 0,
+      "visible": true,
+      "effects": true,
+      "maskBytes": 0,
+      "channels": [
+        {
+          "id": -1,
+          "bytes": 91761,
+          "sha256": "a08dbe6b6c9058ac88158aa390e93eae013321eb1c5216b8b70bb13293270de2"
+        },
+        {
+          "id": 0,
+          "bytes": 31446,
+          "sha256": "16f5749147dd36cf6b88200eb79989492813cf0455abcf2d306dacbf3f917ee7"
+        },
+        {
+          "id": 1,
+          "bytes": 31446,
+          "sha256": "16f5749147dd36cf6b88200eb79989492813cf0455abcf2d306dacbf3f917ee7"
+        },
+        {
+          "id": 2,
+          "bytes": 31446,
+          "sha256": "16f5749147dd36cf6b88200eb79989492813cf0455abcf2d306dacbf3f917ee7"
+        }
+      ]
+    }
+  ],
+  "compositeRGB": "12e43e5259c50f30b7b337825013c666b57fbdfbfa9850b22473ae0a5fedae5a",
+  "photoshop": "Photoshop 27.6.0",
+  "tileSize": 1024,
+  "diff": {
+    "max": 1,
+    "changed": 788,
+    "outside": 0,
+    "count": 938803
+  },
+  "assets": {
+    "reference-overview.png": {
+      "sha256": "df659e2ece9a3e986a73bb479be23f81387838119f61116b51adf62477e08517",
+      "bytes": 2038775
+    },
+    "reference-0-0.png": {
+      "sha256": "d3028c14a6a80522c5d2bfea2fb84488e302423d402ba14cfe573c0c91cbe3d7",
+      "bytes": 672522
+    },
+    "reference-1024-0.png": {
+      "sha256": "6500efa688162f2a62ecf716d9e2c3d650ff64efc0479308ba7c73957753c546",
+      "bytes": 728351
+    },
+    "reference-2048-0.png": {
+      "sha256": "2d3e8133e118bae3479a8fe93df31c34d569605cc8a281e9c5201343f4762021",
+      "bytes": 728013
+    },
+    "reference-3072-0.png": {
+      "sha256": "cf1f90d96269252aa8bd4b8d3f401227b261715a6e9c3b4c6e6e3ad284b95b1c",
+      "bytes": 541787
+    },
+    "reference-4096-0.png": {
+      "sha256": "8b12b3f1f65ab48768807e50c217d6f7688ec69d0f5379f059b065371322eced",
+      "bytes": 188062
+    },
+    "reference-0-1024.png": {
+      "sha256": "0108b0559f00b71c25e53ed1e799111fd54587cf41fc87e5a8814d97eefeb2ee",
+      "bytes": 1150242
+    },
+    "reference-1024-1024.png": {
+      "sha256": "894f9c060d26db1bbac971d99df29231ec6252c1e5c79b99db142ef139be3ad6",
+      "bytes": 1553502
+    },
+    "reference-2048-1024.png": {
+      "sha256": "866c07420e6254e5b93930410e7b72343a7d39cf415e2d0a9503dcf353ba7825",
+      "bytes": 1409016
+    },
+    "reference-3072-1024.png": {
+      "sha256": "8d400f7169b0f00dfe4ec09bbd83db01f5c63d1c67b0aa78ff7c5d52844f2ff0",
+      "bytes": 569276
+    },
+    "reference-4096-1024.png": {
+      "sha256": "acf368253499c4de23d2f6f8b2ea58c8dd2f5a519a05941540673651778d8bf2",
+      "bytes": 223512
+    },
+    "reference-0-2048.png": {
+      "sha256": "dffde6f24d79d2895d8ab7ea4a9063c9eda430e7db960404b14e8b1bcfc56005",
+      "bytes": 1211612
+    },
+    "reference-1024-2048.png": {
+      "sha256": "9265f91738370a7049b8666f371beed4264713c254e6b0e96f0ace3496b3996a",
+      "bytes": 1791031
+    },
+    "reference-2048-2048.png": {
+      "sha256": "a19184c95c09258e88b89077c4a694ea3d48824447ad0b141219a6827b0ef0a9",
+      "bytes": 1805476
+    },
+    "reference-3072-2048.png": {
+      "sha256": "964916a5a6f3ca379a3024a03fee0fa475db166243113af212a53e89842bde84",
+      "bytes": 836771
+    },
+    "reference-4096-2048.png": {
+      "sha256": "176f3de8b6fa54fc904c627fba88dba2a6e3a7132f439a3b06953daa0cbf80d0",
+      "bytes": 200347
+    },
+    "reference-0-3072.png": {
+      "sha256": "eaf83576dec49cf7ec9323e45ace6d5af10267d323ad258fa5fff2e5a6e45848",
+      "bytes": 1213391
+    },
+    "reference-1024-3072.png": {
+      "sha256": "d6902650e4186b13d000b0ff78661a78fc50d2e7ab31e54c060e9455aff8006b",
+      "bytes": 1288406
+    },
+    "reference-2048-3072.png": {
+      "sha256": "6fb9f83cd9f4afe094c570838612fa3a03f790bd2912d26dbeace0ec09b4725f",
+      "bytes": 477960
+    },
+    "reference-3072-3072.png": {
+      "sha256": "ab49ab2a31478bd3b7cc1fd1c02fc1e6495ecd9e7b5e6b4ce0cdfca497342cbd",
+      "bytes": 695072
+    },
+    "reference-4096-3072.png": {
+      "sha256": "6738fba1777f383868c0be755a467ce835cf10d8575db5717bcbecdff1515d5d",
+      "bytes": 212359
+    },
+    "reference-0-4096.png": {
+      "sha256": "656e3dae7d65e14a908f02552783f4f03d100f11c9e98b79d894c76a2c1f09cb",
+      "bytes": 192624
+    },
+    "reference-1024-4096.png": {
+      "sha256": "af4a53033221cc06cc928697fe123d525494ed7bd46afd92e41ac706f28d96b3",
+      "bytes": 177280
+    },
+    "reference-2048-4096.png": {
+      "sha256": "979aad780901c1a8807671656f165b89b235eec220f814f3ec8865802ba4dc64",
+      "bytes": 179653
+    },
+    "reference-3072-4096.png": {
+      "sha256": "322d5dbf74f75d00653c0fd39b83aa26df5892a448085972d8ea75c74a1382ad",
+      "bytes": 212512
+    },
+    "reference-4096-4096.png": {
+      "sha256": "06fcf1e844dcbbe8866684800970e737164b9eed3196b69b8198b64e7ed78799",
+      "bytes": 55628
+    },
+    "physical-overview.png": {
+      "sha256": "87e010314602c60de0c4aeae9937f6ea3da67e53ceb10a148325b4d1e1aca0d5",
+      "bytes": 2020203
+    },
+    "physical-0-0.png": {
+      "sha256": "96f88194c2c09d89ad8265387ea27139c0a33fe44274357d1f7dabf2f65d9f5e",
+      "bytes": 672583
+    },
+    "physical-1024-0.png": {
+      "sha256": "0af0e1f25e19850953ac3e0794b298e7ad710e828c31227b21081f74f379862f",
+      "bytes": 733274
+    },
+    "physical-2048-0.png": {
+      "sha256": "866fb882c6302ba5b4888a1f34bf54b1329d5126688f2fecdd0c6dfe4e50621a",
+      "bytes": 735253
+    },
+    "physical-3072-0.png": {
+      "sha256": "cf1f90d96269252aa8bd4b8d3f401227b261715a6e9c3b4c6e6e3ad284b95b1c",
+      "bytes": 541787
+    },
+    "physical-4096-0.png": {
+      "sha256": "8b12b3f1f65ab48768807e50c217d6f7688ec69d0f5379f059b065371322eced",
+      "bytes": 188062
+    },
+    "physical-0-1024.png": {
+      "sha256": "de7832eae0ba5e0759e7ff9160b7cbd008f7d5fdaf7cc756621321742e037894",
+      "bytes": 1166123
+    },
+    "physical-1024-1024.png": {
+      "sha256": "196102177c141f4620e675160f3ed322e89e10b30901e846bb6663c56b2e61a9",
+      "bytes": 1628494
+    },
+    "physical-2048-1024.png": {
+      "sha256": "acb983710929638d6e902117ac516cd070a69e26fb1741addc198b8f45f04f11",
+      "bytes": 1479558
+    },
+    "physical-3072-1024.png": {
+      "sha256": "547db76f4a205146b3174cc7a1bebcb72b5d215e8c185d98d152d46ea3fefbae",
+      "bytes": 569388
+    },
+    "physical-4096-1024.png": {
+      "sha256": "acf368253499c4de23d2f6f8b2ea58c8dd2f5a519a05941540673651778d8bf2",
+      "bytes": 223512
+    },
+    "physical-0-2048.png": {
+      "sha256": "d872780b6a726f0fc6a05de3ddd1924029db4f5b161ba80496e70186045d72f7",
+      "bytes": 1211759
+    },
+    "physical-1024-2048.png": {
+      "sha256": "371615883763a16bf5cb668eee38874503a8f319ad340ad36f24b8c3e088b877",
+      "bytes": 1791153
+    },
+    "physical-2048-2048.png": {
+      "sha256": "3b896151a2e2eb79997a849b42a522dcd0637014f6dabbaee3c077edae99ba2c",
+      "bytes": 1805205
+    },
+    "physical-3072-2048.png": {
+      "sha256": "949da2817ec6d1954430e18f9c64ce67ce37629e813472c78ffc83b8a30a4bfb",
+      "bytes": 837187
+    },
+    "physical-4096-2048.png": {
+      "sha256": "176f3de8b6fa54fc904c627fba88dba2a6e3a7132f439a3b06953daa0cbf80d0",
+      "bytes": 200347
+    },
+    "physical-0-3072.png": {
+      "sha256": "3b787e10c9dd6ca4e8dfbd27d5acf21220c067cf9a39783b6a7c5f70976e7d00",
+      "bytes": 1213338
+    },
+    "physical-1024-3072.png": {
+      "sha256": "851aaab6b17dd89ea82ffe44f820c0e8285152bc48f7e46b8db1ee608088e4b5",
+      "bytes": 1288146
+    },
+    "physical-2048-3072.png": {
+      "sha256": "f02e9b97dc1024a7907755e8a3e1f3e692efd5e765a6a0b751ff5eafaec2083e",
+      "bytes": 478008
+    },
+    "physical-3072-3072.png": {
+      "sha256": "21a9ae5c122953db2a67bf9dbfffb12c4afa3b1e8d5c88ef12fcf5275e4c3d49",
+      "bytes": 695009
+    },
+    "physical-4096-3072.png": {
+      "sha256": "6738fba1777f383868c0be755a467ce835cf10d8575db5717bcbecdff1515d5d",
+      "bytes": 212359
+    },
+    "physical-0-4096.png": {
+      "sha256": "656e3dae7d65e14a908f02552783f4f03d100f11c9e98b79d894c76a2c1f09cb",
+      "bytes": 192624
+    },
+    "physical-1024-4096.png": {
+      "sha256": "af4a53033221cc06cc928697fe123d525494ed7bd46afd92e41ac706f28d96b3",
+      "bytes": 177280
+    },
+    "physical-2048-4096.png": {
+      "sha256": "979aad780901c1a8807671656f165b89b235eec220f814f3ec8865802ba4dc64",
+      "bytes": 179653
+    },
+    "physical-3072-4096.png": {
+      "sha256": "322d5dbf74f75d00653c0fd39b83aa26df5892a448085972d8ea75c74a1382ad",
+      "bytes": 212512
+    },
+    "physical-4096-4096.png": {
+      "sha256": "06fcf1e844dcbbe8866684800970e737164b9eed3196b69b8198b64e7ed78799",
+      "bytes": 55628
+    },
+    "borders.png": {
+      "sha256": "23daa0a2e169b8ea6a1dee6ad7f6b1a4eb13d5a03c22cbae0a86d2d78a6f04d6",
+      "bytes": 886588
+    }
+  },
+  "exports": {
+    "reference": {
+      "sha256": "5dd48e6b9bd34f6901efec5ad89014154e2766f069bffbce0264cd6719b51561",
+      "pixels": "12e43e5259c50f30b7b337825013c666b57fbdfbfa9850b22473ae0a5fedae5a",
+      "channels": 3
+    },
+    "physical": {
+      "sha256": "37568315e1631434129d8d053fc24adc2f457abf7589f9cf33ae09a04d8f24ca",
+      "pixels": "d0217336a8bd97c7bac7a5f7da8457465b4742c3485b9a3b77b8bbce4aefc754",
+      "channels": 3
+    },
+    "borders": {
+      "sha256": "23daa0a2e169b8ea6a1dee6ad7f6b1a4eb13d5a03c22cbae0a86d2d78a6f04d6",
+      "pixels": "5907251982be48ddf5f69dfd9d930999849da5099b8a3a82b2c87286e012cfa5",
+      "channels": 4
+    }
+  }
+}

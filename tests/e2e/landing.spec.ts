@@ -101,7 +101,7 @@ test("platform cards, direct routes and shared navigation", async ({
       ).toBeVisible();
       await expect(
         section.href === "/map"
-          ? page.getByText("Раздел находится в разработке.")
+          ? page.getByRole("region", { name: "Карта Фенвальда" })
           : page.getByRole("navigation", {
               name: "Каталог государств",
             }),
