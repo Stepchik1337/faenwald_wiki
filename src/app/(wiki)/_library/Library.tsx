@@ -40,20 +40,20 @@ export function Library({
 
 const tones: Record<Content["type"], string> = {
   "General article": "var(--bronze)",
-  State: "#a72b35",
+  State: "#d78488",
   Region: "#7f9c3f",
-  Province: "#ac966d",
+  Province: "#dae2ac",
   Settlement: "#a8a59f",
-  Character: "#ac966d",
-  Dynasty: "#a72b35",
-  "Historical event": "#ac966d",
+  Character: "#d78488",
+  Dynasty: "#f18a8a",
+  "Historical event": "#edd3a3",
   War: "var(--accent)",
   Religion: "#a8a59f",
-  Organization: "#7f9c3f",
+  Organization: "#d5af70",
   Culture: "#ac966d",
   Item: "#a8a59f",
   "Game mechanic": "#7f9c3f",
-  Document: "var(--bronze)",
+  Document: "var(--muted)",
 };
 export function tone(type: Content["type"]) {
   return { "--tone": tones[type] } as React.CSSProperties;

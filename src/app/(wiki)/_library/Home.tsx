@@ -25,8 +25,7 @@ export async function Home() {
               земель, устройство государств и связи между ними.
             </p>
             <p className={s.meta}>
-              Опубликовано статей · {all.length}　 Правок с публикациями ·{" "}
-              {events[0]?.total || 0}
+              Статей · {all.length}　 Редакций · {events[0]?.total || 0}
             </p>
             <div className={s.row}>
               <Link className="button" href="/catalog/sections">

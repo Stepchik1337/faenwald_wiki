@@ -445,3 +445,48 @@
     gap: 3px;
   }
 }
+.library
+  .paper
+  article:global(.wiki-article)
+  > :global(.prose)
+  :is(h1, h2, h3) {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin: 1.15em 0 0.6em;
+  font-size: 1.45em;
+}
+.library .paper article:global(.wiki-article) > :global(.prose) h3 {
+  font-size: 1.2em;
+}
+.library .paper article:global(.wiki-article) {
+  max-width: calc(var(--reading-width, 720px) + 145px);
+}
+.library :global(.reading-caption) {
+  margin-bottom: 18px;
+}
+@media (max-width: 720px) {
+  .bar {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .bar a:last-child {
+    position: absolute;
+    top: 10px;
+    right: 0;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .paper .spread {
+    gap: 0;
+  }
+  :global(html[data-mode="reading"]) .library .outline {
+    display: none;
+  }
+  :global(html[data-mode="reading"]) :global(.shell) main:has(.paper) {
+    padding-top: 64px;
+  }
+}

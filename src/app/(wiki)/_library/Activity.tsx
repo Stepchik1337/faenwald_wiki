@@ -16,7 +16,7 @@ export async function publications(article = "", page = 1, size = 30) {
     title: string;
     slug: string;
     num: number;
-    stamp: string;
+    stamp: string | null;
     author: string | null;
     total: number;
   }>(
@@ -33,6 +33,11 @@ WITH readable AS (
  FROM readable a JOIN article_revisions r ON r.article_id=a.id
  JOIN article_revisions next ON next.article_id=a.id AND next.number=r.number+1
  WHERE r.number+1<a.revision AND next.snapshot->>'access'='Public'
+ UNION ALL
+ SELECT a.public_id,a.title,a.slug,1,
+ (SELECT min(created_at) FROM game_audit WHERE action='wiki.publish' AND object_id=a.id AND created_at<r.created_at),a.author_id
+ FROM readable a JOIN article_revisions r ON r.article_id=a.id AND r.number=1
+ WHERE r.snapshot->>'access'='Public' AND a.revision>1
 )
 SELECT public_id,title,slug,num,stamp,${showAuthor ? sql`(SELECT name FROM users WHERE id=publisher)` : sql`NULL`} author,count(*) OVER() total
 FROM events ORDER BY stamp DESC,public_id,num DESC LIMIT ${size} OFFSET ${(page - 1) * size}`,
@@ -54,11 +59,13 @@ export function Activity({
           </Link>
           <small>
             {e.num === 1 ? "Публикация" : "Редакция " + e.num} ·{" "}
-            {new Date(e.stamp).toLocaleString("ru-RU", {
-              dateStyle: "medium",
-              timeStyle: compact ? undefined : "short",
-              timeZone: "UTC",
-            })}
+            {e.stamp
+              ? new Date(e.stamp).toLocaleString("ru-RU", {
+                  dateStyle: "medium",
+                  timeStyle: compact ? undefined : "short",
+                  timeZone: "UTC",
+                })
+              : "Дата не сохранена"}
             {e.author && " · " + e.author}
           </small>
           {!compact && (
