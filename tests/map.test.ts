@@ -43,3 +43,30 @@ it("reconstructs both original rasters across every tile boundary", async () => 
     compare(await pixels("reference"), await pixels("physical"), overlay),
   ).toEqual(manifest.diff);
 });
+it("MAP-01 displays only visible black province ink and preserves the original", async () => {
+  const pixels = (name: string) =>
+    sharp("public/world-map/" + name + ".png")
+      .raw()
+      .toBuffer();
+  const src = await pixels("borders"),
+    mask = await pixels("province-mask");
+  expect(mask.length).toBe(src.length);
+  expect(sha(mask)).toBe(
+    "c68f905de21e2d051d9e5322d3277212452aa137f91e53ea748b20d36eb0684b",
+  );
+  let outside = 0,
+    ink = 0;
+  for (let i = 0; i < mask.length; i += 4) {
+    const pixel = i / 4,
+      x = pixel % manifest.width,
+      y = Math.floor(pixel / manifest.width);
+    if (
+      (x < 1150 || x >= 2660 || y < 910 || y >= 2065) &&
+      src[i + 3] !== mask[i + 3]
+    )
+      outside++;
+    if (mask[i + 3]) ink++;
+  }
+  expect(outside).toBe(0);
+  expect(ink).toBe(826505);
+});

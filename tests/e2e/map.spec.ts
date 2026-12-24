@@ -14,6 +14,13 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
       )
       .toBe(true);
   await ready();
+  await expect(frame.locator('img[src*="reference-"]')).toHaveCount(0);
+  await expect(frame.locator('img[src$="province-mask.png"]')).toHaveCount(1);
+  await page.screenshot({
+    path: info.outputPath("provinces.png"),
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: "Границы" }).click();
   await expect(page.getByRole("button", { name: "Уменьшить" })).toBeDisabled();
   await page.screenshot({ path: info.outputPath("world.png"), fullPage: true });
   expect(
@@ -27,7 +34,7 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
   ).toBeVisible();
   await ready();
   if (info.project.name === "chromium") {
-    const tile = frame.locator('img[src$="reference-2048-2048.png"]');
+    const tile = frame.locator('img[src$="physical-2048-2048.png"]');
     await frame.scrollIntoViewIfNeeded();
     const box = (await tile.boundingBox())!;
     expect(box.width).toBe(1024);
@@ -41,7 +48,7 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
           left: x === 1024 ? 0 : 16,
           top: y === 1024 ? 0 : 16,
           input: await sharp(
-            "public/world-map/reference-" + x + "-" + y + ".png",
+            "public/world-map/physical-" + x + "-" + y + ".png",
           )
             .extract({
               left: x === 1024 ? 1008 : 0,
@@ -63,7 +70,6 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
       (await sharp(png).removeAlpha().raw().toBuffer()).equals(expected),
     ).toBe(true);
   }
-  await page.getByRole("button", { name: "Границы" }).click();
   await expect(
     frame.getByRole("img", { name: "Физическая карта Фенвальда" }),
   ).toBeVisible();
@@ -76,9 +82,16 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
   await expect(frame.locator("img")).toHaveCount(1);
 });
 test("MAP-00 missing raster can be retried", async ({ page }) => {
-  await page.route("**/reference-overview.png", (r) => r.abort(), { times: 1 });
+  await page.route("**/province-mask.png", (r) => r.abort(), { times: 1 });
   await page.goto("/map");
   await page.getByRole("button", { name: "Повторить" }).click();
+  await expect
+    .poll(() =>
+      page
+        .locator('img[src$="province-mask.png"]')
+        .evaluate((i) => (i as HTMLImageElement).naturalWidth),
+    )
+    .toBe(4381);
   await expect
     .poll(() =>
       page

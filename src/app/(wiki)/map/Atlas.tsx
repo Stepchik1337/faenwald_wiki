@@ -38,12 +38,17 @@ export function Atlas() {
   const [borders, toggle] = useState(true);
   const [failed, fail] = useState(false);
   const [attempt, retry] = useState(0);
-  const mode = borders ? "reference" : "physical";
+  const mode = "physical";
   useEffect(() => {
     const el = frame.current!;
     // A failed server-rendered image can finish before hydration.
-    const overview = el.querySelector("img");
-    if (overview?.complete && !overview.naturalWidth) fail(true);
+    if (
+      Array.from(el.querySelectorAll("img")).some(
+        (i) => i.complete && !i.naturalWidth,
+      )
+    )
+      fail(true);
+
     const observer = new ResizeObserver(() =>
       resize({ w: el.clientWidth, h: el.clientHeight }),
     );
@@ -215,6 +220,13 @@ export function Atlas() {
             onError={() => fail(true)}
           />
           {tiles}
+          {borders && (
+            <img
+              alt=""
+              src="/world-map/province-mask.png"
+              onError={() => fail(true)}
+            />
+          )}
         </div>
       </div>
       {failed && (

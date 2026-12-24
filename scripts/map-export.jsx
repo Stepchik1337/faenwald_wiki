@@ -58,6 +58,8 @@
     doc.layers[3].visible = false;
     doc.layers[4].visible = false;
     save("borders");
+    doc.layers[0].visible = false;
+    save("provinces");
     note("OK");
   } catch (e) {
     note("ERROR " + e + " line " + e.line);
