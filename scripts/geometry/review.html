@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Фенвальд · Проверка контуров</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #e1ddd4;
+      background: #121921;
+      font:
+        16px/1.5 Arial,
+        sans-serif;
+      display: grid;
+      grid-template-columns: 1fr minmax(295px, 25%);
+    }
+    main {
+      overflow: auto;
+      height: 100dvh;
+      background: #101419;
+    }
+    svg {
+      display: block;
+      width: min(100%, 100dvh);
+      margin: auto;
+    }
+    aside {
+      padding: 22px;
+      max-height: 100dvh;
+      overflow: auto;
+    }
+    h1 {
+      font: 30px Georgia;
+      margin: 6px 0 16px;
+    }
+    b,
+    label {
+      color: #d7be92;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      background: #202125;
+      border: 1px solid #625841;
+      color: inherit;
+      padding: 5px 8px;
+      border-radius: 4px;
+      margin: 3px 1px;
+      max-width: 100%;
+    }
+    button,
+    select,
+    path {
+      cursor: pointer;
+    }
+    path {
+      fill: transparent;
+      stroke: #151619;
+      stroke-width: 2;
+      fill-rule: evenodd;
+    }
+    path:hover,
+    path.near {
+      fill: #e2c48e66;
+    }
+    path.active {
+      fill: #a72b3599;
+      stroke: #fff;
+      stroke-width: 4;
+    }
+    circle {
+      pointer-events: none;
+      fill: #fff;
+      stroke: #a72b35;
+      stroke-width: 5;
+    }
+    p {
+      font-size: 14px;
+    }
+    small {
+      color: #a8a59f;
+    }
+    button:hover {
+      border-color: #d7be92;
+    }
+    @media (max-width: 730px) {
+      body {
+        display: block;
+      }
+      main {
+        height: min(100vw, 57dvh);
+      }
+      svg {
+        width: min(100vw, 57dvh);
+      }
+      aside {
+        padding: 14px;
+      }
+    }
+  </style>
+  <main>
+    <svg viewBox="0 0 4381 4381">
+      <image width="4381" height="4381" href="data:image/png;base64,{{base}}" />
+      {{paths}}
+      <circle r="13" />
+    </svg>
+  </main>
+  <aside>
+    <b>FAENWALD　/　MAP-01　·　v2</b>
+    <h1>Проверка контуров</h1>
+    <small
+      >Выберите одну из 583 областей на карте. Красным показан её контур,
+      золотым — возможные соседи. Точка отмечает место подписи.</small
+    >
+    <p>
+      <button id="whole">Целиком</button> <button id="zoom">К точке ×6</button>
+    </p>
+    <label
+      >Выборка
+      <select id="group">
+        <option value="">Все области</option>
+        <option value="ambiguous">Неоднозначные</option>
+        <option value="land">Суша</option>
+        <option value="small">Меньше 50 пикселей</option>
+        <option value="multipart">Несколько частей</option>
+        <option value="water">Вода</option>
+        <option value="island">Остров</option>
+        <option value="strait">Пролив</option>
+      </select></label
+    >
+    <p>
+      <label
+        >ID <input id="number" type="number" min="1" max="751" value="107"
+      /></label>
+      <button id="prev">←</button><button id="next">→</button>
+    </p>
+    <div id="facts"></div>
+    <div id="neighbors"></div>
+    <p>
+      <small
+        >Предварительная разметка. Берег, вода и пересечения требуют проверки.
+        Предполагаемые связи не используются в игре.</small
+      >
+    </p>
+  </aside>
+  <script>
+    const data = REVIEW_DATA,
+      q = (s) => document.querySelector(s),
+      svg = q("svg"),
+      view = q("main"),
+      group = q("#group"),
+      number = q("#number");
+    const names = {
+      land: "суша",
+      frame: "касается рамки",
+      "imperial-overlay": "касается обводки",
+      small: "малый контур",
+      multipart: "несколько частей раздела",
+      water: "вода",
+      island: "остров?",
+      strait: "пролив?",
+    };
+    let selected, ids;
+    function select(id) {
+      const r = data[id];
+      if (!r) return;
+      selected = Number(id);
+      number.value = id;
+      document
+        .querySelectorAll(".active,.near")
+        .forEach((p) => p.removeAttribute("class"));
+      q("#p" + id).classList.add("active");
+      q("circle").setAttribute("cx", r.label[0]);
+      q("circle").setAttribute("cy", r.label[1]);
+      const notes = [
+        ...(r.water === false ? ["land"] : []),
+        ...r.flags,
+        ...["water", "island", "strait"].filter((k) => r[k]),
+      ].map((k) => names[k]);
+      q("#facts").innerHTML =
+        "<b>Область " +
+        id +
+        "</b><p>" +
+        notes.join(" · ") +
+        "</p><p>Точка (" +
+        r.label.join(", ") +
+        ")<br>Без штриха · " +
+        r.measured +
+        " пикс.<br>С долей штриха · " +
+        r.area +
+        " пикс.</p>Соседи · " +
+        r.neighbors.length;
+      q("#neighbors").replaceChildren();
+      for (const m of r.markers || []) {
+        const btn = document.createElement("button");
+        btn.textContent = names[m.kind] + " (" + m.x + ", " + m.y + ")";
+        btn.onclick = () => {
+          svg.style.width =
+            Math.min(view.clientWidth, view.clientHeight) * 6 + "px";
+          q("circle").setAttribute("cx", m.x);
+          q("circle").setAttribute("cy", m.y);
+          center();
+        };
+        q("#facts").append(btn);
+      }
+      for (const n of r.neighbors) {
+        q("#p" + n).classList.add("near");
+        const btn = document.createElement("button");
+        btn.textContent = n;
+        btn.onclick = () => select(n);
+        q("#neighbors").append(btn);
+      }
+      if (svg.style.width) center();
+    }
+    function center() {
+      let x = Number(q("circle").getAttribute("cx")),
+        y = Number(q("circle").getAttribute("cy"));
+      view.scrollTo(
+        (svg.clientWidth * x) / 4381 - view.clientWidth / 2,
+        (svg.clientHeight * y) / 4381 - view.clientHeight / 2,
+      );
+    }
+    q("#zoom").onclick = () => {
+      svg.style.width =
+        Math.min(view.clientWidth, view.clientHeight) * 6 + "px";
+      center();
+    };
+    q("#whole").onclick = () => {
+      svg.style.width = "";
+      view.scrollTo(0, 0);
+    };
+    svg.onclick = (e) => select(e.target.dataset.key);
+    number.onchange = () => {
+      if (data[number.value]) select(number.value);
+      else number.value = selected;
+    };
+    group.onchange = () => {
+      const k = group.value;
+      ids = Object.keys(data)
+        .map(Number)
+        .filter(
+          (i) =>
+            !k ||
+            data[i].flags.includes(k) ||
+            data[i][k] ||
+            (k === "land" && data[i].water === false),
+        );
+      select(ids[0]);
+    };
+    q("#next").onclick = () =>
+      select(ids[(ids.indexOf(selected) + 1) % ids.length]);
+    q("#prev").onclick = () =>
+      select(ids[(ids.indexOf(selected) + ids.length - 1) % ids.length]);
+    group.onchange();
+    select(107);
+  </script>
+</html>

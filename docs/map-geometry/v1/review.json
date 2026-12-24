@@ -1,0 +1,13189 @@
+{
+  "1": {
+    "ambiguous": true,
+    "area": 7618,
+    "flags": [],
+    "island": null,
+    "label": [
+      2928.5,
+      1371.5
+    ],
+    "measured": 6148,
+    "neighbors": [
+      25,
+      60,
+      235,
+      291,
+      333,
+      360,
+      361,
+      445,
+      618
+    ],
+    "strait": null,
+    "water": null
+  },
+  "10": {
+    "ambiguous": true,
+    "area": 106,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1945.5,
+      1005.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      366,
+      376,
+      458,
+      553
+    ],
+    "strait": null,
+    "water": null
+  },
+  "100": {
+    "ambiguous": true,
+    "area": 5204,
+    "flags": [],
+    "island": null,
+    "label": [
+      2878.5,
+      1476.5
+    ],
+    "measured": 4021,
+    "neighbors": [
+      235,
+      297,
+      363,
+      430
+    ],
+    "strait": null,
+    "water": null
+  },
+  "101": {
+    "ambiguous": true,
+    "area": 514,
+    "flags": [],
+    "island": null,
+    "label": [
+      2997.5,
+      1517.5
+    ],
+    "measured": 226,
+    "neighbors": [
+      60,
+      372,
+      521
+    ],
+    "strait": null,
+    "water": null
+  },
+  "102": {
+    "ambiguous": true,
+    "area": 4202,
+    "flags": [],
+    "island": null,
+    "label": [
+      1610.5,
+      1526.5
+    ],
+    "measured": 2615,
+    "neighbors": [
+      69,
+      305,
+      352,
+      355,
+      386,
+      416
+    ],
+    "strait": null,
+    "water": null
+  },
+  "103": {
+    "ambiguous": true,
+    "area": 9284,
+    "flags": [],
+    "island": null,
+    "label": [
+      947.5,
+      1364.5
+    ],
+    "measured": 7705,
+    "neighbors": [
+      45,
+      48,
+      235,
+      331,
+      345,
+      417,
+      535
+    ],
+    "strait": null,
+    "water": null
+  },
+  "104": {
+    "ambiguous": true,
+    "area": 5127,
+    "flags": [],
+    "island": null,
+    "label": [
+      993.5,
+      1513.5
+    ],
+    "measured": 4419,
+    "neighbors": [
+      6,
+      34,
+      115,
+      326,
+      485,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "105": {
+    "ambiguous": true,
+    "area": 7749,
+    "flags": [],
+    "island": null,
+    "label": [
+      2251.5,
+      1415.5
+    ],
+    "measured": 6811,
+    "neighbors": [
+      155,
+      313,
+      405,
+      452,
+      491,
+      520
+    ],
+    "strait": null,
+    "water": null
+  },
+  "106": {
+    "ambiguous": true,
+    "area": 11870,
+    "flags": [],
+    "island": null,
+    "label": [
+      1136.5,
+      1407.5
+    ],
+    "measured": 10376,
+    "neighbors": [
+      6,
+      222,
+      235,
+      330,
+      365
+    ],
+    "strait": null,
+    "water": null
+  },
+  "107": {
+    "ambiguous": true,
+    "area": 73165,
+    "flags": [],
+    "island": "candidate",
+    "label": [
+      3405.5,
+      2139.5
+    ],
+    "measured": 66663,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "108": {
+    "ambiguous": true,
+    "area": 9,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      681.5,
+      1343.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      46,
+      58,
+      235,
+      241
+    ],
+    "strait": null,
+    "water": null
+  },
+  "109": {
+    "ambiguous": true,
+    "area": 2170,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1724.5,
+      1875.5
+    ],
+    "measured": 927,
+    "neighbors": [
+      9,
+      247,
+      336,
+      446
+    ],
+    "strait": null,
+    "water": null
+  },
+  "11": {
+    "ambiguous": true,
+    "area": 6600,
+    "flags": [],
+    "island": null,
+    "label": [
+      1888.5,
+      1581.5
+    ],
+    "measured": 5554,
+    "neighbors": [
+      7,
+      191,
+      202,
+      304,
+      402,
+      503
+    ],
+    "strait": null,
+    "water": null
+  },
+  "110": {
+    "ambiguous": true,
+    "area": 2919,
+    "flags": [],
+    "island": null,
+    "label": [
+      2120.5,
+      1038.5
+    ],
+    "measured": 2008,
+    "neighbors": [
+      40,
+      235,
+      507,
+      522
+    ],
+    "strait": null,
+    "water": null
+  },
+  "111": {
+    "ambiguous": true,
+    "area": 6353,
+    "flags": [],
+    "island": null,
+    "label": [
+      2385.5,
+      1050.5
+    ],
+    "measured": 5199,
+    "neighbors": [
+      315,
+      392,
+      502,
+      567,
+      591,
+      603
+    ],
+    "strait": null,
+    "water": null
+  },
+  "112": {
+    "ambiguous": true,
+    "area": 31,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      726.5,
+      1300.5
+    ],
+    "measured": 3,
+    "neighbors": [
+      228,
+      538,
+      544,
+      573
+    ],
+    "strait": null,
+    "water": null
+  },
+  "113": {
+    "ambiguous": true,
+    "area": 452,
+    "flags": [],
+    "island": null,
+    "label": [
+      4021.5,
+      2680.5
+    ],
+    "measured": 179,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "114": {
+    "ambiguous": true,
+    "area": 283,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1523.5,
+      1154.5
+    ],
+    "measured": 22,
+    "neighbors": [
+      15,
+      87,
+      267,
+      470,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "115": {
+    "ambiguous": true,
+    "area": 5798,
+    "flags": [],
+    "island": null,
+    "label": [
+      999.5,
+      1573.5
+    ],
+    "measured": 4975,
+    "neighbors": [
+      6,
+      34,
+      104,
+      166,
+      365,
+      454
+    ],
+    "strait": null,
+    "water": null
+  },
+  "116": {
+    "ambiguous": true,
+    "area": 2018,
+    "flags": [],
+    "island": null,
+    "label": [
+      2259.5,
+      762.5
+    ],
+    "measured": 1266,
+    "neighbors": [
+      511
+    ],
+    "strait": null,
+    "water": null
+  },
+  "117": {
+    "ambiguous": true,
+    "area": 6929,
+    "flags": [],
+    "island": null,
+    "label": [
+      762.5,
+      1474.5
+    ],
+    "measured": 5166,
+    "neighbors": [
+      203,
+      235,
+      418
+    ],
+    "strait": null,
+    "water": null
+  },
+  "118": {
+    "ambiguous": true,
+    "area": 62,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      736.5,
+      1267.5
+    ],
+    "measured": 11,
+    "neighbors": [
+      141,
+      228,
+      293,
+      538
+    ],
+    "strait": null,
+    "water": null
+  },
+  "119": {
+    "ambiguous": true,
+    "area": 532,
+    "flags": [],
+    "island": null,
+    "label": [
+      2717.5,
+      1338.5
+    ],
+    "measured": 244,
+    "neighbors": [
+      71
+    ],
+    "strait": null,
+    "water": null
+  },
+  "12": {
+    "ambiguous": true,
+    "area": 7654,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2097.5,
+      1863.5
+    ],
+    "measured": 3399,
+    "neighbors": [
+      235,
+      300,
+      334,
+      413,
+      450,
+      551,
+      594,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "120": {
+    "ambiguous": true,
+    "area": 9496,
+    "flags": [],
+    "island": null,
+    "label": [
+      1878.5,
+      1464.5
+    ],
+    "measured": 8184,
+    "neighbors": [
+      187,
+      202,
+      214,
+      259,
+      402,
+      466,
+      602,
+      607
+    ],
+    "strait": null,
+    "water": null
+  },
+  "121": {
+    "ambiguous": true,
+    "area": 8843,
+    "flags": [],
+    "island": null,
+    "label": [
+      2528.5,
+      811.5
+    ],
+    "measured": 7622,
+    "neighbors": [
+      126,
+      159,
+      235,
+      299,
+      362,
+      584
+    ],
+    "strait": null,
+    "water": null
+  },
+  "122": {
+    "ambiguous": true,
+    "area": 799,
+    "flags": [],
+    "island": null,
+    "label": [
+      2124.5,
+      1483.5
+    ],
+    "measured": 463,
+    "neighbors": [
+      155,
+      324,
+      402,
+      558
+    ],
+    "strait": null,
+    "water": null
+  },
+  "123": {
+    "ambiguous": true,
+    "area": 33,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1419.5,
+      1867.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      233,
+      598,
+      609
+    ],
+    "strait": null,
+    "water": null
+  },
+  "124": {
+    "ambiguous": true,
+    "area": 3119,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1363.5,
+      1537.5
+    ],
+    "measured": 1139,
+    "neighbors": [
+      63,
+      212,
+      312,
+      499,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "125": {
+    "ambiguous": true,
+    "area": 275,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1307.5,
+      1608.5
+    ],
+    "measured": 5,
+    "neighbors": [
+      85,
+      182,
+      474,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "126": {
+    "ambiguous": true,
+    "area": 10515,
+    "flags": [],
+    "island": null,
+    "label": [
+      2670.5,
+      864.5
+    ],
+    "measured": 9080,
+    "neighbors": [
+      121,
+      235,
+      299,
+      362,
+      593
+    ],
+    "strait": null,
+    "water": null
+  },
+  "127": {
+    "ambiguous": true,
+    "area": 2640,
+    "flags": [],
+    "island": null,
+    "label": [
+      1645.5,
+      2206.5
+    ],
+    "measured": 1543,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "128": {
+    "ambiguous": true,
+    "area": 31069,
+    "flags": [],
+    "island": "candidate",
+    "label": [
+      1953.5,
+      2222.5
+    ],
+    "measured": 27300,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "129": {
+    "ambiguous": true,
+    "area": 11660,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2567.5,
+      1688.5
+    ],
+    "measured": 7064,
+    "neighbors": [
+      165,
+      171,
+      235,
+      421
+    ],
+    "strait": null,
+    "water": null
+  },
+  "13": {
+    "ambiguous": true,
+    "area": 9916,
+    "flags": [],
+    "island": null,
+    "label": [
+      2991.5,
+      1964.5
+    ],
+    "measured": 7618,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "130": {
+    "ambiguous": true,
+    "area": 1661,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1459.5,
+      2002.5
+    ],
+    "measured": 615,
+    "neighbors": [
+      95,
+      166,
+      235,
+      435
+    ],
+    "strait": null,
+    "water": null
+  },
+  "131": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1999.5,
+      877.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      21,
+      53,
+      443,
+      483
+    ],
+    "strait": null,
+    "water": null
+  },
+  "132": {
+    "ambiguous": true,
+    "area": 2086,
+    "flags": [],
+    "island": null,
+    "label": [
+      2056.5,
+      2016.5
+    ],
+    "measured": 1217,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "133": {
+    "ambiguous": true,
+    "area": 458,
+    "flags": [],
+    "island": null,
+    "label": [
+      1927.5,
+      771.5
+    ],
+    "measured": 180,
+    "neighbors": [
+      98
+    ],
+    "strait": null,
+    "water": null
+  },
+  "134": {
+    "ambiguous": true,
+    "area": 645,
+    "flags": [],
+    "island": null,
+    "label": [
+      2482.5,
+      751.5
+    ],
+    "measured": 300,
+    "neighbors": [
+      515
+    ],
+    "strait": null,
+    "water": null
+  },
+  "135": {
+    "ambiguous": true,
+    "area": 1350,
+    "flags": [],
+    "island": null,
+    "label": [
+      2670.5,
+      1740.5
+    ],
+    "measured": 790,
+    "neighbors": [
+      322
+    ],
+    "strait": null,
+    "water": null
+  },
+  "136": {
+    "ambiguous": true,
+    "area": 6151,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2113.5,
+      1133.5
+    ],
+    "measured": 3896,
+    "neighbors": [
+      40,
+      157,
+      194,
+      274,
+      276,
+      337,
+      395,
+      522
+    ],
+    "strait": null,
+    "water": null
+  },
+  "137": {
+    "ambiguous": true,
+    "area": 266,
+    "flags": [],
+    "island": null,
+    "label": [
+      1096.5,
+      579.5
+    ],
+    "measured": 75,
+    "neighbors": [
+      235,
+      298
+    ],
+    "strait": null,
+    "water": null
+  },
+  "138": {
+    "ambiguous": true,
+    "area": 6545,
+    "flags": [],
+    "island": null,
+    "label": [
+      2580.5,
+      3004.5
+    ],
+    "measured": 5075,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "139": {
+    "ambiguous": true,
+    "area": 56,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1348.5,
+      1806.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      166,
+      261,
+      286,
+      617
+    ],
+    "strait": null,
+    "water": null
+  },
+  "14": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      675.5,
+      1645.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      189,
+      235,
+      344,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "140": {
+    "ambiguous": true,
+    "area": 19,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1055.5,
+      572.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      199,
+      235,
+      307,
+      422
+    ],
+    "strait": null,
+    "water": null
+  },
+  "141": {
+    "ambiguous": true,
+    "area": 126,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      735.5,
+      1264.5
+    ],
+    "measured": 32,
+    "neighbors": [
+      20,
+      118,
+      228,
+      293,
+      514,
+      538,
+      552
+    ],
+    "strait": null,
+    "water": null
+  },
+  "142": {
+    "ambiguous": true,
+    "area": 14,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1490.5,
+      1137.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      470,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "143": {
+    "ambiguous": true,
+    "area": 389,
+    "flags": [],
+    "island": null,
+    "label": [
+      1304.5,
+      695.5
+    ],
+    "measured": 129,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "144": {
+    "ambiguous": true,
+    "area": 545,
+    "flags": [],
+    "island": null,
+    "label": [
+      1791.5,
+      1979.5
+    ],
+    "measured": 235,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "145": {
+    "ambiguous": true,
+    "area": 286,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1374.5,
+      1837.5
+    ],
+    "measured": 29,
+    "neighbors": [
+      166,
+      286,
+      325,
+      469
+    ],
+    "strait": null,
+    "water": null
+  },
+  "146": {
+    "ambiguous": true,
+    "area": 162,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1409.5,
+      1384.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      68,
+      393,
+      477,
+      557,
+      561
+    ],
+    "strait": null,
+    "water": null
+  },
+  "147": {
+    "ambiguous": true,
+    "area": 1554,
+    "flags": [],
+    "island": null,
+    "label": [
+      2931.5,
+      1785.5
+    ],
+    "measured": 901,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "148": {
+    "ambiguous": true,
+    "area": 354,
+    "flags": [],
+    "island": null,
+    "label": [
+      2297.5,
+      693.5
+    ],
+    "measured": 121,
+    "neighbors": [
+      511
+    ],
+    "strait": null,
+    "water": null
+  },
+  "149": {
+    "ambiguous": true,
+    "area": 1848,
+    "flags": [],
+    "island": null,
+    "label": [
+      875.5,
+      955.5
+    ],
+    "measured": 988,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "15": {
+    "ambiguous": true,
+    "area": 19,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1516.5,
+      1149.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      114,
+      267,
+      470,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "150": {
+    "ambiguous": true,
+    "area": 495,
+    "flags": [],
+    "island": null,
+    "label": [
+      2486.5,
+      638.5
+    ],
+    "measured": 187,
+    "neighbors": [
+      641
+    ],
+    "strait": null,
+    "water": null
+  },
+  "151": {
+    "ambiguous": true,
+    "area": 24,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      843.5,
+      1365.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      345,
+      375,
+      535
+    ],
+    "strait": null,
+    "water": null
+  },
+  "152": {
+    "ambiguous": true,
+    "area": 9852,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1963.5,
+      1251.5
+    ],
+    "measured": 8236,
+    "neighbors": [
+      28,
+      194,
+      235,
+      240,
+      274,
+      323,
+      340
+    ],
+    "strait": null,
+    "water": null
+  },
+  "153": {
+    "ambiguous": true,
+    "area": 549,
+    "flags": [],
+    "island": null,
+    "label": [
+      3698.5,
+      2121.5
+    ],
+    "measured": 246,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "154": {
+    "ambiguous": true,
+    "area": 697,
+    "flags": [],
+    "island": null,
+    "label": [
+      4022.5,
+      2720.5
+    ],
+    "measured": 326,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "155": {
+    "ambiguous": true,
+    "area": 8106,
+    "flags": [],
+    "island": null,
+    "label": [
+      2171.5,
+      1438.5
+    ],
+    "measured": 7239,
+    "neighbors": [
+      105,
+      122,
+      215,
+      324,
+      405,
+      520,
+      534,
+      558
+    ],
+    "strait": null,
+    "water": null
+  },
+  "156": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      675.5,
+      1682.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      213,
+      285,
+      354,
+      467,
+      501
+    ],
+    "strait": null,
+    "water": null
+  },
+  "157": {
+    "ambiguous": true,
+    "area": 5172,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2001.5,
+      1127.5
+    ],
+    "measured": 3782,
+    "neighbors": [
+      28,
+      40,
+      136,
+      194,
+      366
+    ],
+    "strait": null,
+    "water": null
+  },
+  "158": {
+    "ambiguous": true,
+    "area": 2581,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1151.5,
+      1694.5
+    ],
+    "measured": 1662,
+    "neighbors": [
+      23,
+      166,
+      248,
+      438,
+      610
+    ],
+    "strait": null,
+    "water": null
+  },
+  "159": {
+    "ambiguous": true,
+    "area": 6082,
+    "flags": [],
+    "island": null,
+    "label": [
+      2535.5,
+      874.5
+    ],
+    "measured": 5339,
+    "neighbors": [
+      121,
+      224,
+      299,
+      338,
+      584
+    ],
+    "strait": null,
+    "water": null
+  },
+  "16": {
+    "ambiguous": true,
+    "area": 38,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1662.5,
+      1900.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      235,
+      349,
+      446,
+      541
+    ],
+    "strait": null,
+    "water": null
+  },
+  "160": {
+    "ambiguous": true,
+    "area": 2075,
+    "flags": [],
+    "island": null,
+    "label": [
+      3928.5,
+      2565.5
+    ],
+    "measured": 1307,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "161": {
+    "ambiguous": true,
+    "area": 41,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      3147.5,
+      2273.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      472
+    ],
+    "strait": null,
+    "water": null
+  },
+  "162": {
+    "ambiguous": true,
+    "area": 13623,
+    "flags": [],
+    "island": null,
+    "label": [
+      2770.5,
+      1779.5
+    ],
+    "measured": 11456,
+    "neighbors": [
+      73,
+      235,
+      266,
+      322,
+      359,
+      428,
+      479
+    ],
+    "strait": null,
+    "water": null
+  },
+  "163": {
+    "ambiguous": true,
+    "area": 1689,
+    "flags": [],
+    "island": null,
+    "label": [
+      1049.5,
+      1753.5
+    ],
+    "measured": 1148,
+    "neighbors": [
+      23,
+      166,
+      314,
+      480
+    ],
+    "strait": null,
+    "water": null
+  },
+  "164": {
+    "ambiguous": true,
+    "area": 342,
+    "flags": [],
+    "island": null,
+    "label": [
+      871.5,
+      787.5
+    ],
+    "measured": 106,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "165": {
+    "ambiguous": true,
+    "area": 12682,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2480.5,
+      1643.5
+    ],
+    "measured": 9050,
+    "neighbors": [
+      129,
+      171,
+      195,
+      235,
+      296,
+      421,
+      426
+    ],
+    "strait": null,
+    "water": null
+  },
+  "166": {
+    "ambiguous": true,
+    "area": 617385,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1025.5,
+      2164.5
+    ],
+    "measured": 588347,
+    "neighbors": [
+      18,
+      23,
+      34,
+      115,
+      130,
+      139,
+      145,
+      158,
+      163,
+      186,
+      205,
+      213,
+      221,
+      233,
+      235,
+      248,
+      261,
+      283,
+      295,
+      314,
+      325,
+      354,
+      380,
+      383,
+      397,
+      435,
+      438,
+      440,
+      454,
+      469,
+      474,
+      480,
+      519,
+      524,
+      526,
+      542,
+      606,
+      609,
+      610,
+      617,
+      619,
+      625,
+      637,
+      640
+    ],
+    "strait": null,
+    "water": null
+  },
+  "167": {
+    "ambiguous": true,
+    "area": 4715,
+    "flags": [],
+    "island": null,
+    "label": [
+      2015.5,
+      785.5
+    ],
+    "measured": 3228,
+    "neighbors": [
+      53
+    ],
+    "strait": null,
+    "water": null
+  },
+  "168": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      668.5,
+      1642.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      235,
+      344,
+      467,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "169": {
+    "ambiguous": true,
+    "area": 5595,
+    "flags": [],
+    "island": null,
+    "label": [
+      1569.5,
+      1817.5
+    ],
+    "measured": 4634,
+    "neighbors": [
+      9,
+      192,
+      292,
+      408,
+      598
+    ],
+    "strait": null,
+    "water": null
+  },
+  "17": {
+    "ambiguous": true,
+    "area": 2886,
+    "flags": [],
+    "island": null,
+    "label": [
+      4035.5,
+      3028.5
+    ],
+    "measured": 2076,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "170": {
+    "ambiguous": true,
+    "area": 2401,
+    "flags": [],
+    "island": null,
+    "label": [
+      2224.5,
+      808.5
+    ],
+    "measured": 1602,
+    "neighbors": [
+      532
+    ],
+    "strait": null,
+    "water": null
+  },
+  "171": {
+    "ambiguous": true,
+    "area": 8935,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2596.5,
+      1609.5
+    ],
+    "measured": 6736,
+    "neighbors": [
+      129,
+      165,
+      235,
+      275,
+      296
+    ],
+    "strait": null,
+    "water": null
+  },
+  "172": {
+    "ambiguous": true,
+    "area": 382,
+    "flags": [],
+    "island": null,
+    "label": [
+      928.5,
+      705.5
+    ],
+    "measured": 133,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "173": {
+    "ambiguous": true,
+    "area": 84,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1855.5,
+      1917.5
+    ],
+    "measured": 10,
+    "neighbors": [
+      77,
+      184,
+      284
+    ],
+    "strait": null,
+    "water": null
+  },
+  "174": {
+    "ambiguous": true,
+    "area": 568,
+    "flags": [],
+    "island": null,
+    "label": [
+      4024.5,
+      2763.5
+    ],
+    "measured": 264,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "175": {
+    "ambiguous": true,
+    "area": 4784,
+    "flags": [],
+    "island": null,
+    "label": [
+      669.5,
+      1472.5
+    ],
+    "measured": 3159,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "176": {
+    "ambiguous": true,
+    "area": 605,
+    "flags": [],
+    "island": null,
+    "label": [
+      2761.5,
+      1909.5
+    ],
+    "measured": 289,
+    "neighbors": [
+      266
+    ],
+    "strait": null,
+    "water": null
+  },
+  "177": {
+    "ambiguous": true,
+    "area": 1712,
+    "flags": [],
+    "island": null,
+    "label": [
+      1774.5,
+      2245.5
+    ],
+    "measured": 973,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "178": {
+    "ambiguous": true,
+    "area": 612,
+    "flags": [],
+    "island": null,
+    "label": [
+      3934.5,
+      2753.5
+    ],
+    "measured": 284,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "179": {
+    "ambiguous": true,
+    "area": 555,
+    "flags": [],
+    "island": null,
+    "label": [
+      756.5,
+      1188.5
+    ],
+    "measured": 185,
+    "neighbors": [
+      43,
+      228,
+      262,
+      356,
+      367,
+      407,
+      464,
+      517
+    ],
+    "strait": null,
+    "water": null
+  },
+  "18": {
+    "ambiguous": true,
+    "area": 1664,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1509.5,
+      1912.5
+    ],
+    "measured": 815,
+    "neighbors": [
+      30,
+      166,
+      221,
+      235,
+      397,
+      435,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "180": {
+    "ambiguous": true,
+    "area": 31,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1053.5,
+      576.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      199,
+      287,
+      307,
+      422
+    ],
+    "strait": null,
+    "water": null
+  },
+  "181": {
+    "ambiguous": true,
+    "area": 766,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2119.5,
+      1947.5
+    ],
+    "measured": 287,
+    "neighbors": [
+      594,
+      636
+    ],
+    "strait": null,
+    "water": null
+  },
+  "182": {
+    "ambiguous": true,
+    "area": 3963,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1256.5,
+      1585.5
+    ],
+    "measured": 2546,
+    "neighbors": [
+      59,
+      85,
+      125,
+      371,
+      474
+    ],
+    "strait": null,
+    "water": null
+  },
+  "183": {
+    "ambiguous": true,
+    "area": 537,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1782.5,
+      1761.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      26,
+      67,
+      81,
+      400
+    ],
+    "strait": null,
+    "water": null
+  },
+  "184": {
+    "ambiguous": true,
+    "area": 572,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1851.5,
+      1919.5
+    ],
+    "measured": 110,
+    "neighbors": [
+      77,
+      173,
+      226,
+      284,
+      294,
+      633
+    ],
+    "strait": null,
+    "water": null
+  },
+  "185": {
+    "ambiguous": true,
+    "area": 3137,
+    "flags": [],
+    "island": null,
+    "label": [
+      1699.5,
+      2084.5
+    ],
+    "measured": 2017,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "186": {
+    "ambiguous": true,
+    "area": 35,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1353.5,
+      1809.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      261,
+      286,
+      519,
+      524
+    ],
+    "strait": null,
+    "water": null
+  },
+  "187": {
+    "ambiguous": true,
+    "area": 5746,
+    "flags": [],
+    "island": null,
+    "label": [
+      1758.5,
+      1474.5
+    ],
+    "measured": 4880,
+    "neighbors": [
+      69,
+      120,
+      202,
+      355,
+      414,
+      607
+    ],
+    "strait": null,
+    "water": null
+  },
+  "188": {
+    "ambiguous": true,
+    "area": 365,
+    "flags": [],
+    "island": null,
+    "label": [
+      1628.5,
+      1022.5
+    ],
+    "measured": 123,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "189": {
+    "ambiguous": true,
+    "area": 228,
+    "flags": [],
+    "island": null,
+    "label": [
+      683.5,
+      1649.5
+    ],
+    "measured": 80,
+    "neighbors": [
+      14,
+      42,
+      235,
+      440,
+      467,
+      559,
+      600,
+      634
+    ],
+    "strait": null,
+    "water": null
+  },
+  "19": {
+    "ambiguous": true,
+    "area": 931,
+    "flags": [],
+    "island": null,
+    "label": [
+      841.5,
+      1132.5
+    ],
+    "measured": 418,
+    "neighbors": [
+      70,
+      339,
+      367
+    ],
+    "strait": null,
+    "water": null
+  },
+  "190": {
+    "ambiguous": true,
+    "area": 597,
+    "flags": [],
+    "island": null,
+    "label": [
+      1442.5,
+      1105.5
+    ],
+    "measured": 285,
+    "neighbors": [
+      230,
+      570
+    ],
+    "strait": null,
+    "water": null
+  },
+  "191": {
+    "ambiguous": true,
+    "area": 6115,
+    "flags": [],
+    "island": null,
+    "label": [
+      1895.5,
+      1648.5
+    ],
+    "measured": 5005,
+    "neighbors": [
+      7,
+      11,
+      304,
+      493,
+      533,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "192": {
+    "ambiguous": true,
+    "area": 2562,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1619.5,
+      1846.5
+    ],
+    "measured": 1220,
+    "neighbors": [
+      9,
+      30,
+      169,
+      236,
+      336,
+      578,
+      598
+    ],
+    "strait": null,
+    "water": null
+  },
+  "193": {
+    "ambiguous": true,
+    "area": 10,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      682.5,
+      1677.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      321,
+      440,
+      467,
+      614
+    ],
+    "strait": null,
+    "water": null
+  },
+  "194": {
+    "ambiguous": true,
+    "area": 4827,
+    "flags": [],
+    "island": null,
+    "label": [
+      2006.5,
+      1188.5
+    ],
+    "measured": 3997,
+    "neighbors": [
+      28,
+      136,
+      152,
+      157,
+      274
+    ],
+    "strait": null,
+    "water": null
+  },
+  "195": {
+    "ambiguous": true,
+    "area": 5084,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2451.5,
+      1572.5
+    ],
+    "measured": 3353,
+    "neighbors": [
+      165,
+      235,
+      296,
+      313,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "196": {
+    "ambiguous": true,
+    "area": 567,
+    "flags": [],
+    "island": null,
+    "label": [
+      3814.5,
+      2411.5
+    ],
+    "measured": 256,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "197": {
+    "ambiguous": true,
+    "area": 311,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1463.5,
+      1126.5
+    ],
+    "measured": 58,
+    "neighbors": [
+      230,
+      616,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "198": {
+    "ambiguous": true,
+    "area": 7549,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1725.5,
+      1308.5
+    ],
+    "measured": 6442,
+    "neighbors": [
+      235,
+      323,
+      399,
+      414,
+      543
+    ],
+    "strait": null,
+    "water": null
+  },
+  "199": {
+    "ambiguous": true,
+    "area": 19,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1054.5,
+      574.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      140,
+      180,
+      307,
+      422
+    ],
+    "strait": null,
+    "water": null
+  },
+  "2": {
+    "ambiguous": true,
+    "area": 4444,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1753.5,
+      975.5
+    ],
+    "measured": 2991,
+    "neighbors": [
+      27,
+      41,
+      235,
+      401
+    ],
+    "strait": null,
+    "water": null
+  },
+  "20": {
+    "ambiguous": true,
+    "area": 1000,
+    "flags": [],
+    "island": null,
+    "label": [
+      721.5,
+      1253.5
+    ],
+    "measured": 520,
+    "neighbors": [
+      141,
+      245,
+      410,
+      514,
+      552,
+      574
+    ],
+    "strait": null,
+    "water": null
+  },
+  "200": {
+    "ambiguous": true,
+    "area": 1790,
+    "flags": [],
+    "island": null,
+    "label": [
+      1259.5,
+      765.5
+    ],
+    "measured": 934,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "201": {
+    "ambiguous": true,
+    "area": 1033,
+    "flags": [],
+    "island": null,
+    "label": [
+      2323.5,
+      2766.5
+    ],
+    "measured": 581,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "202": {
+    "ambiguous": true,
+    "area": 5298,
+    "flags": [],
+    "island": null,
+    "label": [
+      1765.5,
+      1536.5
+    ],
+    "measured": 4431,
+    "neighbors": [
+      7,
+      11,
+      120,
+      187,
+      355,
+      402
+    ],
+    "strait": null,
+    "water": null
+  },
+  "203": {
+    "ambiguous": true,
+    "area": 6878,
+    "flags": [],
+    "island": null,
+    "label": [
+      831.5,
+      1465.5
+    ],
+    "measured": 5941,
+    "neighbors": [
+      117,
+      235,
+      326,
+      345,
+      418,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "204": {
+    "ambiguous": true,
+    "area": 2906,
+    "flags": [],
+    "island": null,
+    "label": [
+      3412.5,
+      1897.5
+    ],
+    "measured": 2020,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "205": {
+    "ambiguous": true,
+    "area": 1729,
+    "flags": [],
+    "island": null,
+    "label": [
+      1174.5,
+      1592.5
+    ],
+    "measured": 641,
+    "neighbors": [
+      166,
+      348,
+      371,
+      380,
+      454
+    ],
+    "strait": null,
+    "water": null
+  },
+  "206": {
+    "ambiguous": true,
+    "area": 664,
+    "flags": [],
+    "island": null,
+    "label": [
+      1944.5,
+      1944.5
+    ],
+    "measured": 316,
+    "neighbors": [
+      284
+    ],
+    "strait": null,
+    "water": null
+  },
+  "207": {
+    "ambiguous": true,
+    "area": 425,
+    "flags": [],
+    "island": null,
+    "label": [
+      903.5,
+      665.5
+    ],
+    "measured": 163,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "208": {
+    "ambiguous": true,
+    "area": 4564,
+    "flags": [],
+    "island": null,
+    "label": [
+      2892.5,
+      1262.5
+    ],
+    "measured": 3600,
+    "neighbors": [
+      235,
+      490,
+      582,
+      612
+    ],
+    "strait": null,
+    "water": null
+  },
+  "209": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      873.5,
+      1287.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      48,
+      227,
+      535
+    ],
+    "strait": null,
+    "water": null
+  },
+  "21": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1998.5,
+      876.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      53,
+      131,
+      235,
+      443
+    ],
+    "strait": null,
+    "water": null
+  },
+  "210": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      845.5,
+      1114.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      70,
+      72,
+      339
+    ],
+    "strait": null,
+    "water": null
+  },
+  "211": {
+    "ambiguous": true,
+    "area": 1097,
+    "flags": [],
+    "island": null,
+    "label": [
+      1126.5,
+      561.5
+    ],
+    "measured": 596,
+    "neighbors": [
+      235,
+      298
+    ],
+    "strait": null,
+    "water": null
+  },
+  "212": {
+    "ambiguous": true,
+    "area": 4707,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1429.5,
+      1519.5
+    ],
+    "measured": 2432,
+    "neighbors": [
+      124,
+      499,
+      500,
+      528,
+      555,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "213": {
+    "ambiguous": true,
+    "area": 7,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      676.5,
+      1683.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      156,
+      166,
+      285,
+      354,
+      588
+    ],
+    "strait": null,
+    "water": null
+  },
+  "214": {
+    "ambiguous": true,
+    "area": 5298,
+    "flags": [],
+    "island": null,
+    "label": [
+      1995.5,
+      1394.5
+    ],
+    "measured": 4652,
+    "neighbors": [
+      120,
+      240,
+      259,
+      324,
+      534,
+      602
+    ],
+    "strait": null,
+    "water": null
+  },
+  "215": {
+    "ambiguous": true,
+    "area": 7889,
+    "flags": [],
+    "island": null,
+    "label": [
+      2124.5,
+      1329.5
+    ],
+    "measured": 7062,
+    "neighbors": [
+      155,
+      240,
+      429,
+      520,
+      534
+    ],
+    "strait": null,
+    "water": null
+  },
+  "216": {
+    "ambiguous": true,
+    "area": 2743,
+    "flags": [],
+    "island": null,
+    "label": [
+      2356.5,
+      3110.5
+    ],
+    "measured": 1804,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "217": {
+    "ambiguous": true,
+    "area": 252,
+    "flags": [],
+    "island": null,
+    "label": [
+      1188.5,
+      780.5
+    ],
+    "measured": 71,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "218": {
+    "ambiguous": true,
+    "area": 1045,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2046.5,
+      1828.5
+    ],
+    "measured": 336,
+    "neighbors": [
+      5,
+      61,
+      235,
+      551,
+      624
+    ],
+    "strait": null,
+    "water": null
+  },
+  "219": {
+    "ambiguous": true,
+    "area": 256,
+    "flags": [],
+    "island": null,
+    "label": [
+      1029.5,
+      615.5
+    ],
+    "measured": 77,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "22": {
+    "ambiguous": true,
+    "area": 674,
+    "flags": [],
+    "island": null,
+    "label": [
+      3277.5,
+      2239.5
+    ],
+    "measured": 338,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "220": {
+    "ambiguous": true,
+    "area": 1166,
+    "flags": [],
+    "island": null,
+    "label": [
+      3044.5,
+      1596.5
+    ],
+    "measured": 655,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "221": {
+    "ambiguous": true,
+    "area": 2191,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1511.5,
+      1965.5
+    ],
+    "measured": 1158,
+    "neighbors": [
+      18,
+      166,
+      435
+    ],
+    "strait": null,
+    "water": null
+  },
+  "222": {
+    "ambiguous": true,
+    "area": 9455,
+    "flags": [],
+    "island": null,
+    "label": [
+      1245.5,
+      1463.5
+    ],
+    "measured": 8172,
+    "neighbors": [
+      59,
+      76,
+      106,
+      330,
+      348,
+      365,
+      499,
+      555
+    ],
+    "strait": null,
+    "water": null
+  },
+  "223": {
+    "ambiguous": true,
+    "area": 2721,
+    "flags": [],
+    "island": null,
+    "label": [
+      1849.5,
+      2099.5
+    ],
+    "measured": 1837,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "224": {
+    "ambiguous": true,
+    "area": 6806,
+    "flags": [],
+    "island": null,
+    "label": [
+      2412.5,
+      949.5
+    ],
+    "measured": 5891,
+    "neighbors": [
+      159,
+      235,
+      338,
+      584,
+      603
+    ],
+    "strait": null,
+    "water": null
+  },
+  "225": {
+    "ambiguous": true,
+    "area": 612,
+    "flags": [],
+    "island": null,
+    "label": [
+      3994.5,
+      3100.5
+    ],
+    "measured": 303,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "226": {
+    "ambiguous": true,
+    "area": 5066,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1796.5,
+      1838.5
+    ],
+    "measured": 2089,
+    "neighbors": [
+      77,
+      184,
+      247,
+      282,
+      284,
+      400,
+      444,
+      564,
+      601,
+      608,
+      633
+    ],
+    "strait": null,
+    "water": null
+  },
+  "227": {
+    "ambiguous": true,
+    "area": 6439,
+    "flags": [],
+    "island": null,
+    "label": [
+      859.5,
+      1224.5
+    ],
+    "measured": 5409,
+    "neighbors": [
+      43,
+      48,
+      209,
+      228,
+      235,
+      367,
+      509,
+      535
+    ],
+    "strait": null,
+    "water": null
+  },
+  "228": {
+    "ambiguous": true,
+    "area": 8055,
+    "flags": [],
+    "island": null,
+    "label": [
+      778.5,
+      1259.5
+    ],
+    "measured": 6407,
+    "neighbors": [
+      43,
+      52,
+      112,
+      118,
+      141,
+      179,
+      227,
+      235,
+      293,
+      356,
+      396,
+      412,
+      514,
+      535,
+      538,
+      573,
+      628
+    ],
+    "strait": null,
+    "water": null
+  },
+  "229": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1049.5,
+      581.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      287,
+      422
+    ],
+    "strait": null,
+    "water": null
+  },
+  "23": {
+    "ambiguous": true,
+    "area": 3216,
+    "flags": [],
+    "island": null,
+    "label": [
+      1081.5,
+      1728.5
+    ],
+    "measured": 2467,
+    "neighbors": [
+      158,
+      163,
+      166,
+      314,
+      438,
+      610
+    ],
+    "strait": null,
+    "water": null
+  },
+  "230": {
+    "ambiguous": true,
+    "area": 5130,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1417.5,
+      1095.5
+    ],
+    "measured": 2878,
+    "neighbors": [
+      99,
+      190,
+      197,
+      235,
+      273,
+      289,
+      369,
+      423,
+      565,
+      570,
+      616,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "231": {
+    "ambiguous": true,
+    "area": 41524,
+    "flags": [],
+    "island": null,
+    "label": [
+      1279.5,
+      925.5
+    ],
+    "measured": 35061,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "232": {
+    "ambiguous": true,
+    "area": 3775,
+    "flags": [],
+    "island": null,
+    "label": [
+      2948.5,
+      1875.5
+    ],
+    "measured": 2717,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "233": {
+    "ambiguous": true,
+    "area": 625,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1411.5,
+      1859.5
+    ],
+    "measured": 81,
+    "neighbors": [
+      123,
+      166,
+      286,
+      598,
+      606
+    ],
+    "strait": null,
+    "water": null
+  },
+  "234": {
+    "ambiguous": true,
+    "area": 3267,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2430.5,
+      1288.5
+    ],
+    "measured": 1535,
+    "neighbors": [
+      82,
+      90,
+      255,
+      434,
+      518
+    ],
+    "strait": null,
+    "water": null
+  },
+  "235": {
+    "ambiguous": true,
+    "area": 14123962,
+    "flags": [
+      "frame",
+      "imperial-overlay",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      3632.5,
+      747.5
+    ],
+    "measured": 13863220,
+    "neighbors": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      21,
+      22,
+      28,
+      31,
+      33,
+      35,
+      36,
+      37,
+      38,
+      39,
+      42,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      56,
+      57,
+      60,
+      64,
+      65,
+      70,
+      71,
+      74,
+      78,
+      84,
+      86,
+      87,
+      88,
+      89,
+      92,
+      93,
+      95,
+      97,
+      98,
+      100,
+      103,
+      106,
+      107,
+      108,
+      110,
+      113,
+      117,
+      121,
+      126,
+      127,
+      128,
+      129,
+      130,
+      132,
+      137,
+      138,
+      140,
+      143,
+      144,
+      147,
+      149,
+      151,
+      152,
+      153,
+      154,
+      160,
+      161,
+      162,
+      164,
+      165,
+      166,
+      168,
+      171,
+      172,
+      174,
+      175,
+      177,
+      178,
+      185,
+      188,
+      189,
+      195,
+      196,
+      198,
+      200,
+      201,
+      203,
+      204,
+      207,
+      208,
+      211,
+      216,
+      217,
+      218,
+      219,
+      220,
+      223,
+      224,
+      225,
+      227,
+      228,
+      229,
+      230,
+      231,
+      232,
+      237,
+      238,
+      239,
+      241,
+      243,
+      244,
+      246,
+      247,
+      249,
+      256,
+      257,
+      263,
+      266,
+      269,
+      270,
+      272,
+      275,
+      279,
+      280,
+      281,
+      284,
+      291,
+      297,
+      298,
+      301,
+      303,
+      307,
+      311,
+      313,
+      316,
+      317,
+      319,
+      320,
+      322,
+      323,
+      326,
+      327,
+      330,
+      331,
+      332,
+      335,
+      339,
+      341,
+      343,
+      344,
+      345,
+      346,
+      349,
+      351,
+      353,
+      357,
+      362,
+      363,
+      366,
+      367,
+      370,
+      372,
+      373,
+      374,
+      375,
+      379,
+      383,
+      384,
+      389,
+      390,
+      391,
+      396,
+      401,
+      403,
+      404,
+      406,
+      411,
+      413,
+      415,
+      418,
+      421,
+      422,
+      423,
+      425,
+      426,
+      428,
+      430,
+      431,
+      432,
+      433,
+      435,
+      436,
+      437,
+      443,
+      447,
+      449,
+      450,
+      451,
+      455,
+      457,
+      459,
+      463,
+      467,
+      472,
+      473,
+      475,
+      476,
+      478,
+      481,
+      482,
+      483,
+      485,
+      487,
+      488,
+      489,
+      490,
+      495,
+      497,
+      498,
+      502,
+      503,
+      504,
+      505,
+      507,
+      508,
+      510,
+      511,
+      512,
+      513,
+      515,
+      521,
+      522,
+      523,
+      525,
+      527,
+      530,
+      531,
+      532,
+      535,
+      536,
+      537,
+      539,
+      540,
+      541,
+      543,
+      545,
+      548,
+      550,
+      551,
+      552,
+      553,
+      556,
+      565,
+      566,
+      568,
+      569,
+      570,
+      571,
+      572,
+      575,
+      576,
+      577,
+      578,
+      579,
+      582,
+      584,
+      587,
+      588,
+      590,
+      592,
+      593,
+      594,
+      596,
+      597,
+      599,
+      603,
+      611,
+      612,
+      620,
+      622,
+      623,
+      624,
+      627,
+      629,
+      631,
+      632,
+      635,
+      636,
+      638,
+      639,
+      641
+    ],
+    "strait": "candidate",
+    "water": "candidate"
+  },
+  "236": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1685.5,
+      1849.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      192,
+      336,
+      446,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "237": {
+    "ambiguous": true,
+    "area": 375,
+    "flags": [],
+    "island": null,
+    "label": [
+      3042.5,
+      1718.5
+    ],
+    "measured": 136,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "238": {
+    "ambiguous": true,
+    "area": 692,
+    "flags": [],
+    "island": null,
+    "label": [
+      1196.5,
+      671.5
+    ],
+    "measured": 293,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "239": {
+    "ambiguous": true,
+    "area": 599,
+    "flags": [],
+    "island": null,
+    "label": [
+      3626.5,
+      2225.5
+    ],
+    "measured": 272,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "24": {
+    "ambiguous": true,
+    "area": 610,
+    "flags": [],
+    "island": null,
+    "label": [
+      2318.5,
+      654.5
+    ],
+    "measured": 235,
+    "neighbors": [
+      511
+    ],
+    "strait": null,
+    "water": null
+  },
+  "240": {
+    "ambiguous": true,
+    "area": 10392,
+    "flags": [],
+    "island": null,
+    "label": [
+      2033.5,
+      1315.5
+    ],
+    "measured": 9473,
+    "neighbors": [
+      152,
+      214,
+      215,
+      259,
+      274,
+      340,
+      429,
+      534
+    ],
+    "strait": null,
+    "water": null
+  },
+  "241": {
+    "ambiguous": true,
+    "area": 7,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      683.5,
+      1343.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      46,
+      108,
+      235,
+      396,
+      554
+    ],
+    "strait": null,
+    "water": null
+  },
+  "242": {
+    "ambiguous": true,
+    "area": 4278,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2471.5,
+      1356.5
+    ],
+    "measured": 2508,
+    "neighbors": [
+      82,
+      90,
+      244,
+      260,
+      491
+    ],
+    "strait": null,
+    "water": null
+  },
+  "243": {
+    "ambiguous": true,
+    "area": 465,
+    "flags": [],
+    "island": null,
+    "label": [
+      3732.5,
+      2124.5
+    ],
+    "measured": 196,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "244": {
+    "ambiguous": true,
+    "area": 7660,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2580.5,
+      1378.5
+    ],
+    "measured": 5732,
+    "neighbors": [
+      82,
+      235,
+      242,
+      260,
+      272,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "245": {
+    "ambiguous": true,
+    "area": 21,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      735.5,
+      1227.5
+    ],
+    "measured": 3,
+    "neighbors": [
+      20,
+      410,
+      412,
+      514
+    ],
+    "strait": null,
+    "water": null
+  },
+  "246": {
+    "ambiguous": true,
+    "area": 627,
+    "flags": [],
+    "island": null,
+    "label": [
+      3974.5,
+      2632.5
+    ],
+    "measured": 299,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "247": {
+    "ambiguous": true,
+    "area": 6883,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1721.5,
+      1903.5
+    ],
+    "measured": 3403,
+    "neighbors": [
+      9,
+      109,
+      226,
+      235,
+      282,
+      284,
+      294,
+      419,
+      446,
+      541,
+      564,
+      581,
+      633
+    ],
+    "strait": null,
+    "water": null
+  },
+  "248": {
+    "ambiguous": true,
+    "area": 2129,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1143.5,
+      1659.5
+    ],
+    "measured": 1180,
+    "neighbors": [
+      158,
+      166,
+      380,
+      438
+    ],
+    "strait": null,
+    "water": null
+  },
+  "249": {
+    "ambiguous": true,
+    "area": 3080,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2171.5,
+      1952.5
+    ],
+    "measured": 1763,
+    "neighbors": [
+      235,
+      413,
+      636
+    ],
+    "strait": null,
+    "water": null
+  },
+  "25": {
+    "ambiguous": true,
+    "area": 897,
+    "flags": [],
+    "island": null,
+    "label": [
+      2896.5,
+      1348.5
+    ],
+    "measured": 475,
+    "neighbors": [
+      1
+    ],
+    "strait": null,
+    "water": null
+  },
+  "250": {
+    "ambiguous": true,
+    "area": 7767,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2284.5,
+      1229.5
+    ],
+    "measured": 4911,
+    "neighbors": [
+      276,
+      310,
+      315,
+      434,
+      492,
+      518,
+      520,
+      613
+    ],
+    "strait": null,
+    "water": null
+  },
+  "251": {
+    "ambiguous": true,
+    "area": 481,
+    "flags": [],
+    "island": null,
+    "label": [
+      3080.5,
+      1381.5
+    ],
+    "measured": 212,
+    "neighbors": [
+      291
+    ],
+    "strait": null,
+    "water": null
+  },
+  "252": {
+    "ambiguous": true,
+    "area": 5667,
+    "flags": [],
+    "island": null,
+    "label": [
+      2709.5,
+      1104.5
+    ],
+    "measured": 4713,
+    "neighbors": [
+      253,
+      319,
+      478,
+      547,
+      575,
+      589
+    ],
+    "strait": null,
+    "water": null
+  },
+  "253": {
+    "ambiguous": true,
+    "area": 9296,
+    "flags": [],
+    "island": null,
+    "label": [
+      2621.5,
+      1020.5
+    ],
+    "measured": 7440,
+    "neighbors": [
+      91,
+      252,
+      299,
+      338,
+      347,
+      547,
+      575,
+      593
+    ],
+    "strait": null,
+    "water": null
+  },
+  "254": {
+    "ambiguous": true,
+    "area": 547,
+    "flags": [],
+    "island": null,
+    "label": [
+      2798.5,
+      1403.5
+    ],
+    "measured": 243,
+    "neighbors": [
+      71
+    ],
+    "strait": null,
+    "water": null
+  },
+  "255": {
+    "ambiguous": true,
+    "area": 3492,
+    "flags": [],
+    "island": null,
+    "label": [
+      2464.5,
+      1268.5
+    ],
+    "measured": 2369,
+    "neighbors": [
+      82,
+      234,
+      364,
+      518,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "256": {
+    "ambiguous": true,
+    "area": 189,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      865.5,
+      842.5
+    ],
+    "measured": 42,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "257": {
+    "ambiguous": true,
+    "area": 7012,
+    "flags": [],
+    "island": null,
+    "label": [
+      1454.5,
+      1022.5
+    ],
+    "measured": 4916,
+    "neighbors": [
+      235,
+      290,
+      369,
+      388,
+      462,
+      565,
+      604,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "258": {
+    "ambiguous": true,
+    "area": 1124,
+    "flags": [],
+    "island": null,
+    "label": [
+      2021.5,
+      874.5
+    ],
+    "measured": 599,
+    "neighbors": [
+      53
+    ],
+    "strait": null,
+    "water": null
+  },
+  "259": {
+    "ambiguous": true,
+    "area": 6127,
+    "flags": [],
+    "island": null,
+    "label": [
+      1937.5,
+      1373.5
+    ],
+    "measured": 5330,
+    "neighbors": [
+      120,
+      214,
+      240,
+      340,
+      466
+    ],
+    "strait": null,
+    "water": null
+  },
+  "26": {
+    "ambiguous": true,
+    "area": 6001,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1817.5,
+      1725.5
+    ],
+    "measured": 4565,
+    "neighbors": [
+      67,
+      81,
+      183,
+      381,
+      493,
+      533,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "260": {
+    "ambiguous": true,
+    "area": 4823,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2507.5,
+      1394.5
+    ],
+    "measured": 2567,
+    "neighbors": [
+      242,
+      244,
+      491,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "261": {
+    "ambiguous": true,
+    "area": 33,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1350.5,
+      1807.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      139,
+      166,
+      186,
+      286
+    ],
+    "strait": null,
+    "water": null
+  },
+  "262": {
+    "ambiguous": true,
+    "area": 10,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      776.5,
+      1156.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      179,
+      367,
+      464
+    ],
+    "strait": null,
+    "water": null
+  },
+  "263": {
+    "ambiguous": true,
+    "area": 1214,
+    "flags": [],
+    "island": null,
+    "label": [
+      3667.5,
+      2035.5
+    ],
+    "measured": 732,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "264": {
+    "ambiguous": true,
+    "area": 15,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      677.5,
+      1680.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      283,
+      329,
+      354,
+      467,
+      501
+    ],
+    "strait": null,
+    "water": null
+  },
+  "265": {
+    "ambiguous": true,
+    "area": 30,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1889.5,
+      930.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      387,
+      401,
+      411
+    ],
+    "strait": null,
+    "water": null
+  },
+  "266": {
+    "ambiguous": true,
+    "area": 14441,
+    "flags": [],
+    "island": null,
+    "label": [
+      2806.5,
+      1933.5
+    ],
+    "measured": 12533,
+    "neighbors": [
+      162,
+      176,
+      235,
+      420
+    ],
+    "strait": null,
+    "water": null
+  },
+  "267": {
+    "ambiguous": true,
+    "area": 9,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1518.5,
+      1150.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      15,
+      114,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "268": {
+    "ambiguous": true,
+    "area": 8881,
+    "flags": [],
+    "island": null,
+    "label": [
+      1621.5,
+      1396.5
+    ],
+    "measured": 7246,
+    "neighbors": [
+      69,
+      318,
+      378,
+      386,
+      399,
+      414
+    ],
+    "strait": null,
+    "water": null
+  },
+  "269": {
+    "ambiguous": true,
+    "area": 7928,
+    "flags": [],
+    "island": null,
+    "label": [
+      2794.5,
+      1031.5
+    ],
+    "measured": 6663,
+    "neighbors": [
+      235,
+      478,
+      575
+    ],
+    "strait": null,
+    "water": null
+  },
+  "27": {
+    "ambiguous": true,
+    "area": 763,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1781.5,
+      965.5
+    ],
+    "measured": 279,
+    "neighbors": [
+      2,
+      401
+    ],
+    "strait": null,
+    "water": null
+  },
+  "270": {
+    "ambiguous": true,
+    "area": 518,
+    "flags": [],
+    "island": null,
+    "label": [
+      1084.5,
+      721.5
+    ],
+    "measured": 205,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "271": {
+    "ambiguous": true,
+    "area": 5377,
+    "flags": [],
+    "island": null,
+    "label": [
+      1333.5,
+      1343.5
+    ],
+    "measured": 4569,
+    "neighbors": [
+      76,
+      93,
+      311,
+      393,
+      477
+    ],
+    "strait": null,
+    "water": null
+  },
+  "272": {
+    "ambiguous": true,
+    "area": 8921,
+    "flags": [],
+    "island": null,
+    "label": [
+      2590.5,
+      1301.5
+    ],
+    "measured": 7801,
+    "neighbors": [
+      82,
+      235,
+      244,
+      433,
+      465,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "273": {
+    "ambiguous": true,
+    "area": 571,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1390.5,
+      1161.5
+    ],
+    "measured": 106,
+    "neighbors": [
+      230,
+      423,
+      616
+    ],
+    "strait": null,
+    "water": null
+  },
+  "274": {
+    "ambiguous": true,
+    "area": 7880,
+    "flags": [],
+    "island": null,
+    "label": [
+      2040.5,
+      1231.5
+    ],
+    "measured": 7042,
+    "neighbors": [
+      136,
+      152,
+      194,
+      240,
+      337,
+      429
+    ],
+    "strait": null,
+    "water": null
+  },
+  "275": {
+    "ambiguous": true,
+    "area": 7027,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2576.5,
+      1526.5
+    ],
+    "measured": 5005,
+    "neighbors": [
+      171,
+      235,
+      296,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "276": {
+    "ambiguous": true,
+    "area": 3835,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2225.5,
+      1141.5
+    ],
+    "measured": 1960,
+    "neighbors": [
+      136,
+      250,
+      315,
+      337,
+      395,
+      567,
+      613
+    ],
+    "strait": null,
+    "water": null
+  },
+  "277": {
+    "ambiguous": true,
+    "area": 23,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1396.5,
+      1252.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      44,
+      525,
+      546
+    ],
+    "strait": null,
+    "water": null
+  },
+  "278": {
+    "ambiguous": true,
+    "area": 845,
+    "flags": [],
+    "island": null,
+    "label": [
+      2966.5,
+      1442.5
+    ],
+    "measured": 428,
+    "neighbors": [
+      60
+    ],
+    "strait": null,
+    "water": null
+  },
+  "279": {
+    "ambiguous": true,
+    "area": 292,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1572.5,
+      1959.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      384
+    ],
+    "strait": null,
+    "water": null
+  },
+  "28": {
+    "ambiguous": true,
+    "area": 9088,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1946.5,
+      1152.5
+    ],
+    "measured": 6686,
+    "neighbors": [
+      152,
+      157,
+      194,
+      235,
+      366
+    ],
+    "strait": null,
+    "water": null
+  },
+  "280": {
+    "ambiguous": true,
+    "area": 532,
+    "flags": [],
+    "island": null,
+    "label": [
+      3840.5,
+      3483.5
+    ],
+    "measured": 212,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "281": {
+    "ambiguous": true,
+    "area": 15,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2765.5,
+      1455.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      425
+    ],
+    "strait": null,
+    "water": null
+  },
+  "282": {
+    "ambiguous": true,
+    "area": 897,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1785.5,
+      1884.5
+    ],
+    "measured": 192,
+    "neighbors": [
+      226,
+      247
+    ],
+    "strait": null,
+    "water": null
+  },
+  "283": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      680.5,
+      1680.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      264,
+      329,
+      354,
+      614,
+      640
+    ],
+    "strait": null,
+    "water": null
+  },
+  "284": {
+    "ambiguous": true,
+    "area": 7480,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1913.5,
+      1861.5
+    ],
+    "measured": 4600,
+    "neighbors": [
+      77,
+      94,
+      173,
+      184,
+      206,
+      226,
+      235,
+      247,
+      294,
+      444,
+      560,
+      594,
+      601,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "285": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      674.5,
+      1683.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      156,
+      213,
+      415,
+      467,
+      588
+    ],
+    "strait": null,
+    "water": null
+  },
+  "286": {
+    "ambiguous": true,
+    "area": 6906,
+    "flags": [],
+    "island": null,
+    "label": [
+      1407.5,
+      1814.5
+    ],
+    "measured": 5798,
+    "neighbors": [
+      139,
+      145,
+      186,
+      233,
+      261,
+      325,
+      469,
+      506,
+      519,
+      526,
+      598,
+      606,
+      617
+    ],
+    "strait": null,
+    "water": null
+  },
+  "287": {
+    "ambiguous": true,
+    "area": 25,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1050.5,
+      580.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      180,
+      229,
+      307,
+      422
+    ],
+    "strait": null,
+    "water": null
+  },
+  "288": {
+    "ambiguous": true,
+    "area": 305,
+    "flags": [],
+    "island": null,
+    "label": [
+      2452.5,
+      626.5
+    ],
+    "measured": 102,
+    "neighbors": [
+      641
+    ],
+    "strait": null,
+    "water": null
+  },
+  "289": {
+    "ambiguous": true,
+    "area": 674,
+    "flags": [],
+    "island": null,
+    "label": [
+      1405.5,
+      1120.5
+    ],
+    "measured": 331,
+    "neighbors": [
+      230
+    ],
+    "strait": null,
+    "water": null
+  },
+  "29": {
+    "ambiguous": true,
+    "area": 10,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      2331.5,
+      1145.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      315,
+      448
+    ],
+    "strait": null,
+    "water": null
+  },
+  "290": {
+    "ambiguous": true,
+    "area": 1002,
+    "flags": [],
+    "island": null,
+    "label": [
+      1515.5,
+      1071.5
+    ],
+    "measured": 428,
+    "neighbors": [
+      257
+    ],
+    "strait": null,
+    "water": null
+  },
+  "291": {
+    "ambiguous": true,
+    "area": 9571,
+    "flags": [],
+    "island": null,
+    "label": [
+      3039.5,
+      1401.5
+    ],
+    "measured": 8273,
+    "neighbors": [
+      1,
+      32,
+      60,
+      235,
+      251
+    ],
+    "strait": null,
+    "water": null
+  },
+  "292": {
+    "ambiguous": true,
+    "area": 5624,
+    "flags": [],
+    "island": null,
+    "label": [
+      1613.5,
+      1749.5
+    ],
+    "measured": 4950,
+    "neighbors": [
+      9,
+      169,
+      381,
+      400,
+      408,
+      439
+    ],
+    "strait": null,
+    "water": null
+  },
+  "293": {
+    "ambiguous": true,
+    "area": 16,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      737.5,
+      1265.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      118,
+      141,
+      228
+    ],
+    "strait": null,
+    "water": null
+  },
+  "294": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1867.5,
+      1935.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      184,
+      247,
+      284,
+      633
+    ],
+    "strait": null,
+    "water": null
+  },
+  "295": {
+    "ambiguous": true,
+    "area": 37,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      779.5,
+      1699.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      440,
+      619
+    ],
+    "strait": null,
+    "water": null
+  },
+  "296": {
+    "ambiguous": true,
+    "area": 6438,
+    "flags": [],
+    "island": null,
+    "label": [
+      2514.5,
+      1560.5
+    ],
+    "measured": 5733,
+    "neighbors": [
+      165,
+      171,
+      195,
+      275,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "297": {
+    "ambiguous": true,
+    "area": 5373,
+    "flags": [],
+    "island": null,
+    "label": [
+      2820.5,
+      1533.5
+    ],
+    "measured": 4211,
+    "neighbors": [
+      56,
+      100,
+      235,
+      363,
+      430
+    ],
+    "strait": null,
+    "water": null
+  },
+  "298": {
+    "ambiguous": true,
+    "area": 35,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1103.5,
+      564.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      137,
+      211,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "299": {
+    "ambiguous": true,
+    "area": 7109,
+    "flags": [],
+    "island": null,
+    "label": [
+      2570.5,
+      925.5
+    ],
+    "measured": 6157,
+    "neighbors": [
+      121,
+      126,
+      159,
+      253,
+      338,
+      593
+    ],
+    "strait": null,
+    "water": null
+  },
+  "3": {
+    "ambiguous": true,
+    "area": 7932,
+    "flags": [],
+    "island": null,
+    "label": [
+      2518.5,
+      1191.5
+    ],
+    "measured": 6716,
+    "neighbors": [
+      96,
+      358,
+      364,
+      465,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "30": {
+    "ambiguous": true,
+    "area": 760,
+    "flags": [],
+    "island": null,
+    "label": [
+      1520.5,
+      1898.5
+    ],
+    "measured": 459,
+    "neighbors": [
+      18,
+      192,
+      397,
+      578,
+      598
+    ],
+    "strait": null,
+    "water": null
+  },
+  "300": {
+    "ambiguous": true,
+    "area": 631,
+    "flags": [],
+    "island": null,
+    "label": [
+      2065.5,
+      1870.5
+    ],
+    "measured": 300,
+    "neighbors": [
+      12
+    ],
+    "strait": null,
+    "water": null
+  },
+  "301": {
+    "ambiguous": true,
+    "area": 49,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1495.5,
+      2396.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      235,
+      436
+    ],
+    "strait": null,
+    "water": null
+  },
+  "302": {
+    "ambiguous": true,
+    "area": 3155,
+    "flags": [],
+    "island": null,
+    "label": [
+      642.5,
+      1613.5
+    ],
+    "measured": 2126,
+    "neighbors": [
+      447,
+      505,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "303": {
+    "ambiguous": true,
+    "area": 3749,
+    "flags": [],
+    "island": null,
+    "label": [
+      1689.5,
+      2156.5
+    ],
+    "measured": 2586,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "304": {
+    "ambiguous": true,
+    "area": 2365,
+    "flags": [],
+    "island": null,
+    "label": [
+      1960.5,
+      1616.5
+    ],
+    "measured": 1255,
+    "neighbors": [
+      11,
+      191,
+      456,
+      503,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "305": {
+    "ambiguous": true,
+    "area": 3125,
+    "flags": [],
+    "island": null,
+    "label": [
+      1546.5,
+      1535.5
+    ],
+    "measured": 2064,
+    "neighbors": [
+      102,
+      352,
+      416,
+      500
+    ],
+    "strait": null,
+    "water": null
+  },
+  "306": {
+    "ambiguous": true,
+    "area": 433,
+    "flags": [],
+    "island": null,
+    "label": [
+      2771.5,
+      1335.5
+    ],
+    "measured": 179,
+    "neighbors": [
+      71
+    ],
+    "strait": null,
+    "water": null
+  },
+  "307": {
+    "ambiguous": true,
+    "area": 225,
+    "flags": [],
+    "island": null,
+    "label": [
+      1043.5,
+      570.5
+    ],
+    "measured": 55,
+    "neighbors": [
+      140,
+      180,
+      199,
+      235,
+      287
+    ],
+    "strait": null,
+    "water": null
+  },
+  "308": {
+    "ambiguous": true,
+    "area": 2308,
+    "flags": [],
+    "island": null,
+    "label": [
+      1855.5,
+      803.5
+    ],
+    "measured": 1483,
+    "neighbors": [
+      98
+    ],
+    "strait": null,
+    "water": null
+  },
+  "309": {
+    "ambiguous": true,
+    "area": 823,
+    "flags": [],
+    "island": null,
+    "label": [
+      2749.5,
+      1368.5
+    ],
+    "measured": 408,
+    "neighbors": [
+      71
+    ],
+    "strait": null,
+    "water": null
+  },
+  "31": {
+    "ambiguous": true,
+    "area": 1626,
+    "flags": [],
+    "island": null,
+    "label": [
+      2005.5,
+      2064.5
+    ],
+    "measured": 971,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "310": {
+    "ambiguous": true,
+    "area": 3964,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2385.5,
+      1189.5
+    ],
+    "measured": 2145,
+    "neighbors": [
+      96,
+      250,
+      364,
+      392,
+      492,
+      518
+    ],
+    "strait": null,
+    "water": null
+  },
+  "311": {
+    "ambiguous": true,
+    "area": 817,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1343.5,
+      1292.5
+    ],
+    "measured": 314,
+    "neighbors": [
+      93,
+      235,
+      271,
+      393,
+      525
+    ],
+    "strait": null,
+    "water": null
+  },
+  "312": {
+    "ambiguous": true,
+    "area": 1051,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1343.5,
+      1535.5
+    ],
+    "measured": 122,
+    "neighbors": [
+      63,
+      85,
+      124,
+      328,
+      499
+    ],
+    "strait": null,
+    "water": null
+  },
+  "313": {
+    "ambiguous": true,
+    "area": 8137,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2366.5,
+      1521.5
+    ],
+    "measured": 6185,
+    "neighbors": [
+      105,
+      195,
+      235,
+      405,
+      491,
+      497,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "314": {
+    "ambiguous": true,
+    "area": 3344,
+    "flags": [],
+    "island": null,
+    "label": [
+      1101.5,
+      1773.5
+    ],
+    "measured": 2381,
+    "neighbors": [
+      23,
+      163,
+      166,
+      480,
+      610
+    ],
+    "strait": null,
+    "water": null
+  },
+  "315": {
+    "ambiguous": true,
+    "area": 3483,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2312.5,
+      1124.5
+    ],
+    "measured": 1929,
+    "neighbors": [
+      29,
+      111,
+      250,
+      276,
+      392,
+      448,
+      492,
+      567
+    ],
+    "strait": null,
+    "water": null
+  },
+  "316": {
+    "ambiguous": true,
+    "area": 4585,
+    "flags": [],
+    "island": null,
+    "label": [
+      1922.5,
+      2081.5
+    ],
+    "measured": 3269,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "317": {
+    "ambiguous": true,
+    "area": 1162,
+    "flags": [],
+    "island": null,
+    "label": [
+      2676.5,
+      1547.5
+    ],
+    "measured": 621,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "318": {
+    "ambiguous": true,
+    "area": 3717,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1532.5,
+      1423.5
+    ],
+    "measured": 1958,
+    "neighbors": [
+      68,
+      268,
+      378,
+      386,
+      528
+    ],
+    "strait": null,
+    "water": null
+  },
+  "319": {
+    "ambiguous": true,
+    "area": 5535,
+    "flags": [],
+    "island": null,
+    "label": [
+      2823.5,
+      1182.5
+    ],
+    "measured": 4771,
+    "neighbors": [
+      235,
+      252,
+      478,
+      582,
+      589,
+      612
+    ],
+    "strait": null,
+    "water": null
+  },
+  "32": {
+    "ambiguous": true,
+    "area": 1557,
+    "flags": [],
+    "island": null,
+    "label": [
+      2993.5,
+      1382.5
+    ],
+    "measured": 908,
+    "neighbors": [
+      291
+    ],
+    "strait": null,
+    "water": null
+  },
+  "320": {
+    "ambiguous": true,
+    "area": 272,
+    "flags": [],
+    "island": null,
+    "label": [
+      842.5,
+      891.5
+    ],
+    "measured": 80,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "321": {
+    "ambiguous": true,
+    "area": 14,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      684.5,
+      1676.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      83,
+      193,
+      440,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "322": {
+    "ambiguous": true,
+    "area": 11920,
+    "flags": [],
+    "island": null,
+    "label": [
+      2685.5,
+      1699.5
+    ],
+    "measured": 9841,
+    "neighbors": [
+      135,
+      162,
+      235,
+      428,
+      549,
+      580
+    ],
+    "strait": null,
+    "water": null
+  },
+  "323": {
+    "ambiguous": true,
+    "area": 7554,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1788.5,
+      1306.5
+    ],
+    "measured": 4785,
+    "neighbors": [
+      152,
+      198,
+      235,
+      340,
+      350,
+      414,
+      466,
+      607
+    ],
+    "strait": null,
+    "water": null
+  },
+  "324": {
+    "ambiguous": true,
+    "area": 5167,
+    "flags": [],
+    "island": null,
+    "label": [
+      2047.5,
+      1438.5
+    ],
+    "measured": 4262,
+    "neighbors": [
+      122,
+      155,
+      214,
+      402,
+      534,
+      602
+    ],
+    "strait": null,
+    "water": null
+  },
+  "325": {
+    "ambiguous": true,
+    "area": 205,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1378.5,
+      1845.5
+    ],
+    "measured": 13,
+    "neighbors": [
+      145,
+      166,
+      286,
+      606
+    ],
+    "strait": null,
+    "water": null
+  },
+  "326": {
+    "ambiguous": true,
+    "area": 7314,
+    "flags": [],
+    "island": null,
+    "label": [
+      892.5,
+      1523.5
+    ],
+    "measured": 6458,
+    "neighbors": [
+      104,
+      203,
+      235,
+      485,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "327": {
+    "ambiguous": true,
+    "area": 461,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1646.5,
+      1903.5
+    ],
+    "measured": 40,
+    "neighbors": [
+      235,
+      349,
+      382,
+      406,
+      446,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "328": {
+    "ambiguous": true,
+    "area": 9,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1338.5,
+      1556.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      63,
+      312
+    ],
+    "strait": null,
+    "water": null
+  },
+  "329": {
+    "ambiguous": true,
+    "area": 7,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      679.5,
+      1679.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      264,
+      283,
+      614
+    ],
+    "strait": null,
+    "water": null
+  },
+  "33": {
+    "ambiguous": true,
+    "area": 281,
+    "flags": [],
+    "island": null,
+    "label": [
+      3602.5,
+      2042.5
+    ],
+    "measured": 90,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "330": {
+    "ambiguous": true,
+    "area": 6729,
+    "flags": [],
+    "island": null,
+    "label": [
+      1201.5,
+      1366.5
+    ],
+    "measured": 5788,
+    "neighbors": [
+      76,
+      93,
+      106,
+      222,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "331": {
+    "ambiguous": true,
+    "area": 22,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      925.5,
+      1413.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      103,
+      235,
+      345,
+      417
+    ],
+    "strait": null,
+    "water": null
+  },
+  "332": {
+    "ambiguous": true,
+    "area": 2499,
+    "flags": [],
+    "island": null,
+    "label": [
+      3752.5,
+      2166.5
+    ],
+    "measured": 1654,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "333": {
+    "ambiguous": true,
+    "area": 5,
+    "flags": [
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      2944.5,
+      1420.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      1,
+      60,
+      618
+    ],
+    "strait": null,
+    "water": null
+  },
+  "334": {
+    "ambiguous": true,
+    "area": 132,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2092.5,
+      1931.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      12,
+      79,
+      413,
+      594
+    ],
+    "strait": null,
+    "water": null
+  },
+  "335": {
+    "ambiguous": true,
+    "area": 469,
+    "flags": [],
+    "island": null,
+    "label": [
+      2703.5,
+      1514.5
+    ],
+    "measured": 202,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "336": {
+    "ambiguous": true,
+    "area": 127,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1687.5,
+      1850.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      9,
+      109,
+      192,
+      236,
+      446
+    ],
+    "strait": null,
+    "water": null
+  },
+  "337": {
+    "ambiguous": true,
+    "area": 3375,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2162.5,
+      1168.5
+    ],
+    "measured": 2456,
+    "neighbors": [
+      136,
+      274,
+      276,
+      429,
+      613
+    ],
+    "strait": null,
+    "water": null
+  },
+  "338": {
+    "ambiguous": true,
+    "area": 9797,
+    "flags": [],
+    "island": null,
+    "label": [
+      2489.5,
+      947.5
+    ],
+    "measured": 8706,
+    "neighbors": [
+      91,
+      159,
+      224,
+      253,
+      299,
+      591,
+      603
+    ],
+    "strait": null,
+    "water": null
+  },
+  "339": {
+    "ambiguous": true,
+    "area": 5654,
+    "flags": [],
+    "island": null,
+    "label": [
+      886.5,
+      1086.5
+    ],
+    "measured": 4622,
+    "neighbors": [
+      19,
+      70,
+      72,
+      210,
+      235,
+      367,
+      596
+    ],
+    "strait": null,
+    "water": null
+  },
+  "34": {
+    "ambiguous": true,
+    "area": 7424,
+    "flags": [],
+    "island": null,
+    "label": [
+      953.5,
+      1635.5
+    ],
+    "measured": 6585,
+    "neighbors": [
+      104,
+      115,
+      166,
+      485,
+      619
+    ],
+    "strait": null,
+    "water": null
+  },
+  "340": {
+    "ambiguous": true,
+    "area": 10894,
+    "flags": [],
+    "island": null,
+    "label": [
+      1888.5,
+      1309.5
+    ],
+    "measured": 9752,
+    "neighbors": [
+      152,
+      240,
+      259,
+      323,
+      466
+    ],
+    "strait": null,
+    "water": null
+  },
+  "341": {
+    "ambiguous": true,
+    "area": 8882,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2187.5,
+      1578.5
+    ],
+    "measured": 5846,
+    "neighbors": [
+      235,
+      497,
+      503,
+      558
+    ],
+    "strait": null,
+    "water": null
+  },
+  "342": {
+    "ambiguous": true,
+    "area": 659,
+    "flags": [],
+    "island": null,
+    "label": [
+      2448.5,
+      787.5
+    ],
+    "measured": 303,
+    "neighbors": [
+      515
+    ],
+    "strait": null,
+    "water": null
+  },
+  "343": {
+    "ambiguous": true,
+    "area": 442,
+    "flags": [],
+    "island": null,
+    "label": [
+      3021.5,
+      1685.5
+    ],
+    "measured": 173,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "344": {
+    "ambiguous": true,
+    "area": 31,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      670.5,
+      1643.5
+    ],
+    "measured": 6,
+    "neighbors": [
+      14,
+      168,
+      235,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "345": {
+    "ambiguous": true,
+    "area": 5113,
+    "flags": [],
+    "island": null,
+    "label": [
+      871.5,
+      1408.5
+    ],
+    "measured": 4314,
+    "neighbors": [
+      45,
+      86,
+      103,
+      151,
+      203,
+      235,
+      331,
+      375,
+      417,
+      418,
+      535,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "346": {
+    "ambiguous": true,
+    "area": 344,
+    "flags": [],
+    "island": null,
+    "label": [
+      3663.5,
+      2212.5
+    ],
+    "measured": 126,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "347": {
+    "ambiguous": true,
+    "area": 7927,
+    "flags": [],
+    "island": null,
+    "label": [
+      2609.5,
+      1106.5
+    ],
+    "measured": 6969,
+    "neighbors": [
+      91,
+      253,
+      358,
+      547,
+      589
+    ],
+    "strait": null,
+    "water": null
+  },
+  "348": {
+    "ambiguous": true,
+    "area": 3249,
+    "flags": [],
+    "island": null,
+    "label": [
+      1180.5,
+      1522.5
+    ],
+    "measured": 1821,
+    "neighbors": [
+      59,
+      205,
+      222,
+      365,
+      371,
+      454
+    ],
+    "strait": null,
+    "water": null
+  },
+  "349": {
+    "ambiguous": true,
+    "area": 39,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1660.5,
+      1901.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      16,
+      235,
+      327,
+      446
+    ],
+    "strait": null,
+    "water": null
+  },
+  "35": {
+    "ambiguous": true,
+    "area": 5129,
+    "flags": [],
+    "island": null,
+    "label": [
+      1734.5,
+      852.5
+    ],
+    "measured": 3854,
+    "neighbors": [
+      235,
+      476
+    ],
+    "strait": null,
+    "water": null
+  },
+  "350": {
+    "ambiguous": true,
+    "area": 689,
+    "flags": [],
+    "island": null,
+    "label": [
+      1815.5,
+      1276.5
+    ],
+    "measured": 326,
+    "neighbors": [
+      323
+    ],
+    "strait": null,
+    "water": null
+  },
+  "351": {
+    "ambiguous": true,
+    "area": 158,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1151.5,
+      720.5
+    ],
+    "measured": 29,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "352": {
+    "ambiguous": true,
+    "area": 5029,
+    "flags": [],
+    "island": null,
+    "label": [
+      1591.5,
+      1600.5
+    ],
+    "measured": 4138,
+    "neighbors": [
+      102,
+      305,
+      355,
+      424,
+      439,
+      500
+    ],
+    "strait": null,
+    "water": null
+  },
+  "353": {
+    "ambiguous": true,
+    "area": 600,
+    "flags": [],
+    "island": null,
+    "label": [
+      3729.5,
+      2225.5
+    ],
+    "measured": 276,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "354": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      677.5,
+      1682.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      156,
+      166,
+      213,
+      264,
+      283,
+      501
+    ],
+    "strait": null,
+    "water": null
+  },
+  "355": {
+    "ambiguous": true,
+    "area": 11096,
+    "flags": [],
+    "island": null,
+    "label": [
+      1701.5,
+      1576.5
+    ],
+    "measured": 9716,
+    "neighbors": [
+      7,
+      69,
+      102,
+      187,
+      202,
+      352,
+      424,
+      493
+    ],
+    "strait": null,
+    "water": null
+  },
+  "356": {
+    "ambiguous": true,
+    "area": 20,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      743.5,
+      1196.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      179,
+      228,
+      412,
+      486,
+      517
+    ],
+    "strait": null,
+    "water": null
+  },
+  "357": {
+    "ambiguous": true,
+    "area": 11183,
+    "flags": [],
+    "island": null,
+    "label": [
+      2929.5,
+      1678.5
+    ],
+    "measured": 9247,
+    "neighbors": [
+      235,
+      363
+    ],
+    "strait": null,
+    "water": null
+  },
+  "358": {
+    "ambiguous": true,
+    "area": 6206,
+    "flags": [],
+    "island": null,
+    "label": [
+      2560.5,
+      1153.5
+    ],
+    "measured": 5267,
+    "neighbors": [
+      3,
+      91,
+      96,
+      347,
+      465,
+      589
+    ],
+    "strait": null,
+    "water": null
+  },
+  "359": {
+    "ambiguous": true,
+    "area": 670,
+    "flags": [],
+    "island": null,
+    "label": [
+      2832.5,
+      1798.5
+    ],
+    "measured": 333,
+    "neighbors": [
+      162
+    ],
+    "strait": null,
+    "water": null
+  },
+  "36": {
+    "ambiguous": true,
+    "area": 460,
+    "flags": [],
+    "island": null,
+    "label": [
+      3596.5,
+      1983.5
+    ],
+    "measured": 195,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "360": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2946.5,
+      1416.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      1,
+      60,
+      361,
+      618
+    ],
+    "strait": null,
+    "water": null
+  },
+  "361": {
+    "ambiguous": true,
+    "area": 629,
+    "flags": [],
+    "island": null,
+    "label": [
+      2926.5,
+      1408.5
+    ],
+    "measured": 309,
+    "neighbors": [
+      1,
+      360,
+      618
+    ],
+    "strait": null,
+    "water": null
+  },
+  "362": {
+    "ambiguous": true,
+    "area": 9362,
+    "flags": [],
+    "island": null,
+    "label": [
+      2593.5,
+      752.5
+    ],
+    "measured": 7411,
+    "neighbors": [
+      121,
+      126,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "363": {
+    "ambiguous": true,
+    "area": 11915,
+    "flags": [],
+    "island": null,
+    "label": [
+      2932.5,
+      1559.5
+    ],
+    "measured": 10259,
+    "neighbors": [
+      56,
+      100,
+      235,
+      297,
+      357
+    ],
+    "strait": null,
+    "water": null
+  },
+  "364": {
+    "ambiguous": true,
+    "area": 3433,
+    "flags": [],
+    "island": null,
+    "label": [
+      2432.5,
+      1212.5
+    ],
+    "measured": 2430,
+    "neighbors": [
+      3,
+      96,
+      255,
+      310,
+      518,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "365": {
+    "ambiguous": true,
+    "area": 7303,
+    "flags": [],
+    "island": null,
+    "label": [
+      1128.5,
+      1506.5
+    ],
+    "measured": 6505,
+    "neighbors": [
+      6,
+      106,
+      115,
+      222,
+      348,
+      454
+    ],
+    "strait": null,
+    "water": null
+  },
+  "366": {
+    "ambiguous": true,
+    "area": 7629,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1950.5,
+      1074.5
+    ],
+    "measured": 4603,
+    "neighbors": [
+      10,
+      28,
+      40,
+      157,
+      235,
+      458,
+      496,
+      553
+    ],
+    "strait": null,
+    "water": null
+  },
+  "367": {
+    "ambiguous": true,
+    "area": 8063,
+    "flags": [],
+    "island": null,
+    "label": [
+      811.5,
+      1161.5
+    ],
+    "measured": 6497,
+    "neighbors": [
+      19,
+      43,
+      70,
+      179,
+      227,
+      235,
+      262,
+      339,
+      464,
+      509,
+      596
+    ],
+    "strait": null,
+    "water": null
+  },
+  "368": {
+    "ambiguous": true,
+    "area": 3489,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1442.5,
+      1289.5
+    ],
+    "measured": 1815,
+    "neighbors": [
+      66,
+      393,
+      525,
+      546,
+      557
+    ],
+    "strait": null,
+    "water": null
+  },
+  "369": {
+    "ambiguous": true,
+    "area": 601,
+    "flags": [],
+    "island": null,
+    "label": [
+      1489.5,
+      1095.5
+    ],
+    "measured": 238,
+    "neighbors": [
+      230,
+      257,
+      565,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "37": {
+    "ambiguous": true,
+    "area": 3746,
+    "flags": [],
+    "island": null,
+    "label": [
+      1608.5,
+      2056.5
+    ],
+    "measured": 2706,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "370": {
+    "ambiguous": true,
+    "area": 2145,
+    "flags": [],
+    "island": null,
+    "label": [
+      3936.5,
+      2672.5
+    ],
+    "measured": 1360,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "371": {
+    "ambiguous": true,
+    "area": 2671,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1208.5,
+      1587.5
+    ],
+    "measured": 1690,
+    "neighbors": [
+      59,
+      182,
+      205,
+      348,
+      380,
+      474
+    ],
+    "strait": null,
+    "water": null
+  },
+  "372": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2984.5,
+      1530.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      60,
+      101,
+      235,
+      521
+    ],
+    "strait": null,
+    "water": null
+  },
+  "373": {
+    "ambiguous": true,
+    "area": 3621,
+    "flags": [],
+    "island": null,
+    "label": [
+      3089.5,
+      1319.5
+    ],
+    "measured": 2745,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "374": {
+    "ambiguous": true,
+    "area": 168,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1592.5,
+      1935.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      384,
+      406,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "375": {
+    "ambiguous": true,
+    "area": 4882,
+    "flags": [],
+    "island": null,
+    "label": [
+      771.5,
+      1365.5
+    ],
+    "measured": 3830,
+    "neighbors": [
+      151,
+      235,
+      345,
+      418
+    ],
+    "strait": null,
+    "water": null
+  },
+  "376": {
+    "ambiguous": true,
+    "area": 503,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1927.5,
+      995.5
+    ],
+    "measured": 70,
+    "neighbors": [
+      10,
+      401,
+      458,
+      553
+    ],
+    "strait": null,
+    "water": null
+  },
+  "377": {
+    "ambiguous": true,
+    "area": 33,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1997.5,
+      1838.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      5,
+      585,
+      608,
+      615
+    ],
+    "strait": null,
+    "water": null
+  },
+  "378": {
+    "ambiguous": true,
+    "area": 4302,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1540.5,
+      1368.5
+    ],
+    "measured": 2628,
+    "neighbors": [
+      62,
+      68,
+      268,
+      318,
+      399,
+      557
+    ],
+    "strait": null,
+    "water": null
+  },
+  "379": {
+    "ambiguous": true,
+    "area": 10232,
+    "flags": [],
+    "island": null,
+    "label": [
+      745.5,
+      1608.5
+    ],
+    "measured": 8599,
+    "neighbors": [
+      39,
+      42,
+      235,
+      398,
+      440,
+      485,
+      559,
+      619
+    ],
+    "strait": null,
+    "water": null
+  },
+  "38": {
+    "ambiguous": true,
+    "area": 523,
+    "flags": [],
+    "island": null,
+    "label": [
+      3773.5,
+      2222.5
+    ],
+    "measured": 225,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "380": {
+    "ambiguous": true,
+    "area": 3087,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1172.5,
+      1623.5
+    ],
+    "measured": 1227,
+    "neighbors": [
+      166,
+      205,
+      248,
+      371,
+      438,
+      474
+    ],
+    "strait": null,
+    "water": null
+  },
+  "381": {
+    "ambiguous": true,
+    "area": 6848,
+    "flags": [],
+    "island": null,
+    "label": [
+      1647.5,
+      1692.5
+    ],
+    "measured": 5908,
+    "neighbors": [
+      26,
+      67,
+      292,
+      400,
+      424,
+      439,
+      493
+    ],
+    "strait": null,
+    "water": null
+  },
+  "382": {
+    "ambiguous": true,
+    "area": 771,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1630.5,
+      1938.5
+    ],
+    "measured": 85,
+    "neighbors": [
+      327,
+      406,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "383": {
+    "ambiguous": true,
+    "area": 37,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1146.5,
+      2436.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "384": {
+    "ambiguous": true,
+    "area": 2229,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1568.5,
+      1931.5
+    ],
+    "measured": 1281,
+    "neighbors": [
+      235,
+      279,
+      374,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "385": {
+    "ambiguous": true,
+    "area": 437,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1547.5,
+      1136.5
+    ],
+    "measured": 155,
+    "neighbors": [
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "386": {
+    "ambiguous": true,
+    "area": 2146,
+    "flags": [],
+    "island": null,
+    "label": [
+      1556.5,
+      1460.5
+    ],
+    "measured": 1262,
+    "neighbors": [
+      69,
+      102,
+      268,
+      318,
+      416,
+      528
+    ],
+    "strait": null,
+    "water": null
+  },
+  "387": {
+    "ambiguous": true,
+    "area": 174,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1888.5,
+      931.5
+    ],
+    "measured": 10,
+    "neighbors": [
+      265,
+      401,
+      411
+    ],
+    "strait": null,
+    "water": null
+  },
+  "388": {
+    "ambiguous": true,
+    "area": 639,
+    "flags": [],
+    "island": null,
+    "label": [
+      1547.5,
+      1052.5
+    ],
+    "measured": 298,
+    "neighbors": [
+      257
+    ],
+    "strait": null,
+    "water": null
+  },
+  "389": {
+    "ambiguous": true,
+    "area": 787,
+    "flags": [],
+    "island": null,
+    "label": [
+      3220.5,
+      2439.5
+    ],
+    "measured": 398,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "39": {
+    "ambiguous": true,
+    "area": 34,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      680.5,
+      1599.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      379
+    ],
+    "strait": null,
+    "water": null
+  },
+  "390": {
+    "ambiguous": true,
+    "area": 2347,
+    "flags": [],
+    "island": null,
+    "label": [
+      1236.5,
+      609.5
+    ],
+    "measured": 1473,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "391": {
+    "ambiguous": true,
+    "area": 16,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      663.5,
+      1693.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      467,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "392": {
+    "ambiguous": true,
+    "area": 7760,
+    "flags": [],
+    "island": null,
+    "label": [
+      2382.5,
+      1113.5
+    ],
+    "measured": 6330,
+    "neighbors": [
+      91,
+      96,
+      111,
+      310,
+      315,
+      448,
+      492,
+      591
+    ],
+    "strait": null,
+    "water": null
+  },
+  "393": {
+    "ambiguous": true,
+    "area": 3920,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1396.5,
+      1335.5
+    ],
+    "measured": 1479,
+    "neighbors": [
+      146,
+      271,
+      311,
+      368,
+      477,
+      525,
+      557
+    ],
+    "strait": null,
+    "water": null
+  },
+  "394": {
+    "ambiguous": true,
+    "area": 1344,
+    "flags": [],
+    "island": null,
+    "label": [
+      2375.5,
+      643.5
+    ],
+    "measured": 830,
+    "neighbors": [
+      641
+    ],
+    "strait": null,
+    "water": null
+  },
+  "395": {
+    "ambiguous": true,
+    "area": 1109,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2207.5,
+      1093.5
+    ],
+    "measured": 583,
+    "neighbors": [
+      136,
+      276,
+      502,
+      522,
+      567
+    ],
+    "strait": null,
+    "water": null
+  },
+  "396": {
+    "ambiguous": true,
+    "area": 521,
+    "flags": [],
+    "island": null,
+    "label": [
+      728.5,
+      1332.5
+    ],
+    "measured": 186,
+    "neighbors": [
+      52,
+      228,
+      235,
+      241,
+      554,
+      573
+    ],
+    "strait": null,
+    "water": null
+  },
+  "397": {
+    "ambiguous": true,
+    "area": 1758,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1488.5,
+      1915.5
+    ],
+    "measured": 533,
+    "neighbors": [
+      18,
+      30,
+      166,
+      598,
+      625
+    ],
+    "strait": null,
+    "water": null
+  },
+  "398": {
+    "ambiguous": true,
+    "area": 41,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      775.5,
+      1660.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      379,
+      440,
+      619
+    ],
+    "strait": null,
+    "water": null
+  },
+  "399": {
+    "ambiguous": true,
+    "area": 7673,
+    "flags": [],
+    "island": null,
+    "label": [
+      1620.5,
+      1333.5
+    ],
+    "measured": 6130,
+    "neighbors": [
+      62,
+      87,
+      198,
+      268,
+      378,
+      414,
+      516,
+      543
+    ],
+    "strait": null,
+    "water": null
+  },
+  "4": {
+    "ambiguous": true,
+    "area": 447,
+    "flags": [],
+    "island": null,
+    "label": [
+      1299.5,
+      811.5
+    ],
+    "measured": 153,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "40": {
+    "ambiguous": true,
+    "area": 5388,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2077.5,
+      1065.5
+    ],
+    "measured": 3445,
+    "neighbors": [
+      110,
+      136,
+      157,
+      366,
+      496,
+      507,
+      522
+    ],
+    "strait": null,
+    "water": null
+  },
+  "400": {
+    "ambiguous": true,
+    "area": 7880,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1717.5,
+      1765.5
+    ],
+    "measured": 6109,
+    "neighbors": [
+      9,
+      67,
+      81,
+      183,
+      226,
+      292,
+      381,
+      564,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "401": {
+    "ambiguous": true,
+    "area": 6161,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1849.5,
+      978.5
+    ],
+    "measured": 3060,
+    "neighbors": [
+      2,
+      27,
+      235,
+      265,
+      376,
+      387,
+      411,
+      443,
+      458,
+      471,
+      553
+    ],
+    "strait": null,
+    "water": null
+  },
+  "402": {
+    "ambiguous": true,
+    "area": 14959,
+    "flags": [],
+    "island": null,
+    "label": [
+      1983.5,
+      1498.5
+    ],
+    "measured": 12605,
+    "neighbors": [
+      11,
+      120,
+      122,
+      202,
+      324,
+      503,
+      558,
+      602
+    ],
+    "strait": null,
+    "water": "candidate"
+  },
+  "403": {
+    "ambiguous": true,
+    "area": 6,
+    "flags": [
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      650.5,
+      1551.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      505,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "404": {
+    "ambiguous": true,
+    "area": 536,
+    "flags": [],
+    "island": null,
+    "label": [
+      4034.5,
+      2803.5
+    ],
+    "measured": 244,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "405": {
+    "ambiguous": true,
+    "area": 6572,
+    "flags": [],
+    "island": null,
+    "label": [
+      2231.5,
+      1481.5
+    ],
+    "measured": 5748,
+    "neighbors": [
+      105,
+      155,
+      313,
+      497,
+      558
+    ],
+    "strait": null,
+    "water": null
+  },
+  "406": {
+    "ambiguous": true,
+    "area": 4001,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1658.5,
+      1950.5
+    ],
+    "measured": 2684,
+    "neighbors": [
+      235,
+      327,
+      374,
+      382,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "407": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      781.5,
+      1137.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      179,
+      427,
+      464,
+      517
+    ],
+    "strait": null,
+    "water": null
+  },
+  "408": {
+    "ambiguous": true,
+    "area": 9694,
+    "flags": [],
+    "island": null,
+    "label": [
+      1523.5,
+      1725.5
+    ],
+    "measured": 8832,
+    "neighbors": [
+      169,
+      292,
+      439,
+      453,
+      506,
+      598
+    ],
+    "strait": null,
+    "water": null
+  },
+  "409": {
+    "ambiguous": true,
+    "area": 244,
+    "flags": [],
+    "island": null,
+    "label": [
+      1864.5,
+      892.5
+    ],
+    "measured": 67,
+    "neighbors": [
+      411
+    ],
+    "strait": null,
+    "water": null
+  },
+  "41": {
+    "ambiguous": true,
+    "area": 1140,
+    "flags": [],
+    "island": null,
+    "label": [
+      1730.5,
+      949.5
+    ],
+    "measured": 597,
+    "neighbors": [
+      2
+    ],
+    "strait": null,
+    "water": null
+  },
+  "410": {
+    "ambiguous": true,
+    "area": 110,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      731.5,
+      1214.5
+    ],
+    "measured": 29,
+    "neighbors": [
+      20,
+      70,
+      245,
+      412,
+      574
+    ],
+    "strait": null,
+    "water": null
+  },
+  "411": {
+    "ambiguous": true,
+    "area": 3310,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1840.5,
+      893.5
+    ],
+    "measured": 1881,
+    "neighbors": [
+      235,
+      265,
+      387,
+      401,
+      409,
+      471
+    ],
+    "strait": null,
+    "water": null
+  },
+  "412": {
+    "ambiguous": true,
+    "area": 397,
+    "flags": [],
+    "island": null,
+    "label": [
+      736.5,
+      1209.5
+    ],
+    "measured": 165,
+    "neighbors": [
+      70,
+      228,
+      245,
+      356,
+      410,
+      486,
+      514,
+      563,
+      628
+    ],
+    "strait": null,
+    "water": null
+  },
+  "413": {
+    "ambiguous": true,
+    "area": 6525,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2173.5,
+      1869.5
+    ],
+    "measured": 3912,
+    "neighbors": [
+      12,
+      235,
+      249,
+      334,
+      450,
+      594,
+      636
+    ],
+    "strait": null,
+    "water": null
+  },
+  "414": {
+    "ambiguous": true,
+    "area": 7602,
+    "flags": [],
+    "island": null,
+    "label": [
+      1719.5,
+      1385.5
+    ],
+    "measured": 6702,
+    "neighbors": [
+      69,
+      187,
+      198,
+      268,
+      323,
+      399,
+      607
+    ],
+    "strait": null,
+    "water": null
+  },
+  "415": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      673.5,
+      1684.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      285,
+      451,
+      467,
+      588
+    ],
+    "strait": null,
+    "water": null
+  },
+  "416": {
+    "ambiguous": true,
+    "area": 2774,
+    "flags": [],
+    "island": null,
+    "label": [
+      1543.5,
+      1487.5
+    ],
+    "measured": 1809,
+    "neighbors": [
+      102,
+      305,
+      386,
+      500,
+      528
+    ],
+    "strait": null,
+    "water": null
+  },
+  "417": {
+    "ambiguous": true,
+    "area": 263,
+    "flags": [],
+    "island": null,
+    "label": [
+      914.5,
+      1404.5
+    ],
+    "measured": 73,
+    "neighbors": [
+      45,
+      103,
+      331,
+      345
+    ],
+    "strait": null,
+    "water": null
+  },
+  "418": {
+    "ambiguous": true,
+    "area": 6039,
+    "flags": [],
+    "island": null,
+    "label": [
+      729.5,
+      1414.5
+    ],
+    "measured": 4703,
+    "neighbors": [
+      117,
+      203,
+      235,
+      345,
+      375
+    ],
+    "strait": null,
+    "water": null
+  },
+  "419": {
+    "ambiguous": true,
+    "area": 2822,
+    "flags": [],
+    "island": null,
+    "label": [
+      1774.5,
+      1941.5
+    ],
+    "measured": 1710,
+    "neighbors": [
+      247
+    ],
+    "strait": null,
+    "water": null
+  },
+  "42": {
+    "ambiguous": true,
+    "area": 86,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      685.5,
+      1646.5
+    ],
+    "measured": 20,
+    "neighbors": [
+      189,
+      235,
+      379,
+      634
+    ],
+    "strait": null,
+    "water": null
+  },
+  "420": {
+    "ambiguous": true,
+    "area": 3104,
+    "flags": [],
+    "island": null,
+    "label": [
+      2865.5,
+      1910.5
+    ],
+    "measured": 1964,
+    "neighbors": [
+      266
+    ],
+    "strait": null,
+    "water": null
+  },
+  "421": {
+    "ambiguous": true,
+    "area": 337,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2508.5,
+      1730.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      129,
+      165,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "422": {
+    "ambiguous": true,
+    "area": 666,
+    "flags": [],
+    "island": null,
+    "label": [
+      1067.5,
+      580.5
+    ],
+    "measured": 304,
+    "neighbors": [
+      140,
+      180,
+      199,
+      229,
+      235,
+      287
+    ],
+    "strait": null,
+    "water": null
+  },
+  "423": {
+    "ambiguous": true,
+    "area": 3584,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1375.5,
+      1202.5
+    ],
+    "measured": 1372,
+    "neighbors": [
+      230,
+      235,
+      273,
+      525,
+      546,
+      616
+    ],
+    "strait": null,
+    "water": null
+  },
+  "424": {
+    "ambiguous": true,
+    "area": 5927,
+    "flags": [],
+    "island": null,
+    "label": [
+      1676.5,
+      1646.5
+    ],
+    "measured": 5176,
+    "neighbors": [
+      352,
+      355,
+      381,
+      439,
+      493
+    ],
+    "strait": null,
+    "water": null
+  },
+  "425": {
+    "ambiguous": true,
+    "area": 1122,
+    "flags": [],
+    "island": null,
+    "label": [
+      2727.5,
+      1429.5
+    ],
+    "measured": 592,
+    "neighbors": [
+      235,
+      281
+    ],
+    "strait": null,
+    "water": null
+  },
+  "426": {
+    "ambiguous": true,
+    "area": 288,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2471.5,
+      1712.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      165,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "427": {
+    "ambiguous": true,
+    "area": 92,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      785.5,
+      1123.5
+    ],
+    "measured": 17,
+    "neighbors": [
+      70,
+      407,
+      464,
+      517
+    ],
+    "strait": null,
+    "water": null
+  },
+  "428": {
+    "ambiguous": true,
+    "area": 3,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2758.5,
+      1744.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      162,
+      235,
+      322
+    ],
+    "strait": null,
+    "water": null
+  },
+  "429": {
+    "ambiguous": true,
+    "area": 8562,
+    "flags": [],
+    "island": null,
+    "label": [
+      2143.5,
+      1250.5
+    ],
+    "measured": 7625,
+    "neighbors": [
+      215,
+      240,
+      274,
+      337,
+      520,
+      613
+    ],
+    "strait": null,
+    "water": null
+  },
+  "43": {
+    "ambiguous": true,
+    "area": 2878,
+    "flags": [],
+    "island": null,
+    "label": [
+      810.5,
+      1217.5
+    ],
+    "measured": 1614,
+    "neighbors": [
+      179,
+      227,
+      228,
+      367,
+      509
+    ],
+    "strait": null,
+    "water": null
+  },
+  "430": {
+    "ambiguous": true,
+    "area": 6326,
+    "flags": [],
+    "island": null,
+    "label": [
+      2770.5,
+      1508.5
+    ],
+    "measured": 5074,
+    "neighbors": [
+      100,
+      235,
+      297
+    ],
+    "strait": null,
+    "water": null
+  },
+  "431": {
+    "ambiguous": true,
+    "area": 465,
+    "flags": [],
+    "island": null,
+    "label": [
+      3540.5,
+      1956.5
+    ],
+    "measured": 193,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "432": {
+    "ambiguous": true,
+    "area": 1670,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1502.5,
+      2076.5
+    ],
+    "measured": 887,
+    "neighbors": [
+      95,
+      235,
+      435
+    ],
+    "strait": null,
+    "water": null
+  },
+  "433": {
+    "ambiguous": true,
+    "area": 6389,
+    "flags": [],
+    "island": null,
+    "label": [
+      2704.5,
+      1273.5
+    ],
+    "measured": 5363,
+    "neighbors": [
+      235,
+      272,
+      465,
+      582,
+      589
+    ],
+    "strait": null,
+    "water": null
+  },
+  "434": {
+    "ambiguous": true,
+    "area": 8494,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2325.5,
+      1309.5
+    ],
+    "measured": 6413,
+    "neighbors": [
+      90,
+      234,
+      250,
+      452,
+      518,
+      520
+    ],
+    "strait": null,
+    "water": null
+  },
+  "435": {
+    "ambiguous": true,
+    "area": 2514,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1517.5,
+      2004.5
+    ],
+    "measured": 838,
+    "neighbors": [
+      18,
+      95,
+      130,
+      166,
+      221,
+      235,
+      432
+    ],
+    "strait": null,
+    "water": null
+  },
+  "436": {
+    "ambiguous": true,
+    "area": 1731889,
+    "flags": [],
+    "island": null,
+    "label": [
+      1702.5,
+      2842.5
+    ],
+    "measured": 1692059,
+    "neighbors": [
+      235,
+      301,
+      473
+    ],
+    "strait": null,
+    "water": null
+  },
+  "437": {
+    "ambiguous": true,
+    "area": 358,
+    "flags": [],
+    "island": null,
+    "label": [
+      1149.5,
+      681.5
+    ],
+    "measured": 112,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "438": {
+    "ambiguous": true,
+    "area": 2640,
+    "flags": [],
+    "island": null,
+    "label": [
+      1091.5,
+      1679.5
+    ],
+    "measured": 1571,
+    "neighbors": [
+      23,
+      158,
+      166,
+      248,
+      380
+    ],
+    "strait": null,
+    "water": null
+  },
+  "439": {
+    "ambiguous": true,
+    "area": 7305,
+    "flags": [],
+    "island": null,
+    "label": [
+      1586.5,
+      1664.5
+    ],
+    "measured": 6449,
+    "neighbors": [
+      292,
+      352,
+      381,
+      408,
+      424,
+      453,
+      500
+    ],
+    "strait": null,
+    "water": null
+  },
+  "44": {
+    "ambiguous": true,
+    "area": 7,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1395.5,
+      1251.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      75,
+      277,
+      525,
+      546
+    ],
+    "strait": null,
+    "water": null
+  },
+  "440": {
+    "ambiguous": true,
+    "area": 1840,
+    "flags": [],
+    "island": null,
+    "label": [
+      706.5,
+      1667.5
+    ],
+    "measured": 842,
+    "neighbors": [
+      83,
+      166,
+      189,
+      193,
+      295,
+      321,
+      379,
+      398,
+      460,
+      468,
+      559,
+      600,
+      614,
+      619,
+      640
+    ],
+    "strait": null,
+    "water": null
+  },
+  "441": {
+    "ambiguous": true,
+    "area": 7,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      677.5,
+      1340.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      46,
+      58,
+      89
+    ],
+    "strait": null,
+    "water": null
+  },
+  "442": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      2019.5,
+      1818.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      5,
+      569,
+      624
+    ],
+    "strait": null,
+    "water": null
+  },
+  "443": {
+    "ambiguous": true,
+    "area": 5421,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1969.5,
+      904.5
+    ],
+    "measured": 2976,
+    "neighbors": [
+      21,
+      97,
+      131,
+      235,
+      401,
+      458,
+      483,
+      507
+    ],
+    "strait": null,
+    "water": null
+  },
+  "444": {
+    "ambiguous": true,
+    "area": 148,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1854.5,
+      1872.5
+    ],
+    "measured": 7,
+    "neighbors": [
+      226,
+      284,
+      601
+    ],
+    "strait": null,
+    "water": null
+  },
+  "445": {
+    "ambiguous": true,
+    "area": 503,
+    "flags": [],
+    "island": null,
+    "label": [
+      2881.5,
+      1403.5
+    ],
+    "measured": 220,
+    "neighbors": [
+      1
+    ],
+    "strait": null,
+    "water": null
+  },
+  "446": {
+    "ambiguous": true,
+    "area": 3940,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1629.5,
+      1882.5
+    ],
+    "measured": 2282,
+    "neighbors": [
+      16,
+      109,
+      236,
+      247,
+      327,
+      336,
+      349,
+      541,
+      578
+    ],
+    "strait": null,
+    "water": null
+  },
+  "447": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      646.5,
+      1549.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      302,
+      505,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "448": {
+    "ambiguous": true,
+    "area": 218,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2336.5,
+      1151.5
+    ],
+    "measured": 27,
+    "neighbors": [
+      29,
+      315,
+      392,
+      492
+    ],
+    "strait": null,
+    "water": null
+  },
+  "449": {
+    "ambiguous": true,
+    "area": 642,
+    "flags": [],
+    "island": null,
+    "label": [
+      1068.5,
+      812.5
+    ],
+    "measured": 309,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "45": {
+    "ambiguous": true,
+    "area": 37,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      906.5,
+      1398.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      103,
+      345,
+      417
+    ],
+    "strait": null,
+    "water": null
+  },
+  "450": {
+    "ambiguous": true,
+    "area": 3359,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2275.5,
+      1875.5
+    ],
+    "measured": 2166,
+    "neighbors": [
+      12,
+      235,
+      413
+    ],
+    "strait": null,
+    "water": null
+  },
+  "451": {
+    "ambiguous": true,
+    "area": 18,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      672.5,
+      1685.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      415,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "452": {
+    "ambiguous": true,
+    "area": 5758,
+    "flags": [],
+    "island": null,
+    "label": [
+      2328.5,
+      1389.5
+    ],
+    "measured": 5096,
+    "neighbors": [
+      90,
+      105,
+      434,
+      491,
+      520
+    ],
+    "strait": null,
+    "water": null
+  },
+  "453": {
+    "ambiguous": true,
+    "area": 8079,
+    "flags": [],
+    "island": null,
+    "label": [
+      1474.5,
+      1657.5
+    ],
+    "measured": 7326,
+    "neighbors": [
+      408,
+      439,
+      500,
+      506,
+      562,
+      621
+    ],
+    "strait": null,
+    "water": null
+  },
+  "454": {
+    "ambiguous": true,
+    "area": 5795,
+    "flags": [],
+    "island": null,
+    "label": [
+      1086.5,
+      1567.5
+    ],
+    "measured": 4774,
+    "neighbors": [
+      115,
+      166,
+      205,
+      348,
+      365
+    ],
+    "strait": null,
+    "water": null
+  },
+  "455": {
+    "ambiguous": true,
+    "area": 2815,
+    "flags": [],
+    "island": null,
+    "label": [
+      3888.5,
+      2434.5
+    ],
+    "measured": 1948,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "456": {
+    "ambiguous": true,
+    "area": 2407,
+    "flags": [],
+    "island": null,
+    "label": [
+      2000.5,
+      1617.5
+    ],
+    "measured": 1287,
+    "neighbors": [
+      304,
+      503,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "457": {
+    "ambiguous": true,
+    "area": 801,
+    "flags": [],
+    "island": null,
+    "label": [
+      4036.5,
+      2867.5
+    ],
+    "measured": 398,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "458": {
+    "ambiguous": true,
+    "area": 4258,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1979.5,
+      963.5
+    ],
+    "measured": 2003,
+    "neighbors": [
+      10,
+      366,
+      376,
+      401,
+      443,
+      496,
+      507
+    ],
+    "strait": null,
+    "water": null
+  },
+  "459": {
+    "ambiguous": true,
+    "area": 352,
+    "flags": [],
+    "island": null,
+    "label": [
+      3683.5,
+      2077.5
+    ],
+    "measured": 131,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "46": {
+    "ambiguous": true,
+    "area": 87,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      674.5,
+      1335.5
+    ],
+    "measured": 25,
+    "neighbors": [
+      58,
+      89,
+      108,
+      235,
+      241,
+      441,
+      552,
+      554
+    ],
+    "strait": null,
+    "water": null
+  },
+  "460": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      689.5,
+      1672.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      440,
+      467,
+      468,
+      600
+    ],
+    "strait": null,
+    "water": null
+  },
+  "461": {
+    "ambiguous": true,
+    "area": 448,
+    "flags": [],
+    "island": null,
+    "label": [
+      1521.5,
+      1112.5
+    ],
+    "measured": 189,
+    "neighbors": [
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "462": {
+    "ambiguous": true,
+    "area": 441,
+    "flags": [],
+    "island": null,
+    "label": [
+      1484.5,
+      1018.5
+    ],
+    "measured": 164,
+    "neighbors": [
+      257
+    ],
+    "strait": null,
+    "water": null
+  },
+  "463": {
+    "ambiguous": true,
+    "area": 3775,
+    "flags": [],
+    "island": null,
+    "label": [
+      1037.5,
+      1086.5
+    ],
+    "measured": 2797,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "464": {
+    "ambiguous": true,
+    "area": 203,
+    "flags": [],
+    "island": null,
+    "label": [
+      782.5,
+      1143.5
+    ],
+    "measured": 62,
+    "neighbors": [
+      70,
+      179,
+      262,
+      367,
+      407,
+      427
+    ],
+    "strait": null,
+    "water": null
+  },
+  "465": {
+    "ambiguous": true,
+    "area": 6232,
+    "flags": [],
+    "island": null,
+    "label": [
+      2650.5,
+      1228.5
+    ],
+    "measured": 5534,
+    "neighbors": [
+      3,
+      272,
+      358,
+      433,
+      589,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "466": {
+    "ambiguous": true,
+    "area": 7853,
+    "flags": [],
+    "island": null,
+    "label": [
+      1820.5,
+      1377.5
+    ],
+    "measured": 6817,
+    "neighbors": [
+      120,
+      259,
+      323,
+      340,
+      607
+    ],
+    "strait": null,
+    "water": null
+  },
+  "467": {
+    "ambiguous": true,
+    "area": 1465,
+    "flags": [],
+    "island": null,
+    "label": [
+      661.5,
+      1664.5
+    ],
+    "measured": 906,
+    "neighbors": [
+      14,
+      83,
+      156,
+      168,
+      189,
+      193,
+      235,
+      264,
+      285,
+      321,
+      344,
+      391,
+      415,
+      451,
+      460,
+      468,
+      501,
+      556,
+      600,
+      614
+    ],
+    "strait": null,
+    "water": null
+  },
+  "468": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      688.5,
+      1673.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      83,
+      440,
+      460,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "469": {
+    "ambiguous": true,
+    "area": 67,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1371.5,
+      1830.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      145,
+      166,
+      286,
+      519
+    ],
+    "strait": null,
+    "water": null
+  },
+  "47": {
+    "ambiguous": true,
+    "area": 1272,
+    "flags": [],
+    "island": null,
+    "label": [
+      3561.5,
+      2035.5
+    ],
+    "measured": 766,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "470": {
+    "ambiguous": true,
+    "area": 547,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1500.5,
+      1145.5
+    ],
+    "measured": 105,
+    "neighbors": [
+      15,
+      87,
+      114,
+      142,
+      616,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "471": {
+    "ambiguous": true,
+    "area": 1090,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1861.5,
+      923.5
+    ],
+    "measured": 478,
+    "neighbors": [
+      401,
+      411
+    ],
+    "strait": null,
+    "water": null
+  },
+  "472": {
+    "ambiguous": true,
+    "area": 604713,
+    "flags": [],
+    "island": null,
+    "label": [
+      2704.5,
+      2473.5
+    ],
+    "measured": 581992,
+    "neighbors": [
+      161,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "473": {
+    "ambiguous": true,
+    "area": 1284,
+    "flags": [],
+    "island": null,
+    "label": [
+      1611.5,
+      2374.5
+    ],
+    "measured": 543,
+    "neighbors": [
+      235,
+      436
+    ],
+    "strait": null,
+    "water": null
+  },
+  "474": {
+    "ambiguous": true,
+    "area": 6408,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1313.5,
+      1658.5
+    ],
+    "measured": 3411,
+    "neighbors": [
+      125,
+      166,
+      182,
+      371,
+      380,
+      526,
+      562,
+      621
+    ],
+    "strait": null,
+    "water": null
+  },
+  "475": {
+    "ambiguous": true,
+    "area": 385,
+    "flags": [],
+    "island": null,
+    "label": [
+      1004.5,
+      820.5
+    ],
+    "measured": 137,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "476": {
+    "ambiguous": true,
+    "area": 5647,
+    "flags": [],
+    "island": null,
+    "label": [
+      1669.5,
+      902.5
+    ],
+    "measured": 4442,
+    "neighbors": [
+      35,
+      235,
+      523
+    ],
+    "strait": null,
+    "water": null
+  },
+  "477": {
+    "ambiguous": true,
+    "area": 2617,
+    "flags": [],
+    "island": null,
+    "label": [
+      1380.5,
+      1373.5
+    ],
+    "measured": 1840,
+    "neighbors": [
+      68,
+      76,
+      146,
+      271,
+      393,
+      555
+    ],
+    "strait": null,
+    "water": null
+  },
+  "478": {
+    "ambiguous": true,
+    "area": 7910,
+    "flags": [],
+    "island": null,
+    "label": [
+      2804.5,
+      1120.5
+    ],
+    "measured": 6965,
+    "neighbors": [
+      235,
+      252,
+      269,
+      319,
+      575
+    ],
+    "strait": null,
+    "water": null
+  },
+  "479": {
+    "ambiguous": true,
+    "area": 2249,
+    "flags": [],
+    "island": null,
+    "label": [
+      2740.5,
+      1820.5
+    ],
+    "measured": 1379,
+    "neighbors": [
+      162
+    ],
+    "strait": null,
+    "water": null
+  },
+  "48": {
+    "ambiguous": true,
+    "area": 5499,
+    "flags": [],
+    "island": null,
+    "label": [
+      919.5,
+      1267.5
+    ],
+    "measured": 4529,
+    "neighbors": [
+      103,
+      209,
+      227,
+      235,
+      535
+    ],
+    "strait": null,
+    "water": null
+  },
+  "480": {
+    "ambiguous": true,
+    "area": 3004,
+    "flags": [],
+    "island": null,
+    "label": [
+      1030.5,
+      1783.5
+    ],
+    "measured": 1837,
+    "neighbors": [
+      163,
+      166,
+      314
+    ],
+    "strait": null,
+    "water": null
+  },
+  "481": {
+    "ambiguous": true,
+    "area": 22207,
+    "flags": [],
+    "island": "candidate",
+    "label": [
+      3739.5,
+      2306.5
+    ],
+    "measured": 17690,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "482": {
+    "ambiguous": true,
+    "area": 644,
+    "flags": [],
+    "island": null,
+    "label": [
+      3208.5,
+      2395.5
+    ],
+    "measured": 297,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "483": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2000.5,
+      879.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      53,
+      131,
+      235,
+      443
+    ],
+    "strait": null,
+    "water": null
+  },
+  "484": {
+    "ambiguous": true,
+    "area": 347,
+    "flags": [],
+    "island": null,
+    "label": [
+      1806.5,
+      837.5
+    ],
+    "measured": 119,
+    "neighbors": [
+      98
+    ],
+    "strait": null,
+    "water": null
+  },
+  "485": {
+    "ambiguous": true,
+    "area": 6510,
+    "flags": [],
+    "island": null,
+    "label": [
+      852.5,
+      1588.5
+    ],
+    "measured": 5362,
+    "neighbors": [
+      34,
+      104,
+      235,
+      326,
+      379,
+      619
+    ],
+    "strait": null,
+    "water": null
+  },
+  "486": {
+    "ambiguous": true,
+    "area": 15,
+    "flags": [
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      741.5,
+      1197.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      356,
+      412,
+      517,
+      563
+    ],
+    "strait": null,
+    "water": null
+  },
+  "487": {
+    "ambiguous": true,
+    "area": 264,
+    "flags": [],
+    "island": null,
+    "label": [
+      877.5,
+      759.5
+    ],
+    "measured": 72,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "488": {
+    "ambiguous": true,
+    "area": 396,
+    "flags": [],
+    "island": null,
+    "label": [
+      3079.5,
+      2327.5
+    ],
+    "measured": 145,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "489": {
+    "ambiguous": true,
+    "area": 14076,
+    "flags": [],
+    "island": null,
+    "label": [
+      3257.5,
+      1854.5
+    ],
+    "measured": 10372,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "49": {
+    "ambiguous": true,
+    "area": 663,
+    "flags": [],
+    "island": null,
+    "label": [
+      3914.5,
+      2493.5
+    ],
+    "measured": 329,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "490": {
+    "ambiguous": true,
+    "area": 4819,
+    "flags": [],
+    "island": null,
+    "label": [
+      2992.5,
+      1274.5
+    ],
+    "measured": 3723,
+    "neighbors": [
+      208,
+      235,
+      612
+    ],
+    "strait": null,
+    "water": null
+  },
+  "491": {
+    "ambiguous": true,
+    "area": 9660,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2426.5,
+      1459.5
+    ],
+    "measured": 7987,
+    "neighbors": [
+      90,
+      105,
+      242,
+      260,
+      313,
+      452,
+      504
+    ],
+    "strait": null,
+    "water": null
+  },
+  "492": {
+    "ambiguous": true,
+    "area": 752,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2342.5,
+      1162.5
+    ],
+    "measured": 218,
+    "neighbors": [
+      250,
+      310,
+      315,
+      392,
+      448
+    ],
+    "strait": null,
+    "water": null
+  },
+  "493": {
+    "ambiguous": true,
+    "area": 5578,
+    "flags": [],
+    "island": null,
+    "label": [
+      1766.5,
+      1653.5
+    ],
+    "measured": 4917,
+    "neighbors": [
+      7,
+      26,
+      191,
+      355,
+      381,
+      424,
+      533
+    ],
+    "strait": null,
+    "water": null
+  },
+  "494": {
+    "ambiguous": true,
+    "area": 838,
+    "flags": [],
+    "island": null,
+    "label": [
+      2516.5,
+      730.5
+    ],
+    "measured": 411,
+    "neighbors": [
+      515
+    ],
+    "strait": null,
+    "water": null
+  },
+  "495": {
+    "ambiguous": true,
+    "area": 1407,
+    "flags": [],
+    "island": null,
+    "label": [
+      3498.5,
+      1939.5
+    ],
+    "measured": 841,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "496": {
+    "ambiguous": true,
+    "area": 4084,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2032.5,
+      1033.5
+    ],
+    "measured": 2193,
+    "neighbors": [
+      40,
+      366,
+      458,
+      507
+    ],
+    "strait": null,
+    "water": null
+  },
+  "497": {
+    "ambiguous": true,
+    "area": 8331,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2276.5,
+      1537.5
+    ],
+    "measured": 6526,
+    "neighbors": [
+      235,
+      313,
+      341,
+      405,
+      558
+    ],
+    "strait": null,
+    "water": null
+  },
+  "498": {
+    "ambiguous": true,
+    "area": 1062,
+    "flags": [],
+    "island": null,
+    "label": [
+      3169.5,
+      1905.5
+    ],
+    "measured": 619,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "499": {
+    "ambiguous": true,
+    "area": 3827,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1290.5,
+      1491.5
+    ],
+    "measured": 1754,
+    "neighbors": [
+      59,
+      85,
+      124,
+      212,
+      222,
+      312,
+      555
+    ],
+    "strait": null,
+    "water": null
+  },
+  "5": {
+    "ambiguous": true,
+    "area": 472,
+    "flags": [],
+    "island": null,
+    "label": [
+      2004.5,
+      1827.5
+    ],
+    "measured": 286,
+    "neighbors": [
+      55,
+      61,
+      218,
+      377,
+      442,
+      569,
+      585,
+      615,
+      624
+    ],
+    "strait": null,
+    "water": null
+  },
+  "50": {
+    "ambiguous": true,
+    "area": 730,
+    "flags": [],
+    "island": null,
+    "label": [
+      3855.5,
+      3555.5
+    ],
+    "measured": 306,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "500": {
+    "ambiguous": true,
+    "area": 9536,
+    "flags": [],
+    "island": null,
+    "label": [
+      1493.5,
+      1581.5
+    ],
+    "measured": 7387,
+    "neighbors": [
+      212,
+      305,
+      352,
+      416,
+      439,
+      453,
+      528,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "501": {
+    "ambiguous": true,
+    "area": 8,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      676.5,
+      1681.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      156,
+      264,
+      354,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "502": {
+    "ambiguous": true,
+    "area": 6426,
+    "flags": [],
+    "island": null,
+    "label": [
+      2299.5,
+      1028.5
+    ],
+    "measured": 4697,
+    "neighbors": [
+      111,
+      235,
+      395,
+      522,
+      567,
+      603
+    ],
+    "strait": null,
+    "water": null
+  },
+  "503": {
+    "ambiguous": true,
+    "area": 9281,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2052.5,
+      1574.5
+    ],
+    "measured": 6923,
+    "neighbors": [
+      11,
+      235,
+      304,
+      341,
+      402,
+      456,
+      558,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "504": {
+    "ambiguous": true,
+    "area": 6651,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2484.5,
+      1476.5
+    ],
+    "measured": 4343,
+    "neighbors": [
+      195,
+      235,
+      244,
+      260,
+      275,
+      296,
+      313,
+      491
+    ],
+    "strait": null,
+    "water": null
+  },
+  "505": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      648.5,
+      1550.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      302,
+      403,
+      447,
+      556
+    ],
+    "strait": null,
+    "water": null
+  },
+  "506": {
+    "ambiguous": true,
+    "area": 5902,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1435.5,
+      1744.5
+    ],
+    "measured": 5035,
+    "neighbors": [
+      286,
+      408,
+      453,
+      526,
+      598,
+      621
+    ],
+    "strait": null,
+    "water": null
+  },
+  "507": {
+    "ambiguous": true,
+    "area": 4030,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2042.5,
+      993.5
+    ],
+    "measured": 2608,
+    "neighbors": [
+      40,
+      97,
+      110,
+      235,
+      443,
+      458,
+      496
+    ],
+    "strait": null,
+    "water": null
+  },
+  "508": {
+    "ambiguous": true,
+    "area": 669,
+    "flags": [],
+    "island": null,
+    "label": [
+      953.5,
+      886.5
+    ],
+    "measured": 321,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "509": {
+    "ambiguous": true,
+    "area": 40,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      827.5,
+      1191.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      43,
+      227,
+      367
+    ],
+    "strait": null,
+    "water": null
+  },
+  "51": {
+    "ambiguous": true,
+    "area": 769,
+    "flags": [],
+    "island": null,
+    "label": [
+      3686.5,
+      3677.5
+    ],
+    "measured": 402,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "510": {
+    "ambiguous": true,
+    "area": 197,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      843.5,
+      857.5
+    ],
+    "measured": 45,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "511": {
+    "ambiguous": true,
+    "area": 11384,
+    "flags": [],
+    "island": null,
+    "label": [
+      2259.5,
+      696.5
+    ],
+    "measured": 9524,
+    "neighbors": [
+      24,
+      116,
+      148,
+      235,
+      532,
+      641
+    ],
+    "strait": null,
+    "water": null
+  },
+  "512": {
+    "ambiguous": true,
+    "area": 556,
+    "flags": [],
+    "island": null,
+    "label": [
+      3628.5,
+      2019.5
+    ],
+    "measured": 225,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "513": {
+    "ambiguous": true,
+    "area": 6960,
+    "flags": [],
+    "island": null,
+    "label": [
+      1832.5,
+      2024.5
+    ],
+    "measured": 5183,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "514": {
+    "ambiguous": true,
+    "area": 194,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      739.5,
+      1251.5
+    ],
+    "measured": 47,
+    "neighbors": [
+      20,
+      141,
+      228,
+      245,
+      412,
+      628
+    ],
+    "strait": null,
+    "water": null
+  },
+  "515": {
+    "ambiguous": true,
+    "area": 6510,
+    "flags": [],
+    "island": null,
+    "label": [
+      2419.5,
+      776.5
+    ],
+    "measured": 4914,
+    "neighbors": [
+      134,
+      235,
+      342,
+      494
+    ],
+    "strait": null,
+    "water": null
+  },
+  "516": {
+    "ambiguous": true,
+    "area": 3853,
+    "flags": [],
+    "island": null,
+    "label": [
+      1577.5,
+      1295.5
+    ],
+    "measured": 2889,
+    "neighbors": [
+      62,
+      66,
+      87,
+      399
+    ],
+    "strait": null,
+    "water": null
+  },
+  "517": {
+    "ambiguous": true,
+    "area": 4193,
+    "flags": [],
+    "island": null,
+    "label": [
+      762.5,
+      1116.5
+    ],
+    "measured": 2929,
+    "neighbors": [
+      70,
+      179,
+      356,
+      407,
+      427,
+      486,
+      563
+    ],
+    "strait": null,
+    "water": null
+  },
+  "518": {
+    "ambiguous": true,
+    "area": 4055,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2396.5,
+      1240.5
+    ],
+    "measured": 2576,
+    "neighbors": [
+      234,
+      250,
+      255,
+      310,
+      364,
+      434
+    ],
+    "strait": null,
+    "water": null
+  },
+  "519": {
+    "ambiguous": true,
+    "area": 394,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1359.5,
+      1814.5
+    ],
+    "measured": 48,
+    "neighbors": [
+      166,
+      186,
+      286,
+      469,
+      524
+    ],
+    "strait": null,
+    "water": null
+  },
+  "52": {
+    "ambiguous": true,
+    "area": 15,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      727.5,
+      1318.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      228,
+      235,
+      396
+    ],
+    "strait": null,
+    "water": null
+  },
+  "520": {
+    "ambiguous": true,
+    "area": 10769,
+    "flags": [],
+    "island": null,
+    "label": [
+      2242.5,
+      1325.5
+    ],
+    "measured": 9787,
+    "neighbors": [
+      105,
+      155,
+      215,
+      250,
+      429,
+      434,
+      452,
+      613
+    ],
+    "strait": null,
+    "water": null
+  },
+  "521": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2985.5,
+      1532.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      60,
+      101,
+      235,
+      372
+    ],
+    "strait": null,
+    "water": null
+  },
+  "522": {
+    "ambiguous": true,
+    "area": 4453,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2156.5,
+      1070.5
+    ],
+    "measured": 2536,
+    "neighbors": [
+      40,
+      110,
+      136,
+      235,
+      395,
+      502
+    ],
+    "strait": null,
+    "water": null
+  },
+  "523": {
+    "ambiguous": true,
+    "area": 6669,
+    "flags": [],
+    "island": null,
+    "label": [
+      1631.5,
+      968.5
+    ],
+    "measured": 4956,
+    "neighbors": [
+      235,
+      476
+    ],
+    "strait": null,
+    "water": null
+  },
+  "524": {
+    "ambiguous": true,
+    "area": 21,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1354.5,
+      1810.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      186,
+      519
+    ],
+    "strait": null,
+    "water": null
+  },
+  "525": {
+    "ambiguous": true,
+    "area": 1539,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1374.5,
+      1264.5
+    ],
+    "measured": 440,
+    "neighbors": [
+      44,
+      75,
+      235,
+      277,
+      311,
+      368,
+      393,
+      423,
+      546
+    ],
+    "strait": null,
+    "water": null
+  },
+  "526": {
+    "ambiguous": true,
+    "area": 12728,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1329.5,
+      1731.5
+    ],
+    "measured": 8824,
+    "neighbors": [
+      166,
+      286,
+      474,
+      506,
+      542,
+      617,
+      621
+    ],
+    "strait": null,
+    "water": null
+  },
+  "527": {
+    "ambiguous": true,
+    "area": 4867,
+    "flags": [],
+    "island": null,
+    "label": [
+      658.5,
+      1357.5
+    ],
+    "measured": 3112,
+    "neighbors": [
+      58,
+      89,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "528": {
+    "ambiguous": true,
+    "area": 3937,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1471.5,
+      1476.5
+    ],
+    "measured": 2029,
+    "neighbors": [
+      68,
+      212,
+      318,
+      386,
+      416,
+      500,
+      555
+    ],
+    "strait": null,
+    "water": null
+  },
+  "529": {
+    "ambiguous": true,
+    "area": 1427,
+    "flags": [],
+    "island": null,
+    "label": [
+      819.5,
+      1092.5
+    ],
+    "measured": 817,
+    "neighbors": [
+      70
+    ],
+    "strait": null,
+    "water": null
+  },
+  "53": {
+    "ambiguous": true,
+    "area": 11757,
+    "flags": [],
+    "island": null,
+    "label": [
+      2063.5,
+      775.5
+    ],
+    "measured": 8888,
+    "neighbors": [
+      21,
+      98,
+      131,
+      167,
+      235,
+      258,
+      483,
+      532,
+      630
+    ],
+    "strait": null,
+    "water": null
+  },
+  "530": {
+    "ambiguous": true,
+    "area": 1023,
+    "flags": [],
+    "island": null,
+    "label": [
+      509.5,
+      3717.5
+    ],
+    "measured": 506,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "531": {
+    "ambiguous": true,
+    "area": 2918,
+    "flags": [],
+    "island": null,
+    "label": [
+      1965.5,
+      2004.5
+    ],
+    "measured": 1902,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "532": {
+    "ambiguous": true,
+    "area": 14755,
+    "flags": [],
+    "island": null,
+    "label": [
+      2175.5,
+      782.5
+    ],
+    "measured": 12004,
+    "neighbors": [
+      53,
+      80,
+      170,
+      235,
+      511,
+      626
+    ],
+    "strait": null,
+    "water": null
+  },
+  "533": {
+    "ambiguous": true,
+    "area": 9667,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1834.5,
+      1668.5
+    ],
+    "measured": 7847,
+    "neighbors": [
+      26,
+      191,
+      493,
+      597,
+      608,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "534": {
+    "ambiguous": true,
+    "area": 6357,
+    "flags": [],
+    "island": null,
+    "label": [
+      2094.5,
+      1397.5
+    ],
+    "measured": 5667,
+    "neighbors": [
+      155,
+      214,
+      215,
+      240,
+      324
+    ],
+    "strait": null,
+    "water": null
+  },
+  "535": {
+    "ambiguous": true,
+    "area": 6240,
+    "flags": [],
+    "island": null,
+    "label": [
+      860.5,
+      1328.5
+    ],
+    "measured": 5230,
+    "neighbors": [
+      48,
+      103,
+      151,
+      209,
+      227,
+      228,
+      235,
+      345
+    ],
+    "strait": null,
+    "water": null
+  },
+  "536": {
+    "ambiguous": true,
+    "area": 605,
+    "flags": [],
+    "island": null,
+    "label": [
+      902.5,
+      1028.5
+    ],
+    "measured": 255,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "537": {
+    "ambiguous": true,
+    "area": 438,
+    "flags": [],
+    "island": null,
+    "label": [
+      936.5,
+      923.5
+    ],
+    "measured": 167,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "538": {
+    "ambiguous": true,
+    "area": 221,
+    "flags": [],
+    "island": null,
+    "label": [
+      720.5,
+      1279.5
+    ],
+    "measured": 81,
+    "neighbors": [
+      112,
+      118,
+      141,
+      228,
+      544,
+      552,
+      554
+    ],
+    "strait": null,
+    "water": null
+  },
+  "539": {
+    "ambiguous": true,
+    "area": 696,
+    "flags": [],
+    "island": null,
+    "label": [
+      3045.5,
+      2018.5
+    ],
+    "measured": 357,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "54": {
+    "ambiguous": true,
+    "area": 678,
+    "flags": [],
+    "island": null,
+    "label": [
+      1000.5,
+      627.5
+    ],
+    "measured": 316,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "540": {
+    "ambiguous": true,
+    "area": 1407,
+    "flags": [],
+    "island": null,
+    "label": [
+      3112.5,
+      1725.5
+    ],
+    "measured": 757,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "541": {
+    "ambiguous": true,
+    "area": 587,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1672.5,
+      1892.5
+    ],
+    "measured": 94,
+    "neighbors": [
+      16,
+      235,
+      247,
+      446
+    ],
+    "strait": null,
+    "water": null
+  },
+  "542": {
+    "ambiguous": true,
+    "area": 303,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1257.5,
+      1776.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      526
+    ],
+    "strait": null,
+    "water": null
+  },
+  "543": {
+    "ambiguous": true,
+    "area": 9386,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1657.5,
+      1237.5
+    ],
+    "measured": 6892,
+    "neighbors": [
+      87,
+      198,
+      235,
+      399
+    ],
+    "strait": null,
+    "water": null
+  },
+  "544": {
+    "ambiguous": true,
+    "area": 85,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      725.5,
+      1296.5
+    ],
+    "measured": 12,
+    "neighbors": [
+      112,
+      538,
+      554,
+      573
+    ],
+    "strait": null,
+    "water": null
+  },
+  "545": {
+    "ambiguous": true,
+    "area": 484,
+    "flags": [],
+    "island": null,
+    "label": [
+      2643.5,
+      2117.5
+    ],
+    "measured": 193,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "546": {
+    "ambiguous": true,
+    "area": 2948,
+    "flags": [],
+    "island": null,
+    "label": [
+      1424.5,
+      1247.5
+    ],
+    "measured": 1695,
+    "neighbors": [
+      44,
+      66,
+      75,
+      277,
+      368,
+      423,
+      525,
+      616
+    ],
+    "strait": null,
+    "water": null
+  },
+  "547": {
+    "ambiguous": true,
+    "area": 910,
+    "flags": [],
+    "island": null,
+    "label": [
+      2669.5,
+      1130.5
+    ],
+    "measured": 593,
+    "neighbors": [
+      252,
+      253,
+      347,
+      589
+    ],
+    "strait": null,
+    "water": null
+  },
+  "548": {
+    "ambiguous": true,
+    "area": 955,
+    "flags": [],
+    "island": null,
+    "label": [
+      2605.5,
+      2076.5
+    ],
+    "measured": 520,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "549": {
+    "ambiguous": true,
+    "area": 1444,
+    "flags": [],
+    "island": null,
+    "label": [
+      2727.5,
+      1713.5
+    ],
+    "measured": 878,
+    "neighbors": [
+      322
+    ],
+    "strait": null,
+    "water": null
+  },
+  "55": {
+    "ambiguous": true,
+    "area": 679,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1986.5,
+      1831.5
+    ],
+    "measured": 165,
+    "neighbors": [
+      5,
+      569,
+      597,
+      608,
+      615
+    ],
+    "strait": null,
+    "water": null
+  },
+  "550": {
+    "ambiguous": true,
+    "area": 466,
+    "flags": [],
+    "island": null,
+    "label": [
+      854.5,
+      810.5
+    ],
+    "measured": 171,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "551": {
+    "ambiguous": true,
+    "area": 1497,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2038.5,
+      1847.5
+    ],
+    "measured": 535,
+    "neighbors": [
+      12,
+      61,
+      218,
+      235,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "552": {
+    "ambiguous": true,
+    "area": 2848,
+    "flags": [],
+    "island": null,
+    "label": [
+      691.5,
+      1257.5
+    ],
+    "measured": 2092,
+    "neighbors": [
+      20,
+      46,
+      70,
+      141,
+      235,
+      538,
+      554,
+      574
+    ],
+    "strait": null,
+    "water": null
+  },
+  "553": {
+    "ambiguous": true,
+    "area": 5999,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1883.5,
+      1023.5
+    ],
+    "measured": 4278,
+    "neighbors": [
+      10,
+      235,
+      366,
+      376,
+      401
+    ],
+    "strait": null,
+    "water": null
+  },
+  "554": {
+    "ambiguous": true,
+    "area": 2308,
+    "flags": [],
+    "island": null,
+    "label": [
+      701.5,
+      1317.5
+    ],
+    "measured": 1541,
+    "neighbors": [
+      46,
+      241,
+      396,
+      538,
+      544,
+      552,
+      573
+    ],
+    "strait": null,
+    "water": null
+  },
+  "555": {
+    "ambiguous": true,
+    "area": 5712,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1359.5,
+      1442.5
+    ],
+    "measured": 4071,
+    "neighbors": [
+      68,
+      76,
+      212,
+      222,
+      477,
+      499,
+      528
+    ],
+    "strait": null,
+    "water": null
+  },
+  "556": {
+    "ambiguous": true,
+    "area": 5037,
+    "flags": [],
+    "island": null,
+    "label": [
+      606.5,
+      1606.5
+    ],
+    "measured": 3501,
+    "neighbors": [
+      168,
+      235,
+      302,
+      391,
+      403,
+      447,
+      467,
+      505
+    ],
+    "strait": null,
+    "water": null
+  },
+  "557": {
+    "ambiguous": true,
+    "area": 5540,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1472.5,
+      1356.5
+    ],
+    "measured": 3052,
+    "neighbors": [
+      62,
+      66,
+      68,
+      146,
+      368,
+      378,
+      393
+    ],
+    "strait": null,
+    "water": null
+  },
+  "558": {
+    "ambiguous": true,
+    "area": 7500,
+    "flags": [],
+    "island": null,
+    "label": [
+      2141.5,
+      1530.5
+    ],
+    "measured": 6593,
+    "neighbors": [
+      122,
+      155,
+      341,
+      402,
+      405,
+      497,
+      503
+    ],
+    "strait": null,
+    "water": null
+  },
+  "559": {
+    "ambiguous": true,
+    "area": 11,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      692.5,
+      1653.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      189,
+      379,
+      440,
+      634
+    ],
+    "strait": null,
+    "water": null
+  },
+  "56": {
+    "ambiguous": true,
+    "area": 5075,
+    "flags": [],
+    "island": null,
+    "label": [
+      2854.5,
+      1586.5
+    ],
+    "measured": 4183,
+    "neighbors": [
+      235,
+      297,
+      363
+    ],
+    "strait": null,
+    "water": null
+  },
+  "560": {
+    "ambiguous": true,
+    "area": 3501,
+    "flags": [],
+    "island": null,
+    "label": [
+      1907.5,
+      1900.5
+    ],
+    "measured": 2433,
+    "neighbors": [
+      284
+    ],
+    "strait": null,
+    "water": null
+  },
+  "561": {
+    "ambiguous": true,
+    "area": 22,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1408.5,
+      1386.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      68,
+      146
+    ],
+    "strait": null,
+    "water": null
+  },
+  "562": {
+    "ambiguous": true,
+    "area": 7696,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1393.5,
+      1587.5
+    ],
+    "measured": 5752,
+    "neighbors": [
+      63,
+      85,
+      124,
+      125,
+      212,
+      453,
+      474,
+      500,
+      621
+    ],
+    "strait": null,
+    "water": null
+  },
+  "563": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      739.5,
+      1198.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      70,
+      412,
+      486,
+      517
+    ],
+    "strait": null,
+    "water": null
+  },
+  "564": {
+    "ambiguous": true,
+    "area": 830,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1746.5,
+      1854.5
+    ],
+    "measured": 149,
+    "neighbors": [
+      9,
+      226,
+      247,
+      400,
+      581
+    ],
+    "strait": null,
+    "water": null
+  },
+  "565": {
+    "ambiguous": true,
+    "area": 464,
+    "flags": [],
+    "island": null,
+    "label": [
+      1464.5,
+      1082.5
+    ],
+    "measured": 305,
+    "neighbors": [
+      230,
+      235,
+      257,
+      369,
+      570
+    ],
+    "strait": null,
+    "water": null
+  },
+  "566": {
+    "ambiguous": true,
+    "area": 1945,
+    "flags": [],
+    "island": null,
+    "label": [
+      3113.5,
+      1637.5
+    ],
+    "measured": 1208,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "567": {
+    "ambiguous": true,
+    "area": 3589,
+    "flags": [],
+    "island": null,
+    "label": [
+      2252.5,
+      1108.5
+    ],
+    "measured": 2620,
+    "neighbors": [
+      111,
+      276,
+      315,
+      395,
+      502
+    ],
+    "strait": null,
+    "water": null
+  },
+  "568": {
+    "ambiguous": true,
+    "area": 2369,
+    "flags": [],
+    "island": null,
+    "label": [
+      1426.5,
+      968.5
+    ],
+    "measured": 1559,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "569": {
+    "ambiguous": true,
+    "area": 1020,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1989.5,
+      1810.5
+    ],
+    "measured": 447,
+    "neighbors": [
+      5,
+      55,
+      235,
+      442,
+      597,
+      624
+    ],
+    "strait": null,
+    "water": null
+  },
+  "57": {
+    "ambiguous": true,
+    "area": 2456,
+    "flags": [],
+    "island": null,
+    "label": [
+      1366.5,
+      813.5
+    ],
+    "measured": 1584,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "570": {
+    "ambiguous": true,
+    "area": 14,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1452.5,
+      1089.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      190,
+      230,
+      235,
+      565
+    ],
+    "strait": null,
+    "water": null
+  },
+  "571": {
+    "ambiguous": true,
+    "area": 2867,
+    "flags": [],
+    "island": null,
+    "label": [
+      1554.5,
+      2124.5
+    ],
+    "measured": 1917,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "572": {
+    "ambiguous": true,
+    "area": 501,
+    "flags": [],
+    "island": null,
+    "label": [
+      4035.5,
+      2956.5
+    ],
+    "measured": 216,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "573": {
+    "ambiguous": true,
+    "area": 46,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      725.5,
+      1307.5
+    ],
+    "measured": 5,
+    "neighbors": [
+      112,
+      228,
+      396,
+      544,
+      554
+    ],
+    "strait": null,
+    "water": null
+  },
+  "574": {
+    "ambiguous": true,
+    "area": 39,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      718.5,
+      1212.5
+    ],
+    "measured": 9,
+    "neighbors": [
+      20,
+      70,
+      410,
+      552
+    ],
+    "strait": null,
+    "water": null
+  },
+  "575": {
+    "ambiguous": true,
+    "area": 7996,
+    "flags": [],
+    "island": null,
+    "label": [
+      2716.5,
+      1022.5
+    ],
+    "measured": 6913,
+    "neighbors": [
+      235,
+      252,
+      253,
+      269,
+      478,
+      593
+    ],
+    "strait": null,
+    "water": null
+  },
+  "576": {
+    "ambiguous": true,
+    "area": 476,
+    "flags": [],
+    "island": null,
+    "label": [
+      1183.5,
+      547.5
+    ],
+    "measured": 206,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "577": {
+    "ambiguous": true,
+    "area": 5012,
+    "flags": [],
+    "island": null,
+    "label": [
+      943.5,
+      1468.5
+    ],
+    "measured": 4048,
+    "neighbors": [
+      6,
+      86,
+      104,
+      203,
+      235,
+      326,
+      345
+    ],
+    "strait": null,
+    "water": null
+  },
+  "578": {
+    "ambiguous": true,
+    "area": 4133,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1600.5,
+      1914.5
+    ],
+    "measured": 2132,
+    "neighbors": [
+      18,
+      30,
+      192,
+      235,
+      236,
+      327,
+      374,
+      382,
+      384,
+      406,
+      446
+    ],
+    "strait": null,
+    "water": null
+  },
+  "579": {
+    "ambiguous": true,
+    "area": 372,
+    "flags": [],
+    "island": null,
+    "label": [
+      3165.5,
+      2224.5
+    ],
+    "measured": 141,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "58": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      678.5,
+      1341.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      46,
+      108,
+      441,
+      527
+    ],
+    "strait": null,
+    "water": null
+  },
+  "580": {
+    "ambiguous": true,
+    "area": 956,
+    "flags": [],
+    "island": null,
+    "label": [
+      2748.5,
+      1644.5
+    ],
+    "measured": 533,
+    "neighbors": [
+      322
+    ],
+    "strait": null,
+    "water": null
+  },
+  "581": {
+    "ambiguous": true,
+    "area": 17,
+    "flags": [
+      "imperial-overlay",
+      "small",
+      "multipart"
+    ],
+    "island": null,
+    "label": [
+      1755.5,
+      1866.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      247,
+      564
+    ],
+    "strait": null,
+    "water": null
+  },
+  "582": {
+    "ambiguous": true,
+    "area": 5685,
+    "flags": [],
+    "island": null,
+    "label": [
+      2800.5,
+      1242.5
+    ],
+    "measured": 4804,
+    "neighbors": [
+      208,
+      235,
+      319,
+      433,
+      589,
+      612
+    ],
+    "strait": null,
+    "water": null
+  },
+  "583": {
+    "ambiguous": true,
+    "area": 432,
+    "flags": [],
+    "island": null,
+    "label": [
+      2423.5,
+      629.5
+    ],
+    "measured": 159,
+    "neighbors": [
+      641
+    ],
+    "strait": null,
+    "water": null
+  },
+  "584": {
+    "ambiguous": true,
+    "area": 9038,
+    "flags": [],
+    "island": null,
+    "label": [
+      2415.5,
+      856.5
+    ],
+    "measured": 7583,
+    "neighbors": [
+      121,
+      159,
+      224,
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "585": {
+    "ambiguous": true,
+    "area": 73,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1999.5,
+      1839.5
+    ],
+    "measured": 5,
+    "neighbors": [
+      5,
+      61,
+      377,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "586": {
+    "ambiguous": true,
+    "area": 31,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1421.5,
+      1871.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      598,
+      609,
+      637
+    ],
+    "strait": null,
+    "water": null
+  },
+  "587": {
+    "ambiguous": true,
+    "area": 2640,
+    "flags": [],
+    "island": null,
+    "label": [
+      3328.5,
+      1998.5
+    ],
+    "measured": 1842,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "588": {
+    "ambiguous": true,
+    "area": 6,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      675.5,
+      1684.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      213,
+      235,
+      285,
+      415
+    ],
+    "strait": null,
+    "water": null
+  },
+  "589": {
+    "ambiguous": true,
+    "area": 9415,
+    "flags": [],
+    "island": null,
+    "label": [
+      2711.5,
+      1180.5
+    ],
+    "measured": 8488,
+    "neighbors": [
+      252,
+      319,
+      347,
+      358,
+      433,
+      465,
+      547,
+      582
+    ],
+    "strait": null,
+    "water": null
+  },
+  "59": {
+    "ambiguous": true,
+    "area": 3504,
+    "flags": [],
+    "island": null,
+    "label": [
+      1227.5,
+      1540.5
+    ],
+    "measured": 2314,
+    "neighbors": [
+      85,
+      182,
+      222,
+      348,
+      371,
+      499
+    ],
+    "strait": null,
+    "water": null
+  },
+  "590": {
+    "ambiguous": true,
+    "area": 812,
+    "flags": [],
+    "island": null,
+    "label": [
+      3277.5,
+      2196.5
+    ],
+    "measured": 431,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "591": {
+    "ambiguous": true,
+    "area": 6201,
+    "flags": [],
+    "island": null,
+    "label": [
+      2459.5,
+      1038.5
+    ],
+    "measured": 5417,
+    "neighbors": [
+      91,
+      111,
+      338,
+      392,
+      603
+    ],
+    "strait": null,
+    "water": null
+  },
+  "592": {
+    "ambiguous": true,
+    "area": 834,
+    "flags": [],
+    "island": null,
+    "label": [
+      2570.5,
+      2028.5
+    ],
+    "measured": 423,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "593": {
+    "ambiguous": true,
+    "area": 7895,
+    "flags": [],
+    "island": null,
+    "label": [
+      2653.5,
+      942.5
+    ],
+    "measured": 6745,
+    "neighbors": [
+      126,
+      235,
+      253,
+      299,
+      575
+    ],
+    "strait": null,
+    "water": null
+  },
+  "594": {
+    "ambiguous": true,
+    "area": 8341,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2054.5,
+      1937.5
+    ],
+    "measured": 5060,
+    "neighbors": [
+      12,
+      79,
+      181,
+      235,
+      284,
+      334,
+      413,
+      608,
+      636
+    ],
+    "strait": null,
+    "water": null
+  },
+  "595": {
+    "ambiguous": true,
+    "area": 504,
+    "flags": [],
+    "island": null,
+    "label": [
+      2993.5,
+      1479.5
+    ],
+    "measured": 221,
+    "neighbors": [
+      60
+    ],
+    "strait": null,
+    "water": null
+  },
+  "596": {
+    "ambiguous": true,
+    "area": 5285,
+    "flags": [],
+    "island": null,
+    "label": [
+      962.5,
+      1061.5
+    ],
+    "measured": 4055,
+    "neighbors": [
+      235,
+      339,
+      367,
+      638
+    ],
+    "strait": null,
+    "water": null
+  },
+  "597": {
+    "ambiguous": true,
+    "area": 6649,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1966.5,
+      1778.5
+    ],
+    "measured": 3896,
+    "neighbors": [
+      55,
+      235,
+      533,
+      569,
+      608,
+      627
+    ],
+    "strait": null,
+    "water": null
+  },
+  "598": {
+    "ambiguous": true,
+    "area": 9974,
+    "flags": [],
+    "island": null,
+    "label": [
+      1490.5,
+      1850.5
+    ],
+    "measured": 8484,
+    "neighbors": [
+      30,
+      123,
+      169,
+      192,
+      233,
+      286,
+      397,
+      408,
+      506,
+      586,
+      609,
+      625,
+      637
+    ],
+    "strait": null,
+    "water": null
+  },
+  "599": {
+    "ambiguous": true,
+    "area": 1150,
+    "flags": [],
+    "island": null,
+    "label": [
+      2636.5,
+      1470.5
+    ],
+    "measured": 666,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "6": {
+    "ambiguous": true,
+    "area": 7071,
+    "flags": [],
+    "island": null,
+    "label": [
+      1040.5,
+      1464.5
+    ],
+    "measured": 6002,
+    "neighbors": [
+      104,
+      106,
+      115,
+      235,
+      365,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "60": {
+    "ambiguous": true,
+    "area": 6039,
+    "flags": [],
+    "island": null,
+    "label": [
+      2965.5,
+      1474.5
+    ],
+    "measured": 4612,
+    "neighbors": [
+      1,
+      101,
+      235,
+      278,
+      291,
+      333,
+      360,
+      372,
+      521,
+      595,
+      618
+    ],
+    "strait": null,
+    "water": null
+  },
+  "600": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      691.5,
+      1671.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      189,
+      440,
+      460,
+      467
+    ],
+    "strait": null,
+    "water": null
+  },
+  "601": {
+    "ambiguous": true,
+    "area": 38,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1856.5,
+      1877.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      226,
+      284,
+      444
+    ],
+    "strait": null,
+    "water": null
+  },
+  "602": {
+    "ambiguous": true,
+    "area": 439,
+    "flags": [],
+    "island": null,
+    "label": [
+      1963.5,
+      1449.5
+    ],
+    "measured": 223,
+    "neighbors": [
+      120,
+      214,
+      324,
+      402
+    ],
+    "strait": null,
+    "water": null
+  },
+  "603": {
+    "ambiguous": true,
+    "area": 6299,
+    "flags": [],
+    "island": null,
+    "label": [
+      2364.5,
+      998.5
+    ],
+    "measured": 5310,
+    "neighbors": [
+      111,
+      224,
+      235,
+      338,
+      502,
+      591
+    ],
+    "strait": null,
+    "water": null
+  },
+  "604": {
+    "ambiguous": true,
+    "area": 423,
+    "flags": [],
+    "island": null,
+    "label": [
+      1444.5,
+      1046.5
+    ],
+    "measured": 156,
+    "neighbors": [
+      257
+    ],
+    "strait": null,
+    "water": null
+  },
+  "605": {
+    "ambiguous": true,
+    "area": 7199,
+    "flags": [],
+    "island": null,
+    "label": [
+      2540.5,
+      1266.5
+    ],
+    "measured": 5561,
+    "neighbors": [
+      3,
+      82,
+      255,
+      272,
+      364,
+      465
+    ],
+    "strait": null,
+    "water": null
+  },
+  "606": {
+    "ambiguous": true,
+    "area": 62,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1385.5,
+      1850.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      166,
+      233,
+      286,
+      325
+    ],
+    "strait": null,
+    "water": null
+  },
+  "607": {
+    "ambiguous": true,
+    "area": 7907,
+    "flags": [],
+    "island": null,
+    "label": [
+      1815.5,
+      1453.5
+    ],
+    "measured": 6923,
+    "neighbors": [
+      120,
+      187,
+      323,
+      414,
+      466
+    ],
+    "strait": null,
+    "water": null
+  },
+  "608": {
+    "ambiguous": true,
+    "area": 13381,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1883.5,
+      1807.5
+    ],
+    "measured": 8187,
+    "neighbors": [
+      12,
+      26,
+      55,
+      61,
+      81,
+      226,
+      284,
+      377,
+      400,
+      533,
+      551,
+      585,
+      594,
+      597,
+      615
+    ],
+    "strait": null,
+    "water": null
+  },
+  "609": {
+    "ambiguous": true,
+    "area": 38,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1420.5,
+      1869.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      123,
+      166,
+      586,
+      598,
+      637
+    ],
+    "strait": null,
+    "water": null
+  },
+  "61": {
+    "ambiguous": true,
+    "area": 571,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2015.5,
+      1840.5
+    ],
+    "measured": 160,
+    "neighbors": [
+      5,
+      218,
+      551,
+      585,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "610": {
+    "ambiguous": true,
+    "area": 2884,
+    "flags": [],
+    "island": null,
+    "label": [
+      1145.5,
+      1743.5
+    ],
+    "measured": 2048,
+    "neighbors": [
+      23,
+      158,
+      166,
+      314
+    ],
+    "strait": null,
+    "water": null
+  },
+  "611": {
+    "ambiguous": true,
+    "area": 220,
+    "flags": [],
+    "island": null,
+    "label": [
+      1030.5,
+      820.5
+    ],
+    "measured": 56,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "612": {
+    "ambiguous": true,
+    "area": 5608,
+    "flags": [],
+    "island": null,
+    "label": [
+      2883.5,
+      1206.5
+    ],
+    "measured": 4627,
+    "neighbors": [
+      208,
+      235,
+      319,
+      490,
+      582
+    ],
+    "strait": null,
+    "water": null
+  },
+  "613": {
+    "ambiguous": true,
+    "area": 6899,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2211.5,
+      1219.5
+    ],
+    "measured": 5269,
+    "neighbors": [
+      250,
+      276,
+      337,
+      429,
+      520
+    ],
+    "strait": null,
+    "water": null
+  },
+  "614": {
+    "ambiguous": true,
+    "area": 14,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      680.5,
+      1678.5
+    ],
+    "measured": 2,
+    "neighbors": [
+      193,
+      283,
+      329,
+      440,
+      467,
+      640
+    ],
+    "strait": null,
+    "water": null
+  },
+  "615": {
+    "ambiguous": true,
+    "area": 43,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1995.5,
+      1837.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      5,
+      55,
+      377,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "616": {
+    "ambiguous": true,
+    "area": 7672,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1457.5,
+      1186.5
+    ],
+    "measured": 5126,
+    "neighbors": [
+      66,
+      87,
+      197,
+      230,
+      273,
+      423,
+      470,
+      546,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "617": {
+    "ambiguous": true,
+    "area": 94,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1347.5,
+      1805.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      139,
+      166,
+      286,
+      526
+    ],
+    "strait": null,
+    "water": null
+  },
+  "618": {
+    "ambiguous": true,
+    "area": 12,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2945.5,
+      1418.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      1,
+      60,
+      333,
+      360,
+      361
+    ],
+    "strait": null,
+    "water": null
+  },
+  "619": {
+    "ambiguous": true,
+    "area": 9401,
+    "flags": [],
+    "island": null,
+    "label": [
+      825.5,
+      1646.5
+    ],
+    "measured": 8275,
+    "neighbors": [
+      34,
+      166,
+      295,
+      379,
+      398,
+      440,
+      485
+    ],
+    "strait": null,
+    "water": null
+  },
+  "62": {
+    "ambiguous": true,
+    "area": 2685,
+    "flags": [],
+    "island": null,
+    "label": [
+      1514.5,
+      1344.5
+    ],
+    "measured": 1725,
+    "neighbors": [
+      66,
+      378,
+      399,
+      516,
+      557
+    ],
+    "strait": null,
+    "water": null
+  },
+  "620": {
+    "ambiguous": true,
+    "area": 2222,
+    "flags": [],
+    "island": null,
+    "label": [
+      3934.5,
+      3263.5
+    ],
+    "measured": 1463,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "621": {
+    "ambiguous": true,
+    "area": 7035,
+    "flags": [],
+    "island": null,
+    "label": [
+      1382.5,
+      1664.5
+    ],
+    "measured": 6098,
+    "neighbors": [
+      453,
+      474,
+      506,
+      526,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "622": {
+    "ambiguous": true,
+    "area": 740,
+    "flags": [],
+    "island": null,
+    "label": [
+      2782.5,
+      872.5
+    ],
+    "measured": 368,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "623": {
+    "ambiguous": true,
+    "area": 915,
+    "flags": [],
+    "island": null,
+    "label": [
+      2673.5,
+      1410.5
+    ],
+    "measured": 466,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "624": {
+    "ambiguous": true,
+    "area": 161,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2023.5,
+      1822.5
+    ],
+    "measured": 22,
+    "neighbors": [
+      5,
+      218,
+      235,
+      442,
+      569
+    ],
+    "strait": null,
+    "water": null
+  },
+  "625": {
+    "ambiguous": true,
+    "area": 130,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1427.5,
+      1885.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      397,
+      598,
+      637
+    ],
+    "strait": null,
+    "water": null
+  },
+  "626": {
+    "ambiguous": true,
+    "area": 1884,
+    "flags": [],
+    "island": null,
+    "label": [
+      2151.5,
+      818.5
+    ],
+    "measured": 1194,
+    "neighbors": [
+      532
+    ],
+    "strait": null,
+    "water": null
+  },
+  "627": {
+    "ambiguous": true,
+    "area": 6871,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1968.5,
+      1676.5
+    ],
+    "measured": 4439,
+    "neighbors": [
+      191,
+      235,
+      304,
+      456,
+      503,
+      533,
+      597
+    ],
+    "strait": null,
+    "water": null
+  },
+  "628": {
+    "ambiguous": true,
+    "area": 19,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      741.5,
+      1254.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      228,
+      412,
+      514
+    ],
+    "strait": null,
+    "water": null
+  },
+  "629": {
+    "ambiguous": true,
+    "area": 375,
+    "flags": [],
+    "island": null,
+    "label": [
+      3572.5,
+      1961.5
+    ],
+    "measured": 134,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "63": {
+    "ambiguous": true,
+    "area": 251,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1342.5,
+      1560.5
+    ],
+    "measured": 24,
+    "neighbors": [
+      85,
+      124,
+      312,
+      328,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "630": {
+    "ambiguous": true,
+    "area": 600,
+    "flags": [],
+    "island": null,
+    "label": [
+      2077.5,
+      840.5
+    ],
+    "measured": 264,
+    "neighbors": [
+      53
+    ],
+    "strait": null,
+    "water": null
+  },
+  "631": {
+    "ambiguous": true,
+    "area": 3948,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1493.5,
+      1123.5
+    ],
+    "measured": 2564,
+    "neighbors": [
+      15,
+      87,
+      114,
+      142,
+      197,
+      230,
+      235,
+      257,
+      267,
+      369,
+      385,
+      461,
+      470,
+      616
+    ],
+    "strait": null,
+    "water": null
+  },
+  "632": {
+    "ambiguous": true,
+    "area": 782,
+    "flags": [],
+    "island": null,
+    "label": [
+      955.5,
+      664.5
+    ],
+    "measured": 406,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "633": {
+    "ambiguous": true,
+    "area": 1275,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1828.5,
+      1925.5
+    ],
+    "measured": 568,
+    "neighbors": [
+      184,
+      226,
+      247,
+      294
+    ],
+    "strait": null,
+    "water": null
+  },
+  "634": {
+    "ambiguous": true,
+    "area": 6,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      691.5,
+      1652.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      42,
+      189,
+      559
+    ],
+    "strait": null,
+    "water": null
+  },
+  "635": {
+    "ambiguous": true,
+    "area": 7523,
+    "flags": [],
+    "island": null,
+    "label": [
+      1765.5,
+      2137.5
+    ],
+    "measured": 5965,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "636": {
+    "ambiguous": true,
+    "area": 328,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2123.5,
+      1912.5
+    ],
+    "measured": 3,
+    "neighbors": [
+      181,
+      235,
+      249,
+      413,
+      594
+    ],
+    "strait": null,
+    "water": null
+  },
+  "637": {
+    "ambiguous": true,
+    "area": 283,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1423.5,
+      1876.5
+    ],
+    "measured": 31,
+    "neighbors": [
+      166,
+      586,
+      598,
+      609,
+      625
+    ],
+    "strait": null,
+    "water": null
+  },
+  "638": {
+    "ambiguous": true,
+    "area": 39,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      961.5,
+      1095.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      596
+    ],
+    "strait": null,
+    "water": null
+  },
+  "639": {
+    "ambiguous": true,
+    "area": 2320,
+    "flags": [],
+    "island": null,
+    "label": [
+      1666.5,
+      2020.5
+    ],
+    "measured": 1421,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "64": {
+    "ambiguous": true,
+    "area": 312,
+    "flags": [],
+    "island": null,
+    "label": [
+      888.5,
+      731.5
+    ],
+    "measured": 105,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "640": {
+    "ambiguous": true,
+    "area": 10,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      682.5,
+      1679.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      166,
+      283,
+      440,
+      614
+    ],
+    "strait": null,
+    "water": null
+  },
+  "641": {
+    "ambiguous": true,
+    "area": 10786,
+    "flags": [],
+    "island": null,
+    "label": [
+      2411.5,
+      667.5
+    ],
+    "measured": 8860,
+    "neighbors": [
+      150,
+      235,
+      288,
+      394,
+      511,
+      583
+    ],
+    "strait": null,
+    "water": null
+  },
+  "65": {
+    "ambiguous": true,
+    "area": 796,
+    "flags": [],
+    "island": null,
+    "label": [
+      2088.5,
+      2107.5
+    ],
+    "measured": 328,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "66": {
+    "ambiguous": true,
+    "area": 3586,
+    "flags": [],
+    "island": null,
+    "label": [
+      1482.5,
+      1275.5
+    ],
+    "measured": 2530,
+    "neighbors": [
+      62,
+      87,
+      368,
+      516,
+      546,
+      557,
+      616
+    ],
+    "strait": null,
+    "water": null
+  },
+  "67": {
+    "ambiguous": true,
+    "area": 1145,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1760.5,
+      1733.5
+    ],
+    "measured": 554,
+    "neighbors": [
+      26,
+      183,
+      381,
+      400
+    ],
+    "strait": null,
+    "water": null
+  },
+  "68": {
+    "ambiguous": true,
+    "area": 4877,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1413.5,
+      1426.5
+    ],
+    "measured": 2178,
+    "neighbors": [
+      146,
+      318,
+      378,
+      477,
+      528,
+      555,
+      557,
+      561
+    ],
+    "strait": null,
+    "water": null
+  },
+  "69": {
+    "ambiguous": true,
+    "area": 8952,
+    "flags": [],
+    "island": null,
+    "label": [
+      1677.5,
+      1488.5
+    ],
+    "measured": 7456,
+    "neighbors": [
+      102,
+      187,
+      268,
+      355,
+      386,
+      414
+    ],
+    "strait": null,
+    "water": null
+  },
+  "7": {
+    "ambiguous": true,
+    "area": 4688,
+    "flags": [],
+    "island": null,
+    "label": [
+      1805.5,
+      1588.5
+    ],
+    "measured": 4076,
+    "neighbors": [
+      11,
+      191,
+      202,
+      355,
+      493
+    ],
+    "strait": null,
+    "water": null
+  },
+  "70": {
+    "ambiguous": true,
+    "area": 6889,
+    "flags": [],
+    "island": null,
+    "label": [
+      778.5,
+      1074.5
+    ],
+    "measured": 5007,
+    "neighbors": [
+      19,
+      72,
+      210,
+      235,
+      339,
+      367,
+      410,
+      412,
+      427,
+      464,
+      517,
+      529,
+      552,
+      563,
+      574
+    ],
+    "strait": null,
+    "water": null
+  },
+  "71": {
+    "ambiguous": true,
+    "area": 9819,
+    "flags": [],
+    "island": null,
+    "label": [
+      2801.5,
+      1368.5
+    ],
+    "measured": 7941,
+    "neighbors": [
+      119,
+      235,
+      254,
+      306,
+      309
+    ],
+    "strait": null,
+    "water": null
+  },
+  "72": {
+    "ambiguous": true,
+    "area": 227,
+    "flags": [],
+    "island": null,
+    "label": [
+      847.5,
+      1094.5
+    ],
+    "measured": 84,
+    "neighbors": [
+      70,
+      210,
+      339
+    ],
+    "strait": null,
+    "water": null
+  },
+  "73": {
+    "ambiguous": true,
+    "area": 970,
+    "flags": [],
+    "island": null,
+    "label": [
+      2817.5,
+      1756.5
+    ],
+    "measured": 552,
+    "neighbors": [
+      162
+    ],
+    "strait": null,
+    "water": null
+  },
+  "74": {
+    "ambiguous": true,
+    "area": 2290,
+    "flags": [],
+    "island": null,
+    "label": [
+      3223.5,
+      2220.5
+    ],
+    "measured": 1359,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "75": {
+    "ambiguous": true,
+    "area": 25,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1394.5,
+      1250.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      44,
+      525,
+      546
+    ],
+    "strait": null,
+    "water": null
+  },
+  "76": {
+    "ambiguous": true,
+    "area": 6461,
+    "flags": [],
+    "island": null,
+    "label": [
+      1267.5,
+      1395.5
+    ],
+    "measured": 5627,
+    "neighbors": [
+      93,
+      222,
+      271,
+      330,
+      477,
+      555
+    ],
+    "strait": null,
+    "water": null
+  },
+  "77": {
+    "ambiguous": true,
+    "area": 227,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1870.5,
+      1890.5
+    ],
+    "measured": 26,
+    "neighbors": [
+      173,
+      184,
+      226,
+      284
+    ],
+    "strait": null,
+    "water": null
+  },
+  "78": {
+    "ambiguous": true,
+    "area": 2471,
+    "flags": [],
+    "island": null,
+    "label": [
+      3059.5,
+      1772.5
+    ],
+    "measured": 1473,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "79": {
+    "ambiguous": true,
+    "area": 3827,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1992.5,
+      1930.5
+    ],
+    "measured": 2249,
+    "neighbors": [
+      334,
+      594
+    ],
+    "strait": null,
+    "water": null
+  },
+  "8": {
+    "ambiguous": true,
+    "area": 657,
+    "flags": [],
+    "island": null,
+    "label": [
+      3065.5,
+      1859.5
+    ],
+    "measured": 303,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "80": {
+    "ambiguous": true,
+    "area": 1398,
+    "flags": [],
+    "island": null,
+    "label": [
+      2288.5,
+      831.5
+    ],
+    "measured": 709,
+    "neighbors": [
+      532
+    ],
+    "strait": null,
+    "water": null
+  },
+  "81": {
+    "ambiguous": true,
+    "area": 242,
+    "flags": [
+      "imperial-overlay",
+      "small"
+    ],
+    "island": null,
+    "label": [
+      1798.5,
+      1779.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      26,
+      183,
+      400,
+      608
+    ],
+    "strait": null,
+    "water": null
+  },
+  "82": {
+    "ambiguous": true,
+    "area": 1599,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2472.5,
+      1317.5
+    ],
+    "measured": 817,
+    "neighbors": [
+      90,
+      234,
+      242,
+      244,
+      255,
+      272,
+      605
+    ],
+    "strait": null,
+    "water": null
+  },
+  "83": {
+    "ambiguous": true,
+    "area": 13,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      687.5,
+      1674.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      321,
+      440,
+      467,
+      468
+    ],
+    "strait": null,
+    "water": null
+  },
+  "84": {
+    "ambiguous": true,
+    "area": 445,
+    "flags": [],
+    "island": null,
+    "label": [
+      980.5,
+      840.5
+    ],
+    "measured": 159,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "85": {
+    "ambiguous": true,
+    "area": 4374,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1286.5,
+      1545.5
+    ],
+    "measured": 2298,
+    "neighbors": [
+      59,
+      63,
+      125,
+      182,
+      312,
+      499,
+      562
+    ],
+    "strait": null,
+    "water": null
+  },
+  "86": {
+    "ambiguous": true,
+    "area": 41,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      902.5,
+      1443.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      345,
+      577
+    ],
+    "strait": null,
+    "water": null
+  },
+  "87": {
+    "ambiguous": true,
+    "area": 9515,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1539.5,
+      1216.5
+    ],
+    "measured": 6999,
+    "neighbors": [
+      66,
+      114,
+      235,
+      399,
+      470,
+      516,
+      543,
+      616,
+      631
+    ],
+    "strait": null,
+    "water": null
+  },
+  "88": {
+    "ambiguous": true,
+    "area": 300,
+    "flags": [],
+    "island": null,
+    "label": [
+      3155.5,
+      2365.5
+    ],
+    "measured": 92,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "89": {
+    "ambiguous": true,
+    "area": 21,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      674.5,
+      1338.5
+    ],
+    "measured": 4,
+    "neighbors": [
+      46,
+      235,
+      441,
+      527
+    ],
+    "strait": null,
+    "water": null
+  },
+  "9": {
+    "ambiguous": true,
+    "area": 7116,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1658.5,
+      1802.5
+    ],
+    "measured": 5562,
+    "neighbors": [
+      109,
+      169,
+      192,
+      247,
+      292,
+      336,
+      400,
+      564
+    ],
+    "strait": null,
+    "water": null
+  },
+  "90": {
+    "ambiguous": true,
+    "area": 6321,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      2397.5,
+      1394.5
+    ],
+    "measured": 3959,
+    "neighbors": [
+      82,
+      234,
+      242,
+      434,
+      452,
+      491
+    ],
+    "strait": null,
+    "water": null
+  },
+  "91": {
+    "ambiguous": true,
+    "area": 6907,
+    "flags": [],
+    "island": null,
+    "label": [
+      2534.5,
+      1059.5
+    ],
+    "measured": 6016,
+    "neighbors": [
+      96,
+      253,
+      338,
+      347,
+      358,
+      392,
+      591
+    ],
+    "strait": null,
+    "water": null
+  },
+  "92": {
+    "ambiguous": true,
+    "area": 2993,
+    "flags": [],
+    "island": null,
+    "label": [
+      1098.5,
+      775.5
+    ],
+    "measured": 1743,
+    "neighbors": [
+      235
+    ],
+    "strait": null,
+    "water": null
+  },
+  "93": {
+    "ambiguous": true,
+    "area": 5931,
+    "flags": [],
+    "island": null,
+    "label": [
+      1302.5,
+      1288.5
+    ],
+    "measured": 4908,
+    "neighbors": [
+      76,
+      235,
+      271,
+      311,
+      330
+    ],
+    "strait": null,
+    "water": null
+  },
+  "94": {
+    "ambiguous": true,
+    "area": 879,
+    "flags": [],
+    "island": null,
+    "label": [
+      1873.5,
+      1859.5
+    ],
+    "measured": 471,
+    "neighbors": [
+      284
+    ],
+    "strait": null,
+    "water": null
+  },
+  "95": {
+    "ambiguous": true,
+    "area": 1007,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1495.5,
+      2017.5
+    ],
+    "measured": 237,
+    "neighbors": [
+      130,
+      235,
+      432,
+      435
+    ],
+    "strait": null,
+    "water": null
+  },
+  "96": {
+    "ambiguous": true,
+    "area": 8627,
+    "flags": [],
+    "island": null,
+    "label": [
+      2458.5,
+      1145.5
+    ],
+    "measured": 7283,
+    "neighbors": [
+      3,
+      91,
+      310,
+      358,
+      364,
+      392
+    ],
+    "strait": null,
+    "water": null
+  },
+  "97": {
+    "ambiguous": true,
+    "area": 127,
+    "flags": [
+      "small"
+    ],
+    "island": null,
+    "label": [
+      2066.5,
+      972.5
+    ],
+    "measured": 1,
+    "neighbors": [
+      235,
+      443,
+      507
+    ],
+    "strait": null,
+    "water": null
+  },
+  "98": {
+    "ambiguous": true,
+    "area": 13564,
+    "flags": [],
+    "island": null,
+    "label": [
+      1873.5,
+      759.5
+    ],
+    "measured": 11687,
+    "neighbors": [
+      53,
+      133,
+      235,
+      308,
+      484
+    ],
+    "strait": null,
+    "water": null
+  },
+  "99": {
+    "ambiguous": true,
+    "area": 660,
+    "flags": [
+      "imperial-overlay"
+    ],
+    "island": null,
+    "label": [
+      1369.5,
+      1143.5
+    ],
+    "measured": 279,
+    "neighbors": [
+      230
+    ],
+    "strait": null,
+    "water": null
+  }
+}

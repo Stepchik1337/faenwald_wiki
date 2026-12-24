@@ -1,0 +1,16 @@
+{
+  "area": 19193161,
+  "flags": {
+    "frame": 1,
+    "imperial-overlay": 179,
+    "multipart": 15,
+    "small": 145
+  },
+  "pairs": 1480,
+  "regions": 641,
+  "source": "23daa0a2e169b8ea6a1dee6ad7f6b1a4eb13d5a03c22cbae0a86d2d78a6f04d6",
+  "stage": "review",
+  "threshold": 128,
+  "version": 1,
+  "wall": 890450
+}

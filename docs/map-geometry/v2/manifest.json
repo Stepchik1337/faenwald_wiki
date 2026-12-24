@@ -1,0 +1,21 @@
+{
+  "area": 19193161,
+  "flags": {
+    "frame": 1,
+    "imperial-overlay": 0,
+    "multipart": 5,
+    "small": 103
+  },
+  "islandCandidates": 213,
+  "land": 445,
+  "landPairs": 565,
+  "landSource": "6bf594c687a598a1b0b3bad43eaba148aa2d6aa1dab1b1b55368dbea651ae794",
+  "pairs": 1288,
+  "regions": 583,
+  "source": "e1650bb47aacaf893d7482ce155fd4d9b7a663bc475795d5dd921cf74091492e",
+  "stage": "review",
+  "threshold": 128,
+  "version": 2,
+  "wall": 782021,
+  "water": 138
+}
