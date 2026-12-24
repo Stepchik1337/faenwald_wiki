@@ -26,6 +26,12 @@ for f in items:
 template = Path(__file__).with_name("review.html").read_text()
 result = (
     template.replace("{{paths}}", "".join(paths))
+    .replace(
+        "{{ink}}",
+        base64.b64encode(
+            (root / "public/world-map/province-mask.png").read_bytes()
+        ).decode(),
+    )
     .replace("REVIEW_DATA", (folder / "review.json").read_text())
     .replace(
         "{{base}}",

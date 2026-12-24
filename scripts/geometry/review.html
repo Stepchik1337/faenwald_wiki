@@ -80,6 +80,14 @@
       stroke: #a72b35;
       stroke-width: 5;
     }
+    canvas {
+      display: block;
+      width: min(100%, 287px);
+      height: auto;
+      margin: 8px 0;
+      image-rendering: pixelated;
+      background: #e1ddd4;
+    }
     p {
       font-size: 14px;
     }
@@ -125,6 +133,7 @@
       >Выборка
       <select id="group">
         <option value="">Все области</option>
+        <option value="single">Один пиксель</option>
         <option value="ambiguous">Неоднозначные</option>
         <option value="land">Суша</option>
         <option value="small">Меньше 50 пикселей</option>
@@ -140,6 +149,17 @@
       /></label>
       <button id="prev">←</button><button id="next">→</button>
     </p>
+    <small id="position"></small>
+    <canvas
+      id="detail"
+      width="287"
+      height="287"
+      aria-label="Фрагмент слоя Провки размером 41 на 41 пиксель"
+    ></canvas>
+    <small
+      >Исходный слой «Провки», 41 × 41 пиксель. Красная рамка отмечает точку
+      подписи или выбранный ориентир.</small
+    >
     <div id="facts"></div>
     <div id="neighbors"></div>
     <p>
@@ -167,17 +187,36 @@
       strait: "пролив?",
     };
     let selected, ids;
+    const ink = new Image();
+    const ctx = q("#detail").getContext("2d");
+    function detail() {
+      if (!ink.naturalWidth) return;
+      const x = Math.floor(Number(q("circle").getAttribute("cx"))),
+        y = Math.floor(Number(q("circle").getAttribute("cy")));
+      ctx.clearRect(0, 0, 287, 287);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(ink, x - 20, y - 20, 41, 41, 0, 0, 287, 287);
+      ctx.strokeStyle = "#a72b35";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(139, 139, 9, 9);
+    }
+    ink.onload = detail;
+    ink.src = "data:image/png;base64,{{ink}}";
     function select(id) {
       const r = data[id];
       if (!r) return;
       selected = Number(id);
       number.value = id;
+      const index = ids.indexOf(selected);
+      q("#position").textContent =
+        index < 0 ? "Вне выборки" : index + 1 + " из " + ids.length;
       document
         .querySelectorAll(".active,.near")
         .forEach((p) => p.removeAttribute("class"));
       q("#p" + id).classList.add("active");
       q("circle").setAttribute("cx", r.label[0]);
       q("circle").setAttribute("cy", r.label[1]);
+      detail();
       const notes = [
         ...(r.water === false ? ["land"] : []),
         ...r.flags,
@@ -205,6 +244,7 @@
             Math.min(view.clientWidth, view.clientHeight) * 6 + "px";
           q("circle").setAttribute("cx", m.x);
           q("circle").setAttribute("cy", m.y);
+          detail();
           center();
         };
         q("#facts").append(btn);
@@ -247,17 +287,19 @@
         .filter(
           (i) =>
             !k ||
+            (k === "single" && data[i].measured === 1) ||
             data[i].flags.includes(k) ||
             data[i][k] ||
             (k === "land" && data[i].water === false),
         );
+      ids.sort((a, b) => data[a].measured - data[b].measured || a - b);
       select(ids[0]);
     };
     q("#next").onclick = () =>
       select(ids[(ids.indexOf(selected) + 1) % ids.length]);
     q("#prev").onclick = () =>
       select(ids[(ids.indexOf(selected) + ids.length - 1) % ids.length]);
+    group.value = "ambiguous";
     group.onchange();
-    select(107);
   </script>
 </html>
