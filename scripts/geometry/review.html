@@ -83,7 +83,7 @@
       fill-rule: evenodd;
     }
     .show path.active {
-      fill: #a72b3540;
+      fill: #bf304390;
     }
     circle {
       pointer-events: none;
@@ -138,7 +138,7 @@
       <button id="whole">Целиком</button> <button id="native">1:1</button>
       <button id="zoom">К точке ×6</button>
     </p>
-    <label><input id="show" type="checkbox" /> Выделить выбор</label>
+    <label><input id="show" type="checkbox" checked /> Подсветить сушу</label>
     <p>
       <small
         >Нажмите на карту или введите ID области. Для перемещения тяните карту
@@ -273,7 +273,9 @@
 
     ink.src = "data:image/png;base64,{{ink}}";
     render().catch(() => (q("#status").textContent = "Ошибка загрузки карты"));
-    function select(id) {
+    function select(id, recenter = true) {
+      const byProvince = ["groups", "provinces"].includes(group.value);
+      if (byProvince) id = index.membership[id] ?? id;
       const r = data[id];
       if (!r) return;
       selected = Number(id);
@@ -294,14 +296,8 @@
         info.append("Площадь суши · " + province.landPixels + " пикс.");
         if (province.parts.length > 1) {
           const line = document.createElement("p");
-          line.textContent = "Водный контур и острова";
+          line.textContent = "Островов в провинции · " + province.land.length;
           info.append(line);
-          for (const n of province.parts) {
-            const btn = document.createElement("button");
-            btn.textContent = (n === key ? "Вода " : "Остров ") + n;
-            btn.onclick = () => select(n);
-            info.append(btn);
-          }
         }
       }
       q("#position").textContent =
@@ -309,10 +305,12 @@
       document
         .querySelectorAll(".active,.near")
         .forEach((p) => p.removeAttribute("class"));
-      for (const n of province?.parts || [id])
-        q("#p" + n).classList.add("active");
-      q("circle").setAttribute("cx", r.label[0]);
-      q("circle").setAttribute("cy", r.label[1]);
+      for (const n of province?.land ?? []) q("#p" + n).classList.add("active");
+      const unified = byProvince && province?.parts.length > 1;
+      const label = unified ? province.label : r.label;
+      q("#facts").hidden = q("#neighbors").hidden = unified;
+      q("circle").setAttribute("cx", label[0]);
+      q("circle").setAttribute("cy", label[1]);
       detail();
       const notes = [
         ...(r.water === false ? ["land"] : []),
@@ -352,7 +350,7 @@
         btn.onclick = () => select(n);
         q("#neighbors").append(btn);
       }
-      if (map.style.width) center();
+      if (recenter && map.style.width) center();
     }
     function center() {
       let x = Number(q("circle").getAttribute("cx")),
@@ -379,7 +377,7 @@
       if (!moved && e.target.dataset.key) {
         q("#show").checked = true;
         svg.classList.add("show");
-        select(e.target.dataset.key);
+        select(e.target.dataset.key, false);
       }
     };
     number.onchange = () => {
@@ -431,6 +429,7 @@
       );
     group.value = "groups";
     group.onchange();
-    select(98);
+    q("#show").onchange();
+    select(266);
   </script>
 </html>

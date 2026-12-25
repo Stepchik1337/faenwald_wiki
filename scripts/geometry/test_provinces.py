@@ -14,6 +14,13 @@ class Provinces(unittest.TestCase):
         cls.rows = cls.index["provinces"]
         cls.ids = cls.index["membership"]
 
+    def test_province_266(self):
+        self.assertEqual(self.rows[266]["land"], [176, 420])
+        for surface in (266, 176, 420):
+            self.assertEqual(self.ids[surface], 266)
+        for island in (176, 420):
+            self.assertNotIn(island, self.rows)
+
     def test_examples(self):
         for i in [98, 484, 308, 133]:
             self.assertEqual(self.ids[i], 98)
