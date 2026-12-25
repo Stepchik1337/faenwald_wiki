@@ -149,7 +149,7 @@
       >Выборка
       <select id="group">
         <option value="provinces">Провинции</option>
-        <option value="groups">Контуры с островами</option>
+        <option value="groups">Архипелаги и островные провинции</option>
         <option value="">Все области</option>
         <option value="single">Один пиксель</option>
         <option value="ambiguous">Неоднозначные</option>
@@ -273,18 +273,18 @@
 
     ink.src = "data:image/png;base64,{{ink}}";
     render().catch(() => (q("#status").textContent = "Ошибка загрузки карты"));
+    const provinceId = (id) => index.membership[id] ?? Number(id);
+    const uniqueIds = (list) => [...new Set(list.map(provinceId))];
     function select(id, recenter = true) {
-      const byProvince = ["groups", "provinces"].includes(group.value);
-      if (byProvince) id = index.membership[id] ?? id;
+      id = provinceId(id);
       const r = data[id];
       if (!r) return;
       selected = Number(id);
       number.value = id;
       const key = index.membership[id],
         province = index.provinces[key];
-      const position = ids.indexOf(
-        ["groups", "provinces"].includes(group.value) ? key : selected,
-      );
+      const position = ids.indexOf(selected);
+      const neighbors = uniqueIds(r.neighbors).filter((n) => n !== selected);
       const info = q("#province");
       info.replaceChildren();
       const title = document.createElement("h2");
@@ -296,7 +296,10 @@
         info.append("Площадь суши · " + province.landPixels + " пикс.");
         if (province.parts.length > 1) {
           const line = document.createElement("p");
-          line.textContent = "Островов в провинции · " + province.land.length;
+          line.textContent =
+            province.land.length > 1
+              ? "Архипелаг · островов " + province.land.length
+              : "Островная провинция";
           info.append(line);
         }
       }
@@ -306,7 +309,7 @@
         .querySelectorAll(".active,.near")
         .forEach((p) => p.removeAttribute("class"));
       for (const n of province?.land ?? []) q("#p" + n).classList.add("active");
-      const unified = byProvince && province?.parts.length > 1;
+      const unified = province?.parts.length > 1;
       const label = unified ? province.label : r.label;
       q("#facts").hidden = q("#neighbors").hidden = unified;
       q("circle").setAttribute("cx", label[0]);
@@ -329,7 +332,7 @@
         " пикс.<br>С долей штриха · " +
         r.area +
         " пикс.</p>Соседние области · " +
-        r.neighbors.length;
+        neighbors.length;
       q("#neighbors").replaceChildren();
       for (const m of r.markers || []) {
         const btn = document.createElement("button");
@@ -344,7 +347,7 @@
         };
         q("#facts").append(btn);
       }
-      for (const n of r.neighbors) {
+      for (const n of neighbors) {
         const btn = document.createElement("button");
         btn.textContent = n;
         btn.onclick = () => select(n);
@@ -400,36 +403,18 @@
         );
       if (!["groups", "provinces"].includes(k))
         ids.sort((a, b) => data[a].measured - data[b].measured || a - b);
+      ids = uniqueIds(ids);
       select(ids[0]);
     };
-    q("#next").onclick = () =>
-      select(
-        ids[
-          (ids.indexOf(
-            ["groups", "provinces"].includes(group.value)
-              ? index.membership[selected]
-              : selected,
-          ) +
-            1) %
-            ids.length
-        ],
-      );
-    q("#prev").onclick = () =>
-      select(
-        ids[
-          (ids.indexOf(
-            ["groups", "provinces"].includes(group.value)
-              ? index.membership[selected]
-              : selected,
-          ) +
-            ids.length -
-            1) %
-            ids.length
-        ],
-      );
+    function step(delta) {
+      const current = ids.indexOf(selected);
+      const start = current < 0 && delta < 0 ? 0 : current;
+      select(ids[(start + delta + ids.length) % ids.length]);
+    }
+    q("#next").onclick = () => step(1);
+    q("#prev").onclick = () => step(-1);
     group.value = "groups";
     group.onchange();
     q("#show").onchange();
-    select(266);
   </script>
 </html>
