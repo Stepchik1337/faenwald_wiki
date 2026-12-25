@@ -24,6 +24,12 @@ for f in items:
     )
     paths.append(f'<path id="p{f["id"]}" data-key="{f["id"]}" d="{d}"/>')
 template = Path(__file__).with_name("review.html").read_text()
+assets = root / "public/world-map"
+tiles = []
+for x in range(0, 4381, 1024):
+    for y in range(0, 4381, 1024):
+        content = (assets / f"physical-{x}-{y}.png").read_bytes()
+        tiles.append([x, y, base64.b64encode(content).decode()])
 result = (
     template.replace("{{paths}}", "".join(paths))
     .replace(
@@ -33,11 +39,7 @@ result = (
         ).decode(),
     )
     .replace("REVIEW_DATA", (folder / "review.json").read_text())
-    .replace(
-        "{{base}}",
-        base64.b64encode(
-            (root / "public/world-map/physical-overview.png").read_bytes()
-        ).decode(),
-    )
+    .replace("TILE_DATA", json.dumps(tiles))
+    .replace("PROVINCE_INDEX", (folder / "provinces/index.json").read_text())
 )
 Path(sys.argv[1]).write_text(result)

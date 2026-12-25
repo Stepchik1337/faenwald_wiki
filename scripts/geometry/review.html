@@ -24,10 +24,28 @@
       height: 100dvh;
       background: #101419;
     }
-    svg {
-      display: block;
+    #map {
+      position: relative;
       width: min(100%, 100dvh);
+      aspect-ratio: 1;
       margin: auto;
+      touch-action: pinch-zoom;
+    }
+    svg,
+    #base {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+    }
+    #base {
+      background: none;
+      margin: 0;
+      image-rendering: auto;
+    }
+    main {
+      min-width: 0;
     }
     aside {
       padding: 22px;
@@ -61,24 +79,15 @@
     }
     path {
       fill: transparent;
-      stroke: #151619;
-      stroke-width: 2;
+      stroke: none;
       fill-rule: evenodd;
     }
-    path:hover,
-    path.near {
-      fill: #e2c48e66;
-    }
-    path.active {
-      fill: #a72b3599;
-      stroke: #fff;
-      stroke-width: 4;
+    .show path.active {
+      fill: #a72b3540;
     }
     circle {
       pointer-events: none;
-      fill: #fff;
-      stroke: #a72b35;
-      stroke-width: 5;
+      visibility: hidden;
     }
     canvas {
       display: block;
@@ -104,7 +113,7 @@
       main {
         height: min(100vw, 57dvh);
       }
-      svg {
+      #map {
         width: min(100vw, 57dvh);
       }
       aside {
@@ -113,25 +122,34 @@
     }
   </style>
   <main>
-    <svg viewBox="0 0 4381 4381">
-      <image width="4381" height="4381" href="data:image/png;base64,{{base}}" />
-      {{paths}}
-      <circle r="13" />
-    </svg>
+    <div id="map">
+      <canvas id="base" width="4381" height="4381"></canvas
+      ><svg viewBox="0 0 4381 4381">
+        {{paths}}
+        <circle r="13" />
+      </svg>
+    </div>
   </main>
   <aside>
     <b>FAENWALD　/　MAP-01　·　v2</b>
-    <h1>Проверка контуров</h1>
-    <small
-      >Выберите одну из 583 областей на карте. Красным показан её контур,
-      золотым — возможные соседи. Точка отмечает место подписи.</small
-    >
+    <h1>Провинции</h1>
+    <small id="status">Загрузка карты…</small>
     <p>
-      <button id="whole">Целиком</button> <button id="zoom">К точке ×6</button>
+      <button id="whole">Целиком</button> <button id="native">1:1</button>
+      <button id="zoom">К точке ×6</button>
+    </p>
+    <label><input id="show" type="checkbox" /> Выделить выбор</label>
+    <p>
+      <small
+        >Нажмите на карту или введите ID области. Для перемещения тяните карту
+        мышью или пальцем.</small
+      >
     </p>
     <label
       >Выборка
       <select id="group">
+        <option value="provinces">Провинции</option>
+        <option value="groups">Контуры с островами</option>
         <option value="">Все области</option>
         <option value="single">Один пиксель</option>
         <option value="ambiguous">Неоднозначные</option>
@@ -150,16 +168,20 @@
       <button id="prev">←</button><button id="next">→</button>
     </p>
     <small id="position"></small>
-    <canvas
-      id="detail"
-      width="287"
-      height="287"
-      aria-label="Фрагмент слоя Провки размером 41 на 41 пиксель"
-    ></canvas>
-    <small
-      >Исходный слой «Провки», 41 × 41 пиксель. Красная рамка отмечает точку
-      подписи или выбранный ориентир.</small
-    >
+    <div id="province"></div>
+    <details>
+      <summary>Проверить исходный штрих</summary>
+      <canvas
+        id="detail"
+        width="287"
+        height="287"
+        aria-label="Фрагмент слоя Провки размером 41 на 41 пиксель"
+      ></canvas>
+      <small
+        >Исходный слой «Провки», 41 × 41 пиксель. Красная рамка отмечает точку
+        подписи или выбранный ориентир.</small
+      >
+    </details>
     <div id="facts"></div>
     <div id="neighbors"></div>
     <p>
@@ -200,20 +222,95 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(139, 139, 9, 9);
     }
-    ink.onload = detail;
+    const map = q("#map"),
+      index = PROVINCE_INDEX,
+      tiles = TILE_DATA;
+    const base = q("#base").getContext("2d");
+    async function render() {
+      await Promise.all(
+        tiles.map(async ([x, y, bytes]) => {
+          const tile = new Image();
+          tile.src = "data:image/png;base64," + bytes;
+          await tile.decode();
+          base.drawImage(tile, x, y);
+        }),
+      );
+      await ink.decode();
+      base.drawImage(ink, 0, 0);
+      q("#status").textContent =
+        "4381 × 4381 · " +
+        Object.keys(index.provinces).length +
+        " провинций · исходные границы";
+      detail();
+    }
+    q("#show").onchange = () =>
+      svg.classList.toggle("show", q("#show").checked);
+    let drag,
+      moved = false;
+    svg.onpointerdown = (e) => {
+      moved = false;
+      drag = [
+        e.clientX,
+        e.clientY,
+        view.scrollLeft,
+        view.scrollTop,
+        e.pointerId,
+      ];
+    };
+    svg.onpointermove = (e) => {
+      if (!drag || drag[4] !== e.pointerId || !e.buttons) return;
+      const dx = e.clientX - drag[0],
+        dy = e.clientY - drag[1];
+      if (Math.abs(dx) + Math.abs(dy) > 4) {
+        moved = true;
+        svg.setPointerCapture(e.pointerId);
+        view.scrollTo(drag[2] - dx, drag[3] - dy);
+      }
+    };
+    svg.onpointerup = svg.onpointercancel = () => {
+      drag = null;
+    };
+
     ink.src = "data:image/png;base64,{{ink}}";
+    render().catch(() => (q("#status").textContent = "Ошибка загрузки карты"));
     function select(id) {
       const r = data[id];
       if (!r) return;
       selected = Number(id);
       number.value = id;
-      const index = ids.indexOf(selected);
+      const key = index.membership[id],
+        province = index.provinces[key];
+      const position = ids.indexOf(
+        ["groups", "provinces"].includes(group.value) ? key : selected,
+      );
+      const info = q("#province");
+      info.replaceChildren();
+      const title = document.createElement("h2");
+      title.textContent = province
+        ? "Провинция " + key
+        : "Вода · область " + id;
+      info.append(title);
+      if (province) {
+        info.append("Площадь суши · " + province.landPixels + " пикс.");
+        if (province.parts.length > 1) {
+          const line = document.createElement("p");
+          line.textContent = "Водный контур и острова";
+          info.append(line);
+          for (const n of province.parts) {
+            const btn = document.createElement("button");
+            btn.textContent = (n === key ? "Вода " : "Остров ") + n;
+            btn.onclick = () => select(n);
+            info.append(btn);
+          }
+        }
+      }
       q("#position").textContent =
-        index < 0 ? "Вне выборки" : index + 1 + " из " + ids.length;
+        position < 0 ? "Вне выборки" : position + 1 + " из " + ids.length;
       document
         .querySelectorAll(".active,.near")
         .forEach((p) => p.removeAttribute("class"));
-      q("#p" + id).classList.add("active");
+      for (const n of province?.parts || [id])
+        q("#p" + n).classList.add("active");
       q("circle").setAttribute("cx", r.label[0]);
       q("circle").setAttribute("cy", r.label[1]);
       detail();
@@ -233,14 +330,14 @@
         r.measured +
         " пикс.<br>С долей штриха · " +
         r.area +
-        " пикс.</p>Соседи · " +
+        " пикс.</p>Соседние области · " +
         r.neighbors.length;
       q("#neighbors").replaceChildren();
       for (const m of r.markers || []) {
         const btn = document.createElement("button");
         btn.textContent = names[m.kind] + " (" + m.x + ", " + m.y + ")";
         btn.onclick = () => {
-          svg.style.width =
+          map.style.width =
             Math.min(view.clientWidth, view.clientHeight) * 6 + "px";
           q("circle").setAttribute("cx", m.x);
           q("circle").setAttribute("cy", m.y);
@@ -250,13 +347,12 @@
         q("#facts").append(btn);
       }
       for (const n of r.neighbors) {
-        q("#p" + n).classList.add("near");
         const btn = document.createElement("button");
         btn.textContent = n;
         btn.onclick = () => select(n);
         q("#neighbors").append(btn);
       }
-      if (svg.style.width) center();
+      if (map.style.width) center();
     }
     function center() {
       let x = Number(q("circle").getAttribute("cx")),
@@ -267,15 +363,25 @@
       );
     }
     q("#zoom").onclick = () => {
-      svg.style.width =
+      map.style.width =
         Math.min(view.clientWidth, view.clientHeight) * 6 + "px";
       center();
     };
     q("#whole").onclick = () => {
-      svg.style.width = "";
+      map.style.width = "";
       view.scrollTo(0, 0);
     };
-    svg.onclick = (e) => select(e.target.dataset.key);
+    q("#native").onclick = () => {
+      map.style.width = "4381px";
+      center();
+    };
+    svg.onclick = (e) => {
+      if (!moved && e.target.dataset.key) {
+        q("#show").checked = true;
+        svg.classList.add("show");
+        select(e.target.dataset.key);
+      }
+    };
     number.onchange = () => {
       if (data[number.value]) select(number.value);
       else number.value = selected;
@@ -287,19 +393,44 @@
         .filter(
           (i) =>
             !k ||
+            (k === "provinces" && index.provinces[i]) ||
+            (k === "groups" && index.provinces[i]?.parts.length > 1) ||
             (k === "single" && data[i].measured === 1) ||
             data[i].flags.includes(k) ||
             data[i][k] ||
             (k === "land" && data[i].water === false),
         );
-      ids.sort((a, b) => data[a].measured - data[b].measured || a - b);
+      if (!["groups", "provinces"].includes(k))
+        ids.sort((a, b) => data[a].measured - data[b].measured || a - b);
       select(ids[0]);
     };
     q("#next").onclick = () =>
-      select(ids[(ids.indexOf(selected) + 1) % ids.length]);
+      select(
+        ids[
+          (ids.indexOf(
+            ["groups", "provinces"].includes(group.value)
+              ? index.membership[selected]
+              : selected,
+          ) +
+            1) %
+            ids.length
+        ],
+      );
     q("#prev").onclick = () =>
-      select(ids[(ids.indexOf(selected) + ids.length - 1) % ids.length]);
-    group.value = "ambiguous";
+      select(
+        ids[
+          (ids.indexOf(
+            ["groups", "provinces"].includes(group.value)
+              ? index.membership[selected]
+              : selected,
+          ) +
+            ids.length -
+            1) %
+            ids.length
+        ],
+      );
+    group.value = "groups";
     group.onchange();
+    select(98);
   </script>
 </html>
