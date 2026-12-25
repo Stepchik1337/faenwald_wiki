@@ -376,7 +376,7 @@ export const permissionCatalog = {
   "map.province.edit": {
     group: "Интерактивная карта",
     name: "Редактирование провинций",
-    description: "Зарезервировано для будущего игрового модуля.",
+    description: "Импорт, редактирование и архивирование провинций.",
   },
   "map.ownership.edit": {
     group: "Интерактивная карта",
@@ -465,6 +465,7 @@ export const registrationSchema = z
 
 export function canManagePlatform(account: Account | null) {
   const capabilities: Permission[] = [
+    "map.province.edit",
     "analytics.settings",
     "orders.read.all",
     "reforms.manage",

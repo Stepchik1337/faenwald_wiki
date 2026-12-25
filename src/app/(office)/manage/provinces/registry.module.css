@@ -1,0 +1,38 @@
+.search {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.editor {
+  display: grid;
+  gap: 12px;
+  background: #151e29;
+  border: 1px solid #ac966d75;
+  border-radius: 10px;
+  padding: 20px;
+  margin-block: 16px;
+  max-width: 640px;
+}
+.editor strong {
+  color: #ddcba7;
+}
+.editor [role="status"] {
+  color: #f0a3ab;
+}
+.editor :is(input:not([type="checkbox"]), textarea, select),
+.search input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px;
+  border-radius: 5px;
+  border: 1px solid #ac966d80;
+  background: #101721;
+  color: #f7f1e7;
+}
+.editor label,
+.search label {
+  min-width: 0;
+}

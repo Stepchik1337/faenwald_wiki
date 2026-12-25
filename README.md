@@ -1,5 +1,9 @@
 # FAENWALD WPG
 
+## MAP-03 · [Реестр провинций](docs/MAP-03.md)
+
+Перед запуском применить миграцию 018. Импорт предварительной карты v2 доступен в /manage/provinces с правом map.province.edit.
+
 ## BTL-VISUAL-01 · [Геральдические жетоны войск](docs/BTL-VISUAL-01.md)
 
 ## UX-07 · [Государственная канцелярия](docs/game-orders.md)

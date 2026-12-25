@@ -1,4 +1,5 @@
 "use client";
+import { provinceKinds, type Labels } from "@/domain/provinces";
 import { memo, useState } from "react";
 import styles from "./map.module.css";
 
@@ -56,6 +57,7 @@ const filters = {
   land: "Суша",
 };
 export function Inspector({
+  labels,
   catalog,
   selected,
   go,
@@ -63,9 +65,11 @@ export function Inspector({
 }: {
   catalog: Catalog;
   selected?: Region;
+  labels: Labels;
   go: (r: Region) => void;
   close: () => void;
 }) {
+  const entry = selected && labels[selected.id];
   const [filter, setFilter] = useState("provinces");
   const [error, setError] = useState(false);
   const list = catalog.rows.filter(
@@ -88,18 +92,27 @@ export function Inspector({
       <div>
         <strong>
           {selected
-            ? (selected.count ? "Провинция " : "Вода · ") + selected.id
+            ? (entry?.name ??
+              (selected.count ? "Провинция " : "Вода · ") + selected.id)
             : "Области карты"}
         </strong>
         <button aria-label="Закрыть" onClick={close}>
           ×
         </button>
       </div>
+      {entry && selected && (
+        <small>
+          №{selected.id} · {provinceKinds[entry.kind]}{" "}
+          {entry.href && <a href={entry.href}>Статья вики ↗</a>}
+        </small>
+      )}
       {selected && selected.count > 0 && (
         <small>
           {selected.count > 1
-            ? "Архипелаг · островов " + selected.count + " · "
-            : selected.water
+            ? (entry ? "Островов " : "Архипелаг · островов ") +
+              selected.count +
+              " · "
+            : !entry && selected.water
               ? "Остров · "
               : ""}
           {selected.area.toLocaleString("ru")} пикс.²
@@ -166,7 +179,7 @@ export function Inspector({
               key={id}
               onClick={() => go(catalog.rows.find((r) => r.id === id)!)}
             >
-              {id}
+              {labels[id]?.name ?? id}
             </button>
           ))}
         </details>

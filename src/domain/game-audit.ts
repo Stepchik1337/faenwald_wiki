@@ -1,4 +1,6 @@
 export const auditEvents = {
+  "province.import": "Импорт геометрии провинций",
+  "province.edit": "Изменение провинции",
   "battle.draft": "Черновик боевой конституции",
   "battle.publish": "Публикация боевой конституции",
   "wiki.featured": "Изменение подборки главной страницы",

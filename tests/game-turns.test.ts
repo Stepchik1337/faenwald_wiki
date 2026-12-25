@@ -123,6 +123,7 @@ it("adds the migration once and preserves existing data and foreign keys", async
     "015_home_featured.sql",
     "016_battle_rules.sql",
     "017_order_continuations.sql",
+    "018_provinces.sql",
   ]);
   expect(await snapshot()).toEqual(beforeMigration);
   expect(await rows(db, sql`PRAGMA foreign_key_check`)).toEqual([]);

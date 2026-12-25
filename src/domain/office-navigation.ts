@@ -52,6 +52,12 @@ export function officeNavigation(actor: Account): OfficeGroup[] {
       label: "Игровой мир",
       links: [
         ...entry(
+          can("map.province.edit"),
+          "/manage/provinces",
+          "Провинции",
+          "flag",
+        ),
+        ...entry(
           canUseRegistry(actor),
           "/manage/states",
           "Государства",

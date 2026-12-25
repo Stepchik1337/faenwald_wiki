@@ -1,4 +1,5 @@
 "use client";
+import type { Labels } from "@/domain/provinces";
 import { useEffect, useRef, useState } from "react";
 import { Overlay, Inspector, type Region, type Catalog } from "./Provinces";
 import styles from "./map.module.css";
@@ -32,7 +33,7 @@ function zoom(
     h,
   );
 }
-export function Atlas() {
+export function Atlas({ labels }: { labels: Labels }) {
   const frame = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const [{ w, h }, resize] = useState({ w: 1, h: 1 });
@@ -297,6 +298,7 @@ export function Atlas() {
       </div>
       {open && catalog && (
         <Inspector
+          labels={labels}
           catalog={catalog}
           selected={selected}
           go={go}
