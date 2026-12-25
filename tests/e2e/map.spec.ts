@@ -21,6 +21,7 @@ test("MAP-00 original, layers and navigation", async ({ page }, info) => {
     fullPage: true,
   });
   await page.getByRole("button", { name: "Границы" }).click();
+  await page.getByText("Целиком", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Уменьшить" })).toBeDisabled();
   await page.screenshot({ path: info.outputPath("world.png"), fullPage: true });
   expect(
@@ -99,4 +100,49 @@ test("MAP-00 missing raster can be retried", async ({ page }) => {
         .evaluate((i) => (i as HTMLImageElement).naturalWidth),
     )
     .toBe(1096);
+});
+
+test("MAP-01 full viewport and shared island selection", async ({ page }) => {
+  await page.goto("/map");
+  await expect(page.locator(".sidebar,footer")).toHaveCount(0);
+  const frame = page.getByRole("region", { name: "Карта Фенвальда" });
+  const header = await page.locator("header.global-bar").boundingBox();
+  const viewport = page.viewportSize()!;
+  await expect
+    .poll(() => frame.boundingBox())
+    .toEqual({
+      x: 0,
+      y: header!.height,
+      width: viewport.width,
+      height: viewport.height - header!.height,
+    });
+  await page.getByRole("button", { name: "Области", exact: true }).click();
+  await page.getByLabel("Выборка").selectOption("groups");
+  await expect(page.getByText("Всего 25")).toBeVisible();
+  for (const [id, key] of [
+    [420, 266],
+    [176, 266],
+    [484, 98],
+    [266, 266],
+  ]) {
+    await page.getByLabel("ID области").fill(String(id));
+    await page.getByText("Найти", { exact: true }).click();
+    await expect(
+      page.getByText("Провинция " + key, { exact: true }),
+    ).toBeVisible();
+    const paths = frame.locator('[data-region="' + key + '"] path');
+    await expect(paths.first()).not.toHaveAttribute("fill", /#/);
+    await expect(paths.last()).toHaveAttribute("fill", "#bf304390");
+  }
+  for (const [x, y] of [
+    [2806.5, 1933.5],
+    [2865.5, 1910.5],
+  ]) {
+    await page.getByRole("button", { name: "Закрыть", exact: true }).click();
+    const rect = (await frame.locator("svg").boundingBox())!;
+    await page.mouse.click(rect.x + x, rect.y + y);
+    await expect(
+      page.getByText("Провинция 266", { exact: true }),
+    ).toBeVisible();
+  }
 });

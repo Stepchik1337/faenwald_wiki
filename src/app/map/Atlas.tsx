@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Overlay, Inspector, type Region, type Catalog } from "./Provinces";
 import styles from "./map.module.css";
 
 const size = 4381;
@@ -7,7 +8,8 @@ type Point = { x: number; y: number };
 const center = { x: size / 2, y: size / 2 };
 type View = Point & { scale: number };
 const initial = { ...center, scale: 0 };
-function constrain(v: View, w: number, h: number) {
+function constrain(view: View | null, w: number, h: number) {
+  const v = view ?? { ...center, scale: Math.max(w, h) / size };
   const scale = Math.max(Math.min(w, h) / size, Math.min(3, v.scale));
   const clamp = (n: number, d: number) => {
     const margin = Math.min(size / 2, d / (2 * scale));
@@ -34,10 +36,35 @@ export function Atlas() {
   const frame = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const [{ w, h }, resize] = useState({ w: 1, h: 1 });
-  const [view, set] = useState(initial);
+  const [view, set] = useState<View | null>(null);
   const [borders, toggle] = useState(true);
   const [failed, fail] = useState(false);
   const [attempt, retry] = useState(0);
+  const [catalog, load] = useState<Catalog>();
+  const [selected, select] = useState<Region>();
+  const [open, show] = useState(false);
+  const tap = useRef<(Point & { id?: number }) | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/world-map/provinces-v2.json", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw Error();
+        return response.json();
+      })
+      .then(load)
+      .catch(() => {
+        if (!controller.signal.aborted) fail(true);
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  function close() {
+    select(undefined);
+    show(false);
+  }
+  function go(r: Region) {
+    select(r);
+    set({ x: r.label[0], y: r.label[1], scale: Math.max(1, scale) });
+  }
   const mode = "physical";
   useEffect(() => {
     const el = frame.current!;
@@ -54,7 +81,7 @@ export function Atlas() {
     );
     observer.observe(el);
     function wheel(e: WheelEvent) {
-      if (document.activeElement !== el || e.ctrlKey) return;
+      if (e.ctrlKey) return;
       e.preventDefault();
       const box = el.getBoundingClientRect();
       const w = el.clientWidth,
@@ -117,6 +144,13 @@ export function Atlas() {
     <section className={styles.atlas}>
       <div className={styles.tools}>
         <button
+          disabled={!catalog}
+          aria-expanded={open}
+          onClick={() => (open ? close() : show(true))}
+        >
+          Области
+        </button>
+        <button
           aria-pressed={borders}
           onClick={() => {
             toggle(!borders);
@@ -148,6 +182,7 @@ export function Atlas() {
             1:1
           </button>
           <button onClick={() => set(initial)}>Целиком</button>
+          <button onClick={() => set(null)}>Заполнить</button>
         </div>
       </div>
       <div
@@ -167,6 +202,7 @@ export function Atlas() {
             "+": () => pan(0, 0, 1.5),
             "=": () => pan(0, 0, 1.5),
             "-": () => pan(0, 0, 1 / 1.5),
+            Escape: close,
             Home: () => set(initial),
           };
           if (Object.hasOwn(keys, e.key)) {
@@ -176,17 +212,46 @@ export function Atlas() {
         }}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
+          tap.current = pointers.current.size
+            ? null
+            : {
+                x: e.clientX,
+                y: e.clientY,
+                id: Number(
+                  (e.target as Element)
+                    .closest("[data-region]")
+                    ?.getAttribute("data-region"),
+                ),
+              };
           e.currentTarget.focus({ preventScroll: true });
           e.currentTarget.setPointerCapture(e.pointerId);
           pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         }}
+        onPointerUp={(e) => {
+          const start = tap.current;
+          tap.current = null;
+          if (
+            !start ||
+            Math.hypot(e.clientX - start.x, e.clientY - start.y) > 5
+          )
+            return;
+          const row = catalog?.rows.find((r) => r.id === start.id);
+          select(row);
+          show(Boolean(row));
+        }}
         onLostPointerCapture={(e) => {
+          tap.current = null;
           pointers.current.delete(e.pointerId);
         }}
         onPointerMove={(e) => {
           const points = pointers.current,
             prev = points.get(e.pointerId);
           if (!prev) return;
+          if (
+            tap.current &&
+            Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y) > 5
+          )
+            tap.current = null;
           const other = [...points].find(([id]) => id !== e.pointerId)?.[1];
           const x = e.clientX,
             y = e.clientY;
@@ -227,8 +292,17 @@ export function Atlas() {
               onError={() => fail(true)}
             />
           )}
+          {catalog && <Overlay catalog={catalog} active={selected?.id} />}
         </div>
       </div>
+      {open && catalog && (
+        <Inspector
+          catalog={catalog}
+          selected={selected}
+          go={go}
+          close={close}
+        />
+      )}
       {failed && (
         <div role="alert">
           Карта загрузилась не полностью.{" "}
@@ -242,9 +316,9 @@ export function Atlas() {
           </button>
         </div>
       )}
-      <p id="atlas-help">
+      <p className={styles.hidden} id="atlas-help">
         Перетаскивайте карту или двигайте её стрелками. Для масштаба используйте
-        два пальца, клавиши + и − или колесо после щелчка по карте.
+        два пальца, клавиши + и − или колесо.
       </p>
     </section>
   );
