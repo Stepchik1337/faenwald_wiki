@@ -1,12 +1,11 @@
 import { z } from "zod";
-import source from "../../docs/map-geometry/v2/provinces/index.json";
+import { bindMap, ensureMap, mapVersion as version } from "./migrations/map";
 import type { Province, Labels } from "@/domain/provinces";
 import { audit, loadAccount, requirePermission } from "./accounts";
 import { articleUrl, publicPredicate } from "./articles";
 import { db, rows, sql, transaction, type Executor } from "./db";
 import { RequestError } from "./http";
 
-const version = source.surfaceVersion;
 const label = z
   .string()
   .trim()
@@ -28,49 +27,11 @@ async function authorize(tx: Executor, user: string) {
 
 // The measured paths live once in the versioned static layer. Bind their
 // stable keys, source surfaces, label coordinates and topology to a version.
-export function importProvinces(user: string) {
+export async function importProvinces(user: string) {
+  await ensureMap();
   return transaction(async (tx) => {
     await authorize(tx, user);
-    const batch = Object.entries(source.provinces).map(([key, g]) => {
-      const id = Number(key);
-      if (
-        !Number.isSafeInteger(id) ||
-        id <= 0 ||
-        !g.land.length ||
-        !g.parts.includes(id)
-      )
-        throw new Error("Invalid MAP-01 manifest");
-      return {
-        id,
-        kind:
-          g.land.length > 1
-            ? "archipelago"
-            : g.parts.length > 1
-              ? "island"
-              : "land",
-        geometry: JSON.stringify(g),
-      };
-    });
-    const payload = JSON.stringify(batch);
-    const created = await tx.execute(sql`INSERT INTO province(id,name,kind)
- SELECT value->>'id','Провинция '||(value->>'id'),value->>'kind' FROM json_each(${payload})
- WHERE true ON CONFLICT(id) DO NOTHING`);
-    const bound =
-      await tx.execute(sql`INSERT INTO province_geometry(map_version,province_id,geometry)
- SELECT ${version},value->>'id',value->>'geometry' FROM json_each(${payload})
- WHERE true ON CONFLICT(map_version,province_id) DO NOTHING`);
-    const [check] = await rows<{ matched: number }>(
-      tx,
-      sql`SELECT count(*) matched FROM province_geometry g
- JOIN json_each(${payload}) b ON g.province_id=b.value->>'id' AND g.geometry=b.value->>'geometry'
- WHERE g.map_version=${version}`,
-    );
-    if (check.matched !== batch.length)
-      throw new RequestError(
-        409,
-        "Геометрия изменилась. Нужна новая версия карты.",
-      );
-    const result = { created: created.rowsAffected, bound: bound.rowsAffected };
+    const result = await bindMap(tx);
     if (result.created || result.bound)
       await audit(tx, user, "province.import", String(version), result);
     return result;
@@ -85,7 +46,8 @@ const fields = sql`p.id,p.name,p.aliases,p.kind,p.version,p.archived,a.public_id
 function decode(r: Raw): Province {
   return { ...r, aliases: JSON.parse(r.aliases), archived: !!r.archived };
 }
-export function registry(user: string, query: string) {
+export async function registry(user: string, query: string) {
+  await ensureMap();
   return transaction(async (tx) => {
     await authorize(tx, user);
     const term = query.trim().toLowerCase();
@@ -102,7 +64,8 @@ export function registry(user: string, query: string) {
   }, "read");
 }
 
-export function saveProvince(user: string, input: unknown) {
+export async function saveProvince(user: string, input: unknown) {
+  await ensureMap();
   return transaction(async (tx) => {
     await authorize(tx, user);
     const data = edit.parse(input);
@@ -144,6 +107,7 @@ export function saveProvince(user: string, input: unknown) {
 }
 
 export async function mapLabels(): Promise<Labels> {
+  await ensureMap();
   const records = await rows<{
     id: number;
     name: string;
